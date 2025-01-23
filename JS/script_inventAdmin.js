@@ -96,18 +96,17 @@ function eliminar(id) {
         jQuery.ajax({
             url: '/Acceso/EliminarInventario',
             type: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify({ id: id }),
+            data: { id: id }, // Pasar el ID como parámetro
             success: function (response) {
                 if (response.success) {
                     alert(response.message);
-                    buscarfecha(); // Recargar los datos
+                    buscarfecha(); // Actualizar la tabla
                 } else {
                     alert(response.message);
                 }
             },
             error: function () {
-                alert("Hubo un error al eliminar el registro.");
+                alert("Hubo un error al intentar eliminar el registro.");
             }
         });
     }

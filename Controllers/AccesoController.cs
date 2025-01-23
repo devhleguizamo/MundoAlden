@@ -6740,13 +6740,10 @@ namespace VACASIS_ALDEN.Controllers
             string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
 
-            // Lista para almacenar los resultados
             var resultados = new List<dynamic>();
 
-            // Construir la consulta SQL
             string query = "SELECT * FROM Inventario WHERE 1=1";
 
-            // Validaciones y filtrado
             List<SqlParameter> parameters = new List<SqlParameter>();
 
             if (!string.IsNullOrEmpty(agencia))
@@ -6767,7 +6764,6 @@ namespace VACASIS_ALDEN.Controllers
                 parameters.Add(new SqlParameter("@E_Serie", id));
             }
 
-            // Ejecutar la consulta
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 try
@@ -6782,13 +6778,12 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             while (reader.Read())
                             {
-                                // Crear un diccionario dinámico para almacenar los resultados
+
                                 var resultadoDinamico = new Dictionary<string, object>();
 
-
-                                // Caso especial: si el artículo es "SWITCH" y se proporciona un ID o una Agencia
-                                if ((!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(id)) ||
-                                    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(agencia)))
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "SWITCH" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "SWITCH" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "SWITCH"))
                                 {
                                     resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
                                     resultadoDinamico["E_Estado"] = reader["E_Estado"];
@@ -6811,19 +6806,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
-
-
-                                // Agregar los botones "Modificar" y "Eliminar"
-                                resultadoDinamico["Modificar"] = $"javascript:modificar('{reader["E_Serie"]}')"; // URL o llamada a función
-                                resultadoDinamico["Eliminar"] = $"javascript:eliminar('{reader["E_Serie"]}')"; // URL o llamada a función
-
-
-
-
-
-
-
                                 // Agregar el resultado dinámico a la lista
                                 resultados.Add(resultadoDinamico);
                             }
@@ -6832,7 +6814,6 @@ namespace VACASIS_ALDEN.Controllers
                 }
                 catch (Exception ex)
                 {
-                    // Manejo de errores
                     return Json(new { success = false, message = "Error: " + ex.Message });
                 }
             }
@@ -6841,165 +6822,143 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         [HttpPost]
-        public JsonResult SubirArchivo(IFormFile file)
+        public JsonResult EliminarInventario(string id)
         {
-            if (file != null && file.Length > 0)
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string mensaje = "";
+
+            try
             {
-                Console.WriteLine($"Archivo recibido: {file.FileName}");
-                Console.WriteLine($"Tamaño del archivo: {file.Length} bytes");
-
-                // Verifica si el archivo tiene la extensión .dat
-                var extension = Path.GetExtension(file.FileName).ToLower();
-                Console.WriteLine($"Extensión del archivo: {extension}");
-                if (extension != ".dat")
+                if (string.IsNullOrEmpty(id))
                 {
-                    return Json(new { message = "El archivo debe ser de tipo .dat" });
+                    return Json(new { success = false, message = "El ID del registro no puede estar vacío." });
                 }
 
-                try
+                string query = "DELETE FROM Inventario WHERE E_Serie = @E_Serie";
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
                 {
-                    // Guardar el archivo temporalmente
-                    var filePath = Path.GetTempFileName();
-                    using (var stream = System.IO.File.Create(filePath))
+                    connection.Open();
+
+                    using (SqlCommand command = new SqlCommand(query, connection))
                     {
-                        file.CopyTo(stream);
+                        command.Parameters.AddWithValue("@E_Serie", id);
+
+                        // Ejecutar el comando
+                        int rowsAffected = command.ExecuteNonQuery();
+
+                        if (rowsAffected > 0)
+                        {
+                            mensaje = "El registro se eliminó correctamente.";
+                            return Json(new { success = true, message = mensaje });
+                        }
+                        else
+                        {
+                            mensaje = "No se encontró ningún registro con el ID proporcionado.";
+                            return Json(new { success = false, message = mensaje });
+                        }
                     }
-
-                    Console.WriteLine($"Archivo guardado en: {filePath}");
-
-                    // Verificar que el archivo es legible
-                    string fileContent = System.IO.File.ReadAllText(filePath);
-                    Console.WriteLine($"Contenido del archivo: {fileContent}");
-
-                    if (string.IsNullOrEmpty(fileContent))
-                    {
-                        return Json(new { message = "El archivo está vacío o no es legible." });
-                    }
-
-                    // Ejecutar el script Python
-                    var start = new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = "python",
-                        Arguments = $"\"{Path.Combine(Directory.GetCurrentDirectory(), "Scripts", "ConversorDAT.py")}\" \"{filePath}\"",
-                        RedirectStandardOutput = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true,
-                    };
-                    using (var process = System.Diagnostics.Process.Start(start))
-                    {
-                        process.WaitForExit();
-                        var result = process.StandardOutput.ReadToEnd();
-                        Console.WriteLine(result);
-                    }
-
-                    // Devolver mensaje de éxito
-                    return Json(new { message = "CARGA EXITOSA" });
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error: {ex.Message}");
-                    return Json(new { message = $"Error: {ex.Message}" });
                 }
             }
-
-            Console.WriteLine("Archivo no válido");
-            return Json(new { message = "Archivo no válido" });
+            catch (Exception ex)
+            {
+                // Manejo de errores
+                return Json(new { success = false, message = "Error al eliminar el registro: " + ex.Message });
+            }
         }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
 
 
 
