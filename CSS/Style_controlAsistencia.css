@@ -1,0 +1,308 @@
+﻿@font-face {
+    font-family: 'Avenir Book';
+    src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Black.woff') format('woff'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    font-family: 'Avenir Book';
+}
+
+
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    display: block;
+    background: linear-gradient(to bottom, rgba(14, 65, 102, 0.86), #0e4166) no-repeat center center fixed;
+    background-size: cover;
+    z-index: -1;
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.header {
+    background-color: #002c42;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    padding: 15px;
+}
+
+.usuario {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+}
+
+.container .header .logo {
+    margin-right: auto;
+    padding: 0 2%;
+}
+
+.container .header .usuario {
+    align-items: center;
+}
+
+.container .header .logo img {
+    transition: all 0.5s;
+    cursor: pointer;
+}
+
+    .container .header .logo img:hover {
+        transform: scale(1.090);
+    }
+
+.container .header .usuario .nav_links li {
+    display: inline-block;
+    color: aliceblue;
+    align-items: center;
+    font-weight: bold;
+}
+
+
+.container .header .usuario .nav_links a {
+    color: aliceblue;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container .header .usuario .nav_links .user {
+    text-decoration: underline;
+}
+
+.container .header .usuario .nav_links li {
+    align-items: center;
+}
+
+.container .header .btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.5s;
+    margin-left: 5%;
+}
+
+    .container .header .btn:hover {
+        transform: scale(1.2);
+    }
+
+h1 {
+    background: linear-gradient(to right, #e71689, #ff0000);
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: 2em;
+    background-clip: text;
+    background-size: 100% 100%;
+    display: inline-block;
+}
+
+
+.main {
+    height: 100%;
+    width: 100%;
+    background-color: transparent;
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    flex-direction: row;
+}
+
+
+
+
+
+
+:root {
+    --card-width: 80%;
+    --card-height: 80%;
+    --card-transition-duration: 800ms;
+    --card-transition-easing: ease;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+
+.main {
+    margin: 0 auto;
+    height: 100%;
+    width: 100%;
+    background-color: transparent;
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.tarjeta {
+    background-color: aliceblue;
+    height: 70vh;
+    width: 40%;
+    padding: 2%;
+    border-radius: 40px;
+}
+
+.icon {
+    background-color: #1cc9a3;
+    display: inline-block;
+    padding: 1.5%;
+    border-radius: 50px;
+    justify-content: center;
+    align-items: center;
+}
+
+.text {
+    width: 100%;
+    height: 20%;
+    display: flex;
+    flex-direction: column;
+    margin-top: 4%;
+    line-height: 1.7;
+}
+
+    .text p {
+        font-weight: bold;
+        font-size: 1.15rem;
+    }
+
+    .text a {
+        color: #7f7f80;
+    }
+
+.zona {
+    height: 40%;
+    background-color: #c0c0c059;
+    border: dotted 5px #204a5f;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+.btns {
+    margin-top: 3%;
+    width: 100%;
+    height: 20%;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.Cargar {
+    background-color: #1cc9a3;
+    height: 50%;
+    width: 30%;
+    border: solid 2px #c1c2c280;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 1.15rem;
+    color: #ffff;
+}
+
+    .Cargar:hover {
+        transform: scale(1.05);
+    }
+
+.Cancelar {
+    background-color: #6d6d6d21;
+    height: 50%;
+    width: 30%;
+    border: solid 2px #c1c2c2d8;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+    .Cancelar:hover {
+        background-color: #c0392b;
+        color: #ffff;
+        transform: scale(1.05);
+    }
+
+.highlight {
+    background-color: #dfefff; /* Cambia a un color más claro para indicar que se puede soltar el archivo */
+    border-color: #007bff; /* Cambia el color del borde durante el arrastre */
+}
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,7021 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Web.Mvc;
+using System.Data.SqlClient;
+
+using VACASIS_ALDEN.Models;
+using VACASIS_ALDEN.Logica;
+using System.Diagnostics;
+using System.IO;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+using OfficeOpenXml;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+
+
+namespace VACASIS_ALDEN.Controllers
+{
+    public class AccesoController : Controller
+    {
+        public ActionResult Login()
+        {
+            return View();
+        }
+
+
+
+        [HttpPost]
+        public ActionResult Login(string NumEmpleado, string Contraseña, string Id_Empresa)
+        {
+            LO_Usuario logicaUsuario = new LO_Usuario();
+            Usuarios usuario = logicaUsuario.EncontrarUsuario(NumEmpleado, Contraseña, Id_Empresa);
+
+            if (usuario != null && !string.IsNullOrEmpty(usuario.NumEmpleado))
+            {
+                if (usuario.Estatus == "ACTIVO")
+                {
+                    if (usuario.Contraseña == "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4")
+                    {
+                        // Redirigir a la vista XPassword
+                        return RedirectToAction("XPassword", "Acceso");
+                    }
+
+                    // Redirigir a la página principal si la contraseña no es "1234"
+                    return RedirectToAction("Menu", "Acceso");
+                }
+                else
+                {
+                    // Pasar mensaje de error a la vista si el estatus no es "ACTIVO"
+                    ViewBag.ErrorMessage = "ACCESO DENEGADO - SIN PERMISO PARA INGRESAR.";
+                    return View("Login");
+                }
+            }
+            else
+            {
+                // Pasar mensaje de error a la vista si las credenciales son incorrectas
+                ViewBag.ErrorMessage = "Usuario, Password o Empresa incorrectos. Por favor, intente nuevamente.";
+                return View("Login");
+            }
+        }
+
+
+
+
+
+
+        // Método para encriptar la contraseña en SHA-256
+        private string EncriptarSHA256(string input)
+        {
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < bytes.Length; i++)
+                {
+                    builder.Append(bytes[i].ToString("x2"));
+                }
+                return builder.ToString();
+            }
+        }
+
+        [HttpPost]
+        public JsonResult RestablecerContrasena(string nuevaContrasena, string correo)
+        {
+            try
+            {
+                // Asegúrate de que nuevaContrasena sea segura
+                if (string.IsNullOrEmpty(nuevaContrasena) || nuevaContrasena.Length < 8)
+                {
+                    return Json(new { error = "La contraseña debe tener al menos 8 caracteres." });
+                }
+
+                // Encriptar la nueva contraseña
+                string contrasenaEncriptada = EncriptarSHA256(nuevaContrasena);
+
+                // Conexión a la base de datos
+                string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    connection.Open();
+                    // Consulta SQL actualizada para buscar por correo en lugar de por ID
+                    string query = "UPDATE USUARIOS SET Contraseña = @Contrasena WHERE Correo = @Correo";
+
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        // Agregar parámetros a la consulta
+                        command.Parameters.AddWithValue("@Contrasena", contrasenaEncriptada); // Contraseña encriptada
+                        command.Parameters.AddWithValue("@Correo", correo); // Buscar por correo
+
+                        int filasAfectadas = command.ExecuteNonQuery();
+                        if (filasAfectadas > 0)
+                        {
+                            // Redirigir al menú después de actualizar la contraseña
+                            return Json(new { redirigir = true, url = Url.Action("Menu", "Acceso") });
+                        }
+                        else
+                        {
+                            return Json(new { error = "No se pudo actualizar la contraseña. Intenta de nuevo." });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = "Error interno: " + ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        public ActionResult Menu()
+        {
+            return View();
+        }
+
+        public ActionResult CerrarSesion()
+        {
+            return RedirectToAction("Login", "Acceso");
+        }
+
+        public ActionResult VacacionesEmpleado()
+        {
+            return View();
+        }
+
+        public ActionResult VacacionesJefe()
+        {
+            return View();
+        }
+
+        public ActionResult VacacionesGH()
+        {
+            return View();
+        }
+
+        public ActionResult VacacionesCorpo()
+        {
+            return View();
+        }
+
+        public ActionResult InventarioSistemas()
+        {
+            return View();
+        }
+
+        public ActionResult controlAsistencia()
+        {
+            return View();
+        }
+
+        public ActionResult controlAsistenciaMenu()
+        {
+            return View();
+        }
+
+        public ActionResult controlAsistenciaJefe()
+        {
+            return View();
+        }
+
+        public ActionResult controlAsistenciaGH()
+        {
+            return View();
+        }
+
+        public ActionResult controlAsistenciaCORPO()
+        {
+            return View();
+        }
+        public ActionResult reservacionesEmpleado()
+        {
+            return View();
+        }
+        public ActionResult CitasAldenAdmin()
+        {
+            return View();
+        }
+
+        public ActionResult AldenFiscal()
+        {
+            return View();
+        }
+
+        public ActionResult CitasAldenEmpleado()
+        {
+            return View();
+        }
+
+        public ActionResult MenuBI()
+        {
+            return View();
+        }
+
+        public ActionResult Financiero()
+        {
+            return View();
+        }
+
+        public ActionResult XPassword()
+        {
+            return View();
+        }
+
+        public ActionResult InventAdmin()
+        {
+            return View();
+        }
+
+
+        [HttpPost]
+        public ActionResult SolicitudVacaciones(string numEmpleado, string nombreEmpleado, string fechaInicio, string fechaTermino, string IdJefe, string Nombre_Jefe, string Id_Empresa, string Empresa, string Sucursal, string StatusV, int diasVacaciones)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                // Comprobar el saldo de vacaciones del empleado
+                string saldoSql = "SELECT Saldo FROM HVacaciones WHERE NumEmpleado = @NumEmpleado";
+                using (SqlCommand saldoCommand = new SqlCommand(saldoSql, connection))
+                {
+                    saldoCommand.Parameters.AddWithValue("@NumEmpleado", numEmpleado);
+
+                    int saldoVacaciones = (int)saldoCommand.ExecuteScalar();
+
+                    if (saldoVacaciones <= 0)
+                    {
+                        return Json(new { message = "No puedes tomar vacaciones porque tu saldo de vacaciones es 0 o negativo." });
+                    }
+
+                    if (diasVacaciones > saldoVacaciones)
+                    {
+                        return Json(new { message = "Saldo de vacaciones insuficiente." });
+                    }
+                }
+
+                // Comprobar si ya existe una solicitud pendiente para este empleado
+                string checkSql = "SELECT COUNT(*) FROM SoliVacaciones WHERE NumEmpleado = @NumEmpleado AND StatusV = 'Pendiente'";
+                using (SqlCommand checkCommand = new SqlCommand(checkSql, connection))
+                {
+                    checkCommand.Parameters.AddWithValue("@NumEmpleado", numEmpleado);
+
+                    int count = (int)checkCommand.ExecuteScalar();
+
+                    if (count > 0)
+                    {
+                        return Json(new { message = "Ya tienes una solicitud de vacaciones pendiente." });
+                    }
+                }
+
+                // Si no hay solicitudes pendientes, proceder con la inserción
+                string insertSql = "INSERT INTO SoliVacaciones (NumEmpleado, Nombre, FechaInicio, FechaTermino, Dias, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal, StatusV) VALUES (@NumEmpleado, @nombreEmpleado, @FechaInicio, @FechaTermino, @Dias, @IdJefe, @Nombre_Jefe, @Id_Empresa, @Empresa, @Sucursal, @StatusV)";
+                using (SqlCommand insertCommand = new SqlCommand(insertSql, connection))
+                {
+                    insertCommand.Parameters.AddWithValue("@NumEmpleado", numEmpleado);
+                    insertCommand.Parameters.AddWithValue("@nombreEmpleado", nombreEmpleado);
+                    insertCommand.Parameters.AddWithValue("@FechaInicio", fechaInicio);
+                    insertCommand.Parameters.AddWithValue("@FechaTermino", fechaTermino);
+                    insertCommand.Parameters.AddWithValue("@IdJefe", IdJefe);
+                    insertCommand.Parameters.AddWithValue("@Nombre_Jefe", Nombre_Jefe);
+                    insertCommand.Parameters.AddWithValue("@Id_Empresa", Id_Empresa);
+                    insertCommand.Parameters.AddWithValue("@Empresa", Empresa);
+                    insertCommand.Parameters.AddWithValue("@Sucursal", Sucursal);
+                    insertCommand.Parameters.AddWithValue("@StatusV", StatusV);
+                    insertCommand.Parameters.AddWithValue("@Dias", diasVacaciones);
+
+                    int rowsAffected = insertCommand.ExecuteNonQuery();
+
+                    if (rowsAffected > 0)
+                    {
+                        return Json(new { message = "¡Vacaciones solicitadas con éxito!" });
+                    }
+                    else
+                    {
+                        return Json(new { message = "Error al solicitar las vacaciones. Inténtalo de nuevo más tarde." });
+                    }
+                }
+            }
+        }
+
+
+
+        [HttpPost]
+        public ActionResult AceptarSolicitud(int id)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "UPDATE SoliVacaciones SET StatusV = 'ACEPTADO' WHERE ID = @Id";
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+                    connection.Close();
+
+                    if (rowsAffected > 0)
+                    {
+                        return Json(new { message = "" });
+                    }
+                    else
+                    {
+                        return Json(new { message = "" });
+                    }
+                }
+            }
+        }
+
+
+
+        [HttpPost]
+        public ActionResult RechazarSolicitud(int id, string comentario)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "UPDATE SoliVacaciones SET StatusV = 'RECHAZADO', COMENTARIOS = @Comentario WHERE ID = @ID";
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@ID", id);
+                    command.Parameters.AddWithValue("@Comentario", comentario);
+
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+                    connection.Close();
+
+                    if (rowsAffected > 0)
+                    {
+                        return Json(new { message = "¡Vacaciones rechazadas!" });
+                    }
+                    else
+                    {
+                        return Json(new { message = "Error al rechazar las vacaciones. Inténtalo de nuevo más tarde." });
+                    }
+                }
+            }
+        }
+
+
+
+
+        [HttpPost]
+        public ActionResult BuscarVacaciones(string sucursal, DateTime? fechaInicio, DateTime? fechaTermino, string emp)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            List<Tabla_historial> resultados = new List<Tabla_historial>();
+
+            if (emp == "SELECCIONA EMPLEADO")
+            {
+                emp = null;
+            }
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                // Base SQL query
+                string sql = "SELECT NumEmpleado, Nombre, FechaInicio, FechaTermino, Dias, StatusV, COMENTARIOS, FoNomina FROM SoliVacaciones WHERE Sucursal = @Sucursal";
+
+                // Add conditions based on parameters
+                if (!string.IsNullOrEmpty(emp))
+                {
+                    sql += " AND Nombre = @Nombre";
+                }
+
+                if (fechaInicio.HasValue && fechaTermino.HasValue)
+                {
+                    sql += " AND FechaInicio BETWEEN @FechaInicio AND @FechaTermino";
+                }
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    // Add parameters based on the conditions
+                    command.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                    if (!string.IsNullOrEmpty(emp))
+                    {
+                        command.Parameters.AddWithValue("@Nombre", emp);
+                    }
+
+                    if (fechaInicio.HasValue && fechaTermino.HasValue)
+                    {
+                        command.Parameters.AddWithValue("@FechaInicio", fechaInicio);
+                        command.Parameters.AddWithValue("@FechaTermino", fechaTermino);
+                    }
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_historial vacacion = new Tabla_historial
+                            {
+                                NumEmpleado = reader["NumEmpleado"].ToString(),
+                                Nombre = reader["Nombre"].ToString(),
+                                FechaInicio = reader["FechaInicio"].ToString(),
+                                FechaTermino = reader["FechaTermino"].ToString(),
+                                Dias = reader["Dias"].ToString(),
+                                StatusV = reader["StatusV"].ToString(),
+                                COMENTARIOS = reader["COMENTARIOS"].ToString(),
+                                FoNomina = reader["FoNomina"].ToString()
+                            };
+
+                            resultados.Add(vacacion);
+                        }
+                    }
+                }
+            }
+
+            return Json(resultados);
+        }
+
+
+
+
+
+        [HttpPost]
+        public ActionResult ObtenerEmpleadosPorSucursal(string sucursal)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            List<Empleado> empleados = new List<Empleado>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "SELECT Nombre FROM SoliVacaciones WHERE Sucursal = @Sucursal";
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Sucursal", sucursal);
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Empleado empleado = new Empleado
+                            {
+                                Nombre = reader["Nombre"].ToString()
+                            };
+                            empleados.Add(empleado);
+                        }
+                    }
+                }
+            }
+
+            return Json(empleados, JsonRequestBehavior.AllowGet);
+        }
+
+        public class Empleado
+        {
+            public string Nombre { get; set; }
+        }
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult BuscarVacacionesJefe(string Nombre, string fechaInicio, string fechaTermino)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            List<Tabla_VacacionesJefe> resultados = new List<Tabla_VacacionesJefe>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "SELECT ID, Nombre, FechaInicio, FechaTermino, Dias, StatusV FROM SoliVacaciones WHERE FechaInicio BETWEEN @FechaInicio AND @FechaTermino AND Nombre_Jefe = @Nombre";
+
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Nombre", Nombre);
+                    command.Parameters.AddWithValue("@FechaInicio", fechaInicio);
+                    command.Parameters.AddWithValue("@FechaTermino", fechaTermino);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_VacacionesJefe vacacion = new Tabla_VacacionesJefe();
+
+                            vacacion.NombreSolicitante = reader["Nombre"].ToString();
+                            vacacion.FechaInicio = reader["FechaInicio"].ToString();
+                            vacacion.FechaTermino = reader["FechaTermino"].ToString();
+                            vacacion.Dias = reader["Dias"].ToString();
+                            vacacion.StatusV = reader["StatusV"].ToString();
+                            vacacion.ID = reader["ID"].ToString();
+
+                            resultados.Add(vacacion);
+                        }
+                    }
+                }
+            }
+
+            return Json(resultados);
+        }
+
+
+
+
+        [HttpPost]
+        public ActionResult BuscarVacacionesGH(string Sucursal, string fechaInicio, string fechaTermino, string lista_Empleado)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            List<Tabla_VacacionesGH> resultados = new List<Tabla_VacacionesGH>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "SELECT NumEmpleado, Nombre, FechaInicio, FechaTermino, Dias, StatusV, COMENTARIOS, FoNomina FROM SoliVacaciones WHERE Sucursal = @Sucursal AND (@Nombre IS NULL OR Nombre = @Nombre) OR ((@FechaInicio IS NULL AND @FechaTermino IS NULL) OR (FechaInicio BETWEEN @FechaInicio AND @FechaTermino))";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Sucursal", Sucursal);
+                    command.Parameters.AddWithValue("@FechaInicio", fechaInicio);
+                    command.Parameters.AddWithValue("@FechaTermino", fechaTermino);
+                    command.Parameters.AddWithValue("@Nombre", lista_Empleado);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_VacacionesGH vacacion = new Tabla_VacacionesGH();
+
+                            vacacion.NumEmpleado = reader["NumEmpleado"].ToString();
+                            vacacion.Nombre = reader["Nombre"].ToString();
+                            vacacion.FechaInicio = reader["FechaInicio"].ToString();
+                            vacacion.FechaTermino = reader["FechaTermino"].ToString();
+                            vacacion.Dias = reader["Dias"].ToString();
+                            vacacion.StatusV = reader["StatusV"].ToString();
+                            vacacion.Comentarios = reader["COMENTARIOS"].ToString();
+                            vacacion.FoNomina = reader["FoNomina"].ToString();
+
+                            resultados.Add(vacacion);
+                        }
+                    }
+                }
+            }
+
+            return Json(resultados);
+        }
+
+
+
+
+        [HttpPost]
+        public ActionResult BuscarRegistro(string Sucursal, string serial, string tipo)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            List<Tabla_Inventario> resultados = new List<Tabla_Inventario>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "SELECT * FROM Inventario WHERE Agencia = @Sucursal AND E_Serie = @Serial AND E_Tipo = @Tipo";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Sucursal", Sucursal);
+                    command.Parameters.AddWithValue("@Serial", serial);
+                    command.Parameters.AddWithValue("@Tipo", tipo);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_Inventario inventario = new Tabla_Inventario();
+
+                            // Lógica según el tipo de dispositivo
+                            if (tipo == "CELULAR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.E_Proc = reader["E_Proc"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "LAPTOP")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.E_Proc = reader["E_Proc"].ToString();
+                                inventario.E_VelProc = reader["E_VelProc"].ToString();
+                                inventario.E_Impresora = reader["E_Impresora"].ToString();
+                                inventario.E_Modelo_Impresora = reader["E_Modelo_Impresora"].ToString();
+                                inventario.E_Monitor = reader["E_Monitor"].ToString();
+                                inventario.E_Mouse = reader["E_Mouse"].ToString();
+                                inventario.E_Teclado = reader["E_Teclado"].ToString();
+                                inventario.T_Extencion = reader["T_Extencion"].ToString();
+                                inventario.T_Marca = reader["T_Marca"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.SW_SO = reader["SW_SO"].ToString();
+                                inventario.SW_Office = reader["SW_Office"].ToString();
+                                inventario.SW_AntiV = reader["SW_AntiV"].ToString();
+                                inventario.SW_DMS = reader["SW_DMS"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "IMPRESORA")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "PC")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.E_Proc = reader["E_Proc"].ToString();
+                                inventario.E_VelProc = reader["E_VelProc"].ToString();
+                                inventario.E_Impresora = reader["E_Impresora"].ToString();
+                                inventario.E_Modelo_Impresora = reader["E_Modelo_Impresora"].ToString();
+                                inventario.E_Monitor = reader["E_Monitor"].ToString();
+                                inventario.E_Mouse = reader["E_Mouse"].ToString();
+                                inventario.E_Teclado = reader["E_Teclado"].ToString();
+                                inventario.T_Extencion = reader["T_Extencion"].ToString();
+                                inventario.T_Marca = reader["T_Marca"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.SW_SO = reader["SW_SO"].ToString();
+                                inventario.SW_Office = reader["SW_Office"].ToString();
+                                inventario.SW_AntiV = reader["SW_AntiV"].ToString();
+                                inventario.SW_DMS = reader["SW_DMS"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "MONITOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "TABLET")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.E_Proc = reader["E_Proc"].ToString();
+                                inventario.E_VelProc = reader["E_VelProc"].ToString();
+                                inventario.SW_SO = reader["SW_SO"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "PANTALLA")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "TELEFONO")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.T_Extencion = reader["T_Extencion"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "MULTIFUNCIONAL")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "ETIQUETADORA")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.SW_SO = reader["SW_SO"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "PROYECTOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "TRANSMISOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "CONSOLA_JUEGOS")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "VCI")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "REPLICADOR_PUERTOS")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "WALKIE_TALKIE")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "BOCINA")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "DIADEMA")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "MANOS_LIBRES")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "ROUTER")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "ANTENA_TV")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "SERVIDOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.E_Proc = reader["E_Proc"].ToString();
+                                inventario.E_VelProc = reader["E_VelProc"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.SW_SO = reader["SW_SO"].ToString();
+                                inventario.SW_Office = reader["SW_Office"].ToString();
+                                inventario.SW_AntiV = reader["SW_AntiV"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "NASS")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "ACCESS_POINT")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "CHECADOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "CONMUTADOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "MODEM")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "NO-BREAK")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "FORTINET")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "UPS")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "REPLICADOR-PUERTOS")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "HUB")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "DISCO-DURO")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Memoria = reader["E_Memoria"].ToString();
+                                inventario.E_EDD = reader["E_EDD"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "NC")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Impresora = reader["E_Impresora"].ToString();
+                                inventario.E_Modelo_Impresora = reader["E_Modelo_Impresora"].ToString();
+                                inventario.E_Monitor = reader["E_Monitor"].ToString();
+                                inventario.E_Mouse = reader["E_Mouse"].ToString();
+                                inventario.E_Teclado = reader["E_Teclado"].ToString();
+                                inventario.T_Extencion = reader["T_Extencion"].ToString();
+                                inventario.T_Marca = reader["T_Marca"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.SW_SO = reader["SW_SO"].ToString();
+                                inventario.SW_Office = reader["SW_Office"].ToString();
+                                inventario.SW_AntiV = reader["SW_AntiV"].ToString();
+                                inventario.SW_DMS = reader["SW_DMS"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "MULTIPLEXOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "DVR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "VIDEO-WALL")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "SWITCH")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "NUC")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.E_Monitor = reader["E_Monitor"].ToString();
+                                inventario.E_Mouse = reader["E_Mouse"].ToString();
+                                inventario.E_Teclado = reader["E_Teclado"].ToString();
+                                inventario.T_Extencion = reader["T_Extencion"].ToString();
+                                inventario.T_Marca = reader["T_Marca"].ToString();
+                                inventario.E_IP = reader["E_IP"].ToString();
+                                inventario.E_TIPO_IP = reader["E_TIPO_IP"].ToString();
+                                inventario.SW_Office = reader["SW_Office"].ToString();
+                                inventario.SW_AntiV = reader["SW_AntiV"].ToString();
+                                inventario.SW_DMS = reader["SW_DMS"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "INTERCOMUNICADOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "PATCH_PANEL")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "PROYECTOR")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+                            else if (tipo == "TRANSMISOR_RE")
+                            {
+                                inventario.ID = reader["ID"].ToString();
+                                inventario.Nomenclatura = reader["Nomenclatura"].ToString();
+                                inventario.E_Estado = reader["E_Estado"].ToString();
+                                inventario.E_Tipo = reader["E_Tipo"].ToString();
+                                inventario.Agencia = reader["Agencia"].ToString();
+                                inventario.E_Marca = reader["E_Marca"].ToString();
+                                inventario.E_Serie = reader["E_Serie"].ToString();
+                                inventario.E_Modelo = reader["E_Modelo"].ToString();
+                                inventario.U_Correo = reader["U_Correo"].ToString();
+                                inventario.U_Nombre = reader["U_Nombre"].ToString();
+                                inventario.U_Usuario = reader["U_Usuario"].ToString();
+                                inventario.Departamento = reader["Departamento"].ToString();
+                                inventario.Puesto = reader["Puesto"].ToString();
+                                inventario.Observaciones = reader["Observaciones"].ToString();
+                                inventario.Proveedor = reader["Proveedor"].ToString();
+                                inventario.NombreArchivo = reader["NombreArchivo"].ToString();
+                            }
+
+
+
+                            // Puedes añadir más condiciones para otros tipos si es necesario
+
+                            resultados.Add(inventario);
+                        }
+                    }
+                }
+            }
+
+            var response = new
+            {
+                tipo = tipo,
+                resultados = resultados
+            };
+
+            return Json(response);
+        }
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult buscarFechaAsis(string NumEmpleado, string fechaInicio, string fechaTermino)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            List<Tabla_asistenciaControl> resultados = new List<Tabla_asistenciaControl>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                // Ajusta la consulta para filtrar por un rango de fechas
+                string sql = @"SELECT ID, NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE FECHA >= @FechaInicio AND FECHA <= @FechaTermino AND NUM_EMPLEADO = @NumEmpleado";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    // Asegúrate de que los parámetros se agregan correctamente
+                    command.Parameters.AddWithValue("@NumEmpleado", NumEmpleado);
+                    command.Parameters.AddWithValue("@FechaInicio", fechaInicio);
+                    command.Parameters.AddWithValue("@FechaTermino", fechaTermino);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_asistenciaControl asistencia = new Tabla_asistenciaControl();
+
+                            asistencia.ID = reader["ESTATUS"].ToString();
+                            asistencia.NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString();
+                            asistencia.NOMBRE = reader["NOMBRE"].ToString();
+                            asistencia.FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd");
+                            asistencia.ENTRADA = reader["ENTRADA"].ToString();
+                            asistencia.SALIDA = reader["SALIDA"].ToString();
+                            asistencia.ESTATUS = reader["ESTATUS"].ToString();
+
+                            resultados.Add(asistencia);
+                        }
+                    }
+                }
+            }
+
+            return Json(resultados);
+        }
+
+
+
+
+
+        [HttpPost]
+        public ActionResult justificar(int id, string comentario)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "UPDATE AsistenciaInfo SET ESTATUS = 'REVISADO', COMENTARIOS = @Comentario WHERE ID = @ID";
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@ID", id);
+                    command.Parameters.AddWithValue("@Comentario", comentario);
+
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+                    connection.Close();
+
+                    if (rowsAffected > 0)
+                    {
+                        return Json(new { message = "¡Registro Revisado!" });
+                    }
+                    else
+                    {
+                        return Json(new { message = "Error al revisar el registro. Inténtalo de nuevo más tarde." });
+                    }
+                }
+            }
+        }
+
+
+
+
+
+        [HttpPost]
+        public ActionResult buscarFechaAsisJefe(string NumEmpleado, string fechaInicio, string fechaTermino, string nombre)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            List<Tabla_asistenciaControl> resultados = new List<Tabla_asistenciaControl>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                // Ajusta la consulta para filtrar por un rango de fechas
+                string sql = @"SELECT ID, NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE FECHA >= @FechaInicio AND FECHA <= @FechaTermino AND JEFE = @Nombre_Jefe";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    // Asegúrate de que los parámetros se agregan correctamente
+                    command.Parameters.AddWithValue("@NumEmpleado", NumEmpleado);
+                    command.Parameters.AddWithValue("@FechaInicio", fechaInicio);
+                    command.Parameters.AddWithValue("@FechaTermino", fechaTermino);
+                    command.Parameters.AddWithValue("@Nombre_Jefe", nombre);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_asistenciaControl asistencia = new Tabla_asistenciaControl();
+
+                            asistencia.ID = reader["ID"].ToString();
+                            asistencia.NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString();
+                            asistencia.NOMBRE = reader["NOMBRE"].ToString();
+                            asistencia.FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd");
+                            asistencia.ENTRADA = reader["ENTRADA"].ToString();
+                            asistencia.SALIDA = reader["SALIDA"].ToString();
+                            asistencia.ESTATUS = reader["ESTATUS"].ToString();
+
+                            resultados.Add(asistencia);
+                        }
+                    }
+                }
+            }
+
+            return Json(resultados);
+        }
+
+
+
+
+
+        [HttpPost]
+        public ActionResult filtroAsisGH(string sucursal, string fechaInicio, string fechaTermino, string estatus, string nombre)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            List<Tabla_asistenciaControlGH> resultados = new List<Tabla_asistenciaControlGH>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = @"SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS, HORAS_TRABAJADAS, COMENTARIOS 
+                       FROM AsistenciaInfo 
+                       WHERE SUCURSAL = @Sucursal";
+
+                List<SqlParameter> parameters = new List<SqlParameter>
+        {
+            new SqlParameter("@Sucursal", sucursal)
+        };
+
+                // Forma 1: Búsqueda por fechas
+                if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(nombre))
+                {
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino ORDER BY NOMBRE";
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                }
+                // Forma 2: Búsqueda por estatus
+                else if (string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(nombre))
+                {
+                    sql += " AND ESTATUS = @Estatus ORDER BY NOMBRE";
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                }
+                // Forma 3: Búsqueda por fechas y estatus
+                else if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(nombre))
+                {
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus ORDER BY NOMBRE";
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                }
+                // Forma 4: Búsqueda por nombre
+                else if (string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
+                {
+                    sql += " AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                }
+                // Forma 5: Búsqueda por fechas, estatus y nombre
+                else if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
+                {
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                }
+                // Forma 6: Búsqueda por fechas y nombre
+                else if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
+                {
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                }
+                // Forma 7: Búsqueda por estatus y nombre
+                else if (string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
+                {
+                    sql += " AND ESTATUS = @Estatus AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                }
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddRange(parameters.ToArray());
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_asistenciaControlGH vacacion = new Tabla_asistenciaControlGH
+                            {
+                                NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString(),
+                                NOMBRE = reader["NOMBRE"].ToString(),
+                                FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd"),
+                                ENTRADA = reader["ENTRADA"].ToString(),
+                                SALIDA = reader["SALIDA"].ToString(),
+                                ESTATUS = reader["ESTATUS"].ToString(),
+                                HORAS_TRABAJADAS = reader["HORAS_TRABAJADAS"].ToString(),
+                                JUSTIFICACION = reader["COMENTARIOS"].ToString(),
+                            };
+
+                            resultados.Add(vacacion);
+                        }
+                    }
+                }
+            }
+
+            return Json(resultados);
+        }
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult filtroAsisCORPO(string sucursal, string fechaInicio, string fechaTermino, string emp, string estatus)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            List<Tabla_asistenciaControlGH> resultados = new List<Tabla_asistenciaControlGH>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                // Construir la consulta base
+                string sql = @"SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS, HORAS_TRABAJADAS, COMENTARIOS FROM AsistenciaInfo";
+
+                // Lista de parámetros SQL
+                List<SqlParameter> parameters = new List<SqlParameter>();
+
+                // Forma 1: Búsqueda solo por fechas
+                if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                }
+                // Forma 2: Búsqueda solo por estatus
+                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal AND ESTATUS = @Estatus";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                }
+                // Forma 3: Búsqueda por fechas y estatus
+                else if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                }
+                // Forma 4: Búsqueda solo por nombre del empleado
+                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal AND NOMBRE = @EmpNombre";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    parameters.Add(new SqlParameter("@EmpNombre", emp));
+                }
+                // Forma 5: Búsqueda por fechas, estatus y nombre del empleado
+                else if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus AND NOMBRE = @EmpNombre";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                    parameters.Add(new SqlParameter("@EmpNombre", emp));
+                }
+                // Forma 6: Búsqueda por fechas y nombre del empleado (sin estatus)
+                else if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND NOMBRE = @EmpNombre";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
+                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
+                    parameters.Add(new SqlParameter("@EmpNombre", emp));
+                }
+                // Forma 7: Búsqueda por estatus y nombre del empleado (sin fechas)
+                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal AND ESTATUS = @Estatus AND NOMBRE = @EmpNombre";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    parameters.Add(new SqlParameter("@Estatus", estatus));
+                    parameters.Add(new SqlParameter("@EmpNombre", emp));
+                }
+                // Forma 8: Búsqueda solo por sucursal
+                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
+                {
+                    sql += " WHERE SUCURSAL = @Sucursal";
+                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                }
+
+                sql += " ORDER BY NOMBRE";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddRange(parameters.ToArray());
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Tabla_asistenciaControlGH asistencia = new Tabla_asistenciaControlGH
+                            {
+                                NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString(),
+                                NOMBRE = reader["NOMBRE"].ToString(),
+                                FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd"),
+                                ENTRADA = reader["ENTRADA"].ToString(),
+                                SALIDA = reader["SALIDA"].ToString(),
+                                ESTATUS = reader["ESTATUS"].ToString(),
+                                HORAS_TRABAJADAS = reader["HORAS_TRABAJADAS"].ToString(),
+                                JUSTIFICACION = reader["COMENTARIOS"].ToString() // Mapeando COMENTARIOS a JUSTIFICACION
+                            };
+
+                            resultados.Add(asistencia);
+                        }
+                    }
+                }
+            }
+
+            return Json(resultados);
+        }
+
+
+
+
+        [HttpPost]
+        public ActionResult ObtenerEmpleadosPorSucursalAsis(string sucursal)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            List<Empleado> empleados = new List<Empleado>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                //string sql = @"SELECT U.Nombre FROM USUARIOS U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE E.Sucursal = @Sucursal ORDER BY U.Nombre";
+                string sql = @"SELECT DISTINCT NOMBRE FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal ORDER BY NOMBRE";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Sucursal", sucursal);
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Empleado empleado = new Empleado
+                            {
+                                Nombre = reader["Nombre"].ToString()
+                            };
+                            empleados.Add(empleado);
+                        }
+                    }
+                }
+            }
+
+            return Json(empleados, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult AgregarRegistroInv(
+        string nomenclatura, string estado, string estadoLap, string estadoImpre, string estadoPC,
+        string estadoMoni, string estadoTab, string estadoPant, string estadoTel,
+        string estadoMulti, string estadoEtiq, string estadoPro, string estadoTran, string estadoBas,
+        string estadoCJ, string estadoWT, string estadoBC, string estadoDM, string estadoML,
+        string estadoRT, string estadoATV, string estadoSV, string estadoNS, string estadoAP,
+        string estadoCH, string estadoVCI, string estadoCMT, string estadoMD, string estadoNB,
+        string estadoFT, string estadoUPS, string estadoRDP,
+        string estadoDVR, string estadoNC, string estadoMTR, string estadoVW, string estadoDD,
+        string estadoHUB, string estadoST, string estadoNUC, string estadoITR, string estadoPP,
+        string estadoFS, string estadoPY, string estadoTR,
+        string tipo, string agencia, string marca,
+        string serie, string modelo, string memoria, string edd, string proc, string ip,
+        string correo, string nombre, string usuario, string departamento, string puesto,
+        string observaciones, string proveedor, string velocidadProcesador,
+        string impresora, string modeloImpresora, string monitor,
+        string mouse, string teclado, string extencion, string marcaTelefono,
+        string tipoIp, string so, string office, string antivirus, string AntiVLap, string AntiVPC,
+        string AntiVSV, string AntiVNC, string AntiVNUC, string dms, string nombreArchivo = null)
+        {
+
+            // Validaciones iniciales
+            if (string.IsNullOrEmpty(monitor)) monitor = "no";
+            if (string.IsNullOrEmpty(mouse)) mouse = "no";
+            if (string.IsNullOrEmpty(teclado)) teclado = "no";
+
+
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+
+                // Validar si la serie ya existe en la base de datos
+                string checkSql = "SELECT COUNT(1) FROM Inventario WHERE E_Serie = @Serie";
+                using (SqlCommand checkCommand = new SqlCommand(checkSql, connection))
+                {
+                    checkCommand.Parameters.AddWithValue("@Serie", serie);
+                    int count = (int)checkCommand.ExecuteScalar();
+                    if (count > 0)
+                    {
+                        return Json(new { success = false, message = "El número de serie ya existe en el inventario." });
+                    }
+                }
+
+
+                // Declarar la sentencia SQL
+                string insertSql = "";
+
+                // Declarar el comando SQL
+                using (SqlCommand insertCommand = new SqlCommand())
+                {
+                    insertCommand.Connection = connection;
+
+                    // Dependiendo del tipo, construir la sentencia SQL y asignar parámetros
+                    switch (tipo.ToUpper())
+                    {
+                        case "CELULAR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Memoria, E_EDD, E_Proc, E_IP, U_Correo, U_Nombre, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Memoria, @EDD, @Proc, @IP, @Correo, @Nombre, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estado);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Memoria", memoria);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@Proc", proc);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "LAPTOP":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Memoria, E_EDD, E_Proc, E_VelProc, E_Impresora, E_Modelo_Impresora,
+                                E_Monitor, E_Mouse, E_Teclado, T_Extencion, T_Marca, E_IP, E_TIPO_IP,
+                                SW_SO, SW_Office, SW_AntiV, SW_DMS, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones, Proveedor
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Memoria, @EDD, @Proc,@VelocidadProcesador, @Impresora, @ModeloImpresora,
+                                @Monitor, @Mouse, @Teclado, @Extencion, @MarcaTelefono, @IP, @TipoIp, 
+                                @SO, @Office, @Antivirus, @DMS, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones, @Proveedor
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoLap);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Memoria", memoria);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@Proc", proc);
+                            insertCommand.Parameters.AddWithValue("@VelocidadProcesador", velocidadProcesador);
+                            insertCommand.Parameters.AddWithValue("@Impresora", impresora);
+                            insertCommand.Parameters.AddWithValue("@ModeloImpresora", modeloImpresora);
+                            insertCommand.Parameters.AddWithValue("@Monitor", monitor);
+                            insertCommand.Parameters.AddWithValue("@Mouse", mouse);
+                            insertCommand.Parameters.AddWithValue("@Teclado", teclado);
+                            insertCommand.Parameters.AddWithValue("@Extencion", extencion);
+                            insertCommand.Parameters.AddWithValue("@MarcaTelefono", marcaTelefono);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@SO", so);
+                            insertCommand.Parameters.AddWithValue("@Office", office);
+                            insertCommand.Parameters.AddWithValue("@Antivirus", AntiVLap);
+                            insertCommand.Parameters.AddWithValue("@DMS", dms);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            insertCommand.Parameters.AddWithValue("@Proveedor", proveedor);
+                            break;
+
+                        case "IMPRESORA":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_IP, E_TIPO_IP, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @IP, @E_TIPO_IP, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoImpre);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@E_TIPO_IP", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "PC":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Memoria, E_EDD, E_Proc, E_VelProc, E_Impresora, E_Modelo_Impresora,
+                                E_Monitor, E_Mouse, E_Teclado, T_Extencion, T_Marca, E_IP, E_TIPO_IP,
+                                SW_SO, SW_Office, SW_AntiV, SW_DMS, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones, Proveedor
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Memoria, @EDD, @Proc,@VelocidadProcesador, @Impresora, @ModeloImpresora,
+                                @Monitor, @Mouse, @Teclado, @Extencion, @MarcaTelefono, @IP, @TipoIp, 
+                                @SO, @Office, @Antivirus, @DMS, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones, @Proveedor
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoPC);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Memoria", memoria);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@Proc", proc);
+                            insertCommand.Parameters.AddWithValue("@VelocidadProcesador", velocidadProcesador);
+                            insertCommand.Parameters.AddWithValue("@Impresora", impresora);
+                            insertCommand.Parameters.AddWithValue("@ModeloImpresora", modeloImpresora);
+                            insertCommand.Parameters.AddWithValue("@Monitor", monitor);
+                            insertCommand.Parameters.AddWithValue("@Mouse", mouse);
+                            insertCommand.Parameters.AddWithValue("@Teclado", teclado);
+                            insertCommand.Parameters.AddWithValue("@Extencion", extencion);
+                            insertCommand.Parameters.AddWithValue("@MarcaTelefono", marcaTelefono);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@SO", so);
+                            insertCommand.Parameters.AddWithValue("@Office", office);
+                            insertCommand.Parameters.AddWithValue("@Antivirus", AntiVPC);
+                            insertCommand.Parameters.AddWithValue("@DMS", dms);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            insertCommand.Parameters.AddWithValue("@Proveedor", proveedor);
+                            break;
+
+                        case "MONITOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones, Proveedor
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones, @Proveedor
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoMoni);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            insertCommand.Parameters.AddWithValue("@Proveedor", proveedor);
+                            break;
+
+                        case "TABLET":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Memoria, E_EDD, E_Proc, E_VelProc, SW_SO, U_Correo, U_Nombre,
+                                U_Usuario, Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Memoria, @EDD, @Proc,@VelocidadProcesador, @SO,
+                                @Correo, @Nombre, @Usuario, @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoTab);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Memoria", memoria);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@Proc", proc);
+                            insertCommand.Parameters.AddWithValue("@VelocidadProcesador", velocidadProcesador);
+                            insertCommand.Parameters.AddWithValue("@SO", so);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "PANTALLA":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoPant);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "TELEFONO":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                T_Extencion, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Extencion, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoTel);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Extencion", extencion);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "MULTIFUNCIONAL":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                E_IP, E_TIPO_IP, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @IP, @TipoIp, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoMulti);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "ETIQUETADORA":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Memoria, E_EDD, E_IP, E_TIPO_IP, SW_SO, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Memoria, @EDD, @IP, @TipoIp, @SO, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoEtiq);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Memoria", memoria);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@SO", so);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "TRANSMISOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoTran);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "BASE":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoBas);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "CONSOLA_JUEGOS":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Memoria, E_EDD, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Memoria, @EDD, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoCJ);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Memoria", memoria);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "LAPIZ_DIGITAL":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoBas);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "VCI":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoVCI);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "REPLICADOR_PUERTOS":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoBas);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "WALKIE_TALKIE":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoWT);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "BOCINA":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoBC);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "DIADEMA":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoDM);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+                        case "MANOS_LIBRES":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoML);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "ROUTER":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                E_IP, E_TIPO_IP, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @IP, @TipoIp, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoRT);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "ANTENA_TV":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoATV);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "SERVIDOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Memoria, E_EDD, E_Proc, E_VelProc, E_IP, E_TIPO_IP,
+                                SW_SO, SW_Office, SW_AntiV, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Memoria, @EDD, @Proc,@VelocidadProcesador, @IP, @TipoIp, 
+                                @SO, @Office, @Antivirus, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoSV);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Memoria", memoria);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@Proc", proc);
+                            insertCommand.Parameters.AddWithValue("@VelocidadProcesador", velocidadProcesador);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@SO", so);
+                            insertCommand.Parameters.AddWithValue("@Office", office);
+                            insertCommand.Parameters.AddWithValue("@Antivirus", AntiVSV);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "NASS":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_IP, E_TIPO_IP, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @IP, @TipoIp, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoNS);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "ACCESS_POINT":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                E_IP, E_TIPO_IP, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @IP, @TipoIp, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoAP);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "CHECADOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoCH);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "CONMUTADOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoCMT);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "MODEM":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoMD);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "NO-BREAK":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoNB);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "FORTINET":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoFT);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "UPS":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoUPS);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "REPLICADOR-PUERTOS":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoRDP);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "HUB":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo,
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoHUB);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "DISCO-DURO":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo,
+                                E_EDD, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @EDD, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoDD);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@EDD", edd);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "NC":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Impresora, E_Modelo_Impresora, E_Monitor, E_Mouse, E_Teclado,
+                                T_Extencion, T_Marca, E_IP, E_TIPO_IP,
+                                SW_SO, SW_Office, SW_AntiV, SW_DMS, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Impresora, @ModeloImpresora,@Monitor, @Mouse, @Teclado,
+                                @Extencion, @MarcaTelefono, @IP, @TipoIp, 
+                                @SO, @Office, @Antivirus, @DMS, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoNC);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Impresora", impresora);
+                            insertCommand.Parameters.AddWithValue("@ModeloImpresora", modeloImpresora);
+                            insertCommand.Parameters.AddWithValue("@Monitor", monitor);
+                            insertCommand.Parameters.AddWithValue("@Mouse", mouse);
+                            insertCommand.Parameters.AddWithValue("@Teclado", teclado);
+                            insertCommand.Parameters.AddWithValue("@Extencion", extencion);
+                            insertCommand.Parameters.AddWithValue("@MarcaTelefono", marcaTelefono);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@SO", so);
+                            insertCommand.Parameters.AddWithValue("@Office", office);
+                            insertCommand.Parameters.AddWithValue("@Antivirus", AntiVNC);
+                            insertCommand.Parameters.AddWithValue("@DMS", dms);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "MULTIPLEXOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoMTR);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "DVR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoDVR);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "VIDEO-WALL":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoVW);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "SWITCH":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoST);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "NUC":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                E_Monitor, E_Mouse, E_Teclado, T_Extencion, T_Marca, E_IP, E_TIPO_IP,
+                                SW_Office, SW_AntiV, SW_DMS, U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Monitor, @Mouse, @Teclado, @Extencion, @MarcaTelefono, @IP, @TipoIp, 
+                                @Office, @Antivirus, @DMS, @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoNUC);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Monitor", monitor);
+                            insertCommand.Parameters.AddWithValue("@Mouse", mouse);
+                            insertCommand.Parameters.AddWithValue("@Teclado", teclado);
+                            insertCommand.Parameters.AddWithValue("@Extencion", extencion);
+                            insertCommand.Parameters.AddWithValue("@MarcaTelefono", marcaTelefono);
+                            insertCommand.Parameters.AddWithValue("@IP", ip);
+                            insertCommand.Parameters.AddWithValue("@TipoIp", tipoIp);
+                            insertCommand.Parameters.AddWithValue("@Office", office);
+                            insertCommand.Parameters.AddWithValue("@Antivirus", AntiVNUC);
+                            insertCommand.Parameters.AddWithValue("@DMS", dms);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "INTERCOMUNICADOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoITR);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "PATCH_PANEL":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoPP);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "PROYECTOR":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoPY);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+                        case "TRANSMISOR_RE":
+                            insertSql = @"
+                            INSERT INTO Inventario (
+                                NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
+                                U_Correo, U_Nombre, U_Usuario, 
+                                Departamento, Puesto, Observaciones
+                            ) 
+                            VALUES (
+                                @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
+                                @Correo, @Nombre, @Usuario, 
+                                @Departamento, @Puesto, @Observaciones
+                            )";
+
+                            insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
+                            insertCommand.Parameters.AddWithValue("@Estado", estadoTR);
+                            insertCommand.Parameters.AddWithValue("@Tipo", tipo);
+                            insertCommand.Parameters.AddWithValue("@Agencia", agencia);
+                            insertCommand.Parameters.AddWithValue("@Marca", marca);
+                            insertCommand.Parameters.AddWithValue("@Serie", serie);
+                            insertCommand.Parameters.AddWithValue("@Modelo", modelo);
+                            insertCommand.Parameters.AddWithValue("@Correo", correo);
+                            insertCommand.Parameters.AddWithValue("@Nombre", nombre);
+                            insertCommand.Parameters.AddWithValue("@Usuario", usuario);
+                            insertCommand.Parameters.AddWithValue("@Departamento", departamento);
+                            insertCommand.Parameters.AddWithValue("@Puesto", puesto);
+                            insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            break;
+
+
+                        default:
+                            return Json(new { success = false, message = "Tipo no reconocido." });
+                    }
+
+
+
+                    // Asignar la consulta SQL final al comando
+                    insertCommand.CommandText = insertSql;
+
+                    // Ejecutar el comando
+                    int rowsAffected = insertCommand.ExecuteNonQuery();
+
+                    // Verificar si la inserción fue exitosa
+                    if (rowsAffected > 0)
+                    {
+                        return Json(new { success = true, tipo = tipo });
+                    }
+                    else
+                    {
+                        return Json(new { success = false, message = "Error al agregar el registro." });
+                    }
+                }
+            }
+        }
+
+
+        [HttpGet]
+        public JsonResult ObtenerDatosActualizados(string tipo, string agencia, string upload)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query;
+                string orderByClause = "ORDER BY ID DESC";
+
+                // Determina la consulta SQL basada en el tipo de artículo
+                if (tipo == "CELULAR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'CELULAR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "LAPTOP")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'LAPTOP' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "IMPRESORA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'IMPRESORA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PC")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PC' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MONITOR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MONITOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "TABLET")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'TABLET' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PANTALLA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PANTALLA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "TELEFONO")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'TELEFONO' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MULTIFUNCIONAL")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MULTIFUNCIONAL' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ETIQUETADORA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ETIQUETADORA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PROYECTOR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PROYECTOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "TRANSMISOR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'TRANSMISOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "CONSOLA_JUEGOS")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'CONSOLA_JUEGOS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "VCI")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'VCI' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "VIDEO_WALL")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'VIDEO_WALL' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "WALKIE_TALKIE")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'WALKIE_TALKIE' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "BOCINA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'BOCINA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "DIADEMA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'DIADEMA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MANOS_LIBRES")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MANOS_LIBRES' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ROUTER")  // RT - ROUTER
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ROUTER' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ANTENA_TV")  // ATV - ANTENA_TV
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ANTENA_TV' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "SERVIDOR")  // SV - SERVIDOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'SERVIDOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "NASS")  // NS - NASS
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'NASS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ACCESS_POINT")  // AP - ACCESS_POINT
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ACCESS_POINT' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "CHECADOR")  // CH - CHECADOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'CHECADOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "CONMUTADOR")  // CMT - CONMUTADOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'CONMUTADOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MODEM")  // MD - MODEM
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MODEM' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "NO-BREAK")  // NB - NO-BREAK
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'NO-BREAK' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "FORTINET")  // FT - FORTINET
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'FORTINET' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "UPS")  // UPS - UPS
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'UPS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "REPLICADOR-PUERTOS")  // RDP - REPLICADOR_PUERTOS
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'REPLICADOR-PUERTOS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "HUB")  // HUB - HUB
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'HUB' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "DISCO-DURO")  // DD - DISCO-DURO
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'DISCO-DURO' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "NC")  // NC - NC
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'NC' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MULTIPLEXOR")  // MTR - MULTIPLEXOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MULTIPLEXOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "DVR")  // DVR - DVR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'DVR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "VIDEO-WALL")  // VW - VIDEO-WALL
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'VIDEO-WALL' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "SWITCH")  // ST - SWITCH
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'SWITCH' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "NUC")  // NUC
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'NUC' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "INTERCOMUNICADOR")  // ITR - INTERCOMUNICADOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'INTERCOMUNICADOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PATCH_PANEL")  // PP - PATCH_PANEL
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PATCH_PANEL' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PROYECTOR")  // PY - PROYECTOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PROYECTOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "TRANSMISOR_RE")  // TR - TRANSMISOR_RE
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'TRANSMISOR_RE' AND Agencia = @Agencia {orderByClause}";
+                }
+
+
+
+
+                else
+                {
+                    query = $"SELECT * FROM ROL WHERE Agencia = @Agencia {orderByClause}"; // Para tipos desconocidos
+                }
+
+
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    // Agrega el parámetro agencia al comando
+                    command.Parameters.AddWithValue("@Agencia", agencia);
+
+                    SqlDataReader reader = command.ExecuteReader();
+                    var result = new List<object>();
+
+                    while (reader.Read())
+                    {
+                        result.Add(new
+                        {
+                            ID = reader["ID"],
+                            Nomenclatura = reader.IsDBNull(reader.GetOrdinal("Nomenclatura")) ? "" : reader["Nomenclatura"].ToString(),
+                            E_Estado = reader.IsDBNull(reader.GetOrdinal("E_Estado")) ? "" : reader["E_Estado"].ToString(),
+                            tipo = reader.IsDBNull(reader.GetOrdinal("E_Tipo")) ? "" : reader["E_Tipo"].ToString(),
+                            Agencia = reader.IsDBNull(reader.GetOrdinal("Agencia")) ? "" : reader["Agencia"].ToString(),
+                            E_Marca = reader.IsDBNull(reader.GetOrdinal("E_Marca")) ? "" : reader["E_Marca"].ToString(),
+                            E_Serie = reader.IsDBNull(reader.GetOrdinal("E_Serie")) ? "" : reader["E_Serie"].ToString(),
+                            E_Modelo = reader.IsDBNull(reader.GetOrdinal("E_Modelo")) ? "" : reader["E_Modelo"].ToString(),
+                            E_Memoria = reader.IsDBNull(reader.GetOrdinal("E_Memoria")) ? "" : reader["E_Memoria"].ToString(),
+                            E_EDD = reader.IsDBNull(reader.GetOrdinal("E_EDD")) ? "" : reader["E_EDD"].ToString(),
+                            E_Proc = reader.IsDBNull(reader.GetOrdinal("E_Proc")) ? "" : reader["E_Proc"].ToString(),
+                            E_VelProc = reader.IsDBNull(reader.GetOrdinal("E_VelProc")) ? "" : reader["E_VelProc"].ToString(),
+                            E_Impresora = reader.IsDBNull(reader.GetOrdinal("E_Impresora")) ? "" : reader["E_Impresora"].ToString(),
+                            E_SN_Impresora = reader.IsDBNull(reader.GetOrdinal("E_SN_Impresora")) ? "" : reader["E_SN_Impresora"].ToString(),
+                            E_Modelo_Impresora = reader.IsDBNull(reader.GetOrdinal("E_Modelo_Impresora")) ? "" : reader["E_Modelo_Impresora"].ToString(),
+                            E_Monitor = reader.IsDBNull(reader.GetOrdinal("E_Monitor")) ? "" : reader["E_Monitor"].ToString(),
+                            E_Mouse = reader.IsDBNull(reader.GetOrdinal("E_Mouse")) ? "" : reader["E_Mouse"].ToString(),
+                            E_Teclado = reader.IsDBNull(reader.GetOrdinal("E_Teclado")) ? "" : reader["E_Teclado"].ToString(),
+                            T_Extencion = reader.IsDBNull(reader.GetOrdinal("T_Extencion")) ? "" : reader["T_Extencion"].ToString(),
+                            T_Marca = reader.IsDBNull(reader.GetOrdinal("T_Marca")) ? "" : reader["T_Marca"].ToString(),
+                            E_IP = reader.IsDBNull(reader.GetOrdinal("E_IP")) ? "" : reader["E_IP"].ToString(),
+                            E_TIPO_IP = reader.IsDBNull(reader.GetOrdinal("E_TIPO_IP")) ? "" : reader["E_TIPO_IP"].ToString(),
+                            SW_SO = reader.IsDBNull(reader.GetOrdinal("SW_SO")) ? "" : reader["SW_SO"].ToString(),
+                            SW_Office = reader.IsDBNull(reader.GetOrdinal("SW_Office")) ? "" : reader["SW_Office"].ToString(),
+                            SW_AntiV = reader.IsDBNull(reader.GetOrdinal("SW_AntiV")) ? "" : reader["SW_AntiV"].ToString(),
+                            SW_DMS = reader.IsDBNull(reader.GetOrdinal("SW_DMS")) ? "" : reader["SW_DMS"].ToString(),
+                            U_Correo = reader.IsDBNull(reader.GetOrdinal("U_Correo")) ? "" : reader["U_Correo"].ToString(),
+                            U_Nombre = reader.IsDBNull(reader.GetOrdinal("U_Nombre")) ? "" : reader["U_Nombre"].ToString(),
+                            U_Usuario = reader.IsDBNull(reader.GetOrdinal("U_Usuario")) ? "" : reader["U_Usuario"].ToString(),
+                            Departamento = reader.IsDBNull(reader.GetOrdinal("Departamento")) ? "" : reader["Departamento"].ToString(),
+                            Puesto = reader.IsDBNull(reader.GetOrdinal("Puesto")) ? "" : reader["Puesto"].ToString(),
+                            Observaciones = reader.IsDBNull(reader.GetOrdinal("Observaciones")) ? "" : reader["Observaciones"].ToString(),
+                            Proveedor = reader.IsDBNull(reader.GetOrdinal("Proveedor")) ? "" : reader["Proveedor"].ToString(),
+                            FechaCompra = reader.IsDBNull(reader.GetOrdinal("FechaCompra")) ? "" : reader["FechaCompra"].ToString(),
+                            NumFactura = reader.IsDBNull(reader.GetOrdinal("NumFactura")) ? "" : reader["NumFactura"].ToString(),
+                            Costo = reader.IsDBNull(reader.GetOrdinal("Costo")) ? "" : reader["Costo"].ToString(),
+                            NombreArchivo = reader.IsDBNull(reader.GetOrdinal("NombreArchivo")) ? "" : reader["NombreArchivo"].ToString()
+                        });
+
+                    }
+
+                    return Json(result, JsonRequestBehavior.AllowGet);
+                }
+            }
+        }
+
+
+        [HttpGet]
+        public JsonResult upload(string tipo, string agencia)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query;
+                string orderByClause = "ORDER BY ID";
+
+                // Determina la consulta SQL basada en el tipo de artículo
+                if (tipo == "CELULAR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'CELULAR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "LAPTOP")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'LAPTOP' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "IMPRESORA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'IMPRESORA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PC")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PC' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MONITOR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MONITOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "TABLET")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'TABLET' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PANTALLA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PANTALLA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "TELEFONO")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'TELEFONO' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MULTIFUNCIONAL")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MULTIFUNCIONAL' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ETIQUETADORA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ETIQUETADORA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "PROYECTOR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'PROYECTOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "TRANSMISOR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'TRANSMISOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "CONSOLA_JUEGOS")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'CONSOLA_JUEGOS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "VCI")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'VCI' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "VIDEO_WALL")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'VIDEO_WALL' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "WALKIE_TALKIE")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'WALKIE_TALKIE' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "BOCINA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'BOCINA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "DIADEMA")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'DIADEMA' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MANOS_LIBRES")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MANOS_LIBRES' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ROUTER")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ROUTER' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ANTENA_TV")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ANTENA_TV' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "SERVIDOR")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'SERVIDOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "NASS")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'NASS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "ACCESS_POINT")
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'ACCESS_POINT' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "REPLICADOR-PUERTOS") // RDP - REPLICADOR_PUERTOS
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'REPLICADOR-PUERTOS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MODEM") // MD - MODEM
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MODEM' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "FORTINET") // FT - FORTINET
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'FORTINET' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "UPS") // UPS - UPS
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'UPS' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "NO-BREAK") // NB - NO-BREAK
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'NO-BREAK' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "CONMUTADOR") // CMT - CONMUTADOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'CONMUTADOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "HUB") // HUB - HUB
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'HUB' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "DISCO-DURO") // DD - DISCO-DURO
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'DISCO-DURO' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "NC") // NC - NC
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'NC' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "MULTIPLEXOR") // MTR - MULTIPLEXOR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'MULTIPLEXOR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "DVR") // DVR - DVR
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'DVR' AND Agencia = @Agencia {orderByClause}";
+                }
+                else if (tipo == "VIDEO-WALL") // VW - VIDEO-WALL
+                {
+                    query = $"SELECT * FROM Inventario WHERE E_Tipo = 'VIDEO-WALL' AND Agencia = @Agencia {orderByClause}";
+                }
+
+                else
+                {
+                    query = $"SELECT * FROM ROL WHERE Agencia = @Agencia {orderByClause}"; // Para tipos desconocidos
+                }
+
+
+
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    // Agrega el parámetro agencia al comando
+                    command.Parameters.AddWithValue("@Agencia", agencia);
+
+                    SqlDataReader reader = command.ExecuteReader();
+                    var result = new List<object>();
+
+                    while (reader.Read())
+                    {
+                        if (tipo == "CELULAR")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_Memoria = reader["E_Memoria"],
+                                E_EDD = reader["E_EDD"],
+                                E_Proc = reader["E_Proc"],
+                                E_IP = reader["E_IP"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "LAPTOP")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_Memoria = reader["E_Memoria"],
+                                E_EDD = reader["E_EDD"],
+                                E_Proc = reader["E_Proc"],
+                                E_VelProc = reader["E_VelProc"],  // Campo específico para LAPTOP
+                                E_Impresora = reader["E_Impresora"],  // Campo específico para LAPTOP
+                                E_Modelo_Impresora = reader["E_Modelo_Impresora"],  // Campo específico para LAPTOP
+                                E_Monitor = reader["E_Monitor"],  // Campo específico para LAPTOP
+                                E_Mouse = reader["E_Mouse"],  // Campo específico para LAPTOP
+                                E_Teclado = reader["E_Teclado"],  // Campo específico para LAPTOP
+                                T_Extencion = reader["T_Extencion"],  // Campo específico para LAPTOP
+                                T_Marca = reader["T_Marca"],  // Campo específico para LAPTOP
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],  // Campo específico para LAPTOP
+                                SW_SO = reader["SW_SO"],  // Campo específico para LAPTOP
+                                SW_Office = reader["SW_Office"],  // Campo específico para LAPTOP
+                                SW_AntiV = reader["SW_AntiV"],  // Campo específico para LAPTOP
+                                SW_DMS = reader["SW_DMS"],  // Campo específico para LAPTOP
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para LAPTOP
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "IMPRESORA")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],  // Campo específico para LAPTOP
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "PC")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_Memoria = reader["E_Memoria"],
+                                E_EDD = reader["E_EDD"],
+                                E_Proc = reader["E_Proc"],
+                                E_VelProc = reader["E_VelProc"],
+                                E_Impresora = reader["E_Impresora"],
+                                E_Modelo_Impresora = reader["E_Modelo_Impresora"],
+                                E_Monitor = reader["E_Monitor"],
+                                E_Mouse = reader["E_Mouse"],
+                                E_Teclado = reader["E_Teclado"],
+                                T_Extencion = reader["T_Extencion"],
+                                T_Marca = reader["T_Marca"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],
+                                SW_SO = reader["SW_SO"],
+                                SW_Office = reader["SW_Office"],
+                                SW_AntiV = reader["SW_AntiV"],
+                                SW_DMS = reader["SW_DMS"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "MONITOR")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+
+                        else if (tipo == "TABLET")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_Memoria = reader["E_Memoria"],
+                                E_EDD = reader["E_EDD"],
+                                E_Proc = reader["E_Proc"],
+                                E_VelProc = reader["E_VelProc"],
+                                SW_SO = reader["SW_SO"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "PANTALLA")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "TELEFONO")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                T_Extencion = reader["T_Extencion"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "MULTIFUNCIONAL")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "ETIQUETADORA")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_Memoria = reader["E_Memoria"],
+                                E_EDD = reader["E_EDD"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],
+                                SW_SO = reader["SW_SO"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "PROYECTOR")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "TRANSMISOR")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "CONSOLA_JUEGOS")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "VCI")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "REPLICADOR_PUERTOS")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "VIDEO-WALL")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "WALKIE_TALKIE")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "BOCINA")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "DIADEMA")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "MANOS_LIBRES")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "ROUTER")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para LAPTOP
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "ANTENA_TV")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para LAPTOP
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "SERVIDOR")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_Memoria = reader["E_Memoria"],
+                                E_EDD = reader["E_EDD"],
+                                E_Proc = reader["E_Proc"],
+                                E_VelProc = reader["E_VelProc"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],  // Campo específico para LAPTOP
+                                SW_SO = reader["SW_SO"],  // Campo específico para LAPTOP
+                                SW_Office = reader["SW_Office"],  // Campo específico para LAPTOP
+                                SW_AntiV = reader["SW_AntiV"],  // Campo específico para LAPTOP
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para LAPTOP
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "NASS")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para LAPTOP
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "ACCESS_POINT")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para LAPTOP
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "CHECADOR")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para LAPTOP
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "REPLICADOR-PUERTOS") // RDP - REPLICADOR_PUERTOS
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para REPLICADOR_PUERTOS
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "MODEM") // MD - MODEM
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para MODEM
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "FORTINET") // FT - FORTINET
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para FORTINET
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "UPS") // UPS - UPS
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para UPS
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "NO-BREAK") // NB - NO-BREAK
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para NO-BREAK
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "CONMUTADOR") // CMT - CONMUTADOR
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],  // Campo específico para CONMUTADOR
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        else if (tipo == "HUB")
+                        {
+                            result.Add(new
+                            {
+                                ID = reader["ID"],
+                                Nomenclatura = reader["Nomenclatura"],
+                                E_Estado = reader["E_Estado"],
+                                tipo = reader["E_Tipo"],
+                                agencia = reader["Agencia"],
+                                E_Marca = reader["E_Marca"],
+                                E_Serie = reader["E_Serie"],
+                                E_Modelo = reader["E_Modelo"],
+                                E_Memoria = reader["E_Memoria"],
+                                E_EDD = reader["E_EDD"],
+                                E_Proc = reader["E_Proc"],
+                                E_VelProc = reader["E_VelProc"],
+                                E_Impresora = reader["E_Impresora"],
+                                E_Modelo_Impresora = reader["E_Modelo_Impresora"],
+                                E_Monitor = reader["E_Monitor"],
+                                E_Mouse = reader["E_Mouse"],
+                                E_Teclado = reader["E_Teclado"],
+                                T_Extencion = reader["T_Extencion"],
+                                T_Marca = reader["T_Marca"],
+                                E_IP = reader["E_IP"],
+                                E_TIPO_IP = reader["E_TIPO_IP"],
+                                SW_SO = reader["SW_SO"],
+                                SW_Office = reader["SW_Office"],
+                                SW_AntiV = reader["SW_AntiV"],
+                                SW_DMS = reader["SW_DMS"],
+                                U_Correo = reader["U_Correo"],
+                                U_Nombre = reader["U_Nombre"],
+                                U_Usuario = reader["U_Usuario"],
+                                Departamento = reader["Departamento"],
+                                Puesto = reader["Puesto"],
+                                Observaciones = reader["Observaciones"],
+                                Proveedor = reader["Proveedor"],
+                                NombreArchivo = reader["NombreArchivo"]
+                            });
+                        }
+                        // Puedes añadir más condiciones para otros tipos
+                    }
+
+                    return Json(result, JsonRequestBehavior.AllowGet);
+                }
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult ModificarRegistroInv(
+        int id, string nomenclatura, string estadoM, string estadoTel, string tipo, string agencia, string marca,
+        string serie, string modelo, string memoriaM, string edd, string proc, string velProc,
+        string impresora, string snImpresora, string modeloImpresora, string monitor,
+        string mouse, string teclado, string extencion, string marcaTelefono, string ip,
+        string tipoIp, string swSo, string swOffice, string swAntiV, string swDms,
+        string correo, string nombre, string usuario, string departamento, string puesto,
+        string observaciones, string proveedor)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                // Comprobar el valor actual de Num_Int
+                string checkSql = "SELECT Num_Int FROM Inventario WHERE ID = @Id";
+                SqlCommand checkCommand = new SqlCommand(checkSql, connection);
+                checkCommand.Parameters.AddWithValue("@Id", id);
+
+                object result = checkCommand.ExecuteScalar();
+                int numInt = result == DBNull.Value ? 0 : Convert.ToInt32(result);
+
+                // Validar el valor de Num_Int
+                if (numInt == 0)
+                {
+                    numInt = 1; // Si está vacío o es null, asignar 1
+                }
+                else if (numInt == 1)
+                {
+                    numInt += 1; // Si ya tiene un valor, sumar 1
+                }
+                else if (numInt >= 2)
+                {
+                    return Json(new { success = false, message = "Ya no tiene más intentos permitidos." });
+                }
+
+                // Construir la parte dinámica de la consulta basada en el tipo
+                string updateSql = "UPDATE Inventario SET Num_Int = @NumInt, ";
+                List<SqlParameter> parameters = new List<SqlParameter>();
+
+                // Lista de columnas actualizables
+                List<string> columnsToUpdate = new List<string>();
+
+                // Añadir campos a actualizar según el tipo
+                if (tipo == "CELULAR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Memoria = @Memoria");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("E_Proc = @Proc");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Memoria", memoriaM));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@Proc", proc));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "LAPTOP")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Memoria = @Memoria");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("E_Proc = @Proc");
+                    columnsToUpdate.Add("E_VelProc = @VelocidadProcesador");
+                    columnsToUpdate.Add("E_Modelo_Impresora = @ModeloImpresora");
+                    columnsToUpdate.Add("E_Monitor = @Monitor");
+                    columnsToUpdate.Add("E_Mouse = @Mouse");
+                    columnsToUpdate.Add("E_Teclado = @Teclado");
+                    columnsToUpdate.Add("T_Extencion = @Extencion");
+                    columnsToUpdate.Add("T_Marca = @MarcaTelefono");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("SW_SO = @SO");
+                    columnsToUpdate.Add("SW_Office = @Office");
+                    columnsToUpdate.Add("SW_AntiV = @Antivirus");
+                    columnsToUpdate.Add("SW_DMS = @DMS");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Memoria", memoriaM));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@Proc", proc));
+                    parameters.Add(new SqlParameter("@VelocidadProcesador", velProc));
+                    parameters.Add(new SqlParameter("@ModeloImpresora", modeloImpresora));
+                    parameters.Add(new SqlParameter("@Monitor", monitor));
+                    parameters.Add(new SqlParameter("@Mouse", mouse));
+                    parameters.Add(new SqlParameter("@Teclado", teclado));
+                    parameters.Add(new SqlParameter("@Extencion", extencion));
+                    parameters.Add(new SqlParameter("@MarcaTelefono", marcaTelefono));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@SO", swSo));
+                    parameters.Add(new SqlParameter("@Office", swOffice));
+                    parameters.Add(new SqlParameter("@Antivirus", swAntiV));
+                    parameters.Add(new SqlParameter("@DMS", swDms));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "IMPRESORA")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "PC")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Memoria = @Memoria");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("E_Proc = @Proc");
+                    columnsToUpdate.Add("E_VelProc = @VelocidadProcesador");
+                    columnsToUpdate.Add("E_Modelo_Impresora = @ModeloImpresora");
+                    columnsToUpdate.Add("E_Monitor = @Monitor");
+                    columnsToUpdate.Add("E_Mouse = @Mouse");
+                    columnsToUpdate.Add("E_Teclado = @Teclado");
+                    columnsToUpdate.Add("T_Extencion = @Extencion");
+                    columnsToUpdate.Add("T_Marca = @MarcaTelefono");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("SW_SO = @SO");
+                    columnsToUpdate.Add("SW_Office = @Office");
+                    columnsToUpdate.Add("SW_AntiV = @Antivirus");
+                    columnsToUpdate.Add("SW_DMS = @DMS");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Memoria", memoriaM));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@Proc", proc));
+                    parameters.Add(new SqlParameter("@VelocidadProcesador", velProc));
+                    parameters.Add(new SqlParameter("@ModeloImpresora", modeloImpresora));
+                    parameters.Add(new SqlParameter("@Monitor", monitor));
+                    parameters.Add(new SqlParameter("@Mouse", mouse));
+                    parameters.Add(new SqlParameter("@Teclado", teclado));
+                    parameters.Add(new SqlParameter("@Extencion", extencion));
+                    parameters.Add(new SqlParameter("@MarcaTelefono", marcaTelefono));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@SO", swSo));
+                    parameters.Add(new SqlParameter("@Office", swOffice));
+                    parameters.Add(new SqlParameter("@Antivirus", swAntiV));
+                    parameters.Add(new SqlParameter("@DMS", swDms));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "MONITOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "TABLET")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Memoria = @Memoria");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("E_Proc = @Proc");
+                    columnsToUpdate.Add("E_VelProc = @VelocidadProcesador");
+                    columnsToUpdate.Add("SW_SO = @SO");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Memoria", memoriaM));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@Proc", proc));
+                    parameters.Add(new SqlParameter("@VelocidadProcesador", velProc));
+                    parameters.Add(new SqlParameter("@SO", swSo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "PANTALLA")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "TELEFONO")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("T_Extencion = @Extencion");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Extencion", extencion));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "MULTIFUNCIONAL")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "ETIQUETADORA")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Memoria = @Memoria");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("SW_SO = @SO");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Memoria", memoriaM));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@SO", swSo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "PROYECTOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "TRANSMISOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "BASE")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "CONSOLA_JUEGOS")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Memoria = @Memoria");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Memoria", memoriaM));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "WALKIE_TALKIE")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "BOCINA")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "DIADEMA")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "MANOS_LIBRES")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "ROUTER")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "ANTENA_TV")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "SERVIDOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Memoria = @Memoria");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("E_Proc = @Proc");
+                    columnsToUpdate.Add("E_VelProc = @VelocidadProcesador");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("SW_SO = @SO");
+                    columnsToUpdate.Add("SW_Office = @Office");
+                    columnsToUpdate.Add("SW_AntiV = @Antivirus");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Memoria", memoriaM));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@Proc", proc));
+                    parameters.Add(new SqlParameter("@VelocidadProcesador", velProc));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@SO", swSo));
+                    parameters.Add(new SqlParameter("@Office", swOffice));
+                    parameters.Add(new SqlParameter("@Antivirus", swAntiV));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "NASS")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "ACCESS_POINT")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "CHECADOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "VCI")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "CONMUTADOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "MODEM")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "NO-BREAK")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "FORTINET")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "UPS")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "REPLICADOR-PUERTOS")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "HUB")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "DISCO-DURO")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_EDD = @EDD");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@EDD", edd));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "NC")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Modelo_Impresora = @ModeloImpresora");
+                    columnsToUpdate.Add("E_Monitor = @Monitor");
+                    columnsToUpdate.Add("E_Mouse = @Mouse");
+                    columnsToUpdate.Add("E_Teclado = @Teclado");
+                    columnsToUpdate.Add("T_Extencion = @Extencion");
+                    columnsToUpdate.Add("T_Marca = @MarcaTelefono");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("SW_SO = @SO");
+                    columnsToUpdate.Add("SW_Office = @Office");
+                    columnsToUpdate.Add("SW_AntiV = @Antivirus");
+                    columnsToUpdate.Add("SW_DMS = @DMS");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@ModeloImpresora", modeloImpresora));
+                    parameters.Add(new SqlParameter("@Monitor", monitor));
+                    parameters.Add(new SqlParameter("@Mouse", mouse));
+                    parameters.Add(new SqlParameter("@Teclado", teclado));
+                    parameters.Add(new SqlParameter("@Extencion", extencion));
+                    parameters.Add(new SqlParameter("@MarcaTelefono", marcaTelefono));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@SO", swSo));
+                    parameters.Add(new SqlParameter("@Office", swOffice));
+                    parameters.Add(new SqlParameter("@Antivirus", swAntiV));
+                    parameters.Add(new SqlParameter("@DMS", swDms));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "MULTIPLEXOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "DVR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "VIDEO-WALL")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "SWITCH")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "NUC")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("E_Monitor = @Monitor");
+                    columnsToUpdate.Add("E_Mouse = @Mouse");
+                    columnsToUpdate.Add("E_Teclado = @Teclado");
+                    columnsToUpdate.Add("T_Extencion = @Extencion");
+                    columnsToUpdate.Add("T_Marca = @MarcaTelefono");
+                    columnsToUpdate.Add("E_IP = @IP");
+                    columnsToUpdate.Add("E_TIPO_IP = @TipoIp");
+                    columnsToUpdate.Add("SW_Office = @Office");
+                    columnsToUpdate.Add("SW_AntiV = @Antivirus");
+                    columnsToUpdate.Add("SW_DMS = @DMS");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Monitor", monitor));
+                    parameters.Add(new SqlParameter("@Mouse", mouse));
+                    parameters.Add(new SqlParameter("@Teclado", teclado));
+                    parameters.Add(new SqlParameter("@Extencion", extencion));
+                    parameters.Add(new SqlParameter("@MarcaTelefono", marcaTelefono));
+                    parameters.Add(new SqlParameter("@IP", ip));
+                    parameters.Add(new SqlParameter("@TipoIp", tipoIp));
+                    parameters.Add(new SqlParameter("@Office", swOffice));
+                    parameters.Add(new SqlParameter("@Antivirus", swAntiV));
+                    parameters.Add(new SqlParameter("@DMS", swDms));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "INTERCOMUNICADOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "PATCH_PANEL")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "PROYECTOR")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+                else if (tipo == "TRANSMISOR_RE")
+                {
+                    columnsToUpdate.Add("NOMENCLATURA = @Nomenclatura");
+                    columnsToUpdate.Add("E_Estado = @Estado");
+                    columnsToUpdate.Add("E_Tipo = @Tipo");
+                    columnsToUpdate.Add("Agencia = @Agencia");
+                    columnsToUpdate.Add("E_Marca = @Marca");
+                    columnsToUpdate.Add("E_Serie = @Serie");
+                    columnsToUpdate.Add("E_Modelo = @Modelo");
+                    columnsToUpdate.Add("U_Correo = @Correo");
+                    columnsToUpdate.Add("U_Nombre = @Nombre");
+                    columnsToUpdate.Add("U_Usuario = @Usuario");
+                    columnsToUpdate.Add("Departamento = @Departamento");
+                    columnsToUpdate.Add("Puesto = @Puesto");
+                    columnsToUpdate.Add("Observaciones = @Observaciones");
+
+                    // Añadir parámetros
+                    parameters.Add(new SqlParameter("@Nomenclatura", nomenclatura));
+                    parameters.Add(new SqlParameter("@Estado", estadoM));
+                    parameters.Add(new SqlParameter("@Tipo", tipo));
+                    parameters.Add(new SqlParameter("@Agencia", agencia));
+                    parameters.Add(new SqlParameter("@Marca", marca));
+                    parameters.Add(new SqlParameter("@Serie", serie));
+                    parameters.Add(new SqlParameter("@Modelo", modelo));
+                    parameters.Add(new SqlParameter("@Correo", correo));
+                    parameters.Add(new SqlParameter("@Nombre", nombre));
+                    parameters.Add(new SqlParameter("@Usuario", usuario));
+                    parameters.Add(new SqlParameter("@Departamento", departamento));
+                    parameters.Add(new SqlParameter("@Puesto", puesto));
+                    parameters.Add(new SqlParameter("@Observaciones", observaciones));
+                }
+
+
+
+                if (columnsToUpdate.Count == 0)
+                {
+                    return Json(new { success = false, message = "Tipo no válido." });
+                }
+
+                updateSql += string.Join(", ", columnsToUpdate) + " WHERE ID = @Id";
+
+                using (SqlCommand updateCommand = new SqlCommand(updateSql, connection))
+                {
+                    // Añadir el parámetro de Num_Int y ID
+                    updateCommand.Parameters.Add(new SqlParameter("@NumInt", numInt));
+                    updateCommand.Parameters.Add(new SqlParameter("@Id", id));
+
+                    // Añadir todos los parámetros dinámicos
+                    updateCommand.Parameters.AddRange(parameters.ToArray());
+
+                    int rowsAffected = updateCommand.ExecuteNonQuery();
+
+                    if (rowsAffected > 0)
+                    {
+                        return Json(new { success = true, message = "Registro modificado correctamente." });
+                    }
+                    else
+                    {
+                        return Json(new { success = false, message = "No se pudo modificar el registro." });
+                    }
+                }
+            }
+        }
+
+
+        private bool ValidarNumInt(int id, SqlConnection connection)
+        {
+            string query = "SELECT Num_Int FROM Inventario WHERE ID = @Id";
+
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@Id", id);
+
+                object result = command.ExecuteScalar();
+
+                // Verificamos si el resultado es DBNull y si es nulo
+                if (result != DBNull.Value && result != null)
+                {
+                    int numInt = Convert.ToInt32(result);
+                    return numInt == 1;
+                }
+                else
+                {
+                    // Si el valor es DBNull o nulo, devolvemos false
+                    return false;
+                }
+            }
+        }
+
+
+
+
+
+        [HttpPost]
+        public JsonResult UploadPDF(int id)
+        {
+            // Define la cadena de conexión
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            try
+            {
+                // Verificar si se ha recibido un archivo
+                if (Request != null && Request.Files.Count > 0)
+                {
+                    var file = Request.Files[0]; // Obtén el primer archivo
+
+                    // Verificar que el archivo sea un PDF
+                    if (file.ContentType != "application/pdf")
+                    {
+                        return Json(new { success = false, message = "Solo se permiten archivos PDF." });
+                    }
+
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        file.InputStream.CopyTo(memoryStream);
+                        byte[] fileData = memoryStream.ToArray();
+
+                        // Guardar archivo en la base de datos
+                        using (SqlConnection connection = new SqlConnection(connectionString))
+                        {
+                            connection.Open();
+                            string updateSql = @"UPDATE Inventario 
+                                                SET ArchivoPDF = @ArchivoPDF, NombreArchivo = @NombreArchivo, 
+                                                    FechaSubida = @FechaSubida, Extension = @Extension
+                                                WHERE ID = @ID";
+
+                            using (SqlCommand command = new SqlCommand(updateSql, connection))
+                            {
+                                command.Parameters.AddWithValue("@ArchivoPDF", fileData);
+                                command.Parameters.AddWithValue("@NombreArchivo", file.FileName);
+                                command.Parameters.AddWithValue("@FechaSubida", DateTime.Now);
+                                command.Parameters.AddWithValue("@Extension", Path.GetExtension(file.FileName));
+                                command.Parameters.AddWithValue("@ID", id);
+
+                                int rowsAffected = command.ExecuteNonQuery();
+
+                                if (rowsAffected > 0)
+                                {
+                                    return Json(new { success = true });
+                                }
+                                else
+                                {
+                                    return Json(new { success = false, message = "Error al actualizar la base de datos." });
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    return Json(new { success = false, message = "No se ha recibido ningún archivo." });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+        [HttpGet]
+        public ActionResult DownloadPDF(int id)
+        {
+            // Define la cadena de conexión
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    connection.Open();
+                    string query = "SELECT ArchivoPDF, NombreArchivo FROM Inventario WHERE ID = @ID";
+
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@ID", id);
+
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                byte[] fileData = reader["ArchivoPDF"] as byte[];
+                                string fileName = reader["NombreArchivo"].ToString();
+
+                                if (fileData != null && !string.IsNullOrEmpty(fileName))
+                                {
+                                    return File(fileData, "application/pdf", fileName);
+                                }
+                                else
+                                {
+                                    return new HttpStatusCodeResult(404, "Archivo no encontrado.");
+                                }
+                            }
+                            else
+                            {
+                                return new HttpStatusCodeResult(404, "Registro no encontrado.");
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return new HttpStatusCodeResult(500, "Error interno del servidor: " + ex.Message);
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult GuardarCita(string FechaCita, string HoraInicio, string HoraTermino, string Area, string Solicitante, string Sala, string correo)
+        {
+            try
+            {
+                // Generar un IdCancelacion único alfanumérico de 10 caracteres
+                string IdCancelacion = GenerateRandomString(10);
+
+                using (SqlConnection connection = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+                {
+                    connection.Open();
+
+                    // Validar si existe una cita en la misma sala cuyo horario choque con el solicitado
+                    string validationQuery = @"
+                SELECT HoraInicio, HoraTermino 
+                FROM Citas 
+                WHERE FechaCita = @FechaCita 
+                AND Sala = @Sala 
+                AND (
+                    (@HoraInicio < HoraTermino AND @HoraInicio >= HoraInicio) OR
+                    (@HoraTermino > HoraInicio AND @HoraTermino <= HoraTermino) OR
+                    (@HoraInicio <= HoraInicio AND @HoraTermino >= HoraTermino)
+                )";
+
+                    using (SqlCommand validationCommand = new SqlCommand(validationQuery, connection))
+                    {
+                        validationCommand.Parameters.AddWithValue("@FechaCita", FechaCita);
+                        validationCommand.Parameters.AddWithValue("@HoraInicio", HoraInicio);
+                        validationCommand.Parameters.AddWithValue("@HoraTermino", HoraTermino);
+                        validationCommand.Parameters.AddWithValue("@Sala", Sala);
+
+                        using (SqlDataReader reader = validationCommand.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                string conflictMessage = "El horario solicitado ya está ocupado en esta sala: ";
+                                while (reader.Read())
+                                {
+                                    conflictMessage += $"({reader["HoraInicio"]} - {reader["HoraTermino"]}), ";
+                                }
+
+                                // Retornar mensaje de conflicto
+                                return Json(new { success = false, message = conflictMessage.TrimEnd(',', ' ') });
+                            }
+                        }
+                    }
+
+                    // Insertar nueva cita
+                    string insertQuery = "INSERT INTO Citas (FechaCita, HoraInicio, HoraTermino, Area, Solicitante, Sala, IdCancelacion, Correo) VALUES (@FechaCita, @HoraInicio, @HoraTermino, @Area, @Solicitante, @Sala, @IdCancelacion, @Correo)";
+                    using (SqlCommand insertCommand = new SqlCommand(insertQuery, connection))
+                    {
+                        insertCommand.Parameters.AddWithValue("@FechaCita", FechaCita);
+                        insertCommand.Parameters.AddWithValue("@HoraInicio", HoraInicio);
+                        insertCommand.Parameters.AddWithValue("@HoraTermino", HoraTermino);
+                        insertCommand.Parameters.AddWithValue("@Area", Area);
+                        insertCommand.Parameters.AddWithValue("@Solicitante", Solicitante);
+                        insertCommand.Parameters.AddWithValue("@Sala", Sala);
+                        insertCommand.Parameters.AddWithValue("@IdCancelacion", IdCancelacion);
+                        insertCommand.Parameters.AddWithValue("@Correo", correo);
+
+                        insertCommand.ExecuteNonQuery();
+                    }
+                }
+
+                // Respuesta en caso de éxito
+                return Json(new { success = true, message = "Cita guardada correctamente", IdCancelacion = IdCancelacion });
+            }
+            catch (Exception ex)
+            {
+                // Respuesta en caso de error
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+
+        // Método para generar un string aleatorio de longitud 'length' con letras y números
+        private string GenerateRandomString(int length)
+        {
+            const string validChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+            Random random = new Random();
+            char[] randomChars = new char[length];
+
+            for (int i = 0; i < length; i++)
+            {
+                randomChars[i] = validChars[random.Next(validChars.Length)];
+            }
+
+            return new string(randomChars);
+        }
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerCitas()
+        {
+            try
+            {
+                // Cadena de conexión directamente en el código
+                string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = "SELECT FechaCita, HoraInicio, HoraTermino, Area, Solicitante, Sala FROM Citas";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    SqlDataReader reader = cmd.ExecuteReader();
+
+                    var citas = new List<object>();
+
+                    while (reader.Read())
+                    {
+                        citas.Add(new
+                        {
+                            FechaCita = reader["FechaCita"] != DBNull.Value
+                                ? Convert.ToDateTime(reader["FechaCita"]).ToString("yyyy-MM-dd")
+                                : null,
+                            HoraInicio = reader["HoraInicio"] != DBNull.Value
+                                ? TimeSpan.Parse(reader["HoraInicio"].ToString()).ToString(@"hh\:mm")
+                                : null,
+                            HoraTermino = reader["HoraTermino"] != DBNull.Value
+                                ? TimeSpan.Parse(reader["HoraTermino"].ToString()).ToString(@"hh\:mm")
+                                : null,
+                            Area = reader["Area"]?.ToString() ?? "",
+                            Solicitante = reader["Solicitante"]?.ToString() ?? "",
+                            Sala = reader["Sala"]?.ToString() ?? ""
+                        });
+                    }
+
+                    return Json(citas, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Devuelve un error detallado en caso de excepción
+                return Json(new { error = $"Error al obtener las citas: {ex.Message}" }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult EditarCita(string FechaCita, string HoraInicio, string HoraTermino, string Area, string Sala, string Solicitante, string Codigo)
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+                {
+                    connection.Open();
+
+                    // Validar si existe una cita en la misma sala cuyo horario choque con el solicitado
+                    string validationQuery = @"
+                    SELECT HoraInicio, HoraTermino 
+                    FROM Citas 
+                    WHERE FechaCita = @FechaCita 
+                    AND Sala = @Sala 
+                    AND IdCancelacion <> @Codigo 
+                    AND (
+                        (@HoraInicio < HoraTermino AND @HoraInicio >= HoraInicio) OR
+                        (@HoraTermino > HoraInicio AND @HoraTermino <= HoraTermino) OR
+                        (@HoraInicio <= HoraInicio AND @HoraTermino >= HoraTermino)
+                    )";
+
+                    using (SqlCommand validationCommand = new SqlCommand(validationQuery, connection))
+                    {
+                        validationCommand.Parameters.AddWithValue("@FechaCita", FechaCita);
+                        validationCommand.Parameters.AddWithValue("@HoraInicio", HoraInicio);
+                        validationCommand.Parameters.AddWithValue("@HoraTermino", HoraTermino);
+                        validationCommand.Parameters.AddWithValue("@Sala", Sala);
+                        validationCommand.Parameters.AddWithValue("@Codigo", Codigo);
+
+                        using (SqlDataReader reader = validationCommand.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                string conflictMessage = "El horario solicitado ya está ocupado en esta sala: ";
+                                while (reader.Read())
+                                {
+                                    conflictMessage += $"({reader["HoraInicio"]} - {reader["HoraTermino"]}), ";
+                                }
+
+                                // Retornar mensaje de conflicto
+                                return Json(new { success = false, message = conflictMessage.TrimEnd(',', ' ') });
+                            }
+                        }
+                    }
+
+                    // Actualizar cita
+                    string updateQuery = @"
+                    UPDATE Citas 
+                    SET FechaCita = @FechaCita, 
+                        HoraInicio = @HoraInicio, 
+                        HoraTermino = @HoraTermino, 
+                        Area = @Area, 
+                        Sala = @Sala, 
+                        Solicitante = @Solicitante
+                    WHERE IdCancelacion = @Codigo";
+
+                    using (SqlCommand updateCommand = new SqlCommand(updateQuery, connection))
+                    {
+                        updateCommand.Parameters.AddWithValue("@FechaCita", FechaCita);
+                        updateCommand.Parameters.AddWithValue("@HoraInicio", HoraInicio);
+                        updateCommand.Parameters.AddWithValue("@HoraTermino", HoraTermino);
+                        updateCommand.Parameters.AddWithValue("@Area", Area);
+                        updateCommand.Parameters.AddWithValue("@Sala", Sala);
+                        updateCommand.Parameters.AddWithValue("@Solicitante", Solicitante);
+                        updateCommand.Parameters.AddWithValue("@Codigo", Codigo);
+
+                        int rowsAffected = updateCommand.ExecuteNonQuery();
+                        if (rowsAffected == 0)
+                        {
+                            return Json(new { success = false, message = "No se encontró ninguna cita con el código proporcionado." });
+                        }
+                    }
+                }
+
+                return Json(new { success = true, message = "Cita editada correctamente." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+
+
+
+
+        [HttpPost]
+        public ActionResult CancelarCita(string codigo)
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+                {
+                    connection.Open();
+
+                    string deleteQuery = "DELETE FROM Citas WHERE IdCancelacion = @Codigo";
+
+                    using (SqlCommand deleteCommand = new SqlCommand(deleteQuery, connection))
+                    {
+                        deleteCommand.Parameters.AddWithValue("@Codigo", codigo);
+
+                        int rowsAffected = deleteCommand.ExecuteNonQuery();
+                        if (rowsAffected == 0)
+                        {
+                            return Json(new { success = false, message = "No se encontró ninguna cita con el código proporcionado." });
+                        }
+                    }
+                }
+
+                return Json(new { success = true, message = "Cita cancelada correctamente." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult GetReportLink(string buttonId)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string link = string.Empty;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string sql = "SELECT Link FROM Reportes WHERE ButtonId = @ButtonId"; // Ajusta el nombre de la tabla y columna
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@ButtonId", buttonId);
+                    connection.Open();
+                    SqlDataReader reader = command.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        link = reader["Link"].ToString();
+                    }
+                    connection.Close();
+                }
+            }
+
+            if (!string.IsNullOrEmpty(link))
+            {
+                return Json(new { success = true, url = link });
+            }
+            else
+            {
+                return Json(new { success = false, message = "No se encontró un enlace para este botón." });
+            }
+        }
+
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult InventarioAdmin(string agencia, string articulo, string id)
+        {
+            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+
+            // Lista para almacenar los resultados
+            var resultados = new List<dynamic>();
+
+            // Construir la consulta SQL
+            string query = "SELECT * FROM Inventario WHERE 1=1";
+
+            // Validaciones y filtrado
+            List<SqlParameter> parameters = new List<SqlParameter>();
+
+            if (!string.IsNullOrEmpty(agencia))
+            {
+                query += " AND Agencia = @Agencia";
+                parameters.Add(new SqlParameter("@Agencia", agencia));
+            }
+
+            if (!string.IsNullOrEmpty(articulo))
+            {
+                query += " AND E_Tipo = @E_Tipo";
+                parameters.Add(new SqlParameter("@E_Tipo", articulo));
+            }
+
+            if (!string.IsNullOrEmpty(id))
+            {
+                query += " AND E_Serie = @E_Serie";
+                parameters.Add(new SqlParameter("@E_Serie", id));
+            }
+
+            // Ejecutar la consulta
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    connection.Open();
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        // Agregar los parámetros
+                        command.Parameters.AddRange(parameters.ToArray());
+
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                // Crear un diccionario dinámico para almacenar los resultados
+                                var resultadoDinamico = new Dictionary<string, object>();
+
+
+                                // Caso especial: si el artículo es "SWITCH" y se proporciona un ID o una Agencia
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(agencia)))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                }
+
+
+
+
+
+
+                                // Agregar los botones "Modificar" y "Eliminar"
+                                resultadoDinamico["Modificar"] = $"javascript:modificar('{reader["E_Serie"]}')"; // URL o llamada a función
+                                resultadoDinamico["Eliminar"] = $"javascript:eliminar('{reader["E_Serie"]}')"; // URL o llamada a función
+
+
+
+
+
+
+
+                                // Agregar el resultado dinámico a la lista
+                                resultados.Add(resultadoDinamico);
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Manejo de errores
+                    return Json(new { success = false, message = "Error: " + ex.Message });
+                }
+            }
+
+            return Json(resultados, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult SubirArchivo(IFormFile file)
+        {
+            if (file != null && file.Length > 0)
+            {
+                Console.WriteLine($"Archivo recibido: {file.FileName}");
+                Console.WriteLine($"Tamaño del archivo: {file.Length} bytes");
+
+                // Verifica si el archivo tiene la extensión .dat
+                var extension = Path.GetExtension(file.FileName).ToLower();
+                Console.WriteLine($"Extensión del archivo: {extension}");
+                if (extension != ".dat")
+                {
+                    return Json(new { message = "El archivo debe ser de tipo .dat" });
+                }
+
+                try
+                {
+                    // Guardar el archivo temporalmente
+                    var filePath = Path.GetTempFileName();
+                    using (var stream = System.IO.File.Create(filePath))
+                    {
+                        file.CopyTo(stream);
+                    }
+
+                    Console.WriteLine($"Archivo guardado en: {filePath}");
+
+                    // Verificar que el archivo es legible
+                    string fileContent = System.IO.File.ReadAllText(filePath);
+                    Console.WriteLine($"Contenido del archivo: {fileContent}");
+
+                    if (string.IsNullOrEmpty(fileContent))
+                    {
+                        return Json(new { message = "El archivo está vacío o no es legible." });
+                    }
+
+                    // Ejecutar el script Python
+                    var start = new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "python",
+                        Arguments = $"\"{Path.Combine(Directory.GetCurrentDirectory(), "Scripts", "ConversorDAT.py")}\" \"{filePath}\"",
+                        RedirectStandardOutput = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                    };
+                    using (var process = System.Diagnostics.Process.Start(start))
+                    {
+                        process.WaitForExit();
+                        var result = process.StandardOutput.ReadToEnd();
+                        Console.WriteLine(result);
+                    }
+
+                    // Devolver mensaje de éxito
+                    return Json(new { message = "CARGA EXITOSA" });
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error: {ex.Message}");
+                    return Json(new { message = $"Error: {ex.Message}" });
+                }
+            }
+
+            Console.WriteLine("Archivo no válido");
+            return Json(new { message = "Archivo no válido" });
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    }
+}

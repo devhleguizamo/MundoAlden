@@ -1,0 +1,295 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+;
+
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    if (gusuario != null)
+    {
+        string listado = "SELECT NumEmpleado, Nombre, FechaInicio, FechaTermino, Dias, StatusV, COMENTARIOS, FoNomina FROM SoliVacaciones WHERE Sucursal = @Sucursal";
+        string nombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string query = "SELECT Nombre FROM USUARIOS";
+
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            connection.Open();
+
+            // Consulta para obtener las solicitudes de vacaciones del usuario
+            using (SqlCommand command = new SqlCommand(listado, connection))
+            {
+                command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
+                List<VACASIS_ALDEN.Models.Tabla_VacacionesGH> historial = new List<VACASIS_ALDEN.Models.Tabla_VacacionesGH>();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        VACASIS_ALDEN.Models.Tabla_VacacionesGH solicitud = new VACASIS_ALDEN.Models.Tabla_VacacionesGH
+                        {
+                            NumEmpleado = reader["NumEmpleado"].ToString(),
+                            Nombre = reader["Nombre"].ToString(),
+                            FechaInicio = reader["FechaInicio"].ToString(),
+                            FechaTermino = reader["FechaTermino"].ToString(),
+                            Dias = reader["Dias"].ToString(),
+                            StatusV = reader["StatusV"].ToString(),
+                            Comentarios = reader["COMENTARIOS"].ToString(),
+                            FoNomina = reader["FoNomina"].ToString()
+                        };
+
+                        historial.Add(solicitud);
+                    }
+                }
+
+                gusuario.Tabla_VacacionesGH = historial;
+            }
+
+            using (SqlCommand command = new SqlCommand(nombre, connection))
+            {
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+
+                    }
+                }
+            }
+
+
+            List<string> nombres_lista = new List<string>();
+
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string nombresList = reader["Nombre"].ToString();
+                        nombres_lista.Add(nombresList);
+                    }
+                }
+
+                // Aquí asignas las sucursales a la propiedad correspondiente en el modelo de usuario
+                gusuario.nombres_lista = nombres_lista;
+            }
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/CSS/Style_vaca_gh.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+
+    <title>Vacaciones</title>
+</head>
+<body>
+
+    <svg version="1.1" xmlns="http://www.w3.org/2000/svg"
+         xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <defs>
+            <linearGradient id="bg">
+                <stop offset="0%" style="stop-color:rgba(130, 158, 249, 0.06)"></stop>
+                <stop offset="50%" style="stop-color:rgba(76, 190, 255, 0.6)"></stop>
+                <stop offset="100%" style="stop-color:rgba(72, 209, 157, 0.2)"></stop>
+            </linearGradient>
+            <path id="wave" fill="url(#bg)" d="M-363.852,502.589c0,0,236.988-41.997,505.475,0
+	s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" />
+        </defs>
+        <g>
+            <use xlink:href='#wave' opacity=".3">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="10s"
+                                  calcMode="spline"
+                                  values="270 230; -334 180; 270 230"
+                                  keyTimes="0; .5; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+            <use xlink:href='#wave' opacity=".6">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="8s"
+                                  calcMode="spline"
+                                  values="-270 230;243 220;-270 230"
+                                  keyTimes="0; .6; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+            <use xlink:href='#wave' opacty=".9">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="6s"
+                                  calcMode="spline"
+                                  values="0 230;-140 200;0 230"
+                                  keyTimes="0; .4; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+        </g>
+    </svg>
+
+    <div class="container">
+
+        <div class="header">
+
+            <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+
+            <nav class="usuario">
+                <ul class="nav_links">
+                    @{
+                        if (gusuario != null)
+                        {
+                            <li><i class="fa-solid fa-circle-user" style="color: #00ff33;"></i></li>
+                            <li><span>@gusuario.Puesto</span></li>
+                            <li><a href="#">  |</a></li>
+                            <li class="user"><span>@gusuario.Nombre</span></li>
+                        }
+                    }
+                </ul>
+                <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                    <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+                </button>
+            </nav>
+        </div>
+
+        <div class="main">
+            <div class="filtro">
+                <div class="titulo">
+                    <h3>BUSCADOR</h3>
+                </div>
+                <form class="solicitud" id="buscarVacacionesForm">
+                    <div class="caja">
+                        <a>Empleado:</a>
+                        <select id="lista_Empleado" name="lista_Empleado">
+                            <option value="" selected>Nombre del Empleado</option>
+                            @foreach (string nombre in gusuario.nombres_lista)
+                            {
+                                <option value="@nombre">@nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="caja">
+                        <a>Fecha de Inicio:</a>
+                        <input type="text" id="fechaInicio" name="fechaInicio">
+                    </div>
+                    <div class="caja">
+                        <a>Fecha de Término:</a>
+                        <input type="text" id="fechaTermino" name="fechaTermino">
+                    </div>
+                    <div class="caja">
+                        <button class="btn_soli" type="button" onclick="buscarNomina()">BUSCAR</button>
+                    </div>
+                </form>
+            </div>
+            <div class="tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NUMERO DE EMPLEADO</th>
+                            <th>NOMBRE</th>
+                            <th>FECHA INICIO</th>
+                            <th>FECHA TERMINO</th>
+                            <th>DIAS</th>
+                            <th>STATUS</th>
+                            <th>COMENTARIOS</th>
+                            <th>FOLIO DE NOMINA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var solicitud in gusuario.Tabla_VacacionesGH)
+                        {
+                            <tr id="fila-@solicitud.ID">
+                                <td>@solicitud.NumEmpleado</td>
+                                <td>@solicitud.Nombre</td>
+                                <td>@solicitud.FechaInicio</td>
+                                <td>@solicitud.FechaTermino</td>
+                                <td>@solicitud.Dias</td>
+                                <td>@solicitud.StatusV</td>
+                                <td>@solicitud.Comentarios</td>
+                                <td>
+                                    @if (solicitud.FoNomina == "")
+                                    {
+                                        <p style="color: #888;">PENDIENTE</p>
+                                    }
+                                    else
+                                    {
+                                    <td>@solicitud.FoNomina</td>
+                                }
+
+                                </tr>
+                            }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css">
+
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="~/JS/VacacionesGH.js"></script>
+
+    <script>
+        function buscarNomina() {
+            var fechaInicio = document.getElementById("fechaInicio").value;
+            var fechaTermino = document.getElementById("fechaTermino").value;
+            var lista_Empleado = document.getElementById("lista_Empleado").value;
+
+
+            $.ajax({
+                url: '@Url.Action("BuscarVacacionesGH", "Acceso")',
+                type: 'POST',
+                data: {
+                    Sucursal: '@gusuario.Sucursal',
+                    fechaInicio: fechaInicio,
+                    fechaTermino: fechaTermino,
+                    lista_Empleado: lista_Empleado
+                },
+                success: function (result) {
+                    console.log("Resultados:", result);
+                    if (result.success === false) {
+                        alert(result.message);
+                    } else {
+                        actualizarTabla(result);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr.responseText);
+                }
+            });
+        }
+
+    </script>
+
+</body>
+</html>

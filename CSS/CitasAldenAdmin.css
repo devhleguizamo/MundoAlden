@@ -1,0 +1,425 @@
+﻿@font-face {
+    font-family: 'Avenir Book';
+    src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Black.woff') format('woff'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    font-family: 'Avenir Book';
+}
+
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #f4f4f9;
+    color: #333;
+    margin-top: 10vh; /* Para no tapar el contenido debajo de la barra */
+}
+
+/* Contenedor principal */
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* Ocupa toda la altura de la pantalla */
+    padding-top: 4vh; /* Para asegurar que no se solape con la barra */
+}
+
+/* Barra superior */
+.barra {
+    position: fixed; /* Fija la barra en la parte superior */
+    top: 0;
+    left: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #023E5C;
+    padding: 10px 30px;
+    width: 100%;
+    height: 10vh; /* Ajusta la altura de la barra */
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+    /* Imagen del logo */
+    .barra img {
+        width: 15%;
+        height: 100%;
+    }
+
+/* Título de la agenda */
+.titulo-agenda {
+    flex: 1; /* El título ocupará el espacio restante entre el logo y el botón */
+    color: white;
+    font-size: 2.7rem;
+    text-align: center;
+    margin: 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Estilos para el modal */
+.modal {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    z-index: 1000; /* Superpone el contenido */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto; /* Activa scroll si el contenido excede la ventana */
+    background-color: rgba(0, 0, 0, 0.5); /* Fondo translúcido */
+}
+
+/* Contenedor del contenido del modal */
+.modal-content {
+    background-color: #fff; /* Fondo blanco */
+    margin: 10% auto; /* Centrado vertical y horizontal */
+    padding: 20px;
+    border-radius: 10px; /* Esquinas redondeadas */
+    width: 30%; /* Ancho del modal */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Sombra suave */
+    font-family: 'Raleway', sans-serif; /* Fuente moderna */
+    animation: fadeIn 0.3s ease-in-out; /* Animación de entrada */
+}
+
+/* Animación para el modal */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Botón de cierre */
+.modal-content .close {
+    color: #aaa; /* Color inicial */
+    float: right; /* Alineación a la derecha */
+    font-size: 28px; /* Tamaño grande */
+    font-weight: bold; /* Negrita */
+    cursor: pointer; /* Cursor interactivo */
+    transition: color 0.3s ease;
+}
+
+    .modal-content .close:hover,
+    .modal-content .close:focus {
+        color: #ff0000; /* Rojo al pasar el cursor */
+        text-decoration: none; /* Sin subrayado */
+    }
+
+/* Formulario dentro del modal */
+.modal-content form {
+    display: flex;
+    flex-direction: column; /* Apila los elementos verticalmente */
+}
+
+    .modal-content form label {
+        font-weight: bold;
+        margin-top: 10px;
+        color: #333;
+    }
+
+    .modal-content form input,
+    .modal-content form select {
+        padding: 8px;
+        margin: 5px 0 15px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        width: 100%;
+        box-sizing: border-box; /* Ajusta el padding dentro del ancho */
+        font-size: 14px;
+    }
+
+    .modal-content form button {
+        background-color: #007bff; /* Azul corporativo */
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+    }
+
+        .modal-content form button:hover {
+            background-color: #0056b3; /* Azul más oscuro */
+        }
+
+/* Mensaje de error */
+#error-message {
+    font-size: 14px;
+    font-weight: bold;
+    color: red;
+    margin-top: 10px;
+    display: none; /* Se muestra dinámicamente */
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 90%; /* Ancho reducido para pantallas pequeñas */
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* Asegurarse de que el texto dentro del evento no se corte */
+.fc-event {
+    white-space: normal; /* Permitir saltos de línea */
+    word-wrap: break-word; /* Asegurarse que el texto largo no se desborde */
+    padding: 5px; /* Espaciado dentro del cuadro */
+    font-size: 0.9em; /* Reducir el tamaño de la fuente para evitar desbordes */
+}
+
+    /* Estilo para el título del evento (hora, área, sala, solicitante) */
+    .fc-event .fc-title {
+        font-weight: bold; /* Resaltar el título del evento */
+        white-space: normal; /* Asegurarse de que el texto pueda saltar de línea */
+        word-wrap: break-word; /* Permitir el salto de línea dentro del título */
+        line-height: 1.2em; /* Ajustar la altura de línea para que se vea espacioso */
+    }
+
+    /* Estilo para la descripción (si se agrega en eventContent) */
+    .fc-event .fc-description {
+        font-size: 0.8em; /* Reducir el tamaño de la fuente de la descripción */
+        color: #555; /* Color gris para la descripción */
+        margin-top: 5px; /* Separar un poco la descripción del título */
+        white-space: normal; /* Asegurarse de que el texto pueda saltar de línea */
+        word-wrap: break-word; /* Asegurarse que el texto largo no se desborde */
+    }
+
+    /* Asegurarse que el contenido no sobresalga del cuadro */
+    .fc-event .fc-time {
+        font-size: 0.8em; /* Reducir el tamaño de la hora para que se vea mejor */
+        color: #333; /* Color para la hora */
+        white-space: nowrap; /* Evitar que la hora se desborde */
+    }
+
+    /* Personalizar la apariencia de la barra superior del evento */
+    .fc-event .fc-time {
+        font-size: 0.9em; /* Ajustar el tamaño del texto de la hora */
+        text-align: center; /* Centrar la hora dentro del cuadro del evento */
+    }
+
+/* Ajustar las dimensiones del evento para que todo el contenido sea visible */
+.fc-day-grid-event {
+    min-height: 60px; /* Ajustar la altura mínima de cada evento para mostrar la información */
+    padding: 2px; /* Espaciado adicional para evitar que se vea apretado */
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Alerta de error */
+.alert {
+    background-color: #f8d7da; /* Rojo claro para el error */
+    color: #721c24; /* Texto rojo oscuro */
+    border: 1px solid #f5c6cb; /* Borde rojo claro */
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 5px;
+    font-size: 16px;
+    display: none; /* Oculta por defecto */
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: 550px; /* Ancho específico para la alerta de error */
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Icono de la alerta */
+.alert-icon {
+    font-size: 20px;
+    margin-right: 10px;
+}
+
+/* Botón de cierre de la alerta */
+.close-alert {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #721c24;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Alerta de éxito */
+.alert-success {
+    background-color: #4CAF50; /* Verde */
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 250px; /* Ancho mínimo para la alerta de éxito */
+    width: 300px; /* Ancho ajustado para la alerta de éxito */
+    text-align: center;
+}
+
+.alert-icon {
+    margin-right: 10px;
+    font-size: 20px;
+}
+
+.close-alert {
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+    background-color: transparent;
+    border: none;
+    color: white;
+}
+
+.alert-success.show {
+    display: flex;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Estilo para el globo */
+.popup {
+    position: absolute;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    max-width: 300px;
+    display: block;
+}
+
+/* Estilo para el modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 400px;
+    border-radius: 8px;
+}
+
+.modal .close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+    .modal .close:hover,
+    .modal .close:focus {
+        color: #000;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+.botones {
+    display: flex;
+    gap:5%;
+}

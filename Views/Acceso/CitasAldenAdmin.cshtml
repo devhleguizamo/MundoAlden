@@ -1,0 +1,223 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    // Cadena de conexión a tu base de datos SQL Server
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto, Correo FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Correo = reader["Correo"].ToString();
+                    }
+                }
+            }
+        }
+    }
+
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Citas</title>
+    <link rel="stylesheet" href="/CSS/CitasAldenAdmin.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <!-- Cargar idioma español para FullCalendar -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales/es.global.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+
+
+
+        <!-- Barra -->
+        <div class="barra">
+            <img class="logo-agenda" src="~/IMAGENES/AldenLogoBlanco.png" alt="Logo de Alden"
+                 onclick="location.href='@Url.Action("Menu", "Acceso")'" style="cursor: pointer;">
+            <h1 class="titulo-agenda">RESERVACIONES</h1>
+            <!-- Etiqueta que agrega espacio pero no se ve -->
+            <div style="visibility: hidden; height: 20px; width: 12%;"></div>
+        </div>
+
+
+        <div class="caja">
+            <!-- Lado izquierdo -->
+            <div class="left-side">
+                <div id="citasContainer">
+                    <!-- Las citas se cargarán aquí desde el JavaScript -->
+                </div>
+            </div>
+
+            <!-- Lado derecho -->
+            <div class="right-side">
+                <!-- Aquí se agregará el calendario -->
+                <div id="calendar"></div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- Modal para agregar nueva cita -->
+    <div id="modalNuevaCita" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Nueva Reservación</h2>
+            <form id="form-nueva-cita">
+                <label for="FechaCita">Día:</label>
+                <input type="date" id="FechaCita" name="dia" required>
+
+                <label for="horaInicio">Hora Inicio:</label>
+                <input type="time" id="horaInicio" name="horaInicio" required min="09:00">
+
+                <label for="horaFin">Hora Fin:</label>
+                <input type="time" id="horaFin" name="horaFin" required min="09:00" max="18:00">
+
+
+                <label for="area">Área:</label>
+                <select id="area" name="area" required>
+                    <option value="" disabled selected>Seleccione un área</option>
+                    <option value="Gestion_Humana">Gestion Humana</option>
+                    <option value="Contabilidad">Contabilidad</option>
+                    <option value="PLD">PLD</option>
+                    <option value="Sistemas">Sistemas</option>
+                    <option value="Tesoreria">Tesorería</option>
+                    <option value="Administracion">Administracion</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Auditoria">Auditoria</option>
+                    <option value="Fiscal">Fiscal</option>
+                    <option value="Direccion">Dirección</option>
+                </select>
+
+                <label for="sala">Sala:</label>
+                <select id="sala" name="sala" required>
+                    <option value="" disabled selected>Seleccione una sala de juntas</option>
+                    <option value="Auditorio">Auditorio (Primer piso)</option>
+                    <option value="Conferencias">Conferencias (Jardin)</option>
+                    <option value="Terraza">Terraza (Costado del comedor)</option>
+                </select>
+
+                <label for="solicitante">Nombre del Solicitante:</label>
+                <input type="text" id="solicitante" name="solicitante" >
+
+                <button type="submit" id="guardar-cita">Guardar Cita</button>
+            </form>
+
+            <!-- Mensaje de error -->
+            <div id="error-message" style="color: red; display: none;"></div>
+        </div>
+    </div>
+
+
+    <!-- Modal para editar cita -->
+    <div id="modalEditarCita" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Editar Reservación</h2>
+            <form id="form-editar-cita">
+                <label for="FechaCitaEditar">Día:</label>
+                <input type="date" id="FechaCitaEditar" name="dia" required>
+
+                <label for="horaInicioEditar">Hora Inicio:</label>
+                <input type="time" id="horaInicioEditar" name="horaInicio" required min="09:00">
+
+                <label for="horaFinEditar">Hora Fin:</label>
+                <input type="time" id="horaFinEditar" name="horaFin" required max="18:00">
+
+                <label for="areaEditar">Área:</label>
+                <select id="areaEditar" name="area" required>
+                    <option value="Gestion_Humana">Gestion Humana</option>
+                    <option value="Contabilidad">Contabilidad</option>
+                    <option value="PLD">PLD</option>
+                    <option value="Sistemas">Sistemas</option>
+                    <option value="Tesoreria">Tesorería</option>
+                    <option value="Administracion">Administracion</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Auditoria">Auditoria</option>
+                    <option value="Fiscal">Fiscal</option>
+                    <option value="Direccion">Dirección</option>
+                </select>
+
+                <label for="salaEditar">Sala:</label>
+                <select id="salaEditar" name="sala" required>
+                    <option value="Auditorio">Auditorio (Primer piso)</option>
+                    <option value="Conferencias">Conferencias (Jardin)</option>
+                    <option value="Terraza">Terraza (Costado del comedor)</option>
+                </select>
+
+                <label for="solicitanteEditar">Solicitante:</label>
+                <input type="text" id="solicitanteEditar" name="solicitante" required>
+
+                <label for="codigo">Codigo:</label>
+                <input type="text" id="codigo" name="codigo" required>
+
+                <input type="hidden" id="correo" name="correo" value="@gusuario.Correo">
+
+                <div class="botones">
+                    <button type="button" id="guardar-cita-editada">Guardar</button>
+                    <button type="button" id="cancelar-cita">Cancelar Cita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+
+    <div id="alert-message" class="alert" style="display: none;">
+        <span class="alert-icon">⚠️</span>
+        <span id="error-text"></span>
+        <span class="close-alert" onclick="closeAlert()">&times;</span>
+    </div>
+
+    <!-- Alerta de éxito -->
+    <div id="success-message" class="alert alert-success" style="display: none;">
+        <span class="alert-icon">✔️</span>
+        <span id="success-text">¡Cita guardada correctamente!</span>
+        <span class="close-alert">&times;</span>
+    </div>
+
+
+
+    <script src="~/JS/CitasAldenAdmin.js"></script>
+
+
+
+</body>
+</html>

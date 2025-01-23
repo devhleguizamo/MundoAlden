@@ -1,0 +1,495 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    // Cadena de conexión a tu base de datos SQL Server
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+
+    }
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el ID de rol del usuario
+        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaIdRol, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.IdRol);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna el valor a grol
+                    if (reader.Read())
+                    {
+                        gusuario.grol = reader["IdRol"].ToString();
+                    }
+                }
+            }
+        }
+    }
+
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consulta_accesos, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna los valores de Accs_Inv y Accs_Asis
+                    if (reader.Read())
+                    {
+                        gusuario.Accs_Inv = reader["Accs_Inv"].ToString();
+                        gusuario.Accs_Asis = reader["Accs_Asis"].ToString();
+                        gusuario.Accs_Reser = reader["Accs_Reser"].ToString();
+                        gusuario.Accs_Fis = reader["Accs_Fis"].ToString();
+                        gusuario.Accs_BI = reader["Accs_BI"].ToString();
+                        gusuario.Accs_Vaca = reader["Accs_Vaca"].ToString();
+                    }
+                }
+            }
+        }
+    }
+
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/CSS/Style_menu.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+
+    <title>Menú</title>
+</head>
+<body>
+
+    <div class="background">
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg"
+             xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+            <defs>
+                <linearGradient id="bg">
+                    <stop offset="0%" style="stop-color:rgba(130, 158, 249, 0.06)"></stop>
+                    <stop offset="50%" style="stop-color:rgba(76, 190, 255, 0.6)"></stop>
+                    <stop offset="100%" style="stop-color:rgba(72, 209, 157, 0.2)"></stop>
+                </linearGradient>
+                <path id="wave" fill="url(#bg)" d="M-363.852,502.589c0,0,236.988-41.997,505.475,0
+s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" />
+            </defs>
+            <g>
+                <use xlink:href='#wave' opacity=".3">
+                    <animateTransform attributeName="transform"
+                                      attributeType="XML"
+                                      type="translate"
+                                      dur="10s"
+                                      calcMode="spline"
+                                      values="270 230; -334 180; 270 230"
+                                      keyTimes="0; .5; 1"
+                                      keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                      repeatCount="indefinite" />
+                </use>
+                <use xlink:href='#wave' opacity=".6">
+                    <animateTransform attributeName="transform"
+                                      attributeType="XML"
+                                      type="translate"
+                                      dur="8s"
+                                      calcMode="spline"
+                                      values="-270 230;243 220;-270 230"
+                                      keyTimes="0; .6; 1"
+                                      keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                      repeatCount="indefinite" />
+                </use>
+                <use xlink:href='#wave' opacty=".9">
+                    <animateTransform attributeName="transform"
+                                      attributeType="XML"
+                                      type="translate"
+                                      dur="6s"
+                                      calcMode="spline"
+                                      values="0 230;-140 200;0 230"
+                                      keyTimes="0; .4; 1"
+                                      keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                      repeatCount="indefinite" />
+                </use>
+            </g>
+        </svg>
+    </div>
+
+    <div class="encabezado">
+        <img class="logo" onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'"
+             src="~/IMAGENES/AldenLogoBlanco.png" alt="">
+    </div>
+
+    <div class="main-content">
+
+        <div class="container">
+            <div class="caja">
+                <div class="card current--card" data-acceso="Accs_Asis">
+                    <div class="card-body">
+                        <h2>ASISTENCIA</h2>
+                        <p>Gestión de asistencia del personal.</p>
+                    </div>
+                </div>
+                <div class="card next--card" data-acceso="Accs_Vaca">
+                    <div class="card-body">
+                        <h2>VACACIONES</h2>
+                        <p>Administración de solicitudes de vacaciones.</p>
+                    </div>
+                </div>
+                <div class="card previous--card" data-acceso="Accs_Inv">
+                    <div class="card-body">
+                        <h2>INVENTARIO</h2>
+                        <p>Consulta y gestión del inventario disponible.</p>
+                    </div>
+                </div>
+                <div class="card next2--card" data-acceso="Accs_Reser">
+                    <div class="card-body">
+                        <h2>RESERVACIONES SALAS</h2>
+                        <p>Gestión de las reservas de salas.</p>
+                    </div>
+                </div>
+                <div class="card next3--card" data-acceso="Accs_Fis">
+                    <div class="card-body">
+                        <h2>FISCAL</h2>
+                        <p>Generacion de reportes fiscales.</p>
+                    </div>
+                </div>
+                <div class="card next4--card" data-acceso="Accs_BI">
+                    <div class="card-body">
+                        <h2>POWER BI</h2>
+                        <p>Visualizacion de reportes en Power BI.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Modal Asistencia -->
+    <div id="vacacionesModal3" class="modal">
+        <div class="modal-content">
+            <span class="close3">&times;</span>
+            <h2>Control de Asistencia</h2>
+            <button id="visualizarAsistenciaBtn3">Visualizar Asistencia</button>
+            <button id="gestionarAsistenciaBtn3">Gestionar Asistencia</button>
+        </div>
+    </div>
+
+    <!-- Modal Vacaciones (Jefe) -->
+    <div id="vacacionesModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Vacaciones</h2>
+            <button id="solicitarVacacionesBtn">Solicitar Vacaciones</button>
+            <button id="autorizarVacacionesBtn">Autorizar Vacaciones</button>
+        </div>
+    </div>
+
+
+
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <script src='https://unpkg.com/imagesloaded@4/imagesloaded.pkgd.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.3/gsap.min.js'></script>
+    <script src="~/JS/Menu.js"></script>
+
+
+    <script>
+
+
+
+
+        // Obtenemos los permisos del usuario desde Razor
+    const permisosUsuario = {
+        Accs_Asis: "@gusuario.Accs_Asis",
+        Accs_Inv: "@gusuario.Accs_Inv",
+        Accs_Reser: "@gusuario.Accs_Reser",
+        Accs_Fis: "@gusuario.Accs_Fis",
+        Accs_BI: "@gusuario.Accs_BI",
+        Accs_Vaca: "@gusuario.Accs_Vaca"
+    };
+
+    // Iteramos sobre todas las tarjetas
+    document.querySelectorAll(".card").forEach(card => {
+        // Obtenemos el tipo de acceso necesario para la tarjeta desde el atributo data-acceso
+        const accesoNecesario = card.dataset.acceso;
+
+        // Si el usuario no tiene acceso, deshabilitamos la tarjeta
+        if (permisosUsuario[accesoNecesario] !== "ACCESO") {
+            card.classList.add("disabled"); // Clase para estilos visuales
+            card.style.pointerEvents = "none"; // Desactiva clics
+            card.style.opacity = "0.5"; // Reduce visibilidad
+        }
+    });
+
+
+
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // MODAL 3 - ASISTENCIA
+            var puntualidadCard = document.querySelector('.current--card');
+            var modal3 = document.getElementById('vacacionesModal3'); // Tercer modal
+            var span3 = document.getElementsByClassName('close3')[0]; // Botón de cierre del tercer modal
+            var visualizarBtn3 = document.getElementById('visualizarAsistenciaBtn3'); // Botón para visualizar asistencia
+            var gestionarBtn3 = document.getElementById('gestionarAsistenciaBtn3'); // Botón para gestionar asistencia
+
+            puntualidadCard.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_Asis : "")";
+                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+
+                if (Acceso === 'ACCESO') {
+                    modal3.classList.add('show'); // Usar classList para agregar la clase show
+
+                    // Verificar que los eventos se añaden solo una vez
+                    visualizarBtn3.onclick = function() {
+                        window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
+                    };
+
+                    if (idRol === 'Jefe') {
+                        gestionarBtn3.onclick = function() {
+                            window.location.href = '@Url.Action("controlAsistenciaJefe", "Acceso")';
+                        };
+                    } else if (idRol === 'GestionHumana') {
+                        gestionarBtn3.onclick = function() {
+                            window.location.href = '@Url.Action("controlAsistenciaGH", "Acceso")';
+                        };
+                    } else if (idRol === 'Corporativo') {
+                        gestionarBtn3.onclick = function() {
+                            window.location.href = '@Url.Action("controlAsistenciaCORPO", "Acceso")';
+                        };
+                    }
+                } else if (Acceso === 'ACCESO' && idRol === 'Empleado') {
+                    window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
+                }
+            });
+
+            // Cerrar el tercer modal (vacacionesModal3) con el botón de cierre
+            span3.onclick = function () {
+                modal3.classList.remove('show'); // Usar classList para quitar la clase show
+            };
+        });
+
+        // VACACIONES
+        document.addEventListener('DOMContentLoaded', function () {
+            var vacacionesCard = document.querySelector('.next--card');
+            var modal = document.getElementById('vacacionesModal');
+            var modal2 = document.getElementById('vacacionesModal2'); // Segundo modal
+            var span = document.getElementsByClassName('close')[0]; // Botón de cierre del primer modal
+            var span2 = document.getElementsByClassName('close2')[0]; // Botón de cierre del segundo modal
+            var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
+            var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
+            var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2'); // Botón del segundo modal
+            var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2'); // Botón del segundo modal
+
+            vacacionesCard.addEventListener('click', function () {
+                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+
+                if (idRol === 'Empleado') {
+                    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                } else if (idRol === 'Jefe') {
+                    modal.classList.add('show'); // Usar classList para agregar la clase show
+
+                    // Verificar que los eventos se añaden solo una vez
+                    solicitarBtn.onclick = function () {
+                        window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                    };
+                    autorizarBtn.onclick = function () {
+                        window.location.href = '@Url.Action("VacacionesJefe", "Acceso")';
+                    };
+                } else if (idRol === 'GestionHumana') {
+                    modal2.classList.add('show'); // Usar classList para agregar la clase show
+
+                    solicitarBtn2.onclick = function () {
+                        window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                    };
+                    autorizarBtn2.onclick = function () {
+                        window.location.href = '@Url.Action("VacacionesGH", "Acceso")';
+                    };
+                } else if (idRol === 'Corporativo') {
+                    modal2.classList.add('show'); // Usar classList para agregar la clase show
+
+                    solicitarBtn2.onclick = function () {
+                        window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                    };
+                    autorizarBtn2.onclick = function () {
+                        window.location.href = '@Url.Action("VacacionesCorpo", "Acceso")';
+                    };
+                }
+            });
+        });
+
+        // INVENTARIO
+        document.addEventListener('DOMContentLoaded', function() {
+            var puntualidadCard = document.querySelector('.previous--card');
+
+            puntualidadCard.addEventListener('click', function () {
+                var nombre = "@(gusuario.Nombre)";
+                var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
+
+                if (nombre == "KEVIN ADAHIR MARTINEZ JIMENEZ") {
+                    window.location.href = '@Url.Action("InventAdmin", "Acceso")';
+                } else if (Acceso === 'ACCESO'){
+                    window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+                }
+            });
+        });
+
+        // MODAL RESERVACIONES
+        document.addEventListener('DOMContentLoaded', function() {
+
+            var reservacacionesCard = document.querySelector('.next2--card');
+            var user = "@gusuario.Nombre";
+
+            reservacacionesCard.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_Reser : "")";
+                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+
+                if (Acceso === 'ACCESO') {
+
+                    if (user == 'LAURA CATALINA CASTILLA HERRERA' || user == 'SOFIA MONTSERRAT DIAZ VAZQUEZ') {
+                        window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
+                        console.log("1");
+                    } else {
+                        window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
+                        console.log("2");
+                    }
+
+                }
+            });
+
+        });
+
+
+        // MODAL ALDEN FISCAL
+        document.addEventListener('DOMContentLoaded', function() {
+
+            var fiscalCard = document.querySelector('.next3--card');
+            var user = "@gusuario.Nombre";
+
+            fiscalCard.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
+
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
+                }
+            });
+
+        });
+
+
+
+        // MODAL BI
+        document.addEventListener('DOMContentLoaded', function() {
+
+            var bi = document.querySelector('.next4--card');
+            var user = "@gusuario.Nombre";
+
+            bi.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_BI : "")";
+
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("MenuBI", "Acceso")';
+                }
+            });
+
+        });
+
+
+
+
+
+        // Cerrar todos los modales al hacer clic fuera de ellos
+        window.onclick = function(event) {
+            var modals = [document.getElementById('vacacionesModal'),
+                          document.getElementById('vacacionesModal2'),
+                          document.getElementById('vacacionesModal3')];
+
+            modals.forEach(function(modal) {
+                if (event.target === modal) {
+                    modal.classList.remove('show'); // Usar classList para quitar la clase show
+                }
+            });
+        };
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+
+
+
+
+</body>
+</html>

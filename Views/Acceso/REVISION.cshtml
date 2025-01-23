@@ -1,0 +1,296 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!-- Ventana modal para ingresar nuevo registro -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <form id="form-ingresar">
+            <h2>Ingresar Nuevo Registro</h2>
+            <div>
+                <label for="nomenclatura">Nomenclatura:</label>
+                <input type="text" id="nomenclatura" name="nomenclatura" required>
+            </div>
+            <div class="estatus-cel">
+                <label for="estado">Estado:</label>
+                <div class="radios-btn">
+                    <div class="r">
+                        <input type="radio" id="estado_activo" name="estado" checked="">
+                        <label for="estado_activo">ACTIVO</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="estado_inactivo" name="estado">
+                        <label for="estado_inactivo">INACTIVO</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="estado_obsoleto" name="estado">
+                        <label for="estado_obsoleto">OBSOLETO</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="estado_destruccion" name="estado">
+                        <label for="estado_destruccion">DESTRUCCIÓN</label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="tipo">Tipo:</label>
+                <input type="text" id="tipo" name="tipo" value="CELULAR" readonly required>
+            </div>
+            <div>
+                <label for="agencia">Agencia:</label>
+                <input type="text" id="agencia" name="agencia" value=@gusuario.Sucursal readonly required>
+
+
+            </div>
+
+            <div>
+                <label for="marca">Marca:</label>
+                <select id="marca" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="apple">Apple</option>
+                    <option value="samsung">Samsung</option>
+                    <option value="motorola">Motorola</option>
+                    <option value="huawei">Huawei</option>
+                    <option value="xiaomi">Xiaomi</option>
+                    <option value="oneplus">OnePlus</option>
+                    <option value="google">Google</option>
+                    <option value="sony">Sony</option>
+                    <option value="lg">LG</option>
+                    <option value="nokia">Nokia</option>
+                    <option value="nokia">Oppo</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="serial">Serie:</label>
+                <input type="text" id="serial" name="serie" required>
+            </div>
+
+            <div>
+                <label for="modelo">Modelo:</label>
+                <input type="text" id="modelo" name="modelo" required>
+            </div>
+            <div>
+                <label for="memoria">Memoria:</label>
+                <div class="radios-btn">
+                    <div class="r">
+                        <input type="radio" id="memoria_6gb" name="memoria" value="6GB">
+                        <label for="memoria_6gb">6GB</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="memoria_8gb" name="memoria" value="8GB">
+                        <label for="memoria_8gb">8GB</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="memoria_8gb" name="memoria" value="12GB">
+                        <label for="memoria_12gb">12GB</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="memoria_16gb" name="memoria" value="16GB">
+                        <label for="memoria_16gb">16GB</label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="edd">EDD:</label>
+                <div>
+                    <select id="edd" name="edd">
+                        <option value="64GB">64GB</option>
+                        <option value="128GB">128GB</option>
+                        <option value="256GB">256GB</option>
+                        <option value="512GB">512GB</option>
+                        <option value="1TB">1TB</option>
+                    </select>
+                </div>
+            </div>
+
+
+
+            <div>
+                <label for="proc">Proc:</label>
+                <input type="text" id="proc" name="proc" required>
+            </div>
+            <div>
+                <label for="ip">IP:</label>
+                <input type="text" id="ip" name="ip" required>
+            </div>
+            <div>
+                <label for="correo">Correo:</label>
+                <input type="email" id="correo" name="correo" required>
+            </div>
+            <div>
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+            </div>
+            <div>
+                <label for="usuario">Usuario:</label>
+                <input type="text" id="usuario" name="usuario" required>
+            </div>
+            <div>
+                <label for="departamento">Departamento:</label>
+                <input type="text" id="departamento" name="departamento" required>
+            </div>
+            <div>
+                <label for="puesto">Puesto:</label>
+                <input type="text" id="puesto" name="puesto" required>
+            </div>
+            <div>
+                <label for="observaciones">Observaciones:</label>
+                <input type="text" id="observaciones" name="observaciones" required>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" onclick="closeModal()">Cancelar</button>
+                <button type="submit">Agregar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Ventana modal para modificar un registro -->
+<div id="modal-modificar" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModalModificar()">&times;</span>
+        <form id="form-modificar">
+            <h2>Modificar Registro</h2>
+            <input type="hidden" id="modificar-id" name="id">
+            <div>
+                <label for="modificar-nomenclatura">Nomenclatura:</label>
+                <input type="text" id="modificar-nomenclatura" name="nomenclatura" required>
+            </div>
+            <div class="estatus-cel">
+                <label for="modificar-estado">Estado:</label>
+                <div class="radios-btn">
+                    <div class="r">
+                        <input type="radio" id="modificar-estado_activo" name="estado">
+                        <label for="modificar-estado_activo">ACTIVO</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="modificar-estado_inactivo" name="estado">
+                        <label for="modificar-estado_inactivo">INACTIVO</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="modificar-estado_obsoleto" name="estado">
+                        <label for="modificar-estado_obsoleto">OBSOLETO</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="modificar-estado_destruccion" name="estado">
+                        <label for="modificar-estado_destruccion">DESTRUCCIÓN</label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="modificar-tipo">Tipo:</label>
+                <input type="text" id="modificar-tipo" name="tipo" readonly required>
+            </div>
+            <div>
+                <label for="modificar-agencia">Agencia:</label>
+                <input type="text" id="modificar-agencia" name="agencia" readonly required>
+            </div>
+
+            <div>
+                <label for="modificar-marca">Marca:</label>
+                <select id="modificar-marca" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="apple">Apple</option>
+                    <option value="samsung">Samsung</option>
+                    <option value="motorola">Motorola</option>
+                    <option value="huawei">Huawei</option>
+                    <option value="xiaomi">Xiaomi</option>
+                    <option value="oneplus">OnePlus</option>
+                    <option value="google">Google</option>
+                    <option value="sony">Sony</option>
+                    <option value="lg">LG</option>
+                    <option value="nokia">Nokia</option>
+                    <option value="oppo">Oppo</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="modificar-serial">Serie:</label>
+                <input type="text" id="modificar-serial" name="serie" required>
+            </div>
+
+            <div>
+                <label for="modificar-modelo">Modelo:</label>
+                <input type="text" id="modificar-modelo" name="modelo" required>
+            </div>
+            <div>
+                <label for="modificar-memoria">Memoria:</label>
+                <div class="radios-btn">
+                    <div class="r">
+                        <input type="radio" id="modificar-memoria_6gb" name="memoria" value="6GB">
+                        <label for="modificar-memoria_6gb">6GB</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="modificar-memoria_8gb" name="memoria" value="8GB">
+                        <label for="modificar-memoria_8gb">8GB</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="modificar-memoria_12gb" name="memoria" value="12GB">
+                        <label for="modificar-memoria_12gb">12GB</label>
+                    </div>
+                    <div class="r">
+                        <input type="radio" id="modificar-memoria_16gb" name="memoria" value="16GB">
+                        <label for="modificar-memoria_16gb">16GB</label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="modificar-edd">EDD:</label>
+                <div>
+                    <select id="modificar-edd" name="edd">
+                        <option value="64GB">64GB</option>
+                        <option value="128GB">128GB</option>
+                        <option value="256GB">256GB</option>
+                        <option value="512GB">512GB</option>
+                        <option value="1TB">1TB</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="modificar-proc">Proc:</label>
+                <input type="text" id="modificar-proc" name="proc" required>
+            </div>
+            <div>
+                <label for="modificar-ip">IP:</label>
+                <input type="text" id="modificar-ip" name="ip" required>
+            </div>
+            <div>
+                <label for="modificar-correo">Correo:</label>
+                <input type="email" id="modificar-correo" name="correo" required>
+            </div>
+            <div>
+                <label for="modificar-nombre">Nombre:</label>
+                <input type="text" id="modificar-nombre" name="nombre" required>
+            </div>
+            <div>
+                <label for="modificar-usuario">Usuario:</label>
+                <input type="text" id="modificar-usuario" name="usuario" required>
+            </div>
+            <div>
+                <label for="modificar-departamento">Departamento:</label>
+                <input type="text" id="modificar-departamento" name="departamento" required>
+            </div>
+            <div>
+                <label for="modificar-puesto">Puesto:</label>
+                <input type="text" id="modificar-puesto" name="puesto" required>
+            </div>
+            <div>
+                <label for="modificar-observaciones">Observaciones:</label>
+                <input type="text" id="modificar-observaciones" name="observaciones" required>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" onclick="closeModalModificar()">Cancelar</button>
+                <button type="submit">Modificar</button>
+            </div>
+        </form>
+    </div>
+</div>

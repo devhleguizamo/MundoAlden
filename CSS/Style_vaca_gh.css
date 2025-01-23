@@ -1,0 +1,405 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    display: block;
+    background: linear-gradient(to bottom, rgba(14, 65, 102, 0.86), #003B58) no-repeat center center fixed;
+    background-size: cover;
+    z-index: -1; /* Para que el contenido se muestre encima del SVG */
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+}
+
+.header {
+    background-color: #002c42;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    padding: 15px;
+}
+
+.usuario {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+}
+
+.container .header .logo {
+    margin-right: auto;
+    padding: 0 2%;
+}
+
+.container .header .usuario {
+    align-items: center;
+}
+
+.container .header .logo img {
+    transition: all 0.5s;
+    cursor: pointer;
+}
+
+    .container .header .logo img:hover {
+        transform: scale(1.090);
+    }
+
+.container .header .usuario .nav_links li {
+    display: inline-block;
+    color: aliceblue;
+    align-items: start;
+    font-weight: bold;
+}
+
+.container .header .usuario .nav_links a {
+    color: aliceblue;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container .header .usuario .nav_links .user {
+    text-decoration: underline;
+}
+
+.container .header .btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.5s;
+    margin-left: 5%;
+}
+
+    .container .header .btn:hover {
+        transform: scale(1.2);
+    }
+
+.main {
+    height: 100%;
+    width: 100%;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 5%;
+    margin-right: 10px;
+}
+
+.tabla {
+    display: flex;
+    margin-top: 1.7%;
+    flex-wrap: wrap;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center; /* Centra horizontalmente */
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    height: 50vh; /* Ajuste la altura en relación con el 70% de la altura de la ventana gráfica */
+    overflow-y: auto;
+}
+
+table {
+    transform-style: preserve-3d;
+    width: 90%;
+    height: 100%;
+    border-spacing: 0;
+    overflow-y: hidden;
+}
+
+.tabla::-webkit-scrollbar {
+    width: 0; /* Ancho del scrollbar */
+}
+
+/* Estilos para las celdas */
+td {
+    transform: rotateX(20deg) translateZ(-50px);
+    background-color: #f0f0f0;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 15px; /* Ajusta el tamaño de fuente para las celdas */
+}
+
+.text {
+    color: #880000;
+    font-weight: bold;
+}
+
+th {
+    background: linear-gradient(to bottom, #002c42, #002c42, #5777a1);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    max-height: 100%;
+    border-bottom: 2px solid #fff; /* Agrega un borde inferior */
+    font-size: 18px; /* Tamaño de fuente más grande */
+    padding: 15px;
+}
+
+tr:nth-child(even) td {
+    background-color: #f5f5f5;
+}
+
+tr:hover td {
+    background-color: #e0e0e0;
+}
+
+/* Estilos para la animación */
+th, td {
+    transition: all 0.3s ease;
+}
+
+tr:hover td {
+    transform: rotateX(20deg) translateZ(-50px) scale(1.1);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.filtro {
+    width: 90%;
+    height: auto;
+    margin-top: 1.5%;
+    background-color: #f0f0f0;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 40px;
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
+}
+
+.titulo {
+    background-color: #002c42;
+    height: auto;
+    width: 20%;
+    border-radius: 40px;
+    box-shadow: 20px 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+    .titulo h3 {
+        color: #ffffff;
+        text-align: center;
+    }
+
+.solicitud {
+    background-color: transparent;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: auto;
+    width: 65%;
+}
+
+    .solicitud A {
+        color: #002c42;
+        font-weight: bold;
+    }
+
+.btn_soli {
+    padding: 10px 20px;
+    border: none;
+    color: #ffffff;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-transform: uppercase;
+    font-size: 16px;
+    letter-spacing: 1px;
+    outline: none;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
+    transition: transform 0.1s ease-in-out;
+    margin-left: 5%;
+}
+
+    .btn_soli:active {
+        transform: scale(0.95); /* Reduce el tamaño en un 5% al hacer clic */
+    }
+
+    .btn_soli::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 300%;
+        height: 300%;
+        background: #003B58;
+        border-radius: 50%;
+        z-index: -1;
+        transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+        transform: translate(-50%, -50%);
+    }
+
+    .btn_soli:hover::before {
+        width: 0;
+        height: 0;
+    }
+
+    .btn_soli:hover {
+        background-color: #00ff00;
+        color: #002c42;
+        font-weight: bold;
+    }
+
+.lista_Empleado {
+    width: 85%;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Media query para dispositivos móviles */
+@media screen and (max-width: 740px) {
+    /* Ajustes para el header */
+    .container .header {
+        padding: 10px; /* Ajusta el padding */
+        flex-direction: column;
+        padding: 5;
+    }
+
+        .container .header .usuario .nav_links li {
+            text-align: left; /* Alinea el texto a la izquierda */
+        }
+
+    .usuario {
+        justify-content: start;
+        align-items: start;
+        font-size: 9px;
+        margin-left: 0;
+        display: flex;
+        justify-content: space-between;
+    }
+    /* Imágenes responsive */
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .container .header .logo img {
+        width: 40%; /* Ajusta el ancho de la imagen del logo */
+        height: auto; /* Altura automática */
+    }
+
+    .btn {
+        margin: 0;
+        margin-left: auto;
+    }
+
+    /* Ajustes para el main */
+    .main {
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tabla,
+    .filtro {
+        width: 90%; /* Ancho completo */
+    }
+
+    .tabla {
+        overflow-x: auto; /* Permitir desplazamiento horizontal */
+    }
+
+    table {
+        font-size: 9px; /* Reducir el tamaño de fuente */
+        width: auto; /* Ancho automático para que se ajuste al contenido */
+    }
+
+    .tabla table {
+        max-width: 100%; /* Establece un ancho máximo para la tabla */
+        table-layout: fixed; /* Fija el diseño de la tabla para que respete el ancho máximo */
+    }
+
+    /* Ajustes para el contenido de la tabla */
+    td {
+        font-size: 9px; /* Reducir el tamaño de fuente de las celdas */
+        padding: 8px; /* Ajustar el relleno */
+    }
+
+    th {
+        font-size: 9px; /* Reducir el tamaño de fuente de las cabeceras */
+        padding: 8px; /* Ajustar el relleno */
+    }
+
+    /* Dentro de tu media query para dispositivos móviles */
+    th, td {
+        width: auto; /* Ancho automático para que se ajuste al contenido */
+    }
+
+
+    tr:nth-child(even) td {
+        background-color: #f5f5f5;
+    }
+
+    tr:hover td {
+        background-color: #e0e0e0;
+    }
+
+    /* Ajustes para el filtro */
+    .filtro {
+        width: 90%; /* Ancho del filtro */
+        height: 100%;
+        font-size: 12px; /* Reducir el tamaño de fuente */
+        margin: 10px auto; /* Ajustar los márgenes */
+        flex-direction: column;
+    }
+
+    .titulo {
+        font-size: 15px; /* Ajustar el tamaño de fuente del título */
+        width: 100%;
+        height: auto;
+    }
+
+    .solicitud {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .solicitud input[type="date"] {
+            width: 90%; /* Ajustar el ancho del input de fecha */
+            margin-bottom: 10px; /* Ajustar el margen inferior */
+        }
+
+    .btn_soli {
+        font-size: 14px; /* Ajustar el tamaño de fuente del botón */
+    }
+
+    .boton-aceptar,
+    .boton-rechazar {
+        margin: 5px; /* Agregar margen entre los botones */
+    }
+}

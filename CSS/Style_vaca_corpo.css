@@ -1,0 +1,421 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    display: block;
+    background: linear-gradient(to bottom, rgba(14, 65, 102, 0.86), #003B58) no-repeat center center fixed;
+    background-size: cover;
+    z-index: -1; /* Para que el contenido se muestre encima del SVG */
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+}
+
+.header {
+    background-color: #002c42;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    padding: 15px;
+}
+
+.usuario {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+}
+
+.container .header .logo {
+    margin-right: auto;
+    padding: 0 2%;
+}
+
+.container .header .usuario {
+    align-items: center;
+}
+
+.container .header .logo img {
+    transition: all 0.5s;
+    cursor: pointer;
+}
+
+    .container .header .logo img:hover {
+        transform: scale(1.090);
+    }
+
+.container .header .usuario .nav_links li {
+    display: inline-block;
+    color: aliceblue;
+    align-items: start;
+    font-weight: bold;
+}
+
+.container .header .usuario .nav_links a {
+    color: aliceblue;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container .header .usuario .nav_links .user {
+    text-decoration: underline;
+}
+
+.container .header .btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.5s;
+    margin-left: 5%;
+}
+
+    .container .header .btn:hover {
+        transform: scale(1.2);
+    }
+
+.main {
+    height: 100%;
+    width: 100%;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 5%;
+    margin-right: 10px;
+}
+
+.tabla {
+    display: flex;
+    margin-top: 1.7%;
+    flex-wrap: wrap;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    height: 50vh;
+    overflow-y: auto;
+}
+
+table {
+    transform-style: preserve-3d;
+    width: 90%;
+    height: 100%;
+    border-spacing: 0;
+    overflow-y: hidden;
+}
+
+.tabla::-webkit-scrollbar {
+    width: 0;
+}
+
+td {
+    transform: rotateX(20deg) translateZ(-50px);
+    background-color: #f0f0f0;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+
+
+table tbody tr td.folioNomina {
+    background-color: #aeffae;
+    font-size: 120%;
+    color: #000000;
+    font: bold;
+}
+
+
+th {
+    background: linear-gradient(to bottom, #002c42, #002c42, #5777a1);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    max-height: 100%;
+    border-bottom: 2px solid #fff;
+    font-size: 18px;
+    padding: 15px;
+}
+
+tr:nth-child(even) td {
+    background-color: #f5f5f5;
+}
+
+tr:hover td {
+    background-color: #e0e0e0;
+}
+
+th, td {
+    transition: all 0.3s ease;
+}
+
+tr:hover td {
+    transform: rotateX(20deg) translateZ(-50px) scale(1.1);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    background-color: #002c42;
+    color: white;
+}
+
+table tbody tr td.folionomia:hover {
+    background-color: rgb(21, 255, 0);
+}
+
+.filtro {
+    width: 90%; /* Cambia esto a un valor menor si es necesario */
+    max-width: 90%; /* Ajusta este valor según tus necesidades */
+    background-color: aliceblue;
+    display: flex;
+    align-items: center;
+    border-radius: 40px;
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
+}
+
+.titulo {
+    background-color: #002c42;
+    height: auto;
+    width: 20%;
+    border-radius: 40px;
+    box-shadow: 20px 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+    .titulo h3 {
+        color: #ffffff;
+        text-align: center;
+    }
+
+.solicitud {
+    background-color: transparent;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-left: 1.5%;
+    width: 72%;
+    gap: 10px; /* Ajusta el valor según el espacio que desees */
+}
+
+
+    .solicitud A {
+        color: #002c42;
+        font-weight: bold;
+    }
+
+.btn_soli {
+    padding: 10px 20px;
+    border: none;
+    color: #ffffff;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-transform: uppercase;
+    font-size: 16px;
+    letter-spacing: 1px;
+    outline: none;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
+    transition: transform 0.1s ease-in-out;
+    margin-left: 3%;
+}
+
+    .btn_soli:active {
+        transform: scale(0.95);
+    }
+
+    .btn_soli::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 300%;
+        height: 300%;
+        background: #003B58;
+        border-radius: 50%;
+        z-index: -1;
+        transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+        transform: translate(-50%, -50%);
+    }
+
+    .btn_soli:hover::before {
+        width: 0;
+        height: 0;
+    }
+
+    .btn_soli:hover {
+        background-color: #00ff00;
+        color: #002c42;
+        font-weight: bold;
+    }
+
+
+.caja {
+    display:flex;
+    flex-direction: column;
+    margin: auto;
+}
+.cajon {
+    display: flex;
+    margin: auto;
+    width:100%;
+    gap: 1%
+}
+.lista {
+    width: 20px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media screen and (max-width: 740px) {
+    .container .header {
+        padding: 10px;
+        flex-direction: column;
+        padding: 5;
+    }
+
+        .container .header .usuario .nav_links li {
+            text-align: left;
+        }
+
+    .usuario {
+        justify-content: start;
+        align-items: start;
+        font-size: 9px;
+        margin-left: 0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .container .header .logo img {
+        width: 40%;
+        height: auto;
+    }
+
+    .btn {
+        margin: 0;
+        margin-left: auto;
+    }
+
+    .main {
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tabla,
+    .filtro {
+        width: 90%;
+    }
+
+    .tabla {
+        overflow-x: auto;
+    }
+
+    table {
+        font-size: 9px;
+        width: auto;
+    }
+
+    .tabla table {
+        max-width: 100%;
+        table-layout: fixed;
+    }
+
+    td {
+        font-size: 9px;
+        padding: 8px;
+    }
+
+    th {
+        font-size: 9px;
+        padding: 8px;
+    }
+
+    th, td {
+        width: auto;
+    }
+
+    tr:nth-child(even) td {
+        background-color: #f5f5f5;
+    }
+
+    tr:hover td {
+        background-color: #e0e0e0;
+    }
+
+    .filtro {
+        width: 90%;
+        height: 100%;
+        font-size: 12px;
+        margin: 10px auto;
+        flex-direction: column;
+    }
+
+    .titulo {
+        font-size: 15px;
+        width: 100%;
+        height: auto;
+    }
+
+    .solicitud {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .solicitud input[type="date"] {
+            width: 90%;
+            margin-bottom: 10px;
+        }
+
+    .btn_soli {
+        font-size: 14px;
+    }
+
+    .boton-aceptar,
+    .boton-rechazar {
+        margin: 5px;
+    }
+
+    .cajon {
+        display: flex;
+        flex-direction: column;
+    }
+}
+

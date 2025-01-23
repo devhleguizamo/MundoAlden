@@ -1,0 +1,277 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
+
+        string tabla = "SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE NUM_EMPLEADO = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.NSS = reader["NSS"].ToString();
+                        gusuario.CURP = reader["CURP"].ToString();
+                        gusuario.IdJefe = reader["IdJefe"].ToString();
+                        gusuario.Nombre_Jefe = reader["Nombre_Jefe"].ToString();
+                        gusuario.Id_Empresa = reader["Id_Empresa"].ToString();
+                        gusuario.Empresa = reader["Empresa"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
+                    }
+                }
+            }
+
+            using (SqlCommand command = new SqlCommand(tabla, connection))
+            {
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                List<VACASIS_ALDEN.Models.Tabla_asistenciaControl> historial = new List<VACASIS_ALDEN.Models.Tabla_asistenciaControl>();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        VACASIS_ALDEN.Models.Tabla_asistenciaControl solicitud = new VACASIS_ALDEN.Models.Tabla_asistenciaControl
+                        {
+                            NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString(),
+                            NOMBRE = reader["NOMBRE"].ToString(),
+                            FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("dd/MM/yyyy"),
+                            ENTRADA = reader["ENTRADA"].ToString(),
+                            SALIDA = reader["SALIDA"].ToString(),
+                            ESTATUS = reader["ESTATUS"].ToString()
+                        };
+
+                        historial.Add(solicitud);
+                    }
+                }
+
+                gusuario.Tabla_asistenciaControl = historial;
+            }
+
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/CSS/Style_asis_empleado.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <title>Asistencia</title>
+</head>
+<body>
+
+    
+    <div class="container">
+
+        <div class="header">
+
+            <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+
+            <nav class="usuario">
+                <ul class="nav_links">
+                    @{
+                        if (gusuario != null)
+                        {
+                            <li><i class="fa-solid fa-circle-user" style="color: #00ff33;"></i></li>
+                            <li><span>@gusuario.Puesto</span></li>
+                            <a class="line">|</a>
+                            <li class="user"><span>@gusuario.Nombre</span></li>
+                        }
+                    }
+                </ul>
+                <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                    <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+                </button>
+            </nav>
+        </div>
+
+        <div class="main">
+
+            <div class="info_filtro">
+
+                <div class="informacion">
+                    <div class="img_base">
+                        <img class="img_usuario" src="~/imagenes/perfil2.png" alt="Foto de Usuario">
+                    </div>
+                    <div class="datos_usuario">
+                        <div class="data-item">
+                            <i class="fa-solid fa-id-badge"></i>
+                            <a href="#">Empleado:</a>
+                            <span>@gusuario.Nombre</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <a href="#">Puesto:</a>
+                            <span>@gusuario.Puesto</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-building"></i>
+                            <a href="#">Razón Social:</a>
+                            <span>@gusuario.Empresa</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-id-card"></i>
+                            <a href="#">CURP:</a>
+                            <span>@gusuario.CURP</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-shield-alt"></i>
+                            <a href="#">NSS:</a>
+                            <span>@gusuario.NSS</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-hashtag"></i>
+                            <a href="#">N° Empleado:</a>
+                            <span class="highlight">@gusuario.NumEmpleado</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filtro">
+                    <div class="titulo">
+                        <h3>Buscador</h3>
+                    </div>
+                    <form class="solicitud" id="buscarVacacionesForm">
+                        <div class="caja">
+                            <a>Fecha de Inicio:</a>
+                            <input type="text" id="fechaInicio" name="fechaInicio" placeholder="Selecciona">
+                        </div>
+                        <div class="caja">
+                            <a>Fecha de Término:</a>
+                            <input type="text" id="fechaTermino" name="fechaTermino" placeholder="Selecciona">
+                        </div>
+                        <div class="caja">
+                            <button class="btn_soli" type="button" onclick="buscarfecha()">Buscar</button>
+                        </div>
+                    </form>
+                </div>
+
+
+            </div>
+
+
+            <div class="tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° Empleado</th>
+                            <th>Nombre</th>
+                            <th>Fecha</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>Estatus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var solicitud in gusuario.Tabla_asistenciaControl)
+                        {
+                            <tr id="fila-@solicitud.NUM_EMPLEADO">
+                                <td>@solicitud.NUM_EMPLEADO</td>
+                                <td>@solicitud.NOMBRE</td>
+                                <td>@solicitud.FECHA</td>
+                                <td>@solicitud.ENTRADA</td>
+                                <td>@solicitud.SALIDA</td>
+                                <td>
+                                    @if (solicitud.ESTATUS == "PUNTUAL")
+                                    {
+                                        <p color="#04d804">PUNTUAL</p>
+                                    }
+                                    else if (solicitud.ESTATUS == "REGISTRO INCOMPLETO")
+                                    {
+                                        <p color="#888">REGISTRO INCOMPLETO</p>
+                                    }
+                                    else if (solicitud.ESTATUS == "RETARDO")
+                                    {
+                                        <p color="#d82404">RETARDO</p>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+
+
+        </div>
+    </div>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css">
+
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <script src="~/JS/script_asistenciaEmpleado.js"></script>
+    <script>
+        function buscarfecha() {
+            var fechaInicio = document.getElementById("fechaInicio").value;
+            var fechaTermino = document.getElementById("fechaTermino").value;
+
+            $.ajax({
+                url: '@Url.Action("buscarFechaAsis", "Acceso")',
+                type: 'POST',
+                data: {
+                    NumEmpleado: '@gusuario.NumEmpleado',
+                    fechaInicio: fechaInicio,
+                    fechaTermino: fechaTermino
+                },
+                success: function (result) {
+                    console.log("Resultados:", result);
+                    if (result.success === false) {
+                        alert(result.message);
+                    } else {
+                        actualizarTabla(result);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr.responseText);
+                }
+            });
+        }
+
+        
+
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+﻿@font-face {
+    font-family: 'Avenir Book';
+    src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Black.woff') format('woff'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    font-family: 'Avenir Book';
+}
+
+
+
+body {
+    background-color: #343a40; /* Fondo oscuro */
+    color: #f8f9fa; /* Texto claro */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: #495057; /* Fondo gris oscuro */
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    width: 400px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 2em;
+    margin-bottom: 20px;
+    color: #ffc107; /* Dorado */
+    text-transform: uppercase;
+}
+
+.form-group {
+    margin: 15px 0;
+    text-align: left;
+}
+
+label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    display: block;
+}
+
+select {
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    font-size: 1em;
+    background-color: #f8f9fa; /* Fondo claro */
+    width: 100%;
+    transition: border-color 0.3s;
+}
+
+    select:focus {
+        border-color: #ffc107; /* Dorado */
+        outline: none;
+    }
+
+button {
+    background-color: #ffc107; /* Dorado */
+    color: #343a40; /* Texto oscuro */
+    cursor: pointer;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.2em;
+    transition: background-color 0.3s;
+}
+
+    button:hover {
+        background-color: #e0a800; /* Dorado más oscuro */
+    }
+
+.progress-bar {
+    background-color: #ccc;
+    border-radius: 5px;
+    overflow: hidden;
+    height: 20px;
+    margin-top: 20px;
+    width: 80%;
+    margin: 20px auto;
+}
+
+.progress {
+    background-color: #ffc107; /* Dorado */
+    height: 100%;
+    width: 0%;
+    transition: width 0.5s;
+}
+
+.status-message {
+    margin-top: 20px;
+    font-style: italic;
+    color: #f8f9fa; /* Texto claro */
+}

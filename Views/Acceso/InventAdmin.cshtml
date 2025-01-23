@@ -1,0 +1,143 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Declarar la lista para almacenar los resultados
+    List<(string Agencia, string Tipo)> agenciaTipoResultados = new List<(string Agencia, string Tipo)>();
+
+    if (gusuario != null)
+    {
+        string filtro = "SELECT DISTINCT Agencia, E_Tipo FROM Inventario";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            try
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand(filtro, connection))
+                {
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string agencia = reader["Agencia"].ToString();
+                            string tipo = reader["E_Tipo"].ToString();
+                            agenciaTipoResultados.Add((agencia, tipo));
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error: " + ex.Message);
+            }
+        }
+    }
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>InventAdmin</title>
+    <link rel="stylesheet" href="~/CSS/InventAdmin.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+</head>
+<body>
+
+
+    <div class="header">
+
+        <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+            <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+        </div>
+
+        <nav class="usuario">
+            <ul class="nav_links">
+                @{
+                    if (gusuario != null)
+                    {
+                        <li><i class="fa-solid fa-circle-user" style="color: #00ff33;"></i></li>
+                        <li><span>@gusuario.Puesto</span></li>
+                        <a class="line">|</a>
+                        <li class="user"><span>@gusuario.Nombre</span></li>
+                    }
+                }
+            </ul>
+            <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+            </button>
+        </nav>
+    </div>
+
+
+    <div class="main">
+
+        <div class="info_filtro">
+
+
+            <div class="filtro">
+                <div class="titulo">
+                    <h3>Buscador</h3>
+                </div>
+                <form class="solicitud" id="buscarVacacionesForm">
+                    <div class="caja">
+                        <a>Agencia:</a>
+                        <select id="agencia" name="agencia">
+                            <option value="" disabled selected>Selecciona una agencia</option>
+                            @foreach (var resultado in agenciaTipoResultados)
+                            {
+                                <option value="@resultado.Agencia">@resultado.Agencia</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="caja">
+                        <a>Articulo:</a>
+                        <select id="articulo" name="articulo">
+                            <option value="" disabled selected>Selecciona un tipo</option>
+                            @foreach (var resultado in agenciaTipoResultados)
+                            {
+                                <option value="@resultado.Tipo">@resultado.Tipo</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="caja">
+                        <a>ID:</a>
+                        <input type="text" id="id" name="id" placeholder="Digita ID">
+                    </div>
+                    <div class="caja">
+                        <button class="btn_soli" type="button" onclick="buscarfecha()">Buscar</button>
+                    </div>
+                </form>
+            </div>
+
+
+        </div>
+
+
+        <div class="tabla">
+            <table>
+                <thead>
+                    <tr id="tabla-encabezados">
+                        <!-- Los encabezados se generarán dinámicamente -->
+                    </tr>
+                </thead>
+                <tbody id="tabla-cuerpo">
+                    <!-- Los resultados se generarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="~/JS/script_inventAdmin.js"></script>
+</body>
+</html>

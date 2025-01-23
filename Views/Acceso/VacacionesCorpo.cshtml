@@ -1,0 +1,299 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+
+;
+
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    List<string> sucursales = new List<string>();
+
+    if (gusuario != null)
+    {
+        string query = "SELECT Sucursal FROM Empresas";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            connection.Open();
+
+            // Consulta para obtener las sucursales
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string sucursal = reader["Sucursal"].ToString();
+                        sucursales.Add(sucursal);
+                    }
+                }
+
+                // Aquí asignas las sucursales a la propiedad correspondiente en el modelo de usuario
+                gusuario.Sucursales = sucursales;
+            }
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/CSS/style_vaca_corpo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="~/JS/script_corpo.js"></script>
+    <title>Vacaciones</title>
+</head>
+<body>
+
+    <svg version="1.1" xmlns="http://www.w3.org/2000/svg"
+         xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <defs>
+            <linearGradient id="bg">
+                <stop offset="0%" style="stop-color:rgba(130, 158, 249, 0.06)"></stop>
+                <stop offset="50%" style="stop-color:rgba(76, 190, 255, 0.6)"></stop>
+                <stop offset="100%" style="stop-color:rgba(72, 209, 157, 0.2)"></stop>
+            </linearGradient>
+            <path id="wave" fill="url(#bg)" d="M-363.852,502.589c0,0,236.988-41.997,505.475,0
+	s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" />
+        </defs>
+        <g>
+            <use xlink:href='#wave' opacity=".3">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="10s"
+                                  calcMode="spline"
+                                  values="270 230; -334 180; 270 230"
+                                  keyTimes="0; .5; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+            <use xlink:href='#wave' opacity=".6">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="8s"
+                                  calcMode="spline"
+                                  values="-270 230;243 220;-270 230"
+                                  keyTimes="0; .6; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+            <use xlink:href='#wave' opacty=".9">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="6s"
+                                  calcMode="spline"
+                                  values="0 230;-140 200;0 230"
+                                  keyTimes="0; .4; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+        </g>
+    </svg>
+
+    <div class="container">
+
+        <div class="header">
+
+            <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+
+            <nav class="usuario">
+                <ul class="nav_links">
+                    @{
+                        if (gusuario != null)
+                        {
+                            <li><i class="fa-solid fa-circle-user" style="color: #00ff33;"></i></li>
+                            <li><span>@gusuario.Puesto</span></li>
+                            <li><a href="#">  |</a></li>
+                            <li class="user"><span>@gusuario.Nombre</span></li>
+                        }
+                    }
+                </ul>
+                <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                    <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+                </button>
+            </nav>
+        </div>
+
+        <div class="main">
+
+            <div class="filtro">
+                <div class="titulo">
+                    <h3>BUSCADOR</h3>
+                </div>
+                <form class="solicitud" id="buscarVacacionesForm">
+                    <div class="cajon">
+                        <div class="caja">
+                            <a>Sucursal:</a>
+                            <select id="sucursal" name="sucursal">
+                                <option class="lista" value="" selected>SELECCIONA SUCURSAL</option>
+                                @foreach (string sucursal in sucursales)
+                                {
+                                    <option value="@sucursal">@sucursal</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="caja">
+                            <a>Empleado:</a>
+                            <select id="emp" name="emp">
+                                <option class="lista" value="" selected>SELECCIONA EMPLEADO</option>
+                            
+                            </select>
+                        </div>
+                        <div class="caja">
+                            <a>Fecha de Inicio:</a>
+                            <input type="text" id="fechaInicio" name="fechaInicio">
+                        </div>
+                        <div class="caja">
+                            <a>Fecha de Término:</a>
+                            <input type="text" id="fechaTermino" name="fechaTermino">
+                        </div>
+                        <div class="caja">
+                            <button class="btn_soli" type="button" onclick="buscarVacaciones()">BUSCAR</button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NUMERO DE EMPLEADO</th>
+                            <th>NOMBRE</th>
+                            <th>FECHA INICIO</th>
+                            <th>FECHA TERMINO</th>
+                            <th>DIAS</th>
+                            <th>STATUS</th>
+                            <th>COMENTARIOS</th>
+                            <th>FOLIO DE NOMINA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- El cuerpo de la tabla se actualizará dinámicamente con JavaScript -->
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+        <script>
+        $(document).ready(function () {
+            // Inicialización del datepicker y prevención de escritura
+            var inputFechaInicio = $('#fechaInicio');
+            var inputFechaTermino = $('#fechaTermino');
+
+            var opcionesDatePicker = {
+                dayNames: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
+                dayNamesMin: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+                monthNames: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+                monthNamesShort: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+                dateFormat: 'dd/mm/yy',
+                beforeShowDay: function (date) {
+                    var day = date.getDay();
+                    // Solo permite visualizar los días de lunes a sábado
+                    return [(day >= 1 && day <= 6), ''];
+                }
+            };
+
+            inputFechaInicio.datepicker(opcionesDatePicker);
+            inputFechaTermino.datepicker(opcionesDatePicker);
+
+            inputFechaInicio.on('keydown', function (event) {
+                event.preventDefault();
+            });
+            inputFechaTermino.on('keydown', function (event) {
+                event.preventDefault();
+            });
+
+            $('#sucursal').change(function () {
+                var sucursal = $(this).val();
+                $.ajax({
+                    url: '@Url.Action("ObtenerEmpleadosPorSucursal", "Acceso")',
+                    type: 'POST',
+                    data: { sucursal: sucursal },
+                    success: function (empleados) {
+                        var $empSelect = $('#emp');
+                        $empSelect.empty();
+                        $empSelect.append('<option class="lista" value="" selected>SELECCIONA EMPLEADO</option>');
+                        $.each(empleados, function (index, empleado) {
+                            $empSelect.append('<option value="">' + empleado.Nombre + '</option>');
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            });
+
+            window.buscarVacaciones = function() {
+                var sucursal = $('#sucursal').val();
+                var fechaInicio = $('#fechaInicio').val();
+                var fechaTermino = $('#fechaTermino').val();
+                var empNombre = $('#emp option:selected').text();
+
+                $.ajax({
+                    url: '@Url.Action("BuscarVacaciones", "Acceso")',
+                    type: 'POST',
+                    data: {
+                        sucursal: sucursal,
+                        fechaInicio: fechaInicio,
+                        fechaTermino: fechaTermino,
+                        emp: empNombre
+                    },
+                    success: function (response) {
+                        actualizarTabla(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            };
+
+            function actualizarTabla(data) {
+                var tbody = $('table tbody');
+                tbody.empty();
+
+                if (data.length === 0) {
+                    tbody.append('<tr><td colspan="8">No se encontraron resultados</td></tr>');
+                } else {
+                    data.forEach(function (vacacion) {
+                        var row = '<tr>' +
+                            '<td>' + vacacion.NumEmpleado + '</td>' +
+                            '<td>' + vacacion.Nombre + '</td>' +
+                            '<td>' + vacacion.FechaInicio + '</td>' +
+                            '<td>' + vacacion.FechaTermino + '</td>' +
+                            '<td>' + vacacion.Dias + '</td>' +
+                            '<td>' + vacacion.StatusV + '</td>' +
+                            '<td>' + vacacion.COMENTARIOS + '</td>' +
+                            '<td>' + vacacion.FoNomina + '</td>' +
+                            '</tr>';
+                        tbody.append(row);
+                    });
+                }
+            }
+        });
+        </script>
+
+
+    </div>
+
+</body>
+</html>

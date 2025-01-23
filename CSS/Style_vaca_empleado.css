@@ -1,0 +1,511 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    display: block;
+    background: linear-gradient(to bottom, rgba(14, 65, 102, 0.86), #003B58) no-repeat center center fixed;
+    background-size: cover;
+    z-index: -1; /* Para que el contenido se muestre encima del SVG */
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+}
+
+
+.header {
+    background-color: #002c42;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    padding: 1%;
+}
+
+.usuario {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+}
+
+.container .header .logo {
+    margin-right: auto;
+    padding: 0 2%;
+}
+
+.container .header .usuario {
+    align-items: center;
+}
+
+.container .header .logo img {
+    transition: all 0.5s;
+    cursor: pointer;
+}
+
+    .container .header .logo img:hover {
+        transform: scale(1.090);
+    }
+
+.container .header .usuario .nav_links li {
+    display: inline-block;
+    color: aliceblue;
+    align-items: start;
+    font-weight: bold;
+}
+
+.container .header .usuario .nav_links a {
+    color: aliceblue;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container .header .usuario .nav_links .user {
+    text-decoration: underline;
+}
+
+.container .header .btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.5s;
+    margin-left: 5%;
+}
+
+    .container .header .btn:hover {
+        transform: scale(1.2);
+    }
+
+.main {
+    height: 100%;
+    width: 100%;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 2%;
+}
+
+
+.informacion {
+    background: linear-gradient(145deg, #002c42, #002c42); /* Gradiente para el fondo */
+    width: 60%;
+    height: 20%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 20px;
+    box-shadow: 15px 15px 10px rgba(0, 0, 0, 0.5);
+}
+
+.img_base {
+    background: linear-gradient(145deg, #002c42, #002c42); /* Gradiente para el fondo */
+    display: flex;
+    width: 15%;
+    max-height: min-content;
+    justify-content: center;
+    align-items: center;
+    border-top-left-radius: 20px; /* Borde redondeado en la esquina superior izquierda */
+    border-bottom-left-radius: 20px;
+}
+
+.img_usuario {
+    border-radius: 50%;
+    box-shadow: 0 0 25px rgba(156, 156, 156, 0.5); /* Sombra para resaltar la imagen */
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+}
+
+    .img_usuario:hover {
+        box-shadow: 0 0 40px rgba(255, 255, 255, 0.5);
+    }
+
+.datos_usuario {
+    padding: 1.5%;
+    background-color: #f0f0f0;
+    width: 85%;
+    height: 50%;
+    display: flex;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+
+
+
+.dias_disponibles {
+    background-color: #002c42;
+    border-radius: 15%;
+    font-weight: bold;
+    display: inline-block;
+    width: fit-content;
+    height: fit-content;
+    padding: 5px;
+}
+
+.columnas {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.columnas a {
+    text-decoration: none;
+    font-weight: bold;
+    color: #0051ff;
+}
+
+.columnas span {
+    text-decoration: none;
+    font-weight: bold;
+    text-align:center;
+}
+
+.dias_disponibles {
+    color: rgb(0, 255, 13);
+    background-color: #002c42;
+    border-radius: 15%;
+    font-weight: bold;
+    display: inline-block;
+    width: fit-content;
+    height: fit-content;
+    padding: 5px;
+}
+
+.info-item {
+    grid-row: span 3; /* Ocupa tres filas en cada columna */
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centra el contenido verticalmente */
+    justify-content: center; /* Centra el contenido horizontalmente */
+}
+
+.tabla {
+    display: flex;
+    margin-top: 1.7%;
+    flex-wrap: wrap;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center; /* Centra horizontalmente */
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    height: 40vh; /* Ajuste la altura en relación con el 70% de la altura de la ventana gráfica */
+    overflow-y: auto;
+}
+
+/* Estilos generales */
+table {
+    transform-style: preserve-3d;
+    width: 65%;
+    height: 100%;
+    border-spacing: 0;
+    overflow-y: hidden;
+}
+
+.tabla::-webkit-scrollbar {
+    width: 0; /* Ancho del scrollbar */
+}
+
+/* Estilos para las celdas */
+td {
+    transform: rotateX(20deg) translateZ(-50px);
+    background-color: #f0f0f0;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 15px; /* Ajusta el tamaño de fuente para las celdas */
+}
+
+th {
+    background: linear-gradient(to bottom, #002c42, #002c42, #5777a1);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    max-height: 100%;
+    border-bottom: 2px solid #fff; /* Agrega un borde inferior */
+    font-size: 18px; /* Tamaño de fuente más grande */
+    padding: 15px;
+}
+
+tr:nth-child(even) td {
+    background-color: #f5f5f5;
+}
+
+tr:hover td {
+    background-color: #e0e0e0;
+}
+
+/* Estilos para la animación */
+th, td {
+    transition: all 0.3s ease;
+}
+
+tr:hover td {
+    transform: rotateX(20deg) translateZ(-50px) scale(1.1);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.filtro {
+    width: 75%;
+    height: auto;
+    margin-top: 1.5%;
+    margin-left: 12.5%;
+    background-color: #f0f0f0;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 40px;
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
+}
+
+.titulo {
+    background-color: #002c42;
+    height: auto;
+    width: 30%;
+    border-radius: 40px;
+    box-shadow: 20px 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+    .titulo h2 {
+        color: aliceblue;
+        text-align: center;
+    }
+
+.solicitud {
+    background-color: transparent;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: auto;
+    width: 65%;
+}
+
+    .solicitud A {
+        color: #002c42;
+        font-weight: bold;
+    }
+
+.btn_soli {
+    height: 40px;
+    width: 200%;
+    
+    border: none;
+    color: #ffffff;
+    font-weight: bold;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-transform: uppercase;
+    font-size: 100%;
+    text-align: center;
+    letter-spacing: 1px;
+    outline: none;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
+    transition: transform 0.1s ease-in-out;
+}
+
+    .btn_soli:active {
+        transform: scale(0.95); /* Reduce el tamaño en un 5% al hacer clic */
+    }
+
+    .btn_soli::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 300%;
+        height: 300%;
+        background: #003B58;
+        border-radius: 50%;
+        z-index: -1;
+        transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+        transform: translate(-50%, -50%);
+    }
+
+    .btn_soli:hover::before {
+        width: 0;
+        height: 0;
+    }
+
+    .btn_soli:hover {
+        background-color: #00ff00;
+        color: black;
+        font-weight: bold;
+    }
+
+
+.caja {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dates {
+    width: 45%;
+    margin-left: 3%;
+}
+
+
+
+.ui-datepicker-header .ui-datepicker-prev, .ui-datepicker-header .ui-datepicker-next {
+    background-color: #ccc; /* Color de fondo */
+    color: #333; /* Color del texto */
+    border: 1px solid #999; /* Borde */
+    padding: 5px 10px; /* Espaciado interno */
+    border-radius: 5px; /* Borde redondeado */
+    cursor: pointer; /* Cursor */
+}
+
+.ui-datepicker-header .ui-datepicker-prev:hover, .ui-datepicker-header .ui-datepicker-next:hover {
+    background-color: #999; /* Cambio de color al pasar el mouse */
+    color: #fff; /* Cambio de color del texto al pasar el mouse */
+}
+
+
+
+
+
+
+
+
+
+
+/* Media query para dispositivos móviles */
+@media screen and (max-width: 740px) {
+    /* Ajustes para el header */
+    .container .header {
+        padding: 10px; /* Ajusta el padding */
+        flex-direction: column;
+        padding: 5;
+    }
+
+        .container .header .usuario .nav_links li {
+            text-align: left; /* Alinea el texto a la izquierda */
+        }
+
+    .usuario {
+        justify-content: start;
+        align-items: start;
+        font-size: 9px;
+        margin-left: 0;
+        display: flex;
+        justify-content: space-between;
+    }
+    /* Imágenes responsive */
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .container .header .logo img {
+        width: 40%; /* Ajusta el ancho de la imagen del logo */
+        height: auto; /* Altura automática */
+    }
+
+    .btn {
+        margin: 0;
+        margin-left: auto;
+    }
+
+    /* Ajustes para el main */
+    .main {
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .informacion,
+    .tabla,
+    .filtro {
+        width: 90%; /* Ancho completo */
+    }
+
+    .img_usuario {
+        width: 10vw; /* Ajusta el ancho de la imagen del usuario en relación con el viewport width */
+        height: auto; /* Altura automática */
+    }
+
+    .datos_usuario {
+        font-size: 10px; /* Ajusta el tamaño de fuente */
+    }
+
+    /* Ajustes para la tabla */
+    table {
+        font-size: 12px; /* Reducir el tamaño de fuente */
+        width: 100%; /* Ancho completo */
+    }
+
+    /* Ajustes para el contenido de la tabla */
+    td {
+        font-size: 10px; /* Reducir el tamaño de fuente de las celdas */
+        padding: 8px; /* Ajustar el relleno */
+    }
+
+    th {
+        font-size: 12px; /* Reducir el tamaño de fuente de las cabeceras */
+        padding: 8px; /* Ajustar el relleno */
+    }
+
+    tr:nth-child(even) td {
+        background-color: #f5f5f5;
+    }
+
+    tr:hover td {
+        background-color: #e0e0e0;
+    }
+
+    /* Ajustes para el filtro */
+    .filtro {
+        width: 90%; /* Ancho del filtro */
+        height: 100%;
+        font-size: 12px; /* Reducir el tamaño de fuente */
+        margin: 10px auto; /* Ajustar los márgenes */
+        flex-direction: column;
+    }
+
+    .titulo {
+        font-size: 15px; /* Ajustar el tamaño de fuente del título */
+        width: 100%;
+        height: auto;
+    }
+
+    .solicitud {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .solicitud input[type="date"] {
+            width: 90%; /* Ajustar el ancho del input de fecha */
+            margin-bottom: 10px; /* Ajustar el margen inferior */
+        }
+
+    .btn_soli {
+        font-size: 14px; /* Ajustar el tamaño de fuente del botón */
+    }
+}

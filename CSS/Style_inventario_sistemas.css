@@ -1,0 +1,1432 @@
+﻿@font-face {
+    font-family: 'Avenir Book';
+    src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Black.woff') format('woff'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    font-family: 'Avenir Book';
+}
+
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(to top, #002c42, #006395);
+}
+
+
+svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    display: block;
+    background: linear-gradient(to bottom, rgba(14, 65, 102, 0.86), #003B58) no-repeat center center fixed;
+    background-size: cover;
+    z-index: -1; /* Para que el contenido se muestre encima del SVG */
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    justify-content: center;
+    align-items: center;
+}
+
+.header {
+    background-color: #002c42;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    width: 100%;
+}
+
+.usuario {
+    display: flex;
+    width: 100%;
+    justify-content: end;
+}
+
+.logo {
+    margin-right: auto;
+    padding: 0 2%;
+}
+
+.header .usuario {
+    align-items: center;
+}
+
+.header .logo img {
+    transition: all 0.5s;
+    cursor: pointer;
+}
+
+    .header .logo img:hover {
+        transform: scale(1.090);
+    }
+
+.header .usuario .nav_links li {
+    display: inline-block;
+    color: aliceblue;
+    align-items: start;
+    font-weight: bold;
+}
+
+.header .usuario .nav_links a {
+    color: aliceblue;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.header .usuario .nav_links .user {
+    text-decoration: underline;
+}
+
+.header .btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.5s;
+    margin-left: 5%;
+    margin-right: 5%;
+}
+
+    .header .btn:hover {
+        transform: scale(1.2);
+    }
+
+.main {
+    height: 100%;
+    width: 100%;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 3%;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.hidden {
+    display: none;
+}
+
+.tabla {
+    display: none; /* Inicialmente oculta */
+    width: 100%;
+    height: 100vh;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    overflow: hidden;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.tabla-moderna {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 0.8rem; /* Tamaño de fuente reducido */
+}
+
+    /* ENCABEZADO */
+    .tabla-moderna thead {
+        background-color: #40e010;
+        color: white;
+    }
+
+    .tabla-moderna th, .tabla-moderna td {
+        padding: 5px 5px; /* Reducido el padding */
+        text-align: center;
+    }
+
+    .tabla-moderna tbody tr:nth-child(even) {
+        background-color: #E3F2FD;
+    }
+
+    .tabla-moderna tbody tr:hover {
+        background-color: #BBDEFB;
+    }
+
+    .tabla-moderna th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        width: 120%; /* Ancho de columna reducido */
+        background-color: #01324b;
+    }
+
+
+/* Scrollbar invisible */
+.tabla-moderna {
+    overflow-y: scroll;
+    max-height: calc(100vh - 200px);
+}
+
+    .tabla-moderna::-webkit-scrollbar {
+        width: 0;
+    }
+
+.tabla-moderna {
+    scrollbar-width: none;
+}
+
+@media (max-width: 768px) {
+    .tabla-moderna th, .tabla-moderna td {
+        padding: 6px 8px; /* Reducido en pantallas pequeñas */
+        font-size: 0.8rem; /* Tamaño de fuente aún más pequeño en móviles */
+    }
+}
+
+/* Estilos para el scrollbar invisible */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.menu {
+    width: 100%;
+    height: 90vh;
+    display: flex;
+    justify-content: flex-start; /* Alinea los items en la parte superior */
+    align-items: flex-start; /* Alinea los items en la parte superior */
+    flex-direction: column;
+    overflow: auto;
+    padding-top: 20px;
+    box-sizing: border-box;
+}
+
+.nuevo-menu {
+    width: 100%;
+    height: 90vh; /* Altura del 90% de la vista */
+    display: flex;
+    justify-content: flex-start; /* Alinea los items en la parte superior */
+    align-items: flex-start; /* Alinea los items en la parte superior */
+    flex-direction: column;
+    overflow: auto; /* Agrega el scroll */
+    box-sizing: border-box; /* Incluye el padding en el tamaño total */
+}
+
+.nuevo-Infra {
+    width: 100%;
+    height: 90vh; /* Altura del 90% de la vista */
+    display: flex;
+    justify-content: flex-start; /* Alinea los items en la parte superior */
+    align-items: flex-start; /* Alinea los items en la parte superior */
+    flex-direction: column;
+    overflow: auto; /* Agrega el scroll */
+    box-sizing: border-box; /* Incluye el padding en el tamaño total */
+}
+
+.nuevo-Seguridad {
+    width: 100%;
+    height: 90vh; /* Altura del 90% de la vista */
+    display: flex;
+    justify-content: flex-start; /* Alinea los items en la parte superior */
+    align-items: flex-start; /* Alinea los items en la parte superior */
+    flex-direction: column;
+    overflow: auto; /* Agrega el scroll */
+    box-sizing: border-box; /* Incluye el padding en el tamaño total */
+}
+
+.nuevo-Herramientas {
+    width: 100%;
+    height: 90vh; /* Altura del 90% de la vista */
+    display: flex;
+    justify-content: flex-start; /* Alinea los items en la parte superior */
+    align-items: flex-start; /* Alinea los items en la parte superior */
+    flex-direction: column;
+    overflow: auto; /* Agrega el scroll */
+    box-sizing: border-box; /* Incluye el padding en el tamaño total */
+}
+
+.cajainterna {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-direction: column;
+    margin-top:1%;
+}
+
+.btn_menuP {
+    width: 100%;
+    height: 12%;
+    display: flex;
+    margin-bottom: 2%;
+    margin-top: 1%;
+    margin-left: 2%;
+}
+
+
+
+.contenedor {
+    width: 97%;
+    height: 20%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2%;
+}
+
+.caja {
+    cursor: pointer;
+    margin: 70%;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.5);
+    margin: 1%;
+    width: 15%;
+    height: 90%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2), 0 6px 20px rgba(0, 0, 0, 0.19);
+    transition: transform 0.2s;
+}
+
+    .caja:hover {
+        transform: translateY(-10px); /* Eleva el div */
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2), 0 12px 40px rgba(0, 0, 0, 0.19); /* Incrementa la sombra */
+    }
+
+    .caja img {
+        margin-top: -10%;
+
+    }
+
+    .caja p {
+        color: #000000;
+    }
+
+
+
+.cams {
+    width: 50%;
+    height: 70%;
+}
+
+
+
+
+
+.menu .caja p {
+    color: rgba(255, 255, 255, 0.993); /* Color del texto blanco */
+    font-size: 16px; /* Tamaño de fuente */
+    font-weight: bold; /* Peso de fuente */
+    text-align: center; /* Alineación del texto */
+    margin: 10px 0; /* Espaciado vertical */
+    padding: 5px; /* Relleno interno */
+    background-color: rgba(0, 0, 0, 0.5); /* Fondo semi-transparente */
+    border-radius: 5px; /* Esquinas redondeadas */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra */
+}
+
+.nuevo-Herramientas p, .nuevo-Infra p, .nuevo-Seguridad p, .nuevo-menu p {
+    color: rgba(255, 255, 255, 0.993); /* Color del texto blanco */
+    font-size: 16px; /* Tamaño de fuente */
+    font-weight: bold; /* Peso de fuente */
+    text-align: center; /* Alineación del texto */
+    margin: 5% 0; /* Espaciado vertical */
+    padding: 5px; /* Relleno interno */
+    background-color: rgba(0, 0, 0, 0.5); /* Fondo semi-transparente */
+    border-radius: 5px; /* Esquinas redondeadas */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra */
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Media query para dispositivos móviles */
+@media screen and (max-width: 740px) {
+    /* Ajustes para el header */
+    .container .header {
+        padding: 10px; /* Ajusta el padding */
+        flex-direction: column;
+        padding: 5;
+    }
+
+        .container .header .usuario .nav_links li {
+            text-align: left; /* Alinea el texto a la izquierda */
+        }
+
+    .usuario {
+        justify-content: start;
+        align-items: start;
+        font-size: 9px;
+        margin-left: 0;
+        display: flex;
+        justify-content: space-between;
+    }
+    /* Imágenes responsive */
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .container .header .logo img {
+        width: 40%; /* Ajusta el ancho de la imagen del logo */
+        height: auto; /* Altura automática */
+    }
+
+    .btn {
+        margin: 0;
+        margin-left: auto;
+    }
+
+    /* Ajustes para el main */
+    .main {
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .informacion,
+    .tabla,
+    .filtro {
+        width: 90%; /* Ancho completo */
+    }
+
+    .img_usuario {
+        width: 10vw; /* Ajusta el ancho de la imagen del usuario en relación con el viewport width */
+        height: auto; /* Altura automática */
+    }
+
+    .datos_usuario {
+        font-size: 10px; /* Ajusta el tamaño de fuente */
+    }
+
+    /* Ajustes para la tabla */
+    table {
+        font-size: 12px; /* Reducir el tamaño de fuente */
+        width: 100%; /* Ancho completo */
+    }
+
+    /* Ajustes para el contenido de la tabla */
+    td {
+        font-size: 100px; /* Reducir el tamaño de fuente de las celdas */
+        padding: 10px; /* Ajustar el relleno */
+    }
+
+    th {
+        font-size: 12px; /* Reducir el tamaño de fuente de las cabeceras */
+        padding: 8px; /* Ajustar el relleno */
+    }
+
+    tr:nth-child(even) td {
+        background-color: #f5f5f5;
+    }
+
+    tr:hover td {
+        background-color: #e0e0e0;
+    }
+
+    
+
+    
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.botones {
+    display: flex;
+    justify-content: center;
+    padding: 1%;
+    gap: 10%;
+}
+
+button {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+    border: none;
+    background: transparent;
+}
+
+.caj1 .box {
+    width: 100px; /* Reducción de ancho */
+    font-size: .8rem; /* Tamaño de fuente más pequeño */
+    text-align: center;
+    background: transparent;
+    text-transform: uppercase;
+    font-weight: 700; /* Reducción de grosor de la fuente */
+    transition: .5s linear;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    justify-content: center;
+}
+
+    .caj1 .box:before,
+    .caj1 .box:after {
+        position: absolute;
+        content: '';
+        box-sizing: border-box;
+    }
+
+    .caj1 .box:before {
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        width: 100%;
+        border-bottom: 3px solid transparent; /* Borde más delgado */
+        border-left: 3px solid transparent;
+        transform: translateX(100%);
+    }
+
+    .caj1 .box:after {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        border-top: 3px solid transparent; /* Borde más delgado */
+        border-right: 3px solid transparent;
+        transform: translateX(-100%);
+    }
+
+    .caj1 .box:hover {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); /* Sombra más ligera */
+    }
+
+        .caj1 .box:hover:before,
+        .caj1 .box:hover:after {
+            border-color: #219dce;
+            height: 100%;
+            transform: translateX(0);
+            transition: .3s transform linear, .3s height linear;
+        }
+
+
+
+
+
+
+
+
+
+.cajWT .box, .caj2 .box, .cajLap .box, .cajImpre .box, .cajPC .box, .cajMoni .box,
+.cajIp .box, .cajTab .box, .cajPant .box, .cajTel .box, .cajMulti .box,
+.cajEtiq .box, .cajPro .box, .cajTran .box, .cajBas .box,
+.cajMou .box, .cajTec .box, .cajCJ .box, .cajLd .box,
+.cajBC .box, .cajDM .box, .cajML .box,
+.cajRT .box, .cajATV .box, .cajSV .box, .cajNS .box, .cajAP .box, .cajCH .box, .cajVCI .box,
+.cajCMT .box, .cajMD .box, .cajNB .box, .cajFT .box, .cajUPS .box, .cajRDP .box,
+.cajHUB .box, .cajDD .box, .cajNC .box, .cajMTR .box, .cajDVR .box, .cajVW .box,
+.cajST .box, .cajNUC .box, .cajITR .box, .cajPP .box, .cajPY .box, .cajTR .box {
+    width: 100px;
+    font-size: .8rem;
+    text-align: center;
+    background: transparent;
+    text-transform: uppercase;
+    font-weight: 700;
+    transition: .5s linear;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    justify-content: center;
+    padding: 0 8px;
+}
+
+    .cajWT .box:before, .cajWT .box:after,
+    .caj2 .box:before, .caj2 .box:after,
+    .cajLap .box:before, .cajLap .box:after,
+    .cajImpre .box:before, .cajImpre .box:after,
+    .cajPC .box:before, .cajPC .box:after,
+    .cajMoni .box:before, .cajMoni .box:after,
+    .cajIp .box:before, .cajIp .box:after,
+    .cajTab .box:before, .cajTab .box:after,
+    .cajPant .box:before, .cajPant .box:after,
+    .cajTel .box:before, .cajTel .box:after,
+    .cajMulti .box:before, .cajMulti .box:after,
+    .cajEtiq .box:before, .cajEtiq .box:after,
+    .cajPro .box:before, .cajPro .box:after,
+    .cajTran .box:before, .cajTran .box:after,
+    .cajBas .box:before, .cajBas .box:after,
+    .cajMou .box:before, .cajMou .box:after,
+    .cajTec .box:before, .cajTec .box:after,
+    .cajCJ .box:before, .cajCJ .box:after,
+    .cajLd .box:before, .cajLd .box:after,
+    .cajBC .box:before, .cajBC .box:after,
+    .cajDM .box:before, .cajDM .box:after,
+    .cajML .box:before, .cajML .box:after,
+    .cajRT .box:before, .cajRT .box:after,
+    .cajATV .box:before, .cajATV .box:after,
+    .cajSV .box:before, .cajSV .box:after,
+    .cajNS .box:before, .cajNS .box:after,
+    .cajAP .box:before, .cajAP .box:after,
+    .cajCH .box:before, .cajCH .box:after,
+    .cajVCI .box:before, .cajVCI .box:after,
+    .cajCMT .box:before, .cajCMT .box:after,
+    .cajMD .box:before, .cajMD .box:after,
+    .cajNB .box:before, .cajNB .box:after,
+    .cajFT .box:before, .cajFT .box:after,
+    .cajUPS .box:before, .cajUPS .box:after,
+    .cajRDP .box:before, .cajRDP .box:after,
+    .cajHUB .box:before, .cajHUB .box:after,
+    .cajDD .box:before, .cajDD .box:after,
+    .cajNC .box:before, .cajNC .box:after,
+    .cajMTR .box:before, .cajMTR .box:after,
+    .cajDVR .box:before, .cajDVR .box:after,
+    .cajVW .box:before, .cajVW .box:after,
+    .cajST .box:before, .cajST .box:after,
+    .cajNUC .box:before, .cajNUC .box:after,
+    .cajITR .box:before, .cajITR .box:after,
+    .cajPP .box:before, .cajPP .box:after,
+    .cajPY .box:before, .cajPY .box:after,
+    .cajTR .box:before, .cajTR .box:after {
+        position: absolute;
+        content: '';
+        box-sizing: border-box;
+    }
+
+    .cajWT .box:hover, .caj2 .box:hover,
+    .cajLap .box:hover, .cajImpre .box:hover,
+    .cajPC .box:hover, .cajMoni .box:hover,
+    .cajIp .box:hover, .cajTab .box:hover,
+    .cajPant .box:hover, .cajTel .box:hover,
+    .cajMulti .box:hover, .cajEtiq .box:hover,
+    .cajPro .box:hover, .cajTran .box:hover,
+    .cajBas .box:hover, .cajMou .box:hover,
+    .cajTec .box:hover, .cajCJ .box:hover,
+    .cajLd .box:hover, .cajBC .box:hover,
+    .cajDM .box:hover, .cajML .box:hover,
+    .cajRT .box:hover, .cajATV .box:hover,
+    .cajSV .box:hover, .cajNS .box:hover,
+    .cajAP .box:hover, .cajCH .box:hover,
+    .cajVCI .box:hover, .cajCMT .box:hover,
+    .cajMD .box:hover, .cajNB .box:hover,
+    .cajFT .box:hover, .cajUPS .box:hover,
+    .cajRDP .box:hover, .cajHUB .box:hover,
+    .cajDD .box:hover, .cajNC .box:hover,
+    .cajMTR .box:hover, .cajDVR .box:hover,
+    .cajVW .box:hover, .cajST .box:hover, .cajNUC .box:hover,
+    .cajITR .box:hover, .cajPP .box:hover, .cajPY .box:hover, .cajTR .box:hover {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .cajWT .box:hover:before, .cajWT .box:hover:after,
+    .caj2 .box:hover:before, .caj2 .box:hover:after,
+    .cajLap .box:hover:before, .cajLap .box:hover:after,
+    .cajImpre .box:hover:before, .cajImpre .box:hover:after,
+    .cajPC .box:hover:before, .cajPC .box:hover:after,
+    .cajMoni .box:hover:before, .cajMoni .box:hover:after,
+    .cajIp .box:hover:before, .cajIp .box:hover:after,
+    .cajTab .box:hover:before, .cajTab .box:hover:after,
+    .cajPant .box:hover:before, .cajPant .box:hover:after,
+    .cajTel .box:hover:before, .cajTel .box:hover:after,
+    .cajMulti .box:hover:before, .cajMulti .box:hover:after,
+    .cajEtiq .box:hover:before, .cajEtiq .box:hover:after,
+    .cajPro .box:hover:before, .cajPro .box:hover:after,
+    .cajTran .box:hover:before, .cajTran .box:hover:after,
+    .cajBas .box:hover:before, .cajBas .box:hover:after,
+    .cajMou .box:hover:before, .cajMou .box:hover:after,
+    .cajTec .box:hover:before, .cajTec .box:hover:after,
+    .cajCJ .box:hover:before, .cajCJ .box:hover:after,
+    .cajLd .box:hover:before, .cajLd .box:hover:after,
+    .cajBC .box:hover:before, .cajBC .box:hover:after,
+    .cajDM .box:hover:before, .cajDM .box:hover:after,
+    .cajML .box:hover:before, .cajML .box:hover:after,
+    .cajRT .box:hover:before, .cajRT .box:hover:after,
+    .cajATV .box:hover:before, .cajATV .box:hover:after,
+    .cajSV .box:hover:before, .cajSV .box:hover:after,
+    .cajNS .box:hover:before, .cajNS .box:hover:after,
+    .cajAP .box:hover:before, .cajAP .box:hover:after,
+    .cajCH .box:hover:before, .cajCH .box:hover:after,
+    .cajVCI .box:hover:before, .cajVCI .box:hover:after,
+    .cajCMT .box:hover:before, .cajCMT .box:hover:after,
+    .cajMD .box:hover:before, .cajMD .box:hover:after,
+    .cajNB .box:hover:before, .cajNB .box:hover:after,
+    .cajFT .box:hover:before, .cajFT .box:hover:after,
+    .cajUPS .box:hover:before, .cajUPS .box:hover:after,
+    .cajRDP .box:hover:before, .cajRDP .box:hover:after,
+    .cajHUB .box:hover:before, .cajHUB .box:hover:after,
+    .cajDD .box:hover:before, .cajDD .box:hover:after,
+    .cajNC .box:hover:before, .cajNC .box:hover:after,
+    .cajMTR .box:hover:before, .cajMTR .box:hover:after,
+    .cajDVR .box:hover:before, .cajDVR .box:hover:after,
+    .cajVW .box:hover:before, .cajVW .box:hover:after,
+    .cajST .box:hover:before, .cajST .box:hover:after,
+    .cajNUC .box:hover:before, .cajNUC .box:hover:after,
+    .cajITR .box:hover:before, .cajITR .box:hover:after,
+    .cajPP .box:hover:before, .cajPP .box:hover:after,
+    .cajPY .box:hover:before, .cajPY .box:hover:after,
+    .cajTR .box:hover:before, .cajTR .box:hover:after {
+        border-color: #49ce21;
+        height: 100%;
+        transform: translateX(0);
+        transition: .3s transform linear, .3s height linear;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Botón caj3 */
+.caj3 .box {
+    width: 100px; /* Reducción de ancho */
+    font-size: .8rem; /* Tamaño de fuente más pequeño */
+    text-align: center;
+    background: transparent;
+    text-transform: uppercase;
+    font-weight: 700; /* Reducción de grosor de la fuente */
+    transition: .5s linear;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    justify-content: center;
+    padding: 0 10px;
+}
+
+    .caj3 .box:before,
+    .caj3 .box:after {
+        position: absolute;
+        content: '';
+        box-sizing: border-box;
+    }
+
+    .caj3 .box:before {
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        width: 100%;
+        border-bottom: 3px solid transparent; /* Borde más delgado */
+        border-left: 3px solid transparent;
+        transform: translateX(100%);
+    }
+
+    .caj3 .box:after {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        border-top: 3px solid transparent; /* Borde más delgado */
+        border-right: 3px solid transparent;
+        transform: translateX(-100%);
+    }
+
+    .caj3 .box:hover {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); /* Sombra más ligera */
+    }
+
+        .caj3 .box:hover:before,
+        .caj3 .box:hover:after {
+            border-color: #ffe600;
+            height: 100%;
+            transform: translateX(0);
+            transition: .3s transform linear, .3s height linear;
+        }
+
+
+
+
+
+
+
+
+
+
+
+.caj4 .box {
+    width: 140px;
+    height: auto;
+    float: left;
+    transition: .5s linear;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 15px;
+    text-align: center;
+    margin: 0 5px;
+    background: transparent;
+    text-transform: uppercase;
+    font-weight: 900;
+}
+
+    .caj4 .box:before {
+        position: absolute;
+        content: '';
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        width: 100%;
+        border-bottom: 4px solid transparent;
+        border-left: 4px solid transparent;
+        box-sizing: border-box;
+        transform: translateX(100%);
+    }
+
+    .caj4 .box:after {
+        position: absolute;
+        content: '';
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        border-top: 4px solid transparent;
+        border-right: 4px solid transparent;
+        box-sizing: border-box;
+        transform: translateX(-100%);
+    }
+
+    .caj4 .box:hover {
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+        .caj4 .box:hover:before {
+            border-color: #ff0000;
+            height: 100%;
+            transform: translateX(0);
+            transition: .3s transform linear, .3s height linear .3s;
+        }
+
+        .caj4 .box:hover:after {
+            border-color: #ff0000;
+            height: 100%;
+            transform: translateX(0);
+            transition: .3s transform linear, .3s height linear .5s;
+        }
+
+.box {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Espacio entre el ícono y el texto */
+}
+
+
+.icon_img {
+    margin-left: -5%;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Contenedor principal del filtro */
+.caja-filtro {
+    display: flex;
+    justify-content: center;
+}
+
+/* Filtro */
+.filtro {
+    width: 50%; /* Reducción del ancho */
+    margin-bottom: 1%; /* Margen inferior más pequeño */
+    background-color: #f0f0f0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 50px; /* Borde más pequeño */
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.3); /* Sombra más ligera */
+}
+
+/* Título del filtro */
+.titulo {
+    background-color: #002c42;
+    height: auto;
+    width: 45%; /* Reducción del ancho */
+    border-radius: 20px; /* Borde más pequeño */
+    box-shadow: 10px 10px 30px rgba(0, 0, 0, 0.2); /* Sombra más ligera */
+}
+
+    .titulo h4 {
+        font-size: 0.9rem; /* Tamaño de texto más pequeño */
+        color: #ffffff;
+        text-align: center;
+    }
+
+/* Solicitud */
+.solicitud {
+    display: block;
+    flex-direction: row;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    margin-left: 5%; /* Reducción de margen lateral */
+}
+
+    .solicitud a {
+        color: #002c42;
+        font-size: 01rem; /* Tamaño de fuente más pequeño */
+        font-weight: bold;
+    }
+
+/* Botón de solicitud */
+.btn_soli {
+    padding: 6px 14px; /* Reducción del padding */
+    border: none;
+    color: #ffffff;
+    font-weight: bold;
+    border-radius: 30px; /* Bordes más pequeños */
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 0.8rem; /* Tamaño de fuente más pequeño */
+    letter-spacing: 0.5px; /* Reducción del espaciado */
+    outline: none;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.3); /* Sombra más ligera */
+    transition: transform 0.1s ease-in-out;
+    margin-left: 3%; /* Reducción del margen izquierdo */
+}
+
+    /* Efecto de clic en el botón */
+    .btn_soli:active {
+        transform: scale(0.95); /* Mantiene la reducción de tamaño al hacer clic */
+    }
+
+    /* Efecto hover en el botón */
+    .btn_soli::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 250%; /* Reducción del tamaño inicial del círculo */
+        height: 250%;
+        background: #003B58;
+        border-radius: 50%;
+        z-index: -1;
+        transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+        transform: translate(-50%, -50%);
+    }
+
+    .btn_soli:hover::before {
+        width: 0;
+        height: 0;
+    }
+
+    .btn_soli:hover {
+        color: #002c42;
+        font-weight: bold;
+    }
+
+
+
+
+
+
+
+
+
+.box_button {
+    display: flex;
+    margin-right: 5%;
+}
+
+
+.cssbuttons-io {
+    position: relative;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 17px;
+    border-radius: 2em;
+    cursor: pointer;
+    border: none;
+    background: linear-gradient(to right, #00bf63, #5ce1e6);
+    color: ghostwhite;
+    overflow: hidden;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    width: 110%;
+}
+
+    .cssbuttons-io svg {
+        width: 1.2em;
+        height: 1.2em;
+        margin-left: 0.7em;
+        stroke-width: 2px;
+    }
+
+    .cssbuttons-io span {
+        position: relative;
+        z-index: 10;
+        transition: color 0.4s;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.8em 0.9em 0.8em 1.02em;
+    }
+
+    .cssbuttons-io img {
+        position: relative;
+        z-index: 10;
+        transition: color 0.4s;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cssbuttons-io::before,
+    .cssbuttons-io::after {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+    }
+
+    .cssbuttons-io::before {
+        content: "";
+        background: #002c42;
+        width: 120%;
+        left: -10%;
+        transform: skew(30deg);
+        transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
+    }
+
+    .cssbuttons-io:hover::before {
+        transform: translate3d(100%, 0, 0);
+    }
+
+    .cssbuttons-io:active {
+        transform: scale(0.95);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Estilos para la ventana modal */
+.modal, .modalLap, .modalImpre, .modalPC, .modalMoni, .modalIp, .modalTab,
+.modalPant, .modalTel, .modalMulti, .modalEtiq, .modalPro, .modalTran, .modalBas,
+.modalMou, .modalTec, .modalCJ, .modalLd, .modalWT, .modalBC, .modalDM, .modalML,
+.modalRT, .modalATV, .modalSV, .modalNS, .modalAP, .modalCH, .modalVCI,
+.modalCMT, .modalMD, .modalNB, .modalFT, .modalUPS, .modalRDP, .modalHUB,
+.modalDD, .modalNC, .modalMTR, .modalDVR, .modalVW, .modalST, .modalNUC,
+.modalITR, .modalPP, .modalPY, .modalTR {
+    display: none; /* Oculto por defecto */
+    position: fixed; /* Fijado en la pantalla */
+    z-index: 1; /* Por encima de otros elementos */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4); /* Fondo negro con opacidad */
+}
+
+
+
+
+
+/* Estilos para el contenido de la ventana modal */
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto; /* Centrando el contenido */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 30%; /* Ajustado al ancho del contenido */
+    max-width: 600px; /* Ancho máximo */
+    position: relative; /* Para manejar z-index de botón de cierre */
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Estilos para el botón de cierre */
+.close {
+    color: #aaa;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+/* Estilos para el formulario dentro del modal */
+form div {
+    margin-bottom: 1.5%;
+}
+
+label {
+    display: inline-block;
+    width: 23%;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+select {
+    width: calc(70% - 50px); /* Ajusta el ancho según el espacio disponible */
+    padding: 1.5%;
+    box-sizing: border-box;
+    margin-top: 4px; /* Espacio entre elementos */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-left: 5%;
+}
+
+input[type="number"] {
+}
+
+    input[type="number"] + span {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-30%);
+        color: #333;
+    }
+
+.money {
+    margin-left: 22.5%;
+    position: relative;
+}
+    .money input[type="number"] {
+        padding-left: 30px; /* Deja espacio suficiente para el signo de pesos */
+        width: 100%; /* Asegura que el input ocupe todo el ancho del contenedor */
+        box-sizing: border-box; /* Incluye padding en el ancho total del input */
+        font-size: 16px; /* Ajusta el tamaño de la fuente si es necesario */
+    }
+
+span {
+    font-size: 16px; /* Ajusta el tamaño de la fuente del signo de pesos */
+}
+
+/* Estilos para los botones y el formulario */
+.modal-buttons {
+    text-align: right;
+    margin-top: 10px;
+}
+
+    .modal-buttons button {
+        margin-left: 10px;
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+        background-color: #007bff;
+        color: #fff;
+        transition: background-color 0.3s;
+    }
+
+        .modal-buttons button:hover {
+            background-color: #0056b3;
+        }
+
+
+
+
+.container form {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+}
+
+.container label {
+    display: flex;
+    cursor: pointer;
+    font-weight: 100;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 5em;
+}
+
+.container label input {
+    position: absolute;
+    left: -99999px;
+}
+
+.container label input:checked + span {
+    background-color: #414181;
+    color: white;
+}
+
+.container label input:checked + span:before {
+    box-shadow: inset 0 0 0 0.4375em #00005c;
+}
+
+.container label span {
+    display: flex;
+    align-items: center;
+    padding: 0.375em 0.75em 0.375em 0.375em;
+    border-radius: 99em;
+    transition: 0.25s ease;
+    color: #414181;
+}
+
+.container label span:hover {
+    background-color: #d6d6e5;
+}
+
+.container label span:before {
+    display: flex;
+    flex-shrink: 0;
+    content: "";
+    background-color: #fff;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    margin-right: 0.375em;
+    transition: 0.25s ease;
+    box-shadow: inset 0 0 0 0.125em #00005c;
+}
+
+
+
+.radios-btn .r {
+    margin-left: 30%;
+    display: flex;
+    cursor: pointer;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 0.375em;
+}
+
+    .radios-btn .r input[type="radio"] {
+        position: absolute;
+        left: -9999px;
+    }
+
+        .radios-btn .r input[type="radio"]:checked + label {
+            background-color: #007AFF;
+            color: white;
+        }
+
+            .radios-btn .r input[type="radio"]:checked + label:before {
+                box-shadow: inset 0 0 0 0.4375em #074288;
+            }
+
+    .radios-btn .r label {
+        width: auto;
+        display: flex;
+        align-items: center;
+        padding: 0.375em 0.75em 0.375em 0.375em;
+        border-radius: 99em;
+        transition: 0.25s ease;
+        
+    }
+
+        .radios-btn .r label:hover {
+            background-color: #d6d6e5;
+        }
+
+        .radios-btn .r label:before {
+            display: flex;
+            flex-shrink: 0;
+            content: "";
+            background-color: #fff;
+            width: 1.5em;
+            height: 1.5em;
+            border-radius: 50%;
+            margin-right: 0.375em;
+            transition: 0.25s ease;
+            box-shadow: inset 0 0 0 0.125em #00005c;
+        }
+
+
+.custom-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 5%;
+    
+}
+
+    .custom-checkbox input[type="checkbox"] {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #007BFF;
+        border-radius: 4px;
+        background-color: white;
+        cursor: pointer;
+        position: relative;
+        transition: background-color 0.2s, border-color 0.2s;
+    }
+
+        .custom-checkbox input[type="checkbox"]:checked {
+            background-color: #007BFF;
+            border-color: #007BFF;
+        }
+
+            .custom-checkbox input[type="checkbox"]:checked::before {
+                content: '✔';
+                color: white;
+                font-size: 14px;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+
+    .custom-checkbox label {
+        font-size: 16px;
+        color: #333;
+        cursor: pointer;
+    }
+
+        .custom-checkbox label:hover {
+            color: #007BFF;
+        }
+
+.checkr {
+
+}

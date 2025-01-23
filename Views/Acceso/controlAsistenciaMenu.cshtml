@@ -1,0 +1,305 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    // Cadena de conexión a tu base de datos SQL Server
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+
+    }
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el ID de rol del usuario
+        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaIdRol, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.IdRol);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna el valor a grol
+                    if (reader.Read())
+                    {
+                        gusuario.grol = reader["IdRol"].ToString();
+                    }
+                }
+            }
+        }
+    }
+
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el Estatus del usuario
+        string acceso_inv = "SELECT Accs_Inv FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(acceso_inv, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna el valor a Accs_Inv
+                    if (reader.Read())
+                    {
+                        gusuario.Accs_Inv = reader["Accs_Inv"].ToString();
+                    }
+                }
+            }
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/CSS/Style_controlAsistencia.css">
+    <script src="~/JS/controlAsistencia.js" defer></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel='stylesheet' href='https://fonts.googleapis.com/css?family=Montserrat&amp;display=swap' rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <svg version="1.1" xmlns="http://www.w3.org/2000/svg"
+         xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <defs>
+            <linearGradient id="bg">
+                <stop offset="0%" style="stop-color:rgba(130, 158, 249, 0.06)"></stop>
+                <stop offset="50%" style="stop-color:rgba(76, 190, 255, 0.6)"></stop>
+                <stop offset="100%" style="stop-color:rgba(72, 209, 157, 0.2)"></stop>
+            </linearGradient>
+            <path id="wave" fill="url(#bg)" d="M-363.852,502.589c0,0,236.988-41.997,505.475,0 s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" />
+        </defs>
+        <g>
+            <use xlink:href='#wave' opacity=".3">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="10s"
+                                  calcMode="spline"
+                                  values="270 230; -334 180; 270 230"
+                                  keyTimes="0; .5; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+            <use xlink:href='#wave' opacity=".6">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="8s"
+                                  calcMode="spline"
+                                  values="-270 230;243 220;-270 230"
+                                  keyTimes="0; .6; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+            <use xlink:href='#wave' opacity=".9">
+                <animateTransform attributeName="transform"
+                                  attributeType="XML"
+                                  type="translate"
+                                  dur="6s"
+                                  calcMode="spline"
+                                  values="0 230;-140 200;0 230"
+                                  keyTimes="0; .4; 1"
+                                  keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                  repeatCount="indefinite" />
+            </use>
+        </g>
+    </svg>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+
+            <nav class="usuario">
+                <ul class="nav_links">
+                    @{
+                        if (gusuario != null)
+                        {
+                            <li><i class="fa-solid fa-circle-user" style="color: #00ff33;"></i></li>
+                            <li><span>@gusuario.Nombre</span></li>
+                            <li><a href="#">  |</a></li>
+                            <li class="user"><span>@gusuario.Puesto</span></li>
+                        }
+                    }
+                </ul>
+                <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                    <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+                </button>
+            </nav>
+        </div>
+        <div class="main">
+            <div class="tarjeta">
+                <div class="icon">
+                    <img width="40" height="40" src="https://img.icons8.com/fluency/48/folder-invoices--v1.png" alt="folder-invoices--v1" />
+                </div>
+                <div class="text">
+                    <p>Aqui puedes cargar tu archivo (.dat)</p>
+                    <a>Adjunte el archivo a continuacion.</a>
+                </div>
+                <div class="zona" id="dropzone">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <input type="file" id="fileInput" name="file" style="display: none;">
+                    </form>
+                    <img width="100" height="100" src="https://img.icons8.com/external-color-outline-adri-ansyah/64/external-file-file-and-folder-part-1-color-outline-adri-ansyah-6.png" alt="external-file-file-and-folder-part-1-color-outline-adri-ansyah-6" />
+                    <p id="fileName">Selecciona tu archivo.</p>
+                </div>
+
+                <div class="btns">
+                    <button class="Cargar" onclick="uploadFile()">Subir Archivo</button>
+                    <button class="Cancelar" onclick="cancelUpload()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameElement = document.getElementById('fileName');
+
+        // Abrir el selector de archivos al hacer clic en la zona
+        dropzone.addEventListener('click', function () {
+            fileInput.click();
+        });
+
+        // Cambiar el texto al seleccionar un archivo
+        fileInput.addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                fileNameElement.textContent = file.name;
+            } else {
+                fileNameElement.textContent = 'Selecciona tu archivo.';
+            }
+        });
+
+        // Manejar el arrastre de archivos sobre la zona
+        dropzone.addEventListener('dragover', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.add('highlight');
+        });
+
+        dropzone.addEventListener('dragleave', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove('highlight');
+        });
+
+        dropzone.addEventListener('drop', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove('highlight');
+            const file = event.dataTransfer.files[0];
+            if (file) {
+                fileInput.files = event.dataTransfer.files;
+                fileNameElement.textContent = file.name;
+            }
+        });
+
+        function cancelUpload() {
+            fileInput.value = ''; // Limpiar el input
+            fileNameElement.textContent = 'Selecciona tu archivo.'; // Resetear el texto
+            alert('Carga cancelada.');
+        }
+
+        function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const formData = new FormData();
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                formData.append('file', file);
+
+                console.log("Archivo seleccionado:", file.name, file.size);
+                const url = '@Url.Action("SubirArchivo", "Acceso")';
+                console.log("URL para subir el archivo:", url);
+
+                fetch(url, {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message === "CARGA EXITOSA") {
+                            alert("CARGA EXITOSA");
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => {
+                        alert("Error al subir el archivo");
+                        console.error('Error:', error);
+                    });
+            } else {
+                alert("No se ha seleccionado ningún archivo.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con NumEmpleado igual al nombre de usuario actual
+        string consultaNombre = @"SELECT U.Nombre, U.Puesto, U.CURP, U.NSS, U.IdJefe, U.Nombre_Jefe, E.Id_Empresa, E.Empresa, E.Sucursal FROM USUARIOS U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE U.NumEmpleado = @NumEmpleado";
+
+        string consultaTabla = @"SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, HORAS_TRABAJADAS, ESTATUS, COMENTARIOS FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal";
+
+        string consultaNombres = @"SELECT DISTINCT NOMBRE FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal ORDER BY NOMBRE";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Ejecutar la primera consulta para obtener la información del empleado
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el número de empleado actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna los datos al objeto gusuario
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.NSS = reader["NSS"].ToString();
+                        gusuario.CURP = reader["CURP"].ToString();
+                        gusuario.IdJefe = reader["IdJefe"].ToString();
+                        gusuario.Nombre_Jefe = reader["Nombre_Jefe"].ToString();
+                        gusuario.Id_Empresa = reader["Id_Empresa"].ToString();
+                        gusuario.Empresa = reader["Empresa"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
+                    }
+                }
+            }
+
+            // Ejecutar la segunda consulta para obtener los registros de asistencia
+            using (SqlCommand command = new SqlCommand(consultaTabla, connection))
+            {
+                command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
+                List<VACASIS_ALDEN.Models.Tabla_asistenciaControlGH> historial = new List<VACASIS_ALDEN.Models.Tabla_asistenciaControlGH>();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        VACASIS_ALDEN.Models.Tabla_asistenciaControlGH solicitud = new VACASIS_ALDEN.Models.Tabla_asistenciaControlGH
+                        {
+                            NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString(),
+                            NOMBRE = reader["NOMBRE"].ToString(),
+                            FECHA = reader["FECHA"].ToString(),
+                            ENTRADA = reader["ENTRADA"].ToString(),
+                            SALIDA = reader["SALIDA"].ToString(),
+                            ESTATUS = reader["ESTATUS"].ToString(),
+                            JUSTIFICACION = reader["COMENTARIOS"].ToString(),
+                            HORAS_TRABAJADAS = reader["HORAS_TRABAJADAS"].ToString()
+                        };
+
+                        historial.Add(solicitud);
+                    }
+                }
+
+                gusuario.Tabla_asistenciaControlGH = historial;
+            }
+
+            // Ejecutar la tercera consulta para obtener la lista de nombres por sucursal
+            using (SqlCommand command = new SqlCommand(consultaNombres, connection))
+            {
+                command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
+                List<string> lista_nombres = new List<string>();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string nombre = reader["Nombre"].ToString();
+                        lista_nombres.Add(nombre);
+                    }
+                }
+
+                // Asignar la lista de nombres al objeto gusuario
+                gusuario.nombres_asistencia = lista_nombres;
+            }
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/CSS/Style_asis_gh.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>Asistencia</title>
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="header">
+
+            <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+
+            <nav class="usuario">
+                <ul class="nav_links">
+                    @{
+                        if (gusuario != null)
+                        {
+                            <li><i class="fa-solid fa-circle-user" style="color: #00ff33;"></i></li>
+                            <li><span>@gusuario.Puesto</span></li>
+                            <li><a href="#">  |</a></li>
+                            <li class="user"><span>@gusuario.Nombre</span></li>
+                        }
+                    }
+                </ul>
+                <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                    <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+                </button>
+            </nav>
+        </div>
+
+        <div class="main">
+
+            <div class="filtro">
+                <div class="titulo">
+                    <h3>BUSCADOR</h3>
+                </div>
+                <form class="solicitud" id="buscarVacacionesForm">
+                    <div class="caja">
+                        <a>Nombre:</a>
+                        <select id="nombre" name="nombre">
+                            <option class="lista" value="" selected>SELECCIONA NOMBRE</option>
+                            @foreach (string nombre in gusuario.nombres_asistencia)
+                            {
+                                <option value="@nombre">@nombre</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="caja">
+                        <a>Fecha de Inicio:</a>
+                        <input type="text" id="fechaInicio" name="fechaInicio">
+                    </div>
+                    <div class="caja">
+                        <a>Fecha de Término:</a>
+                        <input type="text" id="fechaTermino" name="fechaTermino">
+                    </div>
+                    <div class="caja">
+                        <a>Estatus:</a>
+                        <select class="lista" name="estatus" id="lista">
+                            <option value="" selected>Seleccione su unidad de trabajo</option>
+                            <option>PUNTUAL</option>
+                            <option>RETARDO</option>
+                            <option>REVISADO</option>
+                            <option>REGISTRO INCOMPLETO</option>
+                        </select>
+                    </div>
+                    <div class="caja">
+                        <button class="btn_soli" type="button" onclick="filtroAsisGH()">BUSCAR</button>
+                    </div>
+                </form>
+            </div>
+
+
+            <div class="tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° EMPLEADO</th>
+                            <th>NOMBRE</th>
+                            <th>FECHA</th>
+                            <th>ENTRADA</th>
+                            <th>SALIDA</th>
+                            <th>ESTATUS</th>
+                            <th>HRS LABORADAS</th>
+                            <th>JUSTIFICACION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var solicitud in gusuario.Tabla_asistenciaControlGH)
+                        {
+                            <tr id="fila-@solicitud.NUM_EMPLEADO">
+                                <td>@solicitud.NUM_EMPLEADO</td>
+                                <td>@solicitud.NOMBRE</td>
+                                <td>@solicitud.FECHA</td>
+                                <td>@solicitud.ENTRADA</td>
+                                <td>@solicitud.SALIDA</td>
+                                <td>
+                                    @if (solicitud.ESTATUS == "PUNTUAL")
+                                    {
+                                        <p style="color: #04d804 ;">PUNTUAL</p>
+                                    }
+                                    else if (solicitud.ESTATUS == "REGISTRO INCOMPLETO")
+                                    {
+                                        <p style="color: #888 ;">REGISTRO INCOMPLETO</p>
+                                    }
+                                    else if (solicitud.ESTATUS == "RETARDO")
+                                    {
+                                        <p style="color: #d82404;">RETARDO</p>
+                                    }
+                                    else if (solicitud.ESTATUS == "JUSTIFICADO")
+                                    {
+                                        <p style="color: #04d804 ;">JUSTIFICADO</p>
+                                    }
+                                </td>
+                                <td>@solicitud.HORAS_TRABAJADAS</td>
+                                <td>
+                                    @if (solicitud.JUSTIFICACION != null)
+                                    {
+                                        <p style="color: #888 ;">@solicitud.JUSTIFICACION</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color: #888 ;">NINGUNO</p>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css">
+
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <script src="~/JS/script_asistenciaGH.js"></script>
+    <script>
+        function filtroAsisGH() {
+            var fechaInicio = document.getElementById("fechaInicio").value;
+            var fechaTermino = document.getElementById("fechaTermino").value;
+            var estatus = document.getElementById("lista").value;
+            var sucursal = "@gusuario.Sucursal";
+            var nombre = document.getElementById("nombre").value;
+
+
+
+            $.ajax({
+                url: '@Url.Action("filtroAsisGH", "Acceso")',
+                type: 'POST',
+                data: {
+                    sucursal: sucursal,
+                    fechaInicio: fechaInicio,
+                    fechaTermino: fechaTermino,
+                    estatus: estatus,
+                    nombre: nombre
+                },
+                success: function (result) {
+                    console.log("Resultados:", result);
+                    if (result.success === false) {
+                        alert(result.message);
+                    } else {
+                        actualizarTabla(result);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr.responseText);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

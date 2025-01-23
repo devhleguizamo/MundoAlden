@@ -1,0 +1,227 @@
+﻿@font-face {
+    font-family: 'Avenir Book';
+    src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Black.woff') format('woff'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    font-family: 'Avenir Book';
+}
+
+
+
+
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #006da4; /* Light greyish blue */
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+
+/* General Container */
+.container {
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #002c42;
+    padding: 15px 0px;
+    color: #fff;
+    position: fixed; /* Hace que el encabezado esté fijo en la parte superior */
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000; /* Asegura que el encabezado se mantenga encima de otros elementos */
+}
+
+/* Añadir margen superior al contenedor principal para que no quede oculto por el encabezado */
+.container {
+    margin-top: 80px; /* Ajusta esto según la altura de tu encabezado */
+}
+
+
+    .header .logo img {
+        cursor: pointer;
+        margin-left:15%;
+    }
+
+    .header .usuario {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .header .nav_links {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        list-style: none;
+    }
+
+        .header .nav_links li span,
+        .header .nav_links li a {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+.header .btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Main Content */
+.main {
+    display: flex;
+    align-items: center;
+    justify-content:center;
+    flex-direction: column;
+    margin-top: 90px;
+}
+
+/* Filter Section */
+.filtro {
+    display: flex;
+    background: #ffffff;
+    justify-content: space-around;
+    padding: 15px;
+    align-items: center;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    width: 90%;
+}
+
+    .filtro .titulo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+        .filtro .titulo h1 {
+            font-size: 25px;
+            color: #002c42;
+        }
+
+    .filtro .solicitud {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-style:
+    }
+
+        .filtro .solicitud {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+            .filtro .solicitud .caja {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+
+                .filtro .solicitud .caja a {
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: #495057;
+                    margin-bottom: 5px;
+                }
+
+            .filtro .solicitud input {
+                padding: 10px;
+                border: 1px solid #e4e4e4;
+                border-radius: 8px;
+                font-size: 14px;
+            }
+
+            .filtro .solicitud .btn_soli {
+                padding: 10px 20px;
+                background-color: #002c42;
+                color: #ffffff;
+                border: none;
+                border-radius: 8px;
+                font-size: 14px;
+                cursor: pointer;
+                transition: background-color 0.3s ease;
+            }
+
+                .filtro .solicitud .btn_soli:hover {
+                    background-color: #007bff;
+                }
+
+
+
+/* Table Section */
+.tabla {
+    width: 90%;
+    overflow-x: auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+}
+
+    .tabla table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14px;
+        color: #495057;
+    }
+
+    .tabla thead {
+        background: #002c42;
+        color: #fff;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+        .tabla thead th {
+            padding: 10px;
+            border-bottom: 2px solid #00a0c1;
+            font-size: 13px;
+        }
+
+    .tabla tbody tr:hover {
+        background: rgba(0, 180, 216, 0.1);
+    }
+
+    .tabla tbody td {
+        padding: 10px;
+        border-bottom: 1px solid #e4e4e4;
+        font-size: 13px;
+    }
+
+.boton-aceptar {
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+    .boton-aceptar img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .boton-aceptar:hover {
+        transform: scale(1.1);
+    }
