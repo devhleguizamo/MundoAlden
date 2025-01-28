@@ -6,12 +6,14 @@
     string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
     VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
 
-    // Declarar la lista para almacenar los resultados
-    List<(string Agencia, string Tipo)> agenciaTipoResultados = new List<(string Agencia, string Tipo)>();
+    List<string> agenciaTipoResultados1 = new List<string>();
+    List<string> agenciaTipoResultados2 = new List<string>();
+
 
     if (gusuario != null)
     {
-        string filtro = "SELECT DISTINCT Agencia, E_Tipo FROM Inventario";
+        string filtro = "SELECT DISTINCT Agencia FROM Inventario";
+        string filtroTipo = "SELECT DISTINCT E_Tipo FROM Inventario";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
@@ -26,8 +28,31 @@
                         while (reader.Read())
                         {
                             string agencia = reader["Agencia"].ToString();
+                            agenciaTipoResultados1.Add((agencia));
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error: " + ex.Message);
+            }
+        }
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            try
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand(filtroTipo, connection))
+                {
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
                             string tipo = reader["E_Tipo"].ToString();
-                            agenciaTipoResultados.Add((agencia, tipo));
+                            agenciaTipoResultados2.Add((tipo));
                         }
                     }
                 }
@@ -49,6 +74,14 @@
     <link rel="stylesheet" href="~/CSS/InventAdmin.css">
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- CSS de Bootstrap -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+
+
 
 </head>
 <body>
@@ -93,9 +126,9 @@
                         <a>Agencia:</a>
                         <select id="agencia" name="agencia">
                             <option value="" disabled selected>Selecciona una agencia</option>
-                            @foreach (var resultado in agenciaTipoResultados)
+                            @foreach (var resultado in agenciaTipoResultados1)
                             {
-                                <option value="@resultado.Agencia">@resultado.Agencia</option>
+                                <option value="@resultado">@resultado</option>
                             }
                         </select>
                     </div>
@@ -103,9 +136,9 @@
                         <a>Articulo:</a>
                         <select id="articulo" name="articulo">
                             <option value="" disabled selected>Selecciona un tipo</option>
-                            @foreach (var resultado in agenciaTipoResultados)
+                            @foreach (var resultado in agenciaTipoResultados2)
                             {
-                                <option value="@resultado.Tipo">@resultado.Tipo</option>
+                                <option value="@resultado">@resultado</option>
                             }
                         </select>
                     </div>
@@ -136,7 +169,175 @@
             </table>
         </div>
 
+        <div id="modal-modificar" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModalModificar()">&times;</span>
+                <form id="form-modificar" class="form-modificar" onsubmit="guardarCambios(); return false;">
+                    <h2>Modificar Registro</h2>
+                    <!-- Nomenclatura -->
+                    <div>
+                        <label for="modificar-nomenclatura">Nomenclatura:</label>
+                        <input type="text" id="modificar-nomenclatura" name="nomenclatura">
+                    </div>
+                    <!-- Estado -->
+                    <div class="estatus">
+                        <label for="modificar-estado">Estado:</label>
+                        <div class="radios-btn">
+                            <div class="r">
+                                <input type="radio" id="modificar-estadoActivo" name="estado" value="ACTIVO" checked>
+                                <label for="modificar-estadoActivo">ACTIVO</label>
+                            </div>
+                            <div class="r">
+                                <input type="radio" id="modificar-estadoInactivo" name="estado" value="INACTIVO">
+                                <label for="modificar-estadoInactivo">INACTIVO</label>
+                            </div>
+                            <div class="r">
+                                <input type="radio" id="modificar-estadoObsleto" name="estado" value="OBSOLETO">
+                                <label for="modificar-estadoObsleto">OBSOLETO</label>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tipo -->
+                    <div>
+                        <label for="modificar-tipo">Tipo:</label>
+                        <input type="text" id="modificar-tipo" name="tipo" readonly>
+                    </div>
+                    <!-- Agencia -->
+                    <div>
+                        <label for="modificar-agencia">Agencia:</label>
+                        <input type="text" id="modificar-agencia" name="agencia" value="@gusuario.Sucursal" readonly>
+                    </div>
+                    <!-- Marca -->
+                    <div>
+                        <label for="modificar-marca">Marca:</label>
+                        <input type="text" id="modificar-marca" name="marca" placeholder="Ejemplo: APPLE, HP, DELL">
+                    </div>
+                    <!-- Serie -->
+                    <div>
+                        <label for="modificar-serie">Serie:</label>
+                        <input type="text" id="modificar-serie" name="serie">
+                    </div>
+                    <!-- Modelo -->
+                    <div>
+                        <label for="modificar-modelo">Modelo:</label>
+                        <input type="text" id="modificar-modelo" name="modelo">
+                    </div>
+                    <!-- Memoria -->
+                    <div>
+                        <label for="modificar-edd">Memoria:</label>
+                        <input type="text" id="modificar-edd" name="edd" placeholder="Ejemplo: 128GB SSD, 1TB HDD">
+                    </div>
+                    <!-- RAM -->
+                    <div>
+                        <label for="modificar-memoria">Memoria RAM:</label>
+                        <input type="text" id="modificar-memoria" name="memoria" placeholder="Ejemplo: 8GB, 16GB">
+                    </div>
+                    <!-- Procesador -->
+                    <div>
+                        <label for="modificar-proc">Tipo Procesador:</label>
+                        <input type="text" id="modificar-proc" name="proc" placeholder="Ejemplo: Intel Core i5, AMD Ryzen 5">
+                    </div>
+                    <!-- Velocidad Procesador -->
+                    <div>
+                        <label for="modificar-velocidadProcesador">Veloc. Procesador:</label>
+                        <input type="text" id="modificar-velocidadProcesador" name="velocidadProcesador" placeholder="Ejemplo: 3.2 GHz">
+                    </div>
+                    <!-- Impresora -->
+                    <div>
+                        <label for="modificar-impresora">Impresora:</label>
+                        <input type="radio" id="modificar-impresora_si" name="impresora" value="si">
+                        <label for="impresora_si">Sí</label>
+                        <input type="radio" id="modificar-impresora_no" name="impresora" value="no">
+                        <label for="impresora_no">No</label>
+                    </div>
+                    <!-- Modelo Impresora -->
+                    <div>
+                        <label for="modificar-modeloImpresora">Modelo Impresora:</label>
+                        <input type="text" id="modificar-modeloImpresora" name="modeloImpresora">
+                    </div>
+
+                    <!-- Otros campos -->
+                    <div>
+                        <label for="modificar-extencion">Extensión T:</label>
+                        <input type="text" id="modificar-extencion" name="extencion">
+                    </div>
+
+
+
+                    <div>
+                        <label for="modificar-marcaTelefono">Marca T:</label>
+                        <input type="text" id="modificar-marcaTelefono" name="marcaTelefono">
+                    </div>
+                    <div>
+                        <label for="modificar-ip">IP:</label>
+                        <input type="text" id="modificar-ip" name="ip">
+                    </div>
+                    <div>
+                        <label for="modificar-tipoIp">Tipo IP:</label>
+                        <input type="text" id="modificar-tipoIp" name="tipoIp">
+                    </div>
+                    <div>
+                        <label for="modificar-so">Sistema Operativo:</label>
+                        <input type="text" id="modificar-so" name="so" placeholder="Ejemplo: Windows 10 Pro, macOS Ventura, Ubuntu">
+                    </div>
+
+                    <div>
+                        <label for="modificar-office">Office:</label>
+                        <input type="text" id="modificar-office" name="office" placeholder="Ejemplo: Office 365, Libre Office, WPS Office">
+                    </div>
+
+                    <div>
+                        <label for="modificar-dms">DMS:</label>
+                        <input type="text" id="modificar-dms" name="dms" placeholder="Ejemplo: INTELISIS, GDS, INTELISIS/GDS">
+                    </div>
+                    <div class="estatus-antiV">
+                        <label for="modificar-AntiV">Anti-Virus:</label>
+                        <input type="text" id="modificar-AntiV" name="AntiV" placeholder="Ejemplo: BITDEFENDER, BUSSINES">
+                    </div>
+                    <div>
+                        <label for="modificar-correo">Correo:</label>
+                        <input type="email" id="modificar-correo" name="correo">
+                    </div>
+                    <div>
+                        <label for="modificar-nombre">Nombre:</label>
+                        <input type="text" id="modificar-nombre" name="nombre">
+                    </div>
+                    <div>
+                        <label for="modificar-usuario">Usuario:</label>
+                        <input type="text" id="modificar-usuario" name="usuario">
+                    </div>
+                    <div>
+                        <label for="modificar-departamento">Departamento:</label>
+                        <input type="text" id="modificar-departamento" name="departamento">
+                    </div>
+                    <div>
+                        <label for="modificar-puesto">Puesto:</label>
+                        <input type="text" id="modificar-puesto" name="puesto">
+                    </div>
+                    <div>
+                        <label for="modificar-observaciones">Observaciones:</label>
+                        <input type="text" id="modificar-observaciones" name="observaciones">
+                    </div>
+                    <div class="modal-buttons">
+                        <button type="button" onclick="closeModalModificar()">Cancelar</button>
+                        <button type="submit">Guardar cambios</button>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
     </div>
+
+
+
+    <!-- jQuery, Popper.js y Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    
+
 
     <script src="~/JS/script_inventAdmin.js"></script>
 </body>

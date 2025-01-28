@@ -14,12 +14,19 @@ using OfficeOpenXml;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Windows.Media.Media3D;
 
 
 namespace VACASIS_ALDEN.Controllers
 {
     public class AccesoController : Controller
     {
+
+
+        private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+
+
         public ActionResult Login()
         {
             return View();
@@ -6869,96 +6876,295 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         
+        [HttpGet]
+        public JsonResult ObtenerRegistroPorId(string id)
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    connection.Open();
+
+                    string query = "SELECT * FROM Inventario WHERE E_Serie = @Id";
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Id", id);
+
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                var registro = new
+                                {
+                                    Nomenclatura = reader["Nomenclatura"]?.ToString(),
+                                    Estado = reader["E_Estado"]?.ToString(),
+                                    Tipo = reader["E_Tipo"]?.ToString(),
+                                    Agencia = reader["Agencia"]?.ToString(),
+                                    Marca = reader["E_Marca"]?.ToString(),
+                                    Serie = reader["E_Serie"]?.ToString(),
+                                    Modelo = reader["E_Modelo"]?.ToString(),
+                                    Memoria = reader["E_EDD"]?.ToString(),
+                                    RAM = reader["E_Memoria"]?.ToString(),
+                                    Procesador = reader["E_Proc"]?.ToString(),
+                                    VelocidadProcesador = reader["E_VelProc"]?.ToString(),
+                                    Impresora = reader["E_Impresora"]?.ToString(),
+                                    ModeloImpresora = reader["E_Modelo_Impresora"]?.ToString(),
+                                    Extension = reader["T_Extencion"]?.ToString(),
+                                    MarcaTelefono = reader["T_Marca"]?.ToString(),
+                                    IP = reader["E_IP"]?.ToString(),
+                                    TipoIP = reader["E_TIPO_IP"]?.ToString(),
+                                    SistemaOperativo = reader["SW_SO"]?.ToString(),
+                                    Office = reader["SW_Office"]?.ToString(),
+                                    DMS = reader["SW_DMS"]?.ToString(),
+                                    Antivirus = reader["SW_AntiV"]?.ToString(),
+                                    Correo = reader["U_Correo"]?.ToString(),
+                                    Nombre = reader["U_Nombre"]?.ToString(),
+                                    Usuario = reader["U_Usuario"]?.ToString(),
+                                    Departamento = reader["Departamento"]?.ToString(),
+                                    Puesto = reader["Puesto"]?.ToString(),
+                                    Observaciones = reader["Observaciones"]?.ToString()
+                                };
+
+                                return Json(registro, JsonRequestBehavior.AllowGet);
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = false, message = "Registro no encontrado." }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error al obtener el registro: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult ActualizarRegistroAdm(
+            string nomenclatura,
+            string estado,
+            string tipo,
+            string agencia,
+            string marca,
+            string serie,
+            string modelo,
+            string memoria,
+            string ram,
+            string procesador,
+            string velocidadProcesador,
+            string modeloImpresora,
+            string extension,
+            string marcaTelefono,
+            string ip,
+            string tipoIp,
+            string sistemaOperativo,
+            string office,
+            string dms,
+            string antivirus,
+            string correo,
+            string nombre,
+            string usuario,
+            string departamento,
+            string puesto,
+            string observaciones,
+            string impresora)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(serie))
+                {
+                    return Json(new { success = false, message = "El ID del registro es obligatorio." });
+                }
+
+                // Conexión a la base de datos
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    connection.Open();
+
+                    // Consulta para actualizar el registro
+                    var query = @"
+                        UPDATE Inventario
+                        SET 
+                            NOMENCLATURA = @Nomenclatura,
+                            E_Estado = @Estado,
+                            E_Tipo = @Tipo,
+                            Agencia = @Agencia,
+                            E_Marca = @Marca,
+                            E_Modelo = @Modelo,
+                            E_Memoria = @Memoria,
+                            E_EDD = @RAM, -- Asumiendo que RAM corresponde a E_EDD
+                            E_Proc = @Procesador,
+                            E_VelProc = @VelocidadProcesador,
+                            E_Modelo_Impresora = @ModeloImpresora,
+                            T_Extencion = @Extension,
+                            T_Marca = @MarcaTelefono,
+                            E_IP = @IP,
+                            E_TIPO_IP = @TipoIp,
+                            SW_SO = @SistemaOperativo,
+                            SW_Office = @Office,
+                            SW_AntiV = @Antivirus,
+                            SW_DMS = @DMS,
+                            U_Correo = @Correo,
+                            U_Nombre = @Nombre,
+                            U_Usuario = @Usuario,
+                            Departamento = @Departamento,
+                            Puesto = @Puesto,
+                            Observaciones = @Observaciones,
+                            E_Impresora = @Impresora
+                        WHERE 
+                            E_Serie = @Serie";
+
+
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        // Asignar los parámetros
+                        command.Parameters.AddWithValue("@Nomenclatura", nomenclatura ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Estado", estado ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Tipo", tipo ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Agencia", agencia ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Marca", marca ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Serie", serie ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Modelo", modelo ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Memoria", memoria ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@RAM", ram ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Procesador", procesador ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@VelocidadProcesador", velocidadProcesador ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@ModeloImpresora", modeloImpresora ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Extension", extension ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@MarcaTelefono", marcaTelefono ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@IP", ip ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@TipoIP", tipoIp ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@SistemaOperativo", sistemaOperativo ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Office", office ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@DMS", dms ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Antivirus", antivirus ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Correo", correo ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Nombre", nombre ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Usuario", usuario ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Departamento", departamento ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Puesto", puesto ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Observaciones", observaciones ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@Impresora", impresora ?? (object)DBNull.Value);
+
+                        // Ejecutar el comando
+                        var filasAfectadas = command.ExecuteNonQuery();
+
+                        if (filasAfectadas > 0)
+                        {
+                            return Json(new { success = true, message = "El registro se actualizó correctamente." });
+                        }
+                        else
+                        {
+                            return Json(new { success = false, message = "No se encontró el registro para actualizar." });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Manejar excepciones
+                return Json(new { success = false, message = "Ocurrió un error: " + ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

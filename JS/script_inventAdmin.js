@@ -66,28 +66,89 @@ function buscarfecha() {
 
 // Función para modificar un registro
 function modificar(id) {
-    const campo = prompt("¿Qué campo deseas modificar?");
-    const nuevoValor = prompt(`Introduce el nuevo valor para ${campo}:`);
+    // Obtener los detalles del registro por ID
+    obtenerRegistroPorId(id);
+}
 
-    if (campo && nuevoValor) {
-        jQuery.ajax({
-            url: '/Acceso/ModificarInventario',
-            type: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify({ id: id, campo: campo, nuevoValor: nuevoValor }),
-            success: function (response) {
-                if (response.success) {
-                    alert(response.message);
-                    buscarfecha(); // Recargar los datos
-                } else {
-                    alert(response.message);
-                }
-            },
-            error: function () {
-                alert("Hubo un error al modificar el registro.");
+// Función para obtener el registro por ID y mostrarlo en el formulario
+function obtenerRegistroPorId(id) {
+    jQuery.ajax({
+        url: '/Acceso/ObtenerRegistroPorId', // Ruta del controlador
+        type: 'GET',
+        data: { id: id }, // Pasamos el ID como parámetro
+        success: function (response) {
+            if (response.success === false) {
+                alert(response.message);
+            } else {
+                // Si la respuesta es exitosa, muestra los detalles del registro
+                mostrarDetallesRegistro(response);
             }
-        });
+        },
+        error: function () {
+            alert('Error al obtener el registro.');
+        }
+    });
+}
+
+// Función para mostrar los detalles del registro en la UI
+function mostrarDetallesRegistro(registro) {
+    // Mostrar los detalles del registro en campos del formulario
+    jQuery("#modificar-nomenclatura").val(registro.Nomenclatura);
+
+    // Manejo de los radios de Estado
+    if (registro.Estado === "ACTIVO") {
+        jQuery("#modificar-estadoActivo").prop("checked", true);
+    } else if (registro.Estado === "INACTIVO") {
+        jQuery("#modificar-estadoInactivo").prop("checked", true);
+    } else if (registro.Estado === "OBSOLETO") {
+        jQuery("#modificar-estadoObsleto").prop("checked", true);
     }
+
+    // Campos de texto
+    jQuery("#modificar-tipo").val(registro.Tipo);
+    jQuery("#modificar-agencia").val(registro.Agencia);  // Si está en un valor dinámico como "@gusuario.Sucursal", debes tenerlo en cuenta
+    jQuery("#modificar-marca").val(registro.Marca);
+    jQuery("#modificar-serie").val(registro.Serie);
+    jQuery("#modificar-modelo").val(registro.Modelo);
+    jQuery("#modificar-edd").val(registro.Memoria);
+    jQuery("#modificar-memoria").val(registro.RAM);
+    jQuery("#modificar-proc").val(registro.Procesador);
+    jQuery("#modificar-velocidadProcesador").val(registro.VelocidadProcesador);
+    jQuery("#modificar-modeloImpresora").val(registro.ModeloImpresora);
+    jQuery("#modificar-extencion").val(registro.Extension);
+    jQuery("#modificar-marcaTelefono").val(registro.MarcaTelefono);
+    jQuery("#modificar-ip").val(registro.IP);
+    jQuery("#modificar-tipoIp").val(registro.TipoIP);
+    jQuery("#modificar-so").val(registro.SistemaOperativo);
+    jQuery("#modificar-office").val(registro.Office);
+    jQuery("#modificar-dms").val(registro.DMS);
+    jQuery("#modificar-AntiV").val(registro.Antivirus);
+    jQuery("#modificar-correo").val(registro.Correo);
+    jQuery("#modificar-nombre").val(registro.Nombre);
+    jQuery("#modificar-usuario").val(registro.Usuario);
+    jQuery("#modificar-departamento").val(registro.Departamento);
+    jQuery("#modificar-puesto").val(registro.Puesto);
+    jQuery("#modificar-observaciones").val(registro.Observaciones);
+
+    // Manejo de los radios de Impresora
+    if (registro.Impresora === "si") {
+        jQuery("#modificar-impresora_si").prop("checked", true);
+    } else if (registro.Impresora === "no") {
+        jQuery("#modificar-impresora_no").prop("checked", true);
+    }
+
+    // Mostrar el modal
+    mostrarModalModificar();
+}
+
+
+function mostrarModalModificar() {
+    // Cambiar el estilo para mostrar el modal
+    document.getElementById("modal-modificar").style.display = "flex"; }
+
+function closeModalModificar() {
+    // Cambiar el estilo para ocultar el modal
+    document.getElementById("modal-modificar").style.display = "none";
 }
 
 // Función para eliminar un registro
@@ -114,3 +175,58 @@ function eliminar(id) {
 
 
 
+
+
+
+
+
+
+
+function guardarCambios() {
+    var data = {
+        id: jQuery("#modificar-id").val(),
+        nomenclatura: jQuery("#modificar-nomenclatura").val(),
+        estado: jQuery("input[name='estado']:checked").val(),
+        tipo: jQuery("#modificar-tipo").val(),
+        agencia: jQuery("#modificar-agencia").val(),
+        marca: jQuery("#modificar-marca").val(),
+        serie: jQuery("#modificar-serie").val(),
+        modelo: jQuery("#modificar-modelo").val(),
+        memoria: jQuery("#modificar-memoria").val(),
+        ram: jQuery("#modificar-ram").val(),
+        procesador: jQuery("#modificar-procesador").val(),
+        velocidadProcesador: jQuery("#modificar-velocidadProcesador").val(),
+        modeloImpresora: jQuery("#modificar-modeloImpresora").val(),
+        extension: jQuery("#modificar-extencion").val(),
+        marcaTelefono: jQuery("#modificar-marcaTelefono").val(),
+        ip: jQuery("#modificar-ip").val(),
+        tipoIp: jQuery("#modificar-tipoIp").val(),
+        sistemaOperativo: jQuery("#modificar-so").val(),
+        office: jQuery("#modificar-office").val(),
+        dms: jQuery("#modificar-dms").val(),
+        antivirus: jQuery("#modificar-AntiV").val(),
+        correo: jQuery("#modificar-correo").val(),
+        nombre: jQuery("#modificar-nombre").val(),
+        usuario: jQuery("#modificar-usuario").val(),
+        departamento: jQuery("#modificar-departamento").val(),
+        puesto: jQuery("#modificar-puesto").val(),
+        observaciones: jQuery("#modificar-observaciones").val(),
+        impresora: jQuery("input[name='impresora']:checked").val()
+    };
+
+    jQuery.ajax({
+        url: '/Acceso/ActualizarRegistroAdm',
+        type: 'POST',
+        data: data,
+        success: function (response) {
+            alert(response.message);
+            if (response.success) {
+                closeModalModificar();
+                buscarfecha(); // Actualizar la tabla
+            }
+        },
+        error: function () {
+            alert('Error al actualizar el registro.');
+        }
+    });
+}
