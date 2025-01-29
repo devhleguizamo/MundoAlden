@@ -29,26 +29,41 @@ function buscarfecha() {
                 // Generar encabezados dinámicamente
                 var headers = Object.keys(data[0]);
                 headers.forEach(function (header) {
-                    jQuery("#tabla-encabezados").append("<th>" + header + "</th>");
+                    // Agregar encabezado de PDF y Acciones
+                    if (header !== "PDF" && header !== "Acciones") {
+                        jQuery("#tabla-encabezados").append("<th>" + header + "</th>");
+                    }
                 });
 
-                // Agregar columna para botones de acción
+                // Agregar encabezado para la columna PDF
+                jQuery("#tabla-encabezados").append("<th>PDF</th>");
+
+                // Agregar encabezado para la columna de acciones
                 jQuery("#tabla-encabezados").append("<th>Acciones</th>");
 
                 // Generar las filas dinámicamente
                 data.forEach(function (item) {
                     var row = "<tr>";
                     headers.forEach(function (header) {
-                        row += "<td>" + (item[header] || "") + "</td>";
+                        // Generar celdas para las demás columnas
+                        if (header !== "PDF" && header !== "Acciones") {
+                            row += "<td>" + (item[header] || "") + "</td>";
+                        }
                     });
 
-                    // Agregar los botones de acción al final de cada fila
-                    row += `
-                        <td>
-                            <button onclick="modificar('${item.E_Serie}')">Modificar</button>
-                            <button onclick="eliminar('${item.E_Serie}')">Eliminar</button>
-                        </td>
-                    `;
+                    // Columna de PDF: mostrar "Ver PDF" o "Sin PDF"
+                    var pdfButton = item.TienePDF ?
+                        "<button onclick='verPDF(\"" + item.E_Serie + "\")'>Ver PDF</button>" :
+                        "<button>Sin PDF</button>";
+
+                    row += "<td>" + pdfButton + "</td>";
+
+                    // Columna de acciones: botones de Modificar y Eliminar
+                    row +=
+                        "<td>" +
+                        "<button onclick='modificar(\"" + item.E_Serie + "\")'>Modificar</button>" +
+                        "<button onclick='eliminar(\"" + item.E_Serie + "\")'>Eliminar</button>" +
+                        "</td>";
 
                     row += "</tr>";
                     jQuery("#tabla-cuerpo").append(row);
@@ -63,6 +78,15 @@ function buscarfecha() {
         }
     });
 }
+
+
+
+
+function verPDF(serie) {
+    // Redirigir a una URL que te permita descargar o ver el PDF
+    window.location.href = '/Acceso/DescargarArchivo?id=' + serie;
+}
+
 
 // Función para modificar un registro
 function modificar(id) {

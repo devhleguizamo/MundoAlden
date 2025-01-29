@@ -6744,7 +6744,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpGet]
         public JsonResult InventarioAdmin(string agencia, string articulo, string id)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
 
             var resultados = new List<dynamic>();
@@ -6788,9 +6788,11 @@ namespace VACASIS_ALDEN.Controllers
 
                                 var resultadoDinamico = new Dictionary<string, object>();
 
-                                if ((!string.IsNullOrEmpty(articulo) && articulo == "SWITCH" && !string.IsNullOrEmpty(id)) ||
-                                    (!string.IsNullOrEmpty(articulo) && articulo == "SWITCH" && !string.IsNullOrEmpty(agencia)) ||
-                                    (!string.IsNullOrEmpty(articulo) && articulo == "SWITCH"))
+                                
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR"))
                                 {
                                     resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
                                     resultadoDinamico["E_Estado"] = reader["E_Estado"];
@@ -6809,7 +6811,1145 @@ namespace VACASIS_ALDEN.Controllers
                                     resultadoDinamico["Departamento"] = reader["Departamento"];
                                     resultadoDinamico["Puesto"] = reader["Puesto"];
                                     resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
                                 }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "LAPTOP" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "LAPTOP" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "LAPTOP"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_VelProc"] = reader["E_VelProc"];
+                                    resultadoDinamico["E_Modelo_Impresora"] = reader["E_Modelo_Impresora"];
+                                    resultadoDinamico["E_Monitor"] = reader["E_Monitor"];
+                                    resultadoDinamico["E_Mouse"] = reader["E_Mouse"];
+                                    resultadoDinamico["E_Teclado"] = reader["E_Teclado"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["T_Marca"] = reader["T_Marca"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "IMPRESORA" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "IMPRESORA" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "IMPRESORA"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "PC" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PC" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PC"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_VelProc"] = reader["E_VelProc"];
+                                    resultadoDinamico["E_Modelo_Impresora"] = reader["E_Modelo_Impresora"];
+                                    resultadoDinamico["E_Monitor"] = reader["E_Monitor"];
+                                    resultadoDinamico["E_Mouse"] = reader["E_Mouse"];
+                                    resultadoDinamico["E_Teclado"] = reader["E_Teclado"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["T_Marca"] = reader["T_Marca"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "TABLET" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TABLET" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TABLET"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_VelProc"] = reader["E_VelProc"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "PANTALLA" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PANTALLA" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PANTALLA"))
+                                {
+                                    resultadoDinamico["Nomenclatura"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "TELEFONO" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TELEFONO" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TELEFONO"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "MULTIFUNCIONAL" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MULTIFUNCIONAL" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MULTIFUNCIONAL"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "ETIQUETADORA" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ETIQUETADORA" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ETIQUETADORA"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "PROYECTOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PROYECTOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PROYECTOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "TRANSMISOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TRANSMISOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TRANSMISOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "CONSOLA_JUEGOS" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CONSOLA_JUEGOS" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CONSOLA_JUEGOS"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "REPLICADOR_PUERTOS" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "REPLICADOR_PUERTOS" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "REPLICADOR_PUERTOS"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "VIDEO-WALL" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "VIDEO-WALL" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "VIDEO-WALL"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "WALKIE_TALKIE" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "WALKIE_TALKIE" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "WALKIE_TALKIE"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "BOCINA" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "BOCINA" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "BOCINA"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "DIADEMA" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "DIADEMA" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "DIADEMA"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "MANOS_LIBRES" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MANOS_LIBRES" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MANOS_LIBRES"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "ROUTER" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ROUTER" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ROUTER"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "ANTENA_TV" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ANTENA_TV" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ANTENA_TV"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "SERVIDOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "SERVIDOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "SERVIDOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_VelProc"] = reader["E_VelProc"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "NASS" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NASS" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NASS"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "ACCESS_POINT" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ACCESS_POINT" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "ACCESS_POINT"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "CHECADOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CHECADOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CHECADOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "VCI" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "VCI" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "VCI"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "CONMUTADOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CONMUTADOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "CONMUTADOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "MODEM" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MODEM" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MODEM"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "NO-BREAK" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NO-BREAK" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NO-BREAK"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "FORTINET" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "FORTINET" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "FORTINET"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "UPS" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "UPS" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "UPS"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "REPLICADOR-PUERTOS" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "REPLICADOR-PUERTOS" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "REPLICADOR-PUERTOS"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "HUB" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "HUB" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "HUB"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "DISCO-DURO" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "DISCO-DURO" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "DISCO-DURO"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "NC" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NC" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NC"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Modelo_Impresora"] = reader["E_Modelo_Impresora"];
+                                    resultadoDinamico["E_Monitor"] = reader["E_Monitor"];
+                                    resultadoDinamico["E_Mouse"] = reader["E_Mouse"];
+                                    resultadoDinamico["E_Teclado"] = reader["E_Teclado"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["T_Marca"] = reader["T_Marca"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "MULTIPLEXOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MULTIPLEXOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "MULTIPLEXOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_VelProc"] = reader["E_VelProc"];
+                                    resultadoDinamico["E_Modelo_Impresora"] = reader["E_Modelo_Impresora"];
+                                    resultadoDinamico["E_Monitor"] = reader["E_Monitor"];
+                                    resultadoDinamico["E_Mouse"] = reader["E_Mouse"];
+                                    resultadoDinamico["E_Teclado"] = reader["E_Teclado"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["T_Marca"] = reader["T_Marca"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "DVR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "DVR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "DVR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((articulo == "SWITCH" && !string.IsNullOrEmpty(id)) ||
+                                    (articulo == "SWITCH" && !string.IsNullOrEmpty(agencia)) ||
+                                    (articulo == "SWITCH"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                    // Agregar una propiedad para saber si tiene un archivo PDF
+                                    resultadoDinamico["TienePDF"] = reader["ArchivoPDF"] != DBNull.Value;
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "NUC" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NUC" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "NUC"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Monitor"] = reader["E_Monitor"];
+                                    resultadoDinamico["E_Mouse"] = reader["E_Mouse"];
+                                    resultadoDinamico["E_Teclado"] = reader["E_Teclado"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["T_Marca"] = reader["T_Marca"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "INTERCOMUNICADOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "INTERCOMUNICADOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "INTERCOMUNICADOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "PATCH_PANEL" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PATCH_PANEL" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PATCH_PANEL"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "PROYECTOR" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PROYECTOR" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "PROYECTOR"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+                                if ((!string.IsNullOrEmpty(articulo) && articulo == "TRANSMISOR_RE" && !string.IsNullOrEmpty(id)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TRANSMISOR_RE" && !string.IsNullOrEmpty(agencia)) ||
+                                    (!string.IsNullOrEmpty(articulo) && articulo == "TRANSMISOR_RE"))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+
+                                } else if (!string.IsNullOrEmpty(agencia) && articulo.Equals(""))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_VelProc"] = reader["E_VelProc"];
+                                    resultadoDinamico["E_Modelo_Impresora"] = reader["E_Modelo_Impresora"];
+                                    resultadoDinamico["E_Monitor"] = reader["E_Monitor"];
+                                    resultadoDinamico["E_Mouse"] = reader["E_Mouse"];
+                                    resultadoDinamico["E_Teclado"] = reader["E_Teclado"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["T_Marca"] = reader["T_Marca"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+                                else if ((!string.IsNullOrEmpty(id)))
+                                {
+                                    resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
+                                    resultadoDinamico["E_Estado"] = reader["E_Estado"];
+                                    resultadoDinamico["E_Tipo"] = reader["E_Tipo"];
+                                    resultadoDinamico["Agencia"] = reader["Agencia"];
+                                    resultadoDinamico["E_Marca"] = reader["E_Marca"];
+                                    resultadoDinamico["E_Serie"] = reader["E_Serie"];
+                                    resultadoDinamico["E_Modelo"] = reader["E_Modelo"];
+                                    resultadoDinamico["E_Memoria"] = reader["E_Memoria"];
+                                    resultadoDinamico["E_EDD"] = reader["E_EDD"];
+                                    resultadoDinamico["E_Proc"] = reader["E_Proc"];
+                                    resultadoDinamico["E_VelProc"] = reader["E_VelProc"];
+                                    resultadoDinamico["E_Modelo_Impresora"] = reader["E_Modelo_Impresora"];
+                                    resultadoDinamico["E_Monitor"] = reader["E_Monitor"];
+                                    resultadoDinamico["E_Mouse"] = reader["E_Mouse"];
+                                    resultadoDinamico["E_Teclado"] = reader["E_Teclado"];
+                                    resultadoDinamico["T_Extencion"] = reader["T_Extencion"];
+                                    resultadoDinamico["T_Marca"] = reader["T_Marca"];
+                                    resultadoDinamico["E_IP"] = reader["E_IP"];
+                                    resultadoDinamico["E_TIPO_IP"] = reader["E_TIPO_IP"];
+                                    resultadoDinamico["SW_SO"] = reader["SW_SO"];
+                                    resultadoDinamico["SW_Office"] = reader["SW_Office"];
+                                    resultadoDinamico["SW_AntiV"] = reader["SW_AntiV"];
+                                    resultadoDinamico["SW_DMS"] = reader["SW_DMS"];
+                                    resultadoDinamico["U_Correo"] = reader["U_Correo"];
+                                    resultadoDinamico["U_Nombre"] = reader["U_Nombre"];
+                                    resultadoDinamico["U_Usuario"] = reader["U_Usuario"];
+                                    resultadoDinamico["Departamento"] = reader["Departamento"];
+                                    resultadoDinamico["Puesto"] = reader["Puesto"];
+                                    resultadoDinamico["Observaciones"] = reader["Observaciones"];
+                                    resultadoDinamico["Proveedor"] = reader["Proveedor"];
+                                    resultadoDinamico["FechaCompra"] = reader["FechaCompra"];
+                                    resultadoDinamico["NumFactura"] = reader["NumFactura"];
+                                    resultadoDinamico["Costo"] = reader["Costo"];
+                                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -7073,6 +8213,75 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { success = false, message = "Ocurrió un error: " + ex.Message });
             }
         }
+
+
+
+
+
+
+
+        public ActionResult DescargarArchivo(int id)
+        {
+            // Obtener el archivo desde la base de datos usando el id o la información del registro
+            var archivo = ObtenerArchivoDesdeBaseDeDatos(id); // Este método debe consultar la base de datos
+
+            if (archivo != null)
+            {
+                // Regresar el archivo como un archivo de descarga
+                return File(archivo.ArchivoPDF, "application/pdf", archivo.NombreArchivo);
+            }
+
+            return HttpNotFound(); // Si no se encuentra el archivo, retornar 404
+        }
+
+        // Este método obtendrá el archivo PDF almacenado en la base de datos
+        private Archivo ObtenerArchivoDesdeBaseDeDatos(int id)
+        {
+            // Reemplaza "Conexion" con tu string de conexión o el contexto adecuado si usas Entity Framework
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                // Aquí se supone que tienes una tabla con una columna 'Id' y 'ArchivoPDF' 
+                string query = "SELECT NombreArchivo, ArchivoPDF FROM Inventario WHERE Id = @Id";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    // Asegúrate de que el 'id' esté siendo correctamente asignado a la consulta
+                    command.Parameters.AddWithValue("@Id", id);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            // Si el archivo se encuentra, lo devolvemos
+                            var archivo = new Archivo
+                            {
+                                NombreArchivo = reader["NombreArchivo"].ToString(),
+                                ArchivoPDF = (byte[])reader["ArchivoPDF"]
+                            };
+
+                            return archivo;
+                        }
+                        else
+                        {
+                            // Si no se encuentra el archivo, devolvemos null
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Clase para representar el archivo PDF
+        public class Archivo
+        {
+            public string NombreArchivo { get; set; }
+            public byte[] ArchivoPDF { get; set; }
+        }
+
+
+
 
 
 

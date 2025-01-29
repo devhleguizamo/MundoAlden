@@ -125,7 +125,7 @@
                     <div class="caja">
                         <a>Agencia:</a>
                         <select id="agencia" name="agencia">
-                            <option value="" disabled selected>Selecciona una agencia</option>
+                            <option value="" selected>Selecciona una agencia</option>
                             @foreach (var resultado in agenciaTipoResultados1)
                             {
                                 <option value="@resultado">@resultado</option>
@@ -135,7 +135,7 @@
                     <div class="caja">
                         <a>Articulo:</a>
                         <select id="articulo" name="articulo">
-                            <option value="" disabled selected>Selecciona un tipo</option>
+                            <option value="" selected>Selecciona un tipo</option>
                             @foreach (var resultado in agenciaTipoResultados2)
                             {
                                 <option value="@resultado">@resultado</option>
@@ -144,7 +144,7 @@
                     </div>
                     <div class="caja">
                         <a>ID:</a>
-                        <input type="text" id="id" name="id" placeholder="Digita ID">
+                        <input type="text" id="id" name="id" placeholder="Digita Serial">
                     </div>
                     <div class="caja">
                         <button class="btn_soli" type="button" onclick="buscarfecha()">Buscar</button>
@@ -317,6 +317,22 @@
                     <div>
                         <label for="modificar-observaciones">Observaciones:</label>
                         <input type="text" id="modificar-observaciones" name="observaciones">
+                    </div>
+                    <div>
+                        <label for="modificar-proveedor">Proveedor:</label>
+                        <input type="text" id="modificar-proveedor" name="proveedor">
+                    </div>
+                    <div>
+                        <label for="modificar-fechaCompra">Fecha Compra:</label>
+                        <input type="text" id="modificar-fechaCompra" name="fechaCompra">
+                    </div>
+                    <div>
+                        <label for="modificar-numFactura">Num Factura:</label>
+                        <input type="text" id="modificar-numFactura" name="numFactura">
+                    </div>
+                    <div>
+                        <label for="modificar-costo">Costo:</label>
+                        <input type="text" id="modificar-costo" name="costo">
                     </div>
                     <div class="modal-buttons">
                         <button type="button" onclick="closeModalModificar()">Cancelar</button>
