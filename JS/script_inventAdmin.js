@@ -1,75 +1,70 @@
-﻿// Función para buscar registros y cargar la tabla
-function buscarfecha() {
-    // Obtener los valores de los campos del formulario
+﻿function buscarfecha() {
     var agencia = jQuery("#agencia").val();
     var articulo = jQuery("#articulo").val();
     var id = jQuery("#id").val();
 
-    // Validar que al menos uno de los criterios de búsqueda esté completo
     if (!agencia && !articulo && !id) {
         alert("Por favor, ingresa al menos un criterio de búsqueda.");
-        return; // Detener la ejecución si no hay criterios de búsqueda
+        return;
     }
 
-    // Realizar la solicitud AJAX al servidor
     jQuery.ajax({
         url: '/Acceso/InventarioAdmin',
         type: 'GET',
-        data: {
-            agencia: agencia,
-            articulo: articulo,
-            id: id
-        },
+        data: { agencia: agencia, articulo: articulo, id: id },
         success: function (data) {
-            // Limpiar encabezados y cuerpo de la tabla
             jQuery("#tabla-encabezados").empty();
             jQuery("#tabla-cuerpo").empty();
 
             if (data.length > 0) {
-                // Generar encabezados dinámicamente
                 var headers = Object.keys(data[0]);
+
+                // Agregar encabezados sin "TienePDF"
                 headers.forEach(function (header) {
-                    // Agregar encabezado de PDF y Acciones
-                    if (header !== "PDF" && header !== "Acciones") {
+                    if (header !== "TienePDF") {
                         jQuery("#tabla-encabezados").append("<th>" + header + "</th>");
                     }
                 });
 
-                // Agregar encabezado para la columna PDF
-                jQuery("#tabla-encabezados").append("<th>PDF</th>");
+                // Agregar encabezado para PDF y Acciones
+                jQuery("#tabla-encabezados").append("<th>PDF</th><th>Acciones</th>");
 
-                // Agregar encabezado para la columna de acciones
-                jQuery("#tabla-encabezados").append("<th>Acciones</th>");
-
-                // Generar las filas dinámicamente
                 data.forEach(function (item) {
                     var row = "<tr>";
+
                     headers.forEach(function (header) {
-                        // Generar celdas para las demás columnas
-                        if (header !== "PDF" && header !== "Acciones") {
+                        if (header !== "TienePDF") {
                             row += "<td>" + (item[header] || "") + "</td>";
                         }
                     });
 
-                    // Columna de PDF: mostrar "Ver PDF" o "Sin PDF"
-                    var pdfButton = item.TienePDF ?
-                        "<button onclick='verPDF(\"" + item.E_Serie + "\")'>Ver PDF</button>" :
-                        "<button>Sin PDF</button>";
+                    // Verificar si el valor de E_Serie es válido antes de pasar a subirPDF
+                    var pdfButton = item.TienePDF
+                        ? `<a href='/Acceso/DescargarArchivo?id=${item.E_Serie}' target='_blank'>
+                            <img src='https://img.icons8.com/papercut/60/export-pdf.png' alt='Ver PDF'>
+                           </a>`
+                        : (item.E_Serie ?
+                            `<span onclick='subirPDF("${item.E_Serie}")'>
+                                <img src='https://img.icons8.com/fluency/48/upload--v16.png' alt='Subir PDF'>
+                            </span>` :
+                                                `<span>
+                                <img src='https://img.icons8.com/fluency/48/upload--v16.png' alt='Subir PDF'>
+                            </span>`
+                        );
 
-                    row += "<td>" + pdfButton + "</td>";
 
-                    // Columna de acciones: botones de Modificar y Eliminar
-                    row +=
-                        "<td>" +
-                        "<button onclick='modificar(\"" + item.E_Serie + "\")'>Modificar</button>" +
-                        "<button onclick='eliminar(\"" + item.E_Serie + "\")'>Eliminar</button>" +
-                        "</td>";
+
+
+                    row += `<td>${pdfButton}</td>`;
+                    row += `<td>
+                                <button onclick='modificar("${item.E_Serie}")'>Modificar</button>
+                                <button onclick='eliminar("${item.E_Serie}")'>Eliminar</button>
+                            </td>`;
 
                     row += "</tr>";
                     jQuery("#tabla-cuerpo").append(row);
                 });
             } else {
-                // Mostrar mensaje de "sin datos" en la tabla
                 jQuery("#tabla-cuerpo").append("<tr><td colspan='100%'>No se encontraron resultados.</td></tr>");
             }
         },
@@ -153,6 +148,12 @@ function mostrarDetallesRegistro(registro) {
     jQuery("#modificar-departamento").val(registro.Departamento);
     jQuery("#modificar-puesto").val(registro.Puesto);
     jQuery("#modificar-observaciones").val(registro.Observaciones);
+    jQuery("#modificar-proveedor").val(registro.Proveedor);
+    jQuery("#modificar-fechaCompra").val(registro.FechaCompra);
+    jQuery("#modificar-numFactura").val(registro.NumFactura);
+    jQuery("#modificar-cantidad").val(registro.Costo);
+
+
 
     // Manejo de los radios de Impresora
     if (registro.Impresora === "si") {
@@ -204,9 +205,25 @@ function eliminar(id) {
 
 
 
-
-
 function guardarCambios() {
+    // Obtener la cantidad ingresada con validación para evitar errores
+    var cantidad = jQuery("#modificar-cantidad").val() || ""; // Si es undefined, usa ""
+    cantidad = cantidad.trim(); // Elimina espacios en blanco
+
+    // Si la cantidad contiene comas, se eliminan para procesarla como número
+    var cantidadNumerica = cantidad.replace(/,/g, ''); // Quitar comas
+
+    // Verificar si la cantidad es un número válido
+    if (!isNaN(cantidadNumerica) && cantidadNumerica !== "") {
+        // Convertir a número, formatear con separador de miles y agregar " mxn."
+        cantidad = new Intl.NumberFormat("es-MX").format(parseFloat(cantidadNumerica)) + " mxn.";
+    } else {
+        cantidad = ""; // Si no es un número válido, se deja vacío
+    }
+
+    // Mostrar en consola lo que se enviará al servidor
+    console.log("Cantidad enviada al servidor:", cantidad);
+
     var data = {
         id: jQuery("#modificar-id").val(),
         nomenclatura: jQuery("#modificar-nomenclatura").val(),
@@ -235,7 +252,11 @@ function guardarCambios() {
         departamento: jQuery("#modificar-departamento").val(),
         puesto: jQuery("#modificar-puesto").val(),
         observaciones: jQuery("#modificar-observaciones").val(),
-        impresora: jQuery("input[name='impresora']:checked").val()
+        impresora: jQuery("input[name='impresora']:checked").val(),
+        proveedor: jQuery("#modificar-proveedor").val(),
+        fechaCompra: jQuery("#modificar-fechaCompra").val(),
+        numFactura: jQuery("#modificar-numFactura").val(),
+        costo: cantidad // Se envía la cantidad con el formato "9,000 mxn."
     };
 
     jQuery.ajax({
@@ -254,3 +275,54 @@ function guardarCambios() {
         }
     });
 }
+
+
+
+
+
+
+function subirPDF(id) {
+    // Crea un elemento de input tipo "file"
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "application/pdf";  // Solo permite archivos PDF
+
+    // Cuando el usuario selecciona un archivo
+    input.onchange = function (event) {
+        var file = event.target.files[0];
+        if (file) {
+            var formData = new FormData();
+            formData.append("id", id);  // El número de serie del registro
+            formData.append("file", file);  // El archivo seleccionado
+
+            console.log("ID enviado:", id);  // Verifica que el ID no sea NULL o indefinido
+
+            jQuery.ajax({
+                url: "/Acceso/UploadPDF2",
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    if (response.success) {
+                        alert("PDF subido correctamente.");
+                        buscarfecha();
+                    } else {
+                        alert("Error al subir el PDF: " + response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log("Error:", error);
+                    console.log("Status:", status);
+                    console.log("Response:", xhr.responseText);
+                    alert("Hubo un error al intentar subir el archivo.");
+                }
+            });
+
+        }
+    };
+
+    // Abre el explorador de archivos
+    input.click();
+}
+

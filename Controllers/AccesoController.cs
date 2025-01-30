@@ -6788,11 +6788,12 @@ namespace VACASIS_ALDEN.Controllers
 
                                 var resultadoDinamico = new Dictionary<string, object>();
 
-                                
+
+
 
                                 if ((!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(id)) ||
-                                    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(agencia)) ||
-                                    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR"))
+    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(agencia)) ||
+    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR"))
                                 {
                                     resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
                                     resultadoDinamico["E_Estado"] = reader["E_Estado"];
@@ -7862,7 +7863,8 @@ namespace VACASIS_ALDEN.Controllers
                                     resultadoDinamico["NumFactura"] = reader["NumFactura"];
                                     resultadoDinamico["Costo"] = reader["Costo"];
 
-                                } else if (!string.IsNullOrEmpty(agencia) && articulo.Equals(""))
+                                }
+                                else if (!string.IsNullOrEmpty(agencia) && articulo.Equals(""))
                                 {
                                     resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
                                     resultadoDinamico["E_Estado"] = reader["E_Estado"];
@@ -7934,8 +7936,6 @@ namespace VACASIS_ALDEN.Controllers
                                     resultadoDinamico["NumFactura"] = reader["NumFactura"];
                                     resultadoDinamico["Costo"] = reader["Costo"];
                                 }
-
-
 
 
 
@@ -8063,7 +8063,14 @@ namespace VACASIS_ALDEN.Controllers
                                     Usuario = reader["U_Usuario"]?.ToString(),
                                     Departamento = reader["Departamento"]?.ToString(),
                                     Puesto = reader["Puesto"]?.ToString(),
-                                    Observaciones = reader["Observaciones"]?.ToString()
+                                    Observaciones = reader["Observaciones"]?.ToString(),
+                                    Proveedor = reader["Proveedor"]?.ToString(),
+                                    FechaCompra = reader["FechaCompra"]?.ToString(),
+                                    NumFactura = reader["NumFactura"]?.ToString(),
+                                    Costo = reader["Costo"]?.ToString()
+
+
+
                                 };
 
                                 return Json(registro, JsonRequestBehavior.AllowGet);
@@ -8114,7 +8121,11 @@ namespace VACASIS_ALDEN.Controllers
             string departamento,
             string puesto,
             string observaciones,
-            string impresora)
+            string impresora,
+            string proveedor,
+            string fechaCompra,
+            string numFactura,
+            string costo)
         {
             try
             {
@@ -8157,7 +8168,12 @@ namespace VACASIS_ALDEN.Controllers
                             Departamento = @Departamento,
                             Puesto = @Puesto,
                             Observaciones = @Observaciones,
-                            E_Impresora = @Impresora
+                            E_Impresora = @Impresora,
+                            Proveedor = @proveedor,
+                            FechaCompra = @fechaCompra,
+                            NumFactura = @numFactura,
+                            Costo = @costo
+
                         WHERE 
                             E_Serie = @Serie";
 
@@ -8192,6 +8208,12 @@ namespace VACASIS_ALDEN.Controllers
                         command.Parameters.AddWithValue("@Puesto", puesto ?? (object)DBNull.Value);
                         command.Parameters.AddWithValue("@Observaciones", observaciones ?? (object)DBNull.Value);
                         command.Parameters.AddWithValue("@Impresora", impresora ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@proveedor", proveedor ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@fechaCompra", fechaCompra ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@numFactura", numFactura ?? (object)DBNull.Value);
+                        command.Parameters.AddWithValue("@costo", costo ?? (object)DBNull.Value);
+
+
 
                         // Ejecutar el comando
                         var filasAfectadas = command.ExecuteNonQuery();
@@ -8220,54 +8242,31 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        public ActionResult DescargarArchivo(int id)
+        [HttpGet]
+        public ActionResult DescargarArchivo(string id)
         {
-            // Obtener el archivo desde la base de datos usando el id o la información del registro
-            var archivo = ObtenerArchivoDesdeBaseDeDatos(id); // Este método debe consultar la base de datos
+            string connectionString = _connectionString;
+            byte[] fileData;
+            string contentType = "application/pdf";
 
-            if (archivo != null)
+            using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                // Regresar el archivo como un archivo de descarga
-                return File(archivo.ArchivoPDF, "application/pdf", archivo.NombreArchivo);
-            }
+                string query = "SELECT ArchivoPDF FROM Inventario WHERE E_Serie = @E_Serie";
 
-            return HttpNotFound(); // Si no se encuentra el archivo, retornar 404
-        }
-
-        // Este método obtendrá el archivo PDF almacenado en la base de datos
-        private Archivo ObtenerArchivoDesdeBaseDeDatos(int id)
-        {
-            // Reemplaza "Conexion" con tu string de conexión o el contexto adecuado si usas Entity Framework
-            using (var connection = new SqlConnection(_connectionString))
-            {
-                connection.Open();
-
-                // Aquí se supone que tienes una tabla con una columna 'Id' y 'ArchivoPDF' 
-                string query = "SELECT NombreArchivo, ArchivoPDF FROM Inventario WHERE Id = @Id";
-
-                using (var command = new SqlCommand(query, connection))
+                using (SqlCommand command = new SqlCommand(query, connection))
                 {
-                    // Asegúrate de que el 'id' esté siendo correctamente asignado a la consulta
-                    command.Parameters.AddWithValue("@Id", id);
+                    command.Parameters.AddWithValue("@E_Serie", id);
+                    connection.Open();
+                    var result = command.ExecuteScalar();
 
-                    using (var reader = command.ExecuteReader())
+                    if (result != null && result != DBNull.Value)
                     {
-                        if (reader.Read())
-                        {
-                            // Si el archivo se encuentra, lo devolvemos
-                            var archivo = new Archivo
-                            {
-                                NombreArchivo = reader["NombreArchivo"].ToString(),
-                                ArchivoPDF = (byte[])reader["ArchivoPDF"]
-                            };
-
-                            return archivo;
-                        }
-                        else
-                        {
-                            // Si no se encuentra el archivo, devolvemos null
-                            return null;
-                        }
+                        fileData = (byte[])result;
+                        return File(fileData, contentType, $"Documento_{id}.pdf");
+                    }
+                    else
+                    {
+                        return HttpNotFound("El archivo PDF no fue encontrado.");
                     }
                 }
             }
@@ -8278,6 +8277,81 @@ namespace VACASIS_ALDEN.Controllers
         {
             public string NombreArchivo { get; set; }
             public byte[] ArchivoPDF { get; set; }
+        }
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult UploadPDF2(string id)
+        {
+            string connectionString = _connectionString;
+
+            try
+            {
+                // Verificar si se ha recibido un archivo
+                if (Request != null && Request.Files.Count > 0)
+                {
+                    var file = Request.Files[0]; // Obtén el primer archivo
+
+                    // Verificar que el archivo sea un PDF
+                    if (file.ContentType != "application/pdf")
+                    {
+                        return Json(new { success = false, message = "Solo se permiten archivos PDF." });
+                    }
+
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        file.InputStream.CopyTo(memoryStream);
+                        byte[] fileData = memoryStream.ToArray();
+
+                        // Guardar archivo en la base de datos
+                        using (SqlConnection connection = new SqlConnection(connectionString))
+                        {
+                            connection.Open();
+                            string updateSql = @"UPDATE Inventario 
+                                        SET ArchivoPDF = @ArchivoPDF, NombreArchivo = @NombreArchivo, 
+                                            FechaSubida = @FechaSubida, Extension = @Extension
+                                        WHERE E_Serie = @ID";
+
+                            using (SqlCommand command = new SqlCommand(updateSql, connection))
+                            {
+                                command.Parameters.AddWithValue("@ArchivoPDF", fileData);
+                                command.Parameters.AddWithValue("@NombreArchivo", file.FileName);
+                                command.Parameters.AddWithValue("@FechaSubida", DateTime.Now);
+                                command.Parameters.AddWithValue("@Extension", Path.GetExtension(file.FileName));
+                                command.Parameters.AddWithValue("@ID", id);
+
+                                int rowsAffected = command.ExecuteNonQuery();
+
+                                if (rowsAffected > 0)
+                                {
+                                    return Json(new { success = true });
+                                }
+                                else
+                                {
+                                    return Json(new { success = false, message = "Error al actualizar la base de datos." });
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    return Json(new { success = false, message = "No se ha recibido ningún archivo." });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message });
+            }
         }
 
 
