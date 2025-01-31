@@ -440,6 +440,7 @@
     <Content Include="JS\script_corpo.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_login.js" />
+    <Content Include="JS\script_menuBI.js" />
     <Content Include="JS\script_vacaciones.js" />
     <Content Include="JS\VacacionesGH.js" />
     <Content Include="JS\VacacionesJefe.js" />

@@ -6792,8 +6792,8 @@ namespace VACASIS_ALDEN.Controllers
 
 
                                 if ((!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(id)) ||
-    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(agencia)) ||
-    (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR"))
+                                (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR" && !string.IsNullOrEmpty(agencia)) ||
+                                (!string.IsNullOrEmpty(articulo) && articulo == "CELULAR"))
                                 {
                                     resultadoDinamico["NOMENCLATURA"] = reader["NOMENCLATURA"];
                                     resultadoDinamico["E_Estado"] = reader["E_Estado"];

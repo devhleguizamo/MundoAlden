@@ -336,13 +336,13 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         document.addEventListener('DOMContentLoaded', function () {
             var vacacionesCard = document.querySelector('.next--card');
             var modal = document.getElementById('vacacionesModal');
-            var modal2 = document.getElementById('vacacionesModal2'); // Segundo modal
-            var span = document.getElementsByClassName('close')[0]; // Botón de cierre del primer modal
-            var span2 = document.getElementsByClassName('close2')[0]; // Botón de cierre del segundo modal
+            var modal2 = document.getElementById('vacacionesModal2');
+            var span = document.getElementsByClassName('close')[0];
+            var span2 = document.getElementsByClassName('close2')[0];
             var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
             var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
-            var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2'); // Botón del segundo modal
-            var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2'); // Botón del segundo modal
+            var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2');
+            var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2');
 
             vacacionesCard.addEventListener('click', function () {
                 var idRol = "@(gusuario != null ? gusuario.IdRol : "")";

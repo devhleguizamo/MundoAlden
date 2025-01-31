@@ -110,11 +110,70 @@
                         gusuario.Accs_ReGes = reader["Accs_ReGes"].ToString();
                         gusuario.Accs_ReTI = reader["Accs_ReTI"].ToString();
 
+
+
                     }
                 }
             }
         }
     }
+
+
+
+
+
+
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
+        string consulta_accesos = @"SELECT Accs_RCM, Accs_RCD, Accs_ERI, Accs_ERH, Accs_AVG, Accs_GP, Accs_CxCDA, Accs_CxCMA, Accs_CxCC, 
+                                     Accs_CxPDA, Accs_CxPMA, Accs_CxPC, Accs_RM, Accs_IDA, Accs_IDF, Accs_NMA, Accs_PAI, Accs_II, Accs_IPA 
+                             FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consulta_accesos, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna los valores de los accesos
+                    if (reader.Read())
+                    {
+                        gusuario.Accs_RCM = reader["Accs_RCM"].ToString();
+                        gusuario.Accs_RCD = reader["Accs_RCD"].ToString();
+                        gusuario.Accs_ERI = reader["Accs_ERI"].ToString();
+                        gusuario.Accs_ERH = reader["Accs_ERH"].ToString();
+                        gusuario.Accs_AVG = reader["Accs_AVG"].ToString();
+                        gusuario.Accs_GP = reader["Accs_GP"].ToString();
+                        gusuario.Accs_CxCDA = reader["Accs_CxCDA"].ToString();
+                        gusuario.Accs_CxCMA = reader["Accs_CxCMA"].ToString();
+                        gusuario.Accs_CxCC = reader["Accs_CxCC"].ToString();
+                        gusuario.Accs_CxPDA = reader["Accs_CxPDA"].ToString();
+                        gusuario.Accs_CxPMA = reader["Accs_CxPMA"].ToString();
+                        gusuario.Accs_CxPC = reader["Accs_CxPC"].ToString();
+                        gusuario.Accs_RM = reader["Accs_RM"].ToString();
+                        gusuario.Accs_IDA = reader["Accs_IDA"].ToString();
+                        gusuario.Accs_IDF = reader["Accs_IDF"].ToString();
+                        gusuario.Accs_NMA = reader["Accs_NMA"].ToString();
+                        gusuario.Accs_PAI = reader["Accs_PAI"].ToString();
+                        gusuario.Accs_II = reader["Accs_II"].ToString();
+                        gusuario.Accs_IPA = reader["Accs_IPA"].ToString();
+                    }
+                }
+            }
+        }
+    }
+
 
 }
 
@@ -125,6 +184,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="~/CSS/Style_MenuBI.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+
+    <script src="~/JS/script_menuBI.js"></script>
+
 
     <title>Menú</title>
 </head>
@@ -140,7 +202,7 @@
                     <stop offset="100%" style="stop-color:rgba(72, 209, 157, 0.2)"></stop>
                 </linearGradient>
                 <path id="wave" fill="url(#bg)" d="M-363.852,502.589c0,0,236.988-41.997,505.475,0
-s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" />
+                    s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" />
             </defs>
             <g>
                 <use xlink:href='#wave' opacity=".3">
@@ -358,353 +420,30 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-        var puntualidadCard = document.querySelector('.current--card'); // Elemento que abre el modal
-        var modal3 = document.getElementById('administracion'); // Modal de administración
-        var span3 = document.getElementsByClassName('close3')[0]; // Botón de cierre del modal
-
-        var comercialtag = document.querySelector('.next--card'); // Elemento que abre el modal
-        var comercial = document.getElementById('comercial'); // Modal de comercial
-        var spanCo = document.getElementsByClassName('spanCo')[0]; // Botón de cierre del modal comercial
-
-        var sistemas = document.querySelector('.next2--card'); // Elemento que abre el modal
-        var TI = document.getElementById('sistemas'); // Modal de comercial
-        var spanTI = document.getElementsByClassName('spanTI')[0]; // Botón de cierre del modal comercial
-
-        // Mostrar el modal de administración
-        puntualidadCard.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_ReAdm : "")";
-
-            if (Acceso === 'ACCESO') {
-                modal3.classList.add('show');
-
-                modal3.querySelectorAll('button').forEach(function (button) {
-                    button.onclick = function () {
-                        var buttonId = this.id;
-
-                        fetch('/Acceso/GetReportLink', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ buttonId: buttonId })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                var newWindow = window.open('', '_blank');
-                                newWindow.document.write(`
-                                    <html>
-                                        <head>
-                                            <title>Reporte</title>
-                                        </head>
-                                        <body>
-                                            <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                        </body>
-                                    </html>
-                                `);
-                            } else {
-                                alert(data.message || 'Ocurrió un error al obtener el enlace.');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                            alert('Ocurrió un error al comunicarse con el servidor.');
-                        });
-                    };
-                });
-            } else {
-                alert('No tienes Acceso.');
-            }
-        });
-
-        // Cerrar el modal de administración con el botón de cierre
-        span3.onclick = function () {
-            modal3.classList.remove('show');
-        };
-
-        // Mostrar el modal de comercial
-        comercialtag.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_ReCom : "")";
-
-            if (Acceso === 'ACCESO') {
-                comercial.classList.add('show');
-
-                comercial.querySelectorAll('button').forEach(function (button) {
-                    button.onclick = function () {
-                        var buttonId = this.id;
-
-                        fetch('/Acceso/GetReportLink', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ buttonId: buttonId })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                var newWindow = window.open('', '_blank');
-                                newWindow.document.write(`
-                                    <html>
-                                        <head>
-                                            <title>Reporte</title>
-                                        </head>
-                                        <body>
-                                            <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                        </body>
-                                    </html>
-                                `);
-                            } else {
-                                alert(data.message || 'Ocurrió un error al obtener el enlace.');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                            alert('Ocurrió un error al comunicarse con el servidor.');
-                        });
-                    };
-                });
-            } else {
-                alert('No tienes Acceso.');
-            }
-        });
-
-        // Cerrar el modal de comercial con el botón de cierre
-        spanCo.onclick = function () {
-            comercial.classList.remove('show');
-        };
-
-
-
-        // Seleccionar solo la carta con la clase 'previous--card'
-        const previousCard = document.querySelector('.previous--card');
-
-        // Obtener el acceso del usuario desde el servidor
-        var Acceso = "@(gusuario != null ? gusuario.Accs_ReGes : "")"; // Variable definida desde el backend
-
-        // Agregar evento click a la carta seleccionada
-        if (previousCard) {
-            previousCard.addEventListener('click', function () {
-                const buttonId = this.id; // Obtener el ID de la carta clickeada
-
-                // Condición: solo proceder si el ID es "NMA" y el usuario tiene acceso
-                if (buttonId === 'NMA' && Acceso === 'ACCESO') {
-                    // Realizar la solicitud al servidor con el buttonId
-                    fetch('/Acceso/GetReportLink', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ buttonId: buttonId }) // Enviar el ID como parámetro
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            // Abrir el link en una nueva ventana
-                            var newWindow = window.open('', '_blank');
-                            newWindow.document.write(`
-                                <html>
-                                    <head>
-                                        <title>Reporte</title>
-                                    </head>
-                                    <body>
-                                        <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                    </body>
-                                </html>
-                            `);
-                        } else {
-                            alert(data.message || 'No se pudo obtener el enlace.');
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('Error al comunicarse con el servidor.');
-                    });
-                } else if (Acceso !== 'true') {
-                    alert('No tienes acceso.');
-                }
-            });
-        }
-
-
-
-
-
-
-        // Mostrar el modal de Sistemas
-        sistemas.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_ReTI : "")";
-
-            if (Acceso === 'ACCESO') {
-                TI.classList.add('show');
-
-                TI.querySelectorAll('button').forEach(function (button) {
-                    button.onclick = function () {
-                        var buttonId = this.id;
-
-                        fetch('/Acceso/GetReportLink', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ buttonId: buttonId })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                var newWindow = window.open('', '_blank');
-                                newWindow.document.write(`
-                                    <html>
-                                        <head>
-                                            <title>Reporte</title>
-                                        </head>
-                                        <body>
-                                            <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                        </body>
-                                    </html>
-                                `);
-                            } else {
-                                alert(data.message || 'Ocurrió un error al obtener el enlace.');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                            alert('Ocurrió un error al comunicarse con el servidor.');
-                        });
-                    };
-                });
-            } else {
-                alert('No tienes Acceso.');
-            }
-        });
-
-        // Cerrar el modal de comercial con el botón de cierre
-        spanTI.onclick = function () {
-            TI.classList.remove('show');
-        };
-
-
-
-
-
-
-
-
-
-        // Cerrar los modales si se hace clic fuera de ellos
-        window.onclick = function (event) {
-            // Si el clic ocurre fuera de un modal, cierra el modal correspondiente
-            var modals = [modal3, comercial, TI];
-
-            modals.forEach(function(modal) {
-                if (event.target === modal) {
-                    modal.classList.remove('show');
-                }
-            });
-        };
-        });
-
-
-
-
-
-        // Seleccionamos todas las tarjetas
-        const cards = document.querySelectorAll('.card');
-
-        // Recorremos cada tarjeta
-        cards.forEach(card => {
-            const img = card.querySelector('img');
-
-            // Guardamos la ruta original y la ruta de la imagen blanca específica para cada tarjeta
-            const originalSrc = img.src;
-            const hoverSrc = img.getAttribute('data-hover'); // Usamos un atributo 'data-hover' para la imagen blanca
-
-            // Evento cuando el mouse entra en la tarjeta
-            card.addEventListener('mouseenter', () => {
-                img.src = hoverSrc; // Cambiamos la imagen por la blanca
-            });
-
-            // Evento cuando el mouse sale de la tarjeta
-            card.addEventListener('mouseleave', () => {
-                img.src = originalSrc; // Restauramos la imagen original
-            });
-        });
-
-
-        // Modal "administracion" - Cambiar nombre de la variable
-        const adminButtons = document.querySelectorAll("#administracion button");
-
-        adminButtons.forEach(button => {
-            const img = button.querySelector("img"); // Obtenemos la imagen dentro del botón
-            const originalSrc = img.getAttribute('src'); // Guardamos la imagen original
-            const hoverSrc = img.dataset.hover;          // Obtenemos la imagen hover del atributo data-hover
-
-            button.addEventListener("mouseover", () => {
-                if (hoverSrc) {
-                    img.setAttribute('src', hoverSrc);   // Cambiamos a la imagen de hover
-                }
-            });
-
-            button.addEventListener("mouseout", () => {
-                img.setAttribute('src', originalSrc);    // Restauramos la imagen original
-            });
-        });
-
-
-        // Modal "comercial" - Cambiar nombre de la variable
-        const comercialButtons = document.querySelectorAll("#comercial button");
-
-        comercialButtons.forEach(button => {
-            const img = button.querySelector("img"); // Obtenemos la imagen dentro del botón
-            const originalSrc = img.getAttribute('src'); // Guardamos la imagen original como ruta relativa
-            const hoverSrc = img.dataset.hover;          // Obtenemos la imagen hover del atributo data-hover
-
-            button.addEventListener("mouseover", () => {
-                if (hoverSrc) {
-                    img.setAttribute('src', new URL(hoverSrc, window.location.origin).href); // Cambiamos a la imagen de hover
-                }
-            });
-
-            button.addEventListener("mouseout", () => {
-                img.setAttribute('src', new URL(originalSrc, window.location.origin).href); // Restauramos la imagen original
-            });
-        });
-
-        // Modal "sistemas" - Nuevo modal añadido
-        const sistemasButtons = document.querySelectorAll("#sistemas button");
-
-        sistemasButtons.forEach(button => {
-            const img = button.querySelector("img"); // Obtenemos la imagen dentro del botón
-            const originalSrc = img.getAttribute('src'); // Guardamos la imagen original
-            const hoverSrc = img.dataset.hover;          // Obtenemos la imagen hover del atributo data-hover
-
-            button.addEventListener("mouseover", () => {
-                if (hoverSrc) {
-                    img.setAttribute('src', new URL(hoverSrc, window.location.origin).href); // Cambiamos a la imagen de hover
-                }
-            });
-
-            button.addEventListener("mouseout", () => {
-                img.setAttribute('src', new URL(originalSrc, window.location.origin).href); // Restauramos la imagen original
-            });
-        });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        var gusuarioAccs_ReAdm = "@(gusuario != null ? gusuario.Accs_ReAdm : "")";
+        var gusuarioAccs_ReCom = "@(gusuario != null ? gusuario.Accs_ReCom : "")";
+        var gusuarioAccs_ReGes = "@(gusuario != null ? gusuario.Accs_ReGes : "")";
+        var gusuarioAccs_ReTI = "@(gusuario != null ? gusuario.Accs_ReTI : "")";
+
+        var gusuarioRCM = "@(gusuario != null ? gusuario.Accs_RCM : "")";
+        var gusuarioRCD = "@(gusuario != null ? gusuario.Accs_RCD : "")";
+        var gusuarioERI = "@(gusuario != null ? gusuario.Accs_ERI : "")";
+        var gusuarioERH = "@(gusuario != null ? gusuario.Accs_ERH : "")";
+        var gusuarioAVG = "@(gusuario != null ? gusuario.Accs_AVG : "")";
+        var gusuarioGP = "@(gusuario != null ? gusuario.Accs_GP : "")";
+        var gusuarioCxCDA = "@(gusuario != null ? gusuario.Accs_CxCDA : "")";
+        var gusuarioCxCMA = "@(gusuario != null ? gusuario.Accs_CxCMA : "")";
+        var gusuarioCxCC = "@(gusuario != null ? gusuario.Accs_CxCC : "")";
+        var gusuarioCxPDA = "@(gusuario != null ? gusuario.Accs_CxPDA : "")";
+        var gusuarioCxPMA = "@(gusuario != null ? gusuario.Accs_CxPMA : "")";
+        var gusuarioCxPC = "@(gusuario != null ? gusuario.Accs_CxPC : "")";
+        var gusuarioRM = "@(gusuario != null ? gusuario.Accs_RM : "")";
+        var gusuarioIDA = "@(gusuario != null ? gusuario.Accs_IDA : "")";
+        var gusuarioIDF = "@(gusuario != null ? gusuario.Accs_IDF : "")";
+        var gusuarioPAI = "@(gusuario != null ? gusuario.Accs_PAI : "")";
+        var gusuarioII = "@(gusuario != null ? gusuario.Accs_II : "")";
+        var gusuarioIPA = "@(gusuario != null ? gusuario.Accs_IPA : "")";
+        var gusuarioNMA = "@(gusuario != null ? gusuario.Accs_NMA : "")";
     </script>
 
 

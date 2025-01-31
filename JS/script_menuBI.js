@@ -1,0 +1,314 @@
+﻿document.addEventListener('DOMContentLoaded', function () {
+
+    var puntualidadCard = document.querySelector('.current--card');
+    var modal3 = document.getElementById('administracion');
+    var span3 = document.getElementsByClassName('close3')[0];
+
+    var comercialtag = document.querySelector('.next--card');
+    var comercial = document.getElementById('comercial');
+    var spanCo = document.getElementsByClassName('spanCo')[0];
+
+    var sistemas = document.querySelector('.next2--card');
+    var TI = document.getElementById('sistemas');
+    var spanTI = document.getElementsByClassName('spanTI')[0];
+    
+    puntualidadCard.addEventListener('click', function () {
+        if (gusuarioAccs_ReAdm === '78E73102') {
+            modal3.classList.add('show');
+
+            modal3.querySelectorAll('button').forEach(function (button) {
+                button.onclick = function () {
+                    var buttonId = this.id;
+
+                    // Validación de acceso dinámico por botón
+                    if (tieneAccesoBoton(buttonId)) {
+                        fetch('/Acceso/GetReportLink', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ buttonId: buttonId })
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    var newWindow = window.open('', '_blank');
+                                    newWindow.document.write(`
+                                    <html>
+                                        <head><title>Reporte</title></head>
+                                        <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
+                                    </html>
+                                `);
+                                } else {
+                                    alert(data.message || 'Ocurrió un error al obtener el enlace.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert('Ocurrió un error al comunicarse con el servidor.');
+                            });
+                    } else {
+                        alert('No tienes acceso a este reporte.');
+                    }
+                };
+            });
+        } else {
+            alert('No tienes acceso a la administración.');
+        }
+    });
+
+    // Función para verificar si el usuario tiene acceso al botón presionado
+    function tieneAccesoBoton(buttonId) {
+        switch (buttonId) {
+            case 'RCM':
+                return gusuarioRCM === '78E73102';
+            case 'RCD':
+                return gusuarioRCD === '78E73102';
+            case 'ERI':
+                return gusuarioERI === '78E73102';
+            case 'ERH':
+                return gusuarioERH === '78E73102';
+            case 'AVG':
+                return gusuarioAVG === '78E73102';
+            case 'GP':
+                return gusuarioGP === '78E73102';
+            case 'CxCDA':
+                return gusuarioCxCDA === '78E73102';
+            case 'CxCMA':
+                return gusuarioCxCMA === '78E73102';
+            case 'CxCC':
+                return gusuarioCxCC === '78E73102';
+            case 'CxPDA':
+                return gusuarioCxPDA === '78E73102';
+            case 'CxPMA':
+                return gusuarioCxPMA === '78E73102';
+            case 'CxPC':
+                return gusuarioCxPC === '78E73102';
+            default:
+                return false;
+        }
+    }
+
+    // Cerrar el modal de administración con el botón de cierre
+    span3.onclick = function () {
+        modal3.classList.remove('show');
+    };
+
+    // Mostrar el modal de comercial
+    comercialtag.addEventListener('click', function () {
+        if (gusuarioAccs_ReCom === '78E73102') {
+            comercial.classList.add('show');
+
+            comercial.querySelectorAll('button').forEach(function (button) {
+                button.onclick = function () {
+                    var buttonId = this.id;
+
+                    // Validación de acceso dinámico por botón en Comercial
+                    if (tieneAccesoBotonComercial(buttonId)) {
+                        fetch('/Acceso/GetReportLink', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ buttonId: buttonId })
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    var newWindow = window.open('', '_blank');
+                                    newWindow.document.write(`
+                                <html>
+                                    <head><title>Reporte</title></head>
+                                    <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
+                                </html>
+                            `);
+                                } else {
+                                    alert(data.message || 'Ocurrió un error al obtener el enlace.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert('Ocurrió un error al comunicarse con el servidor.');
+                            });
+                    } else {
+                        alert('No tienes acceso a este reporte.');
+                    }
+                };
+            });
+        } else {
+            alert('No tienes acceso a la sección Comercial.');
+        }
+    });
+
+    // Función para verificar si el usuario tiene acceso al botón presionado en Comercial
+    function tieneAccesoBotonComercial(buttonId) {
+        switch (buttonId) {
+            case 'RM':
+                return gusuarioRM === 'ACCESO';
+            case 'IDA':
+                return gusuarioIDA === 'ACCESO';
+            case 'IDF':
+                return gusuarioIDF === 'ACCESO';
+            default:
+                return false;
+        }
+    }
+
+
+    // Cerrar el modal de comercial con el botón de cierre
+    spanCo.onclick = function () {
+        comercial.classList.remove('show');
+    };
+
+    // Seleccionar solo la carta con la clase 'previous--card'
+    const previousCard = document.querySelector('.previous--card');
+
+    // Agregar evento click a la carta seleccionada
+    if (previousCard) {
+        previousCard.addEventListener('click', function () {
+            const buttonId = this.id;
+
+            // Condición: solo proceder si el ID es "NMA" y el usuario tiene acceso
+            if (buttonId === 'NMA' && gusuarioAccs_ReGes === 'ACCESO') {
+                fetch('/Acceso/GetReportLink', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ buttonId: buttonId })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            var newWindow = window.open('', '_blank');
+                            newWindow.document.write(`
+                            <html>
+                                <head><title>Reporte</title></head>
+                                <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
+                            </html>
+                        `);
+                        } else {
+                            alert(data.message || 'No se pudo obtener el enlace.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error al comunicarse con el servidor.');
+                    });
+            } else {
+                alert('No tienes acceso.');
+            }
+        });
+    }
+
+    // Mostrar el modal de Sistemas
+    sistemas.addEventListener('click', function () {
+        if (gusuarioAccs_ReTI === 'ACCESO') {
+            TI.classList.add('show');
+
+            TI.querySelectorAll('button').forEach(function (button) {
+                button.onclick = function () {
+                    var buttonId = this.id;
+
+                    // Validación de acceso dinámico por botón en Sistemas
+                    if (tieneAccesoBotonSistemas(buttonId)) {
+                        fetch('/Acceso/GetReportLink', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ buttonId: buttonId })
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    var newWindow = window.open('', '_blank');
+                                    newWindow.document.write(`
+                                <html>
+                                    <head><title>Reporte</title></head>
+                                    <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
+                                </html>
+                            `);
+                                } else {
+                                    alert(data.message || 'Ocurrió un error al obtener el enlace.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert('Ocurrió un error al comunicarse con el servidor.');
+                            });
+                    } else {
+                        alert('No tienes acceso a este reporte.');
+                    }
+                };
+            });
+        } else {
+            alert('No tienes acceso a la sección Sistemas.');
+        }
+    });
+
+    // Función para verificar si el usuario tiene acceso al botón presionado en Sistemas
+    function tieneAccesoBotonSistemas(buttonId) {
+        switch (buttonId) {
+            case 'PAI':
+                return gusuarioPAI === 'ACCESO';
+            case 'II':
+                return gusuarioII === 'ACCESO';
+            case 'IPA':
+                return gusuarioIPA === 'ACCESO';
+            default:
+                return false;
+        }
+    }
+
+    // Cerrar el modal de Sistemas con el botón de cierre
+    spanTI.onclick = function () {
+        TI.classList.remove('show');
+    };
+
+    // Cerrar los modales si se hace clic fuera de ellos
+    window.onclick = function (event) {
+        var modals = [modal3, comercial, TI];
+
+        modals.forEach(function (modal) {
+            if (event.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+    };
+
+    // Efecto de hover para las tarjetas
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+        const img = card.querySelector('img');
+        const originalSrc = img.src;
+        const hoverSrc = img.getAttribute('data-hover');
+
+        card.addEventListener('mouseenter', () => {
+            img.src = hoverSrc;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            img.src = originalSrc;
+        });
+    });
+
+    // Efecto de hover en botones dentro de modales
+    function addHoverEffect(buttonsSelector) {
+        const buttons = document.querySelectorAll(buttonsSelector);
+
+        buttons.forEach(button => {
+            const img = button.querySelector("img");
+            const originalSrc = img.getAttribute('src');
+            const hoverSrc = img.dataset.hover;
+
+            button.addEventListener("mouseover", () => {
+                if (hoverSrc) {
+                    img.setAttribute('src', new URL(hoverSrc, window.location.origin).href);
+                }
+            });
+
+            button.addEventListener("mouseout", () => {
+                img.setAttribute('src', new URL(originalSrc, window.location.origin).href);
+            });
+        });
+    }
+
+    // Aplicar el efecto de hover a los botones de los modales
+    addHoverEffect("#administracion button");
+    addHoverEffect("#comercial button");
+    addHoverEffect("#sistemas button");
+});

@@ -37,6 +37,28 @@ namespace VACASIS_ALDEN.Models
         public string Accs_ReGes { get; set; }
         public string Accs_ReTI { get; set; }
 
+
+        public string Accs_RCM { get; set; }
+        public string Accs_RCD { get; set; }
+        public string Accs_ERI { get; set; }
+        public string Accs_ERH { get; set; }
+        public string Accs_AVG { get; set; }
+        public string Accs_GP { get; set; }
+        public string Accs_CxCDA { get; set; }
+        public string Accs_CxCMA { get; set; }
+        public string Accs_CxCC { get; set; }
+        public string Accs_CxPDA { get; set; }
+        public string Accs_CxPMA { get; set; }
+        public string Accs_CxPC { get; set; }
+        public string Accs_RM { get; set; }
+        public string Accs_IDA { get; set; }
+        public string Accs_IDF { get; set; }
+        public string Accs_NMA { get; set; }
+        public string Accs_PAI { get; set; }
+        public string Accs_II { get; set; }
+        public string Accs_IPA { get; set; }
+
+
         public List<string> Sucursales { get; set; }
         public List<string> nombres_asistencia { get; set; }
         public List<string> nombres_lista { get; set; }
