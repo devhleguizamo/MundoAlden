@@ -367,6 +367,9 @@
     <Content Include="Content\Site.css" />
     <Content Include="IMAGENES\administracion.png" />
     <Content Include="IMAGENES\administracion_blanco.png" />
+    <Content Include="IMAGENES\ciudad.jpg" />
+    <Content Include="IMAGENES\ciudad2.jpg" />
+    <Content Include="IMAGENES\ciudad3.jpg" />
     <Content Include="IMAGENES\gestion_humana_white.png" />
     <Content Include="IMAGENES\Asistencia.png" />
     <Content Include="IMAGENES\base.png" />
@@ -391,6 +394,7 @@
     <Content Include="IMAGENES\ipad.png" />
     <Content Include="IMAGENES\junta.jpg" />
     <Content Include="IMAGENES\LOGO MUNDO.png" />
+    <Content Include="IMAGENES\manejando.jpg" />
     <Content Include="IMAGENES\mundo.png" />
     <Content Include="IMAGENES\patch_panel.png" />
     <Content Include="IMAGENES\PC.png" />

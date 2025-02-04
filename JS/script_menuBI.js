@@ -269,16 +269,31 @@
         });
     };
 
-    // Efecto de hover para las tarjetas
+
+
+
+
     const cards = document.querySelectorAll('.card');
 
+    // Precargar las imágenes de hover
+    cards.forEach(card => {
+        const img = card.querySelector("img");
+        const hoverSrc = img.getAttribute("data-hover");
+
+        if (hoverSrc) {
+            const preloadedImg = new Image();
+            preloadedImg.src = hoverSrc;
+        }
+    });
+
+    // Agregar efectos de hover a las tarjetas
     cards.forEach(card => {
         const img = card.querySelector('img');
         const originalSrc = img.src;
         const hoverSrc = img.getAttribute('data-hover');
 
         card.addEventListener('mouseenter', () => {
-            img.src = hoverSrc;
+            if (hoverSrc) img.src = hoverSrc;
         });
 
         card.addEventListener('mouseleave', () => {
@@ -286,7 +301,7 @@
         });
     });
 
-    // Efecto de hover en botones dentro de modales
+    // Función para agregar efecto hover a los botones dentro de los modales
     function addHoverEffect(buttonsSelector) {
         const buttons = document.querySelectorAll(buttonsSelector);
 
@@ -294,6 +309,12 @@
             const img = button.querySelector("img");
             const originalSrc = img.getAttribute('src');
             const hoverSrc = img.dataset.hover;
+
+            if (hoverSrc) {
+                // Precargar imagen de hover para botones
+                const preloadedImg = new Image();
+                preloadedImg.src = hoverSrc;
+            }
 
             button.addEventListener("mouseover", () => {
                 if (hoverSrc) {
@@ -307,7 +328,7 @@
         });
     }
 
-    // Aplicar el efecto de hover a los botones de los modales
+    // Aplicar efecto de hover a los botones de los modales
     addHoverEffect("#administracion button");
     addHoverEffect("#comercial button");
     addHoverEffect("#sistemas button");

@@ -3,7 +3,7 @@
     let selectedDate = null; // Variable para almacenar la fecha seleccionada
     const coloresSalas = {
         "Auditorio": "#1E90FF",    // Azul
-        "Conferencias": "#FFD700", // Amarillo
+        "Jardin": "#FFD700", // Amarillo
         "Terraza": "#32CD32"       // Verde
     };
 
@@ -58,7 +58,7 @@
                         failureCallback(data.error);
                     } else {
                         const eventos = data.map(cita => {
-                            let color = coloresSalas[cita.Sala] || '#6C757D'; // Gris por defecto
+                            let color = coloresSalas[cita.Sala] || '#FFD700'; // Gris por defecto
 
                             return {
                                 title: `${cita.Area} - ${cita.Sala} - ${cita.Solicitante}`,
