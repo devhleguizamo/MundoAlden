@@ -140,11 +140,11 @@
     function tieneAccesoBotonComercial(buttonId) {
         switch (buttonId) {
             case 'RM':
-                return gusuarioRM === 'ACCESO';
+                return gusuarioRM === '78E73102';
             case 'IDA':
-                return gusuarioIDA === 'ACCESO';
+                return gusuarioIDA === '78E73102';
             case 'IDF':
-                return gusuarioIDF === 'ACCESO';
+                return gusuarioIDF === '78E73102';
             default:
                 return false;
         }
@@ -165,7 +165,7 @@
             const buttonId = this.id;
 
             // Condición: solo proceder si el ID es "NMA" y el usuario tiene acceso
-            if (buttonId === 'NMA' && gusuarioAccs_ReGes === 'ACCESO') {
+            if (buttonId === 'NMA' && gusuarioAccs_ReGes === '78E73102') {
                 fetch('/Acceso/GetReportLink', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -197,7 +197,7 @@
 
     // Mostrar el modal de Sistemas
     sistemas.addEventListener('click', function () {
-        if (gusuarioAccs_ReTI === 'ACCESO') {
+        if (gusuarioAccs_ReTI === '78E73102') {
             TI.classList.add('show');
 
             TI.querySelectorAll('button').forEach(function (button) {
@@ -243,11 +243,13 @@
     function tieneAccesoBotonSistemas(buttonId) {
         switch (buttonId) {
             case 'PAI':
-                return gusuarioPAI === 'ACCESO';
+                return gusuarioPAI === '78E73102';
             case 'II':
-                return gusuarioII === 'ACCESO';
+                return gusuarioII === '78E73102';
             case 'IPA':
-                return gusuarioIPA === 'ACCESO';
+                return gusuarioIPA === '78E73102';
+            case 'LIC':
+                return gusuarioLIC === '78E73102';
             default:
                 return false;
         }
@@ -273,6 +275,9 @@
 
 
 
+
+
+
     const cards = document.querySelectorAll('.card');
 
     // Precargar las imágenes de hover
@@ -293,11 +298,13 @@
         const hoverSrc = img.getAttribute('data-hover');
 
         card.addEventListener('mouseenter', () => {
-            if (hoverSrc) img.src = hoverSrc;
+            if (hoverSrc) {
+                img.src = hoverSrc + "?t=" + new Date().getTime(); // Forzar recarga en Safari
+            }
         });
 
         card.addEventListener('mouseleave', () => {
-            img.src = originalSrc;
+            img.src = originalSrc + "?t=" + new Date().getTime();
         });
     });
 
@@ -318,12 +325,12 @@
 
             button.addEventListener("mouseover", () => {
                 if (hoverSrc) {
-                    img.setAttribute('src', new URL(hoverSrc, window.location.origin).href);
+                    img.setAttribute('src', hoverSrc + "?t=" + new Date().getTime());
                 }
             });
 
             button.addEventListener("mouseout", () => {
-                img.setAttribute('src', new URL(originalSrc, window.location.origin).href);
+                img.setAttribute('src', originalSrc + "?t=" + new Date().getTime());
             });
         });
     }

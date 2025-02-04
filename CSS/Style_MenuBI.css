@@ -81,17 +81,10 @@ body {
     padding: 50px;
     height: 100px;
     width: 500%;
+    background: #FFFFFF;
 }
 
-    .card img {
-        transition: opacity 0.3s ease;
-    }
-
-    .card:hover img {
-        content: url('/IMAGENES/administracion_white.png'); /* Ruta de la imagen blanca */
-    }
-
-
+    /* Efecto hover */
     .card:hover {
         transform: translateY(-10px);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
@@ -99,57 +92,20 @@ body {
         border: 3px solid white;
     }
 
-
-
+        /* Cambio de color de texto */
         .card:hover h2 {
             color: white;
         }
 
-        .card:hover p {
-            color: lightgray;
-        }
-
-    .card:active {
-        transform: scale(0.95);
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        background-color: #001f2d;
+    /* Transición suave para las imágenes */
+    .card img {
+        transition: opacity 0.3s ease-in-out;
     }
 
-
-.card-body h2 {
-    font-size: 1.5rem;
-    margin-bottom: 10px;
-}
-
-.card-body p {
-    font-size: 1rem;
-    color: gray;
-}
-
-/* Estilo específico para cada tipo de tarjeta */
-.current--card {
-    background: #FFFFFF;
-}
-
-.next--card {
-    background: #FFFFFF;
-}
-
-.previous--card {
-    background: #FFFFFF;
-}
-
-.next2--card {
-    background: #FFFFFF;
-}
-
-.next3--card {
-    background: #FFFFFF;
-}
-
-.next4--card {
-    background: #FFFFFF;
-}
+    /* Alternativa para imágenes monocromáticas */
+    .card:hover img {
+        filter: brightness(0) invert(1);
+    }
 
 
 

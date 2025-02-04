@@ -365,6 +365,8 @@
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
+    <Content Include="IMAGENES\365 negro.png" />
+    <Content Include="IMAGENES\365 white.png" />
     <Content Include="IMAGENES\administracion.png" />
     <Content Include="IMAGENES\administracion_blanco.png" />
     <Content Include="IMAGENES\ciudad.jpg" />
