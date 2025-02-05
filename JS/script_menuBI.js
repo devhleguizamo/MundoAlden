@@ -1,4 +1,5 @@
-﻿document.addEventListener('DOMContentLoaded', function () {
+﻿
+document.addEventListener('DOMContentLoaded', function () {
 
     var puntualidadCard = document.querySelector('.current--card');
     var modal3 = document.getElementById('administracion');
@@ -340,3 +341,20 @@
     addHoverEffect("#comercial button");
     addHoverEffect("#sistemas button");
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

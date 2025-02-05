@@ -57,6 +57,7 @@ namespace VACASIS_ALDEN.Models
         public string Accs_PAI { get; set; }
         public string Accs_II { get; set; }
         public string Accs_IPA { get; set; }
+        public string Accs_LIC { get; set; }
 
 
         public List<string> Sucursales { get; set; }
