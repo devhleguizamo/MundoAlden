@@ -21,8 +21,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 button.onclick = function () {
                     var buttonId = this.id;
 
-                    // Validación de acceso dinámico por botón
                     if (tieneAccesoBoton(buttonId)) {
+                        var newWindow = window.open('', '_blank'); // Abre antes del fetch
+
                         fetch('/Acceso/GetReportLink', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -31,19 +32,15 @@ document.addEventListener('DOMContentLoaded', function () {
                             .then(response => response.json())
                             .then(data => {
                                 if (data.success) {
-                                    var newWindow = window.open('', '_blank');
-                                    newWindow.document.write(`
-                                    <html>
-                                        <head><title>Reporte</title></head>
-                                        <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
-                                    </html>
-                                `);
+                                    newWindow.location.href = data.url; // Redirige en lugar de escribir HTML
                                 } else {
+                                    newWindow.close(); // Cierra si hay error
                                     alert(data.message || 'Ocurrió un error al obtener el enlace.');
                                 }
                             })
                             .catch(error => {
                                 console.error('Error:', error);
+                                newWindow.close();
                                 alert('Ocurrió un error al comunicarse con el servidor.');
                             });
                     } else {
@@ -55,6 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
             alert('No tienes acceso a la administración.');
         }
     });
+
 
     // Función para verificar si el usuario tiene acceso al botón presionado
     function tieneAccesoBoton(buttonId) {

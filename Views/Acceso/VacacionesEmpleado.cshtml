@@ -14,7 +14,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT U.Nombre, U.Puesto, U.CURP, U.NSS, U.IdJefe, U.Nombre_Jefe, E.Id_Empresa, E.Empresa, E.Sucursal FROM USUARIOS U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE U.NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
         string tabla = "SELECT Concepto, Fecha, Suman, Restan, Vigencia FROM HVacaciones WHERE NumEmpleado = @NumEmpleado";
         string saldo = "SELECT TOP 1 HV.Saldo FROM HVacaciones HV INNER JOIN USUARIOS U ON HV.NumEmpleado = U.NumEmpleado WHERE HV.NumEmpleado = @NumEmpleado ORDER BY HV.IdVacacion DESC;";
 
