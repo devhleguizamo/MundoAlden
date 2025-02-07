@@ -185,7 +185,7 @@ body {
     background-color: #023E5C;
     padding: 25px;
     border-radius: 8px;
-    width: 500px;
+    width: auto;
     text-align: center;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
     border: 3px solid white;
@@ -202,14 +202,16 @@ body {
 .modal-buttons-container {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
+    gap: 15px;
+
 }
 
 /* Grupo de botones */
 .button-group {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 20px;
+
 }
 
 .modal-content button {

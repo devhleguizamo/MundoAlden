@@ -239,6 +239,21 @@ body {
 }
 
 
+.slogan {
+    font-size: 30px;
+    font-weight: 600;
+    color: #fff;
+}
+
+        .slogan p {
+            letter-spacing: 3px;
+        }
+
+    .slogan img {
+        width: 30px;
+        height: auto;
+    }
+
 
 .toggle-right {
     right: 0;
