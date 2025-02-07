@@ -199,48 +199,69 @@
         <div class="main">
             <div class="informacion">
                 <div class="img_base">
-                    <img class="img_usuario" src="~/imagenes/perfil2.png" alt="" width=70px height=70px>
+                    <img class="img_usuario" src="~/imagenes/perfil2.png" alt="Foto de Usuario">
                 </div>
                 <div class="datos_usuario">
-                    <div class="columnas">
-                        @{
-                            if (gusuario != null)
-                            {
-                                <a href="#">Empleado: </a>
-                                <span>@gusuario.Nombre</span>
-                                <a href="#">Puesto: </a>
-                                <span>@gusuario.Puesto</span>
-                            }
-                        }
-                    </div>
-                    <div class="columnas">
-                        @{
-                            if (gusuario != null)
-                            {
-                                <a href="#">Razon Social: </a>
-                                <span>@gusuario.Empresa</span>
-                                <a href="#">CURP: </a>
-                                <span>@gusuario.CURP</span>
-                            }
-                        }
-                    </div>
-                    <div class="columnas">
-                        @{
-                            if (gusuario != null)
-                            {
+                    @if (gusuario != null)
+                    {
+                        <div class="data-item">
+                            <i class="fa-solid fa-id-badge"></i>
+                            <a href="#">Empleado:</a>
+                            <span>@gusuario.Nombre</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <a href="#">Puesto:</a>
+                            <span>@gusuario.Puesto</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-building"></i>
+                            <a href="#">Razón Social:</a>
+                            <span>@gusuario.Empresa</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-id-card"></i>
+                            <a href="#">CURP:</a>
+                            <span>@gusuario.CURP</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-shield-alt"></i>
+                            <a href="#">NSS:</a>
+                            <span>@gusuario.NSS</span>
+                        </div>
+                        <div class="data-item">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <a href="#">Vacaciones Disponibles:</a>
+                            @{
                                 int saldoDias;
                                 bool esNumero = int.TryParse(gusuario.Saldo, out saldoDias);
                                 string color = esNumero && saldoDias <= 0 ? "red" : "rgb(0, 255, 13)";
-                                <a href="#">NSS: </a>
-                                <span>@gusuario.NSS</span>
-                                <a href="#">Vacaciones Disponibles: </a>
-                                <span class="dias_disponibles" style="color: @color;">
-                                    @gusuario.Saldo Dias
-                                </span>
                             }
-                        }
-                    </div>
+                            <span class="dias_disponibles" style="color: @color;">
+                                @gusuario.Saldo Dias
+                            </span>
+                        </div>
+                    }
                 </div>
+            </div>
+
+            <div class="filtro">
+                <div class="titulo">
+                    <h2>Solicitar Vacaciones</h2>
+                </div>
+                <form id="solicitud" class="solicitud">
+                    <div class="caja">
+                        <a>Fecha Inicio:</a>
+                        <input class="dates" type="text" id="fechaInicio" name="fechaInicio" readonly>
+                    </div>
+                    <div class="caja">
+                        <a>Fecha Término:</a>
+                        <input class="dates" type="text" id="fechaTermino" name="fechaTermino" readonly>
+                    </div>
+                    <div class="caja">
+                        <button class="btn_soli" type="button" onclick="solicitarVacaciones('@gusuario.NumEmpleado', '@gusuario.Nombre', '@gusuario.IdJefe', '@gusuario.Nombre_Jefe', '@gusuario.Id_Empresa', '@gusuario.Empresa', '@gusuario.Sucursal', 'PENDIENTE')">SOLICITAR</button>
+                    </div>
+                </form>
             </div>
         </div>
 
@@ -271,24 +292,7 @@
             </table>
         </div>
 
-        <div class="filtro">
-            <div class="titulo">
-                <h2>Solicitar Vacaciones</h2>
-            </div>
-            <form id="solicitud" class="solicitud">
-                <div class="caja">
-                    <a>Fecha Inicio:</a>
-                    <input class="dates" type="text" id="fechaInicio" name="fechaInicio" readonly>
-                </div>
-                <div class="caja">
-                    <a>Fecha Término:</a>
-                    <input class="dates" type="text" id="fechaTermino" name="fechaTermino" readonly>
-                </div>
-                <div class="caja">
-                    <button class="btn_soli" type="button" onclick="solicitarVacaciones('@gusuario.NumEmpleado', '@gusuario.Nombre', '@gusuario.IdJefe', '@gusuario.Nombre_Jefe', '@gusuario.Id_Empresa', '@gusuario.Empresa', '@gusuario.Sucursal', 'PENDIENTE')">SOLICITAR</button>
-                </div>
-            </form>
-        </div>
+        
 
     </div>
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>

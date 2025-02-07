@@ -18,7 +18,7 @@ svg {
     background-size: cover;
     z-index: -1; /* Para que el contenido se muestre encima del SVG */
 }
-
+/* General */
 .container {
     min-height: 100vh;
     display: flex;
@@ -26,7 +26,7 @@ svg {
     width: 100vw;
 }
 
-
+/* Header */
 .header {
     background-color: #002c42;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
@@ -47,27 +47,18 @@ svg {
     padding: 0 2%;
 }
 
-.container .header .usuario {
-    align-items: center;
-}
-
-.container .header .logo img {
-    transition: all 0.5s;
-    cursor: pointer;
-}
-
-    .container .header .logo img:hover {
-        transform: scale(1.090);
+    .container .header .logo img {
+        transition: all 0.5s;
+        cursor: pointer;
     }
 
-.container .header .usuario .nav_links li {
-    display: inline-block;
-    color: aliceblue;
-    align-items: start;
-    font-weight: bold;
-}
+        .container .header .logo img:hover {
+            transform: scale(1.09);
+        }
 
+.container .header .usuario .nav_links li,
 .container .header .usuario .nav_links a {
+    display: inline-block;
     color: aliceblue;
     text-decoration: none;
     font-weight: bold;
@@ -87,304 +78,366 @@ svg {
 
     .container .header .btn:hover {
         transform: scale(1.2);
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
     }
+
 
 .main {
-    height: 100%;
-    width: 100%;
-    background-color: transparent;
     display: flex;
+    align-items: center;
     justify-content: center;
     align-items: center;
-    flex-direction: column;
-    margin-top: 2%;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+
 }
 
-
+/* ------------------------ */
+/*  📌 SECCIÓN INFORMACIÓN  */
+/* ------------------------ */
 .informacion {
-    background: linear-gradient(145deg, #002c42, #002c42); /* Gradiente para el fondo */
-    width: 60%;
-    height: 20%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-radius: 20px;
-    box-shadow: 15px 15px 10px rgba(0, 0, 0, 0.5);
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    padding: 3.5%;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    gap: 25px;
+    border: 1px solid #e4e4e4;
+    width: 100%;
+    max-width: none;
+    transition: all 0.3s ease-in-out;
 }
 
-.img_base {
-    background: linear-gradient(145deg, #002c42, #002c42); /* Gradiente para el fondo */
-    display: flex;
-    width: 15%;
-    max-height: min-content;
-    justify-content: center;
-    align-items: center;
-    border-top-left-radius: 20px; /* Borde redondeado en la esquina superior izquierda */
-    border-bottom-left-radius: 20px;
-}
-
-.img_usuario {
-    border-radius: 50%;
-    box-shadow: 0 0 25px rgba(156, 156, 156, 0.5); /* Sombra para resaltar la imagen */
-    cursor: pointer;
-    transition: 0.3s ease-in-out;
-}
-
-    .img_usuario:hover {
-        box-shadow: 0 0 40px rgba(255, 255, 255, 0.5);
+    .informacion:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
     }
 
-.datos_usuario {
-    padding: 1.5%;
-    background-color: #f0f0f0;
-    width: 85%;
-    height: 50%;
+/* Imagen del Usuario */
+.img_base {
     display: flex;
-    border-top-right-radius: 20px;
-    border-bottom-right-radius: 20px;
-}
-
-
-
-.dias_disponibles {
-    background-color: #002c42;
-    border-radius: 15%;
-    font-weight: bold;
-    display: inline-block;
-    width: fit-content;
-    height: fit-content;
-    padding: 5px;
-}
-
-.columnas {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-.columnas a {
-    text-decoration: none;
-    font-weight: bold;
-    color: #0051ff;
+    .img_base img {
+        border-radius: 50%;
+        border: 4px solid #00b4d8;
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        box-shadow: 0 6px 12px rgba(0, 180, 216, 0.4);
+    }
+
+/* Datos del Usuario */
+.datos_usuario {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px 25px;
+    flex: 1;
 }
 
-.columnas span {
-    text-decoration: none;
-    font-weight: bold;
-    text-align:center;
-}
+    .datos_usuario .data-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 5px;
+        background-color: #f1f7fa;
+        border-radius: 8px;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: background 0.3s ease-in-out;
+    }
 
-.dias_disponibles {
-    color: rgb(0, 255, 13);
-    background-color: #002c42;
-    border-radius: 15%;
-    font-weight: bold;
-    display: inline-block;
-    width: fit-content;
-    height: fit-content;
-    padding: 5px;
-}
+        .datos_usuario .data-item:hover {
+            background-color: #e9f5fb;
+        }
 
-.info-item {
-    grid-row: span 3; /* Ocupa tres filas en cada columna */
-    display: flex;
-    flex-direction: column;
-    align-items: center; /* Centra el contenido verticalmente */
-    justify-content: center; /* Centra el contenido horizontalmente */
-}
+        .datos_usuario .data-item i {
+            font-size: 20px;
+            color: #002c42;
+        }
+
+        .datos_usuario .data-item a {
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 5px;
+        }
+
+        .datos_usuario .data-item span {
+            font-size: 16px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+            .datos_usuario .data-item span.highlight {
+                font-weight: 700;
+                color: #0077b6;
+            }
+
+/* -------------------- */
+/* 📌 TABLA DE DATOS 📋 */
+/* -------------------- */
 
 .tabla {
-    display: flex;
-    margin-top: 1.7%;
-    flex-wrap: wrap;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center; /* Centra horizontalmente */
-    align-items: center;
-    text-align: center;
-    width: 100%;
-    height: 40vh; /* Ajuste la altura en relación con el 70% de la altura de la ventana gráfica */
-    overflow-y: auto;
-}
-
-/* Estilos generales */
-table {
-    transform-style: preserve-3d;
-    width: 65%;
-    height: 100%;
-    border-spacing: 0;
-    overflow-y: hidden;
-}
-
-.tabla::-webkit-scrollbar {
-    width: 0; /* Ancho del scrollbar */
-}
-
-/* Estilos para las celdas */
-td {
-    transform: rotateX(20deg) translateZ(-50px);
-    background-color: #f0f0f0;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    padding: 15px;
-    text-align: center;
-    font-weight: bold;
-    font-size: 15px; /* Ajusta el tamaño de fuente para las celdas */
-}
-
-th {
-    background: linear-gradient(to bottom, #002c42, #002c42, #5777a1);
-    color: white;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    max-height: 100%;
-    border-bottom: 2px solid #fff; /* Agrega un borde inferior */
-    font-size: 18px; /* Tamaño de fuente más grande */
+    width: 98%;
+    overflow-x: auto;
+    margin: 20px 0;
+    background: #f8f9fa;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e4e4e4;
     padding: 15px;
 }
 
-tr:nth-child(even) td {
-    background-color: #f5f5f5;
+    /* Tabla */
+    .tabla table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14px;
+        color: #495057;
+    }
+
+    /* Encabezados */
+    .tabla thead {
+        background: #002c42;
+        color: #fff;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+        .tabla thead th {
+            padding: 10px;
+            font-size: 13px;
+        }
+
+    /* Filas */
+    .tabla tbody tr {
+        transition: background 0.3s ease;
+    }
+
+        .tabla tbody tr:hover {
+            background: rgba(0, 180, 216, 0.1);
+        }
+
+    /* Celdas */
+    .tabla tbody td {
+        padding: 10px;
+        border-bottom: 1px solid #e4e4e4;
+        font-size: 13px;
+    }
+
+        /* Estado de celdas */
+        .tabla tbody td p {
+            margin: 0;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+            .tabla tbody td p[color="#04d804"] {
+                color: #04d804; /* Verde para "PUNTUAL" */
+            }
+
+            .tabla tbody td p[color="#888"] {
+                color: #888; /* Gris para "REGISTRO INCOMPLETO" */
+            }
+
+            .tabla tbody td p[color="#d82404"] {
+                color: #d82404; /* Rojo para "RETARDO" */
+            }
+
+/* Scroll Responsivo */
+.tabla {
+    overflow-x: auto;
 }
 
-tr:hover td {
-    background-color: #e0e0e0;
+/* -------------------------- */
+/* 📌 RESPONSIVE DESIGN 📱  */
+/* -------------------------- */
+
+@media (max-width: 1024px) {
+    .datos_usuario {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
-/* Estilos para la animación */
-th, td {
-    transition: all 0.3s ease;
+@media (max-width: 768px) {
+    .datos_usuario {
+        grid-template-columns: repeat(1, 1fr);
+    }
+
+    .tabla table {
+        font-size: 12px;
+    }
+
+    .informacion {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .img_base img {
+        width: 70px;
+        height: 70px;
+    }
 }
 
-tr:hover td {
-    transform: rotateX(20deg) translateZ(-50px) scale(1.1);
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+@media (max-width: 480px) {
+    .tabla thead th,
+    .tabla tbody td {
+        font-size: 12px;
+        padding: 8px;
+    }
 }
 
+
+
+
+
+
+
+
+/* ------------------------- */
+/* 📌 SECCIÓN DEL FILTRO 📋 */
+/* ------------------------- */
 .filtro {
-    width: 75%;
-    height: auto;
-    margin-top: 1.5%;
-    margin-left: 12.5%;
-    background-color: #f0f0f0;
+    width: 15%;
+    background: linear-gradient(135deg, #ffffff, #f8f9fa);
+    border: 1px solid #e4e4e4;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
-    border-radius: 40px;
-    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
+    gap: 10px;
+    transition: all 0.3s ease-in-out;
 }
 
+    .filtro:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+/* -------------------------- */
+/* 📌 TÍTULO DEL FILTRO 🎯  */
+/* -------------------------- */
 .titulo {
     background-color: #002c42;
-    height: auto;
-    width: 30%;
-    border-radius: 40px;
-    box-shadow: 20px 20px 50px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    border-radius: 8px;
+    text-align: center;
 }
 
     .titulo h2 {
         color: aliceblue;
-        text-align: center;
+        font-size: 12px;
+        text-transform: uppercase;
+        font-weight: bold;
+        letter-spacing: 1px;
     }
 
+/* --------------------------- */
+/* 📌 FORMULARIO DEL FILTRO 📝 */
+/* --------------------------- */
 .solicitud {
-    background-color: transparent;
+    width: 80%;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    gap: 10px;
     align-items: center;
-    justify-content: space-between;
-    margin: auto;
-    width: 65%;
 }
 
-    .solicitud A {
+    /* Etiquetas de fecha */
+    .solicitud a {
+        font-size: 12px;
         color: #002c42;
         font-weight: bold;
+        text-transform: uppercase;
     }
 
-.btn_soli {
-    height: 40px;
-    width: 200%;
-    
-    border: none;
-    color: #ffffff;
-    font-weight: bold;
-    border-radius: 40px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    text-transform: uppercase;
-    font-size: 100%;
-    text-align: center;
-    letter-spacing: 1px;
-    outline: none;
-    position: relative;
-    overflow: hidden;
-    z-index: 1;
-    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.5);
-    transition: transform 0.1s ease-in-out;
-}
-
-    .btn_soli:active {
-        transform: scale(0.95); /* Reduce el tamaño en un 5% al hacer clic */
-    }
-
-    .btn_soli::before {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 300%;
-        height: 300%;
-        background: #003B58;
-        border-radius: 50%;
-        z-index: -1;
-        transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
-        transform: translate(-50%, -50%);
-    }
-
-    .btn_soli:hover::before {
-        width: 0;
-        height: 0;
-    }
-
-    .btn_soli:hover {
-        background-color: #00ff00;
-        color: black;
-        font-weight: bold;
-    }
-
-
+/* Cajas de entrada */
 .caja {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    width: 100%;
 }
 
+/* Inputs de Fecha */
 .dates {
-    width: 45%;
-    margin-left: 3%;
+    width: 100%;
+    max-width: 250px;
+    padding: 5px;
+    border: 2px solid #00b4d8;
+    border-radius: 6px;
+    background-color: #f8f9fa;
+    font-size: 14px;
+    color: #002c42;
+    text-align: center;
+    transition: all 0.3s ease;
 }
 
+    .dates:focus {
+        outline: none;
+        border-color: #0077b6;
+        box-shadow: 0 0 10px rgba(0, 180, 216, 0.3);
+    }
 
-
-.ui-datepicker-header .ui-datepicker-prev, .ui-datepicker-header .ui-datepicker-next {
-    background-color: #ccc; /* Color de fondo */
-    color: #333; /* Color del texto */
-    border: 1px solid #999; /* Borde */
-    padding: 5px 10px; /* Espaciado interno */
-    border-radius: 5px; /* Borde redondeado */
-    cursor: pointer; /* Cursor */
+/* ----------------------------- */
+/* 📌 BOTÓN DE SOLICITAR VACACIONES 🌟 */
+/* ----------------------------- */
+.btn_soli {
+    width: 150px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #00b4d8, #0077b6);
+    border: none;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
-.ui-datepicker-header .ui-datepicker-prev:hover, .ui-datepicker-header .ui-datepicker-next:hover {
-    background-color: #999; /* Cambio de color al pasar el mouse */
-    color: #fff; /* Cambio de color del texto al pasar el mouse */
+    .btn_soli:hover {
+        background: linear-gradient(135deg, #0077b6, #00b4d8);
+        transform: scale(1.05);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn_soli:active {
+        transform: scale(0.95);
+    }
+
+/* ----------------------------- */
+/* 📌 ESTILOS PARA DATEPICKER 🗓 */
+/* ----------------------------- */
+.ui-datepicker-header .ui-datepicker-prev,
+.ui-datepicker-header .ui-datepicker-next {
+    background-color: #00b4d8;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
 }
+
+    .ui-datepicker-header .ui-datepicker-prev:hover,
+    .ui-datepicker-header .ui-datepicker-next:hover {
+        background-color: #0077b6;
+    }
 
 
 
