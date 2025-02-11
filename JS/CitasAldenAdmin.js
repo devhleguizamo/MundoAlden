@@ -252,6 +252,7 @@
                 console.error('Error:', error);
                 showAlert('Error al editar la cita');
             });
+
     });
 
 
