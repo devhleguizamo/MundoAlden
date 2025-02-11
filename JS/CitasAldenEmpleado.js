@@ -1,6 +1,8 @@
 ﻿document.addEventListener('DOMContentLoaded', function () {
     const calendarEl = document.getElementById('calendar');
     let selectedDate = null; // Variable para almacenar la fecha seleccionada
+    var sucursalUsuario = document.getElementById("datosUsuario").getAttribute("data-sucursal") || "";
+
     const coloresSalas = {
         "Auditorio": "#1E90FF",    // Azul
         "Jardin": "#FFD700", // Amarillo
@@ -42,15 +44,18 @@
             document.getElementById('horaFinEditar').value = horaFin;
 
             document.getElementById('areaEditar').value = cita.Area || '';
-            document.getElementById('salaEditar').value = cita.Sala || '';
             document.getElementById('solicitanteEditar').value = cita.Solicitante || '';
             document.getElementById('codigo').value = '';
+
+            // Asignar la sala al input sin permitir la edición
+            document.getElementById('salaEditar').value = cita.Sala || ''; // Solo se muestra el valor recuperado
+            document.getElementById('salaEditar').setAttribute('readonly', 'true'); // Establecer como solo lectura
 
             modalEditar.style.display = 'block';
         },
 
         events: function (fetchInfo, successCallback, failureCallback) {
-            fetch('/Acceso/ObtenerCitas')
+            fetch(`/Acceso/ObtenerCitas?sucursal=${encodeURIComponent(sucursalUsuario)}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.error) {
@@ -58,7 +63,7 @@
                         failureCallback(data.error);
                     } else {
                         const eventos = data.map(cita => {
-                            let color = coloresSalas[cita.Sala] || '#FFD700'; // Gris por defecto
+                            let color = coloresSalas[cita.Sala] || '#FFD700'; // Color por defecto
 
                             return {
                                 title: `${cita.Area} - ${cita.Sala} - ${cita.Solicitante}`,
@@ -94,98 +99,7 @@
     // Cerrar modal de edición
     document.querySelector('#modalEditarCita .close').addEventListener('click', function () {
         document.getElementById('modalEditarCita').style.display = 'none';
+        // Limpiar valores del formulario si deseas
+        document.getElementById('form-editar-cita').reset();
     });
-
-    // Guardar cita editada
-    document.getElementById('guardar-cita-editada').addEventListener('click', function () {
-        const FechaCita = document.getElementById("FechaCitaEditar").value;
-        const horaInicio = document.getElementById("horaInicioEditar").value;
-        const horaFin = document.getElementById("horaFinEditar").value;
-        const area = document.getElementById("areaEditar").value;
-        const sala = document.getElementById("salaEditar").value;
-        const solicitante = document.getElementById("solicitanteEditar").value;
-        const codigo = document.getElementById("codigo").value;
-
-        if (!FechaCita || !horaInicio || !horaFin || !area || !sala || !solicitante || !codigo) {
-            showAlert('Todos los campos son obligatorios.');
-            return;
-        }
-
-        const params = new URLSearchParams();
-        params.append("FechaCita", FechaCita);
-        params.append("HoraInicio", horaInicio);
-        params.append("HoraTermino", horaFin);
-        params.append("Area", area);
-        params.append("Sala", sala);
-        params.append("Solicitante", solicitante);
-        params.append("Codigo", codigo);
-
-        fetch('/Acceso/EditarCita', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: params.toString(),
-        })
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('modalEditarCita').style.display = 'none';
-                if (data.success) {
-                    showSuccessMessage(data.message);
-                    calendar.refetchEvents();
-                } else {
-                    showAlert(data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                showAlert('Error al editar la cita');
-            });
-    });
-
-    // Cancelar cita
-    document.getElementById('cancelar-cita').addEventListener('click', function () {
-        const codigo = document.getElementById("codigo").value;
-
-        if (!codigo) {
-            showAlert('El código es obligatorio para cancelar la cita.');
-            return;
-        }
-
-        fetch('/Acceso/CancelarCita', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ 'codigo': codigo }).toString()
-        })
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('modalEditarCita').style.display = 'none';
-                if (data.success) {
-                    showSuccessMessage(data.message);
-                    calendar.refetchEvents();
-                } else {
-                    showAlert(data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                showAlert('Error al cancelar la cita');
-            });
-    });
-
-    function showAlert(message) {
-        const alertMessage = document.getElementById('alert-message');
-        const alertText = document.getElementById('error-text');
-        alertText.textContent = message;
-        alertMessage.style.display = 'block';
-
-        setTimeout(() => { alertMessage.style.display = 'none'; }, 3000);
-    }
-
-    function showSuccessMessage(message) {
-        const successMessage = document.getElementById('success-message');
-        const successText = document.getElementById('success-text');
-        successText.textContent = message;
-        successMessage.style.display = 'flex';
-
-        setTimeout(() => { successMessage.style.display = 'none'; }, 3000);
-    }
 });

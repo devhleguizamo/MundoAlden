@@ -107,6 +107,7 @@
         });
     });
 
+    // Cerrar modales
     document.querySelector('#modalNuevaCita .close').addEventListener('click', function () {
         document.getElementById('modalNuevaCita').style.display = 'none';
     });
@@ -115,6 +116,46 @@
         document.getElementById('modalEditarCita').style.display = 'none';
     });
 
+    // Abrir modal de edición de cita con los valores cargados
+    function abrirModalEditarCita(cita) {
+        document.getElementById("FechaCitaEditar").value = cita.FechaCita;
+        document.getElementById("horaInicioEditar").value = cita.HoraInicio;
+        document.getElementById("horaFinEditar").value = cita.HoraTermino;
+        document.getElementById("areaEditar").value = cita.Area;
+        document.getElementById("solicitanteEditar").value = cita.Solicitante;
+        document.getElementById("codigo").value = cita.Codigo;
+
+        // Obtener el select de la sala
+        const salaSelect = document.getElementById("salaEditar");
+
+        // Remover la selección anterior si existe
+        salaSelect.querySelectorAll("option").forEach(opt => {
+            opt.removeAttribute("selected");
+        });
+
+        // Verificar si la sala de la cita está en la lista y seleccionarla
+        let salaEncontrada = false;
+        for (let i = 0; i < salaSelect.options.length; i++) {
+            if (salaSelect.options[i].value === cita.Sala) {
+                salaSelect.options[i].selected = true;
+                salaEncontrada = true;
+                break;
+            }
+        }
+
+        // Si la sala no está en la lista, agregarla como opción adicional
+        if (!salaEncontrada && cita.Sala) {
+            let nuevaOpcion = document.createElement("option");
+            nuevaOpcion.value = cita.Sala;
+            nuevaOpcion.textContent = cita.Sala;
+            nuevaOpcion.selected = true;
+            salaSelect.appendChild(nuevaOpcion);
+        }
+
+        document.getElementById("modalEditarCita").style.display = "block";
+    }
+
+    // Guardar nueva cita
     document.getElementById('form-nueva-cita').addEventListener('submit', function (e) {
         e.preventDefault();
 
@@ -168,7 +209,6 @@
             });
     });
 
-
     // Guardar cita editada
     document.getElementById('guardar-cita-editada').addEventListener('click', function () {
         const FechaCita = document.getElementById("FechaCitaEditar").value;
@@ -213,6 +253,7 @@
                 showAlert('Error al editar la cita');
             });
     });
+
 
     // Cancelar cita
     document.getElementById('cancelar-cita').addEventListener('click', function () {

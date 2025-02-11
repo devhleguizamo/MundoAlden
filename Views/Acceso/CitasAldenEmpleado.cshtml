@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, Correo FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Sucursal, Puesto, Correo FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
 
         // Crear una conexión a la base de datos
@@ -38,9 +38,41 @@
                     {
                         gusuario.Nombre = reader["Nombre"].ToString();
                         gusuario.Correo = reader["Correo"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
                     }
                 }
             }
+        }
+
+        List<string> lista_Salas = new List<string>();
+
+        if (gusuario != null)
+        {
+            string query = "SELECT NombreSala FROM DataSalas WHERE Sucursal = @Sucursal";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                // Consulta para obtener los nombres
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    // Agregar el parámetro @Sucursal con el valor de gusuario.Sucursal
+                    command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string lista = reader["NombreSala"].ToString();
+                            lista_Salas.Add(lista);
+                        }
+                    }
+                }
+            }
+
+            // Pasar la lista de salas a la vista a través de ViewBag
+            ViewBag.ListaSalas = lista_Salas;
         }
     }
 
@@ -129,11 +161,8 @@
                 </select>
 
                 <label for="salaEditar">Sala:</label>
-                <select id="salaEditar" name="sala" required>
-                    <option value="Auditorio">Auditorio (Primer piso)</option>
-                    <option value="Jardin">Jardin</option>
-                    <option value="Terraza">Terraza (Costado del comedor)</option>
-                </select>
+                <input type="text" id="salaEditar" name="sala" required readonly>
+
 
                 <label for="solicitanteEditar">Solicitante:</label>
                 <input type="text" id="solicitanteEditar" name="solicitante" required>
@@ -143,7 +172,7 @@
 
                 <input type="hidden" id="correo" name="correo" value="@gusuario.Correo">
 
-                
+
             </form>
         </div>
     </div>
@@ -164,10 +193,9 @@
         <span class="close-alert">&times;</span>
     </div>
 
-
+    <div id="datosUsuario" data-sucursal="@gusuario.Sucursal" style="display: none;"></div>
 
     <script src="~/JS/CitasAldenEmpleado.js"></script>
-
 
 
 </body>
