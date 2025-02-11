@@ -412,12 +412,10 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
                 if (Acceso === 'ACCESO') {
 
-                    if (user == 'LAURA CATALINA CASTILLA HERRERA' || user == 'SOFIA MONTSERRAT DIAZ VAZQUEZ') {
+                    if (idRol == 'GestionHumana' || idRol == 'Corporativo') {
                         window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
-                        console.log("1");
                     } else {
                         window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
-                        console.log("2");
                     }
 
                 }

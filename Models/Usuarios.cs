@@ -63,6 +63,7 @@ namespace VACASIS_ALDEN.Models
         public List<string> Sucursales { get; set; }
         public List<string> nombres_asistencia { get; set; }
         public List<string> nombres_lista { get; set; }
+        public List<string> nombres_salas { get; set; }
 
 
         public List<Tabla_VacacionesJefe> Tabla_VacacionesJefe { get; set; }

@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, Correo FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Sucursal, Puesto, Correo FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
 
         // Crear una conexión a la base de datos
@@ -38,10 +38,43 @@
                     {
                         gusuario.Nombre = reader["Nombre"].ToString();
                         gusuario.Correo = reader["Correo"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
                     }
                 }
             }
         }
+
+        List<string> lista_Salas = new List<string>();
+
+        if (gusuario != null)
+        {
+            string query = "SELECT NombreSala FROM DataSalas WHERE Sucursal = @Sucursal";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                // Consulta para obtener los nombres
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    // Agregar el parámetro @Sucursal con el valor de gusuario.Sucursal
+                    command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string lista = reader["NombreSala"].ToString();
+                            lista_Salas.Add(lista);
+                        }
+                    }
+                }
+            }
+
+            // Pasar la lista de salas a la vista a través de ViewBag
+            ViewBag.ListaSalas = lista_Salas;
+        }
+
     }
 
 }
@@ -131,13 +164,18 @@
                 <label for="sala">Sala:</label>
                 <select id="sala" name="sala" required>
                     <option value="" disabled selected>Seleccione una sala de juntas</option>
-                    <option value="Auditorio">Auditorio (Primer piso)</option>
-                    <option value="Jardin">Jardin</option>
-                    <option value="Terraza">Terraza (Costado del comedor)</option>
+                    @if (ViewBag.ListaSalas != null)
+                    {
+                        foreach (var sala in ViewBag.ListaSalas as List<string>)
+                        {
+                            <option value="@sala">@sala</option>
+                        }
+                    }
                 </select>
 
+
                 <label for="solicitante">Nombre del Solicitante:</label>
-                <input type="text" id="solicitante" name="solicitante" >
+                <input type="text" id="solicitante" name="solicitante">
 
                 <button type="submit" id="guardar-cita">Guardar Cita</button>
             </form>
@@ -177,12 +215,19 @@
                     <option value="Direccion">Dirección</option>
                 </select>
 
-                <label for="salaEditar">Sala:</label>
-                <select id="salaEditar" name="sala" required>
-                    <option value="Auditorio">Auditorio (Primer piso)</option>
-                    <option value="Jardin">Jardin</option>
-                    <option value="Terraza">Terraza (Costado del comedor)</option>
+                <label for="sala">Sala:</label>
+                <select id="sala" name="sala" required>
+                    <option value="" disabled selected>Seleccione una sala de juntas</option>
+                    @if (ViewBag.ListaSalas != null)
+                    {
+                        foreach (var sala in ViewBag.ListaSalas as List<string>)
+                        {
+                            <option value="@sala">@sala</option>
+                        }
+                    }
                 </select>
+
+
 
                 <label for="solicitanteEditar">Solicitante:</label>
                 <input type="text" id="solicitanteEditar" name="solicitante" required>
@@ -216,11 +261,10 @@
         <span class="close-alert">&times;</span>
     </div>
 
+    <div id="datosUsuario" data-sucursal="@gusuario.Sucursal" style="display: none;"></div>
 
 
     <script src="~/JS/CitasAldenAdmin.js"></script>
-
-
 
 </body>
 </html>

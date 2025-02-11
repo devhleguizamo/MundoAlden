@@ -1,11 +1,13 @@
 ﻿document.addEventListener('DOMContentLoaded', function () {
     const calendarEl = document.getElementById('calendar');
     let selectedDate = null; // Variable para almacenar la fecha seleccionada
+    var sucursalUsuario = document.getElementById("datosUsuario").getAttribute("data-sucursal") || "";
 
     const coloresSalas = {
         "Auditorio": "#1E90FF",    // Azul
         "Jardin": "#FFD700", // Amarillo
         "Terraza": "#32CD32"       // Verde
+
     };
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
@@ -64,7 +66,7 @@
 
 
         events: function (fetchInfo, successCallback, failureCallback) {
-            fetch('/Acceso/ObtenerCitas')
+            fetch(`/Acceso/ObtenerCitas?sucursal=${encodeURIComponent(sucursalUsuario)}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.error) {
@@ -72,7 +74,7 @@
                         failureCallback(data.error);
                     } else {
                         const eventos = data.map(cita => {
-                            let color = coloresSalas[cita.Sala] || '#FFD700'; // Gris por defecto
+                            let color = coloresSalas[cita.Sala] || '#FFD700'; // Color por defecto
 
                             return {
                                 title: `${cita.Area} - ${cita.Sala} - ${cita.Solicitante}`,
@@ -92,6 +94,7 @@
                     failureCallback(error);
                 });
         }
+
     });
 
     calendar.render();
@@ -115,6 +118,9 @@
     document.getElementById('form-nueva-cita').addEventListener('submit', function (e) {
         e.preventDefault();
 
+        // Obtener Sucursal desde el div oculto
+        const sucursal = document.getElementById("datosUsuario").getAttribute("data-sucursal") || "";
+
         const FechaCita = document.getElementById("FechaCita").value;
         const horaInicio = document.getElementById("horaInicio").value;
         const horaFin = document.getElementById("horaFin").value;
@@ -135,7 +141,8 @@
         params.append("Area", area);
         params.append("Sala", sala);
         params.append("Solicitante", solicitante);
-        params.append("correo", correo);
+        params.append("Correo", correo);
+        params.append("Sucursal", sucursal);  // 🔹 Agregar Sucursal
 
         fetch('/Acceso/GuardarCita', {
             method: 'POST',
@@ -160,6 +167,7 @@
                 showAlert('Error al guardar la cita');
             });
     });
+
 
     // Guardar cita editada
     document.getElementById('guardar-cita-editada').addEventListener('click', function () {

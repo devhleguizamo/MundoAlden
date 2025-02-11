@@ -6428,7 +6428,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
-        public ActionResult GuardarCita(string FechaCita, string HoraInicio, string HoraTermino, string Area, string Solicitante, string Sala, string correo)
+        public ActionResult GuardarCita(string FechaCita, string HoraInicio, string HoraTermino, string Area, string Solicitante, string Sala, string correo, string Sucursal)
         {
             try
             {
@@ -6441,15 +6441,16 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Validar si existe una cita en la misma sala cuyo horario choque con el solicitado
                     string validationQuery = @"
-                SELECT HoraInicio, HoraTermino 
-                FROM Citas 
-                WHERE FechaCita = @FechaCita 
-                AND Sala = @Sala 
-                AND (
-                    (@HoraInicio < HoraTermino AND @HoraInicio >= HoraInicio) OR
-                    (@HoraTermino > HoraInicio AND @HoraTermino <= HoraTermino) OR
-                    (@HoraInicio <= HoraInicio AND @HoraTermino >= HoraTermino)
-                )";
+                    SELECT HoraInicio, HoraTermino 
+                    FROM Citas 
+                    WHERE FechaCita = @FechaCita 
+                    AND Sala = @Sala 
+                    AND Sucursal = @Sucursal  -- 🔹 Validar dentro de la misma sucursal
+                    AND (
+                        (@HoraInicio < HoraTermino AND @HoraInicio >= HoraInicio) OR
+                        (@HoraTermino > HoraInicio AND @HoraTermino <= HoraTermino) OR
+                        (@HoraInicio <= HoraInicio AND @HoraTermino >= HoraTermino)
+                    )";
 
                     using (SqlCommand validationCommand = new SqlCommand(validationQuery, connection))
                     {
@@ -6457,6 +6458,7 @@ namespace VACASIS_ALDEN.Controllers
                         validationCommand.Parameters.AddWithValue("@HoraInicio", HoraInicio);
                         validationCommand.Parameters.AddWithValue("@HoraTermino", HoraTermino);
                         validationCommand.Parameters.AddWithValue("@Sala", Sala);
+                        validationCommand.Parameters.AddWithValue("@Sucursal", Sucursal); // 🔹 Nuevo parámetro
 
                         using (SqlDataReader reader = validationCommand.ExecuteReader())
                         {
@@ -6474,8 +6476,8 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // Insertar nueva cita
-                    string insertQuery = "INSERT INTO Citas (FechaCita, HoraInicio, HoraTermino, Area, Solicitante, Sala, IdCancelacion, Correo) VALUES (@FechaCita, @HoraInicio, @HoraTermino, @Area, @Solicitante, @Sala, @IdCancelacion, @Correo)";
+                    // Insertar nueva cita con Sucursal
+                    string insertQuery = "INSERT INTO Citas (FechaCita, HoraInicio, HoraTermino, Area, Solicitante, Sala, IdCancelacion, Correo, Sucursal) VALUES (@FechaCita, @HoraInicio, @HoraTermino, @Area, @Solicitante, @Sala, @IdCancelacion, @Correo, @Sucursal)";
                     using (SqlCommand insertCommand = new SqlCommand(insertQuery, connection))
                     {
                         insertCommand.Parameters.AddWithValue("@FechaCita", FechaCita);
@@ -6486,6 +6488,7 @@ namespace VACASIS_ALDEN.Controllers
                         insertCommand.Parameters.AddWithValue("@Sala", Sala);
                         insertCommand.Parameters.AddWithValue("@IdCancelacion", IdCancelacion);
                         insertCommand.Parameters.AddWithValue("@Correo", correo);
+                        insertCommand.Parameters.AddWithValue("@Sucursal", Sucursal); // 🔹 Insertando la sucursal
 
                         insertCommand.ExecuteNonQuery();
                     }
@@ -6500,6 +6503,7 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { success = false, message = $"Error: {ex.Message}" });
             }
         }
+
 
 
         // Método para generar un string aleatorio de longitud 'length' con letras y números
@@ -6522,23 +6526,26 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
+        
 
         [HttpGet]
-        public JsonResult ObtenerCitas()
+        public JsonResult ObtenerCitas(string sucursal)
         {
             try
             {
-                // Cadena de conexión directamente en el código
                 string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
-                    string query = "SELECT FechaCita, HoraInicio, HoraTermino, Area, Solicitante, Sala FROM Citas";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataReader reader = cmd.ExecuteReader();
 
+                    // Incluir sucursal en la consulta para filtrar las citas
+                    string query = "SELECT FechaCita, HoraInicio, HoraTermino, Area, Solicitante, Sala FROM Citas WHERE Sucursal = @Sucursal";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                    SqlDataReader reader = cmd.ExecuteReader();
                     var citas = new List<object>();
 
                     while (reader.Read())
@@ -6565,10 +6572,10 @@ namespace VACASIS_ALDEN.Controllers
             }
             catch (Exception ex)
             {
-                // Devuelve un error detallado en caso de excepción
                 return Json(new { error = $"Error al obtener las citas: {ex.Message}" }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
 
 
