@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con NumEmpleado igual al nombre de usuario actual
-        string consultaNombre = @"SELECT U.Nombre, U.Puesto, U.CURP, U.NSS, U.IdJefe, U.Nombre_Jefe, E.Id_Empresa, E.Empresa, E.Sucursal FROM USUARIOS U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE U.NumEmpleado = @NumEmpleado";
+        string consultaNombre = @"SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         string consultaTabla = @"SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, HORAS_TRABAJADAS, ESTATUS, COMENTARIOS FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal";
 
@@ -178,8 +178,8 @@
                             <option value="" selected>Seleccione su unidad de trabajo</option>
                             <option>PUNTUAL</option>
                             <option>RETARDO</option>
-                            <option>REVISADO</option>
                             <option>REGISTRO INCOMPLETO</option>
+                            <option>FALTA</option>
                         </select>
                     </div>
                     <div class="caja">
@@ -200,7 +200,7 @@
                             <th>SALIDA</th>
                             <th>ESTATUS</th>
                             <th>HRS LABORADAS</th>
-                            <th>JUSTIFICACION</th>
+                            <th>COMENTARIOS</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -223,11 +223,11 @@
                                     }
                                     else if (solicitud.ESTATUS == "RETARDO")
                                     {
-                                        <p style="color: #d82404;">RETARDO</p>
+                                        <p style="color: #FFD700; ">RETARDO</p>
                                     }
-                                    else if (solicitud.ESTATUS == "JUSTIFICADO")
+                                    else if (solicitud.ESTATUS == "FALTA")
                                     {
-                                        <p style="color: #04d804 ;">JUSTIFICADO</p>
+                                        <p style="color: #C80000; ">FALTA</p>
                                     }
                                 </td>
                                 <td>@solicitud.HORAS_TRABAJADAS</td>

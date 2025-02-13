@@ -191,7 +191,6 @@
                                 <option>PUNTUAL</option>
                                 <option>RETARDO</option>
                                 <option>REGISTRO INCOMPLETO</option>
-                                <option>REVISADO</option>
                             </select>
                         </div>
                         <div class="caja">
@@ -402,8 +401,8 @@
                         estatusHTML = '<p style="color: #888;">REGISTRO INCOMPLETO</p>';
                     } else if (resultado.ESTATUS === "RETARDO") {
                         estatusHTML = '<p style="color: #d82404;">RETARDO</p>';
-                    } else if (resultado.ESTATUS === "REVISADO") {
-                        estatusHTML = '<p style="color: #d8c204;">REVISADO</p>';
+                    } else if (resultado.ESTATUS === "FALTA") {
+                        estatusHTML = '<p style="color: #FF6666;">FALTA</p>';
                     } else {
                         estatusHTML = '<p>NO DEFINIDO</p>';
                     }

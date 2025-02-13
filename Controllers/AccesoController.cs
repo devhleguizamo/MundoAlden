@@ -103,7 +103,7 @@ namespace VACASIS_ALDEN.Controllers
                 string contrasenaEncriptada = EncriptarSHA256(nuevaContrasena);
 
                 // Conexión a la base de datos
-                string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+                string connectionString = _connectionString;
 
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
@@ -250,7 +250,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult SolicitudVacaciones(string numEmpleado, string nombreEmpleado, string fechaInicio, string fechaTermino, string IdJefe, string Nombre_Jefe, string Id_Empresa, string Empresa, string Sucursal, string StatusV, int diasVacaciones)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
 
 
@@ -326,7 +326,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult AceptarSolicitud(int id)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 string sql = "UPDATE SoliVacaciones SET StatusV = 'ACEPTADO' WHERE ID = @Id";
@@ -355,7 +355,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult RechazarSolicitud(int id, string comentario)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 string sql = "UPDATE SoliVacaciones SET StatusV = 'RECHAZADO', COMENTARIOS = @Comentario WHERE ID = @ID";
@@ -386,7 +386,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult BuscarVacaciones(string sucursal, DateTime? fechaInicio, DateTime? fechaTermino, string emp)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             List<Tabla_historial> resultados = new List<Tabla_historial>();
 
             if (emp == "SELECCIONA EMPLEADO")
@@ -459,7 +459,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult ObtenerEmpleadosPorSucursal(string sucursal)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             List<Empleado> empleados = new List<Empleado>();
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -500,7 +500,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult BuscarVacacionesJefe(string Nombre, string fechaInicio, string fechaTermino)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             List<Tabla_VacacionesJefe> resultados = new List<Tabla_VacacionesJefe>();
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -543,7 +543,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult BuscarVacacionesGH(string Sucursal, string fechaInicio, string fechaTermino, string lista_Empleado)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             List<Tabla_VacacionesGH> resultados = new List<Tabla_VacacionesGH>();
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -588,7 +588,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult BuscarRegistro(string Sucursal, string serial, string tipo)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             List<Tabla_Inventario> resultados = new List<Tabla_Inventario>();
 
@@ -1548,7 +1548,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult buscarFechaAsis(string NumEmpleado, string fechaInicio, string fechaTermino)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             List<Tabla_asistenciaControl> resultados = new List<Tabla_asistenciaControl>();
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -1594,10 +1594,10 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult justificar(int id, string comentario)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                string sql = "UPDATE AsistenciaInfo SET ESTATUS = 'REVISADO', COMENTARIOS = @Comentario WHERE ID = @ID";
+                string sql = "UPDATE AsistenciaInfo SET ESTATUS = 'RETARDO', COMENTARIOS = @Comentario WHERE ID = @ID";
                 using (SqlCommand command = new SqlCommand(sql, connection))
                 {
                     command.Parameters.AddWithValue("@ID", id);
@@ -1626,7 +1626,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult buscarFechaAsisJefe(string NumEmpleado, string fechaInicio, string fechaTermino, string nombre)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             List<Tabla_asistenciaControl> resultados = new List<Tabla_asistenciaControl>();
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -1673,7 +1673,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult filtroAsisGH(string sucursal, string fechaInicio, string fechaTermino, string estatus, string nombre)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             List<Tabla_asistenciaControlGH> resultados = new List<Tabla_asistenciaControlGH>();
 
@@ -1778,7 +1778,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult filtroAsisCORPO(string sucursal, string fechaInicio, string fechaTermino, string emp, string estatus)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             List<Tabla_asistenciaControlGH> resultados = new List<Tabla_asistenciaControlGH>();
 
@@ -1893,7 +1893,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public ActionResult ObtenerEmpleadosPorSucursalAsis(string sucursal)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             List<Empleado> empleados = new List<Empleado>();
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -1981,7 +1981,7 @@ namespace VACASIS_ALDEN.Controllers
             if (string.IsNullOrEmpty(teclado)) teclado = "no";
 
 
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
@@ -3383,7 +3383,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpGet]
         public JsonResult ObtenerDatosActualizados(string tipo, string agencia, string upload)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
@@ -3638,7 +3638,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpGet]
         public JsonResult upload(string tipo, string agencia)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
@@ -4654,7 +4654,7 @@ namespace VACASIS_ALDEN.Controllers
         string correo, string nombre, string usuario, string departamento, string puesto,
         string observaciones, string proveedor)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
@@ -6267,7 +6267,7 @@ namespace VACASIS_ALDEN.Controllers
         public JsonResult UploadPDF(int id)
         {
             // Define la cadena de conexión
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             try
             {
@@ -6334,7 +6334,7 @@ namespace VACASIS_ALDEN.Controllers
         public ActionResult DownloadPDF(int id)
         {
             // Define la cadena de conexión
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
 
             try
             {
@@ -6435,7 +6435,7 @@ namespace VACASIS_ALDEN.Controllers
                 // Generar un IdCancelacion único alfanumérico de 10 caracteres
                 string IdCancelacion = GenerateRandomString(10);
 
-                using (SqlConnection connection = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+                using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
                     connection.Open();
 
@@ -6533,7 +6533,7 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+                string connectionString = _connectionString;
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
@@ -6588,7 +6588,7 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                using (SqlConnection connection = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+                using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
                     connection.Open();
 
@@ -6675,7 +6675,7 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                using (SqlConnection connection = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+                using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
                     connection.Open();
 
@@ -6711,7 +6711,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public JsonResult GetReportLink(string buttonId)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             string link = string.Empty;
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -7979,7 +7979,7 @@ namespace VACASIS_ALDEN.Controllers
         [HttpPost]
         public JsonResult EliminarInventario(string id)
         {
-            string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+            string connectionString = _connectionString;
             string mensaje = "";
 
             try

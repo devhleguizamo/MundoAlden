@@ -39,9 +39,9 @@ function actualizarTabla(resultados) {
         } else if (resultado.ESTATUS === "REGISTRO INCOMPLETO") {
             estatusHTML = '<p style="color: #888;">REGISTRO INCOMPLETO</p>';
         } else if (resultado.ESTATUS === "RETARDO") {
-            estatusHTML = '<p style="color: #d82404;">RETARDO</p>';
-        } else if (resultado.ESTATUS === "REVISADO") {
-            estatusHTML = '<p style="color: #D8B804;">REVISADO</p>';
+            estatusHTML = '<p style="color: #FFD700;">RETARDO</p>';
+        } else if (resultado.ESTATUS === "FALTA") {
+            estatusHTML = '<p style="color: #C80000;">FALTA</p>';
         } else {
             estatusHTML = '<p>NO DEFINIDO</p>'; // Valor por defecto en caso de que no coincida con ningún estatus
         }
