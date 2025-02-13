@@ -40,6 +40,8 @@ function actualizarTabla(resultados) {
             estatusHTML = '<p style="color: #888;">REGISTRO INCOMPLETO</p>';
         } else if (resultado.ESTATUS === "RETARDO") {
             estatusHTML = '<p style="color: #d82404;">RETARDO</p>';
+        } else if (resultado.ESTATUS === "FALTA") {
+            estatusHTML = '<p style="color: #888;">FALTA</p>';
         } else {
             estatusHTML = '<p>NO DEFINIDO</p>'; // Valor por defecto en caso de que no coincida con ningún estatus
         }
