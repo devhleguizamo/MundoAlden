@@ -107,16 +107,17 @@ document.addEventListener('DOMContentLoaded', function () {
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ buttonId: buttonId })
                         })
-                            .then(response => response.json())
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error(`Error HTTP: ${response.status}`);
+                                }
+                                return response.json();
+                            })
                             .then(data => {
-                                if (data.success) {
-                                    var newWindow = window.open('', '_blank');
-                                    newWindow.document.write(`
-                                <html>
-                                    <head><title>Reporte</title></head>
-                                    <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
-                                </html>
-                            `);
+                                console.log('Respuesta del servidor:', data); // Para depuración en Safari
+
+                                if (data.success && data.url) {
+                                    window.open(data.url, '_blank'); // Abrir directamente la URL sin document.write()
                                 } else {
                                     alert(data.message || 'Ocurrió un error al obtener el enlace.');
                                 }
@@ -128,6 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     } else {
                         alert('No tienes acceso a este reporte.');
                     }
+
                 };
             });
         } else {
@@ -155,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
         comercial.classList.remove('show');
     };
 
-    // Seleccionar solo la carta con la clase 'previous--card'
+    // Seleccionar solo la carta con la clase 'gestion_humana'
     const previousCard = document.querySelector('.previous--card');
 
     // Agregar evento click a la carta seleccionada
@@ -170,16 +172,17 @@ document.addEventListener('DOMContentLoaded', function () {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ buttonId: buttonId })
                 })
-                    .then(response => response.json())
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`Error HTTP: ${response.status}`);
+                        }
+                        return response.json();
+                    })
                     .then(data => {
-                        if (data.success) {
-                            var newWindow = window.open('', '_blank');
-                            newWindow.document.write(`
-                            <html>
-                                <head><title>Reporte</title></head>
-                                <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
-                            </html>
-                        `);
+                        console.log('Respuesta del servidor:', data); // Para depuración en Safari/iOS
+
+                        if (data.success && data.url) {
+                            window.open(data.url, '_blank'); // Abrir directamente la URL sin document.write()
                         } else {
                             alert(data.message || 'No se pudo obtener el enlace.');
                         }
@@ -193,6 +196,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
 
     // Mostrar el modal de Sistemas
     sistemas.addEventListener('click', function () {
@@ -210,16 +214,17 @@ document.addEventListener('DOMContentLoaded', function () {
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ buttonId: buttonId })
                         })
-                            .then(response => response.json())
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error(`Error HTTP: ${response.status}`);
+                                }
+                                return response.json();
+                            })
                             .then(data => {
-                                if (data.success) {
-                                    var newWindow = window.open('', '_blank');
-                                    newWindow.document.write(`
-                                <html>
-                                    <head><title>Reporte</title></head>
-                                    <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
-                                </html>
-                            `);
+                                console.log('Respuesta del servidor:', data); // Para depuración en Safari/iOS
+
+                                if (data.success && data.url) {
+                                    window.open(data.url, '_blank'); // Abre la URL directamente
                                 } else {
                                     alert(data.message || 'Ocurrió un error al obtener el enlace.');
                                 }
