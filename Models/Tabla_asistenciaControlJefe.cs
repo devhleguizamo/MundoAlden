@@ -17,6 +17,7 @@ namespace VACASIS_ALDEN.Models
         public string fechaTermino { get; set; }
         public string fechaInicio { get; set; }
         public string JUSTIFICACION { get; set; }
+        public string COMENTARIOS { get; set; }
 
     }
 }

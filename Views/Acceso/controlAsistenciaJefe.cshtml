@@ -15,7 +15,7 @@
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
         string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
-        string tabla = "SELECT ID, NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS, JUSTIFICACION FROM AsistenciaInfo WHERE JEFE = @Nombre_Jefe";
+        string tabla = "SELECT ID, NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS, JUSTIFICACION, COMENTARIOS FROM AsistenciaInfo WHERE JEFE = @Nombre_Jefe";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -67,7 +67,8 @@
                             ENTRADA = reader["ENTRADA"].ToString(),
                             SALIDA = reader["SALIDA"].ToString(),
                             ESTATUS = reader["ESTATUS"].ToString(),
-                            JUSTIFICACION = reader["JUSTIFICACION"].ToString()
+                            JUSTIFICACION = reader["JUSTIFICACION"].ToString(),
+                            COMENTARIOS = reader["COMENTARIOS"].ToString()
                         };
 
                         historial.Add(solicitud);
@@ -169,10 +170,16 @@
                                 <td>@solicitud.SALIDA</td>
                                 <td>@solicitud.ESTATUS</td>
                                 <td>
-                                    @if (solicitud.ESTATUS == "PUNTUAL" || solicitud.ESTATUS == "REVISADO")
+                                    @if (solicitud.ESTATUS == "PUNTUAL")
                                     {
                                         <button type="button" class="boton-aceptar">
                                             <img width="30" height="30" src="https://img.icons8.com/emoji/48/check-mark-emoji.png" alt="check-mark-emoji" />
+                                        </button>
+                                    }
+                                    else if (solicitud.ESTATUS == "RETARDO" && !string.IsNullOrEmpty(solicitud.COMENTARIOS))
+                                    {
+                                        <button type="button" class="boton-aceptar">
+                                            <img width="30" height="30" src="https://img.icons8.com/external-flat-icons-inmotus-design/80/external-Comment-round-mobile-ui-set-flat-icons-inmotus-design.png" alt="check-mark-emoji" />
                                         </button>
                                     }
                                     else
