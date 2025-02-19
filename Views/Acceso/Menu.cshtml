@@ -81,7 +81,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -93,7 +93,7 @@
             using (SqlCommand command = new SqlCommand(consulta_accesos, connection))
             {
                 // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
-                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
 
                 // Ejecuta la consulta y obtiene los resultados
                 using (SqlDataReader reader = command.ExecuteReader())
@@ -210,20 +210,20 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 </div>
                 <div class="card next2--card" data-acceso="Accs_Reser">
                     <div class="card-body">
-                        <h2>RESERVACIONES SALAS</h2>
+                        <h2>RESERVACIONES<br>DE SALAS</h2>
                         <p>Gestión de las reservas de salas.</p>
                     </div>
                 </div>
                 <div class="card next3--card" data-acceso="Accs_Fis">
                     <div class="card-body">
                         <h2>FISCAL</h2>
-                        <p>Generacion de reportes fiscales.</p>
+                        <p>Generación de reportes fiscales.</p>
                     </div>
                 </div>
                 <div class="card next4--card" data-acceso="Accs_BI">
                     <div class="card-body">
                         <h2>REPORTES BI</h2>
-                        <p>Visualizacion de reportes en BI.</p>
+                        <p>Visualización de reportes en BI.</p>
                     </div>
                 </div>
                 <div class="card next5--card" data-acceso="Accs_Tickets">
@@ -258,6 +258,17 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         </div>
     </div>
 
+    <!-- Modal para ingresar el token -->
+    <div id="modalToken" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h4>Ingrese el token</h4>
+            <input type="text" id="tokenInput" placeholder="Ingrese el token">
+            <button id="submitToken">Enviar</button>
+            <button id="closeModal">Cerrar</button>
+        </div>
+    </div>
+
+
 
 
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
@@ -269,9 +280,6 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     <script>
 
 
-
-
-        // Obtenemos los permisos del usuario desde Razor
     const permisosUsuario = {
         Accs_Asis: "@gusuario.Accs_Asis",
         Accs_Inv: "@gusuario.Accs_Inv",
@@ -279,7 +287,7 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         Accs_Fis: "@gusuario.Accs_Fis",
         Accs_BI: "@gusuario.Accs_BI",
         Accs_Vaca: "@gusuario.Accs_Vaca",
-        Accs_Tickets: "@gusuario.Accs_Vaca"
+        Accs_Tickets: "@gusuario.Accs_Tickets"
     };
 
     // Iteramos sobre todas las tarjetas
@@ -287,13 +295,12 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         // Obtenemos el tipo de acceso necesario para la tarjeta desde el atributo data-acceso
         const accesoNecesario = card.dataset.acceso;
 
-        // Si el usuario no tiene acceso, deshabilitamos la tarjeta
+        // Si el usuario no tiene acceso, eliminamos la tarjeta del DOM
         if (permisosUsuario[accesoNecesario] !== "ACCESO") {
-            card.classList.add("disabled"); // Clase para estilos visuales
-            card.style.pointerEvents = "none"; // Desactiva clics
-            card.style.opacity = "0.5"; // Reduce visibilidad
+            card.remove();
         }
     });
+
 
 
 

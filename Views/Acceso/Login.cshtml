@@ -82,7 +82,7 @@
                 <a href="#" class="Logo">
                     <img src="/imagenes/AldenLogo.png" alt="Logo" width="250" height="85">
                 </a>
-                <span>Ingrese sus datos de empleado</span>
+                <span>Ingrese sus datos de empleado.</span>
                 @if (ViewBag.ErrorMessage != null)
                 {
                     <div class="error-message">@ViewBag.ErrorMessage</div>
@@ -90,7 +90,7 @@
                 <input type="text" placeholder="Correo" name="NumEmpleado">
                 <input type="password" placeholder="Contraseña" name="Contraseña">
                 
-                <a href="#">¿Olvidó su contraseña?</a>
+                <a id="olvidoContrasena">¿Olvidó su contraseña?</a>
                 <button>INGRESAR</button>
             </form>
         </div>
@@ -102,12 +102,10 @@
                         <h1>MUNDO ALDEN</h1>
                     </div>
                     <div class="slogan">
-                        <p>El grupo mas atractivo de México.</p>
+                        <p>El grupo más atractivo de México.</p>
                         <img src="https://web.alden.mx/Imagenes/AldenIcono.png" class="button-icon">
                     </div>
-
                 </div>
-
             </div>
         </div>
     </div>

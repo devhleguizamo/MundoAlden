@@ -8364,6 +8364,79 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        // Acción para actualizar el token
+        [HttpPost]
+        public ActionResult ActualizarToken(string correo, string token)
+        {
+            // Verificar que el correo y token no sean nulos o vacíos
+            if (string.IsNullOrEmpty(correo) || string.IsNullOrEmpty(token))
+            {
+                return Json(new { success = false, message = "Correo o token no pueden estar vacíos." });
+            }
+
+            try
+            {
+                // Generar el string de actualización de token
+                string query = "UPDATE USUARIOS SET Token = @Token WHERE Correo = @Correo";
+
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@Token", token);
+                    command.Parameters.AddWithValue("@Correo", correo);
+
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+
+                    // Verificar si la actualización del token fue exitosa
+                    if (rowsAffected > 0)
+                    {
+                        // Llamar al método para actualizar la contraseña
+                        ActualizarContrasena(correo);
+                        return Json(new { success = true });
+                    }
+                    else
+                    {
+                        return Json(new { success = false, message = "No se encontró un usuario con ese correo." });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Ocurrió un error: " + ex.Message });
+            }
+        }
+
+        // Método separado para actualizar la contraseña
+        private void ActualizarContrasena(string correo)
+        {
+            try
+            {
+                // Contraseña predeterminada que se actualizará
+                string nuevaContraseña = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+
+                // Generar el string de actualización de la contraseña
+                string query = "UPDATE USUARIOS SET Contraseña = @Contraseña WHERE Correo = @Correo";
+
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@Contraseña", nuevaContraseña);
+                    command.Parameters.AddWithValue("@Correo", correo);
+
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al actualizar la contraseña: " + ex.Message);
+            }
+        }
+
+
+
+
 
 
 

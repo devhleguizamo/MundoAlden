@@ -1,4 +1,96 @@
-﻿const container = document.getElementById('container');
+﻿document.getElementById('olvidoContrasena').addEventListener('click', function (e) {
+	e.preventDefault();
+
+	var correo = document.querySelector('input[name="NumEmpleado"]').value;
+
+	if (!correo) {
+		alert('Por favor, ingrese su correo.');
+	} else {
+		// Generar el token aleatorio
+		var tokenGenerado = generarTokenAleatorio();
+
+		// Llamar al servidor para actualizar el token inmediatamente
+		fetch('/Acceso/ActualizarToken', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify({ correo: correo, token: tokenGenerado }) // Enviamos el token generado
+		})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success) {
+					// Si la actualización fue exitosa, mostramos el modal
+					var modal = document.createElement('div');
+					modal.innerHTML = `
+                        <div id="modalToken" class="modal" style="display: flex; justify-content: center; align-items: center; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5);">
+                            <div class="modal-content" style="background: white; padding: 20px; border-radius: 10px;">
+                                <h4>Se envió un codigo a tu correo, revisa tu bandeja de entrada, ingresalo.</h4>
+                                <input type="text" id="tokenInput" placeholder="Ingresa tu codigo" style="padding: 10px; margin-bottom: 10px; width: 100%;">
+                                <button id="submitToken">Enviar</button>
+                                <button id="closeModal">Cerrar</button>
+                            </div>
+                        </div>
+                    `;
+					document.body.appendChild(modal);
+
+					// Función para cerrar el modal
+					document.getElementById('closeModal').addEventListener('click', function () {
+						document.getElementById('modalToken').remove();
+					});
+
+					// Funcionalidad de envío del token
+					document.getElementById('submitToken').addEventListener('click', function () {
+						var token = document.getElementById('tokenInput').value;
+
+						if (token) {
+							// Enviar el token al servidor
+							fetch('/Acceso/ActualizarToken', {
+								method: 'POST',
+								headers: {
+									'Content-Type': 'application/json'
+								},
+								body: JSON.stringify({ correo: correo, token: token })
+							})
+								.then(response => response.json())
+								.then(data => {
+									if (data.success) {
+										alert('Token actualizado correctamente.');
+										document.getElementById('modalToken').remove();  // Cerrar modal
+									} else {
+										alert('Error al actualizar el token: ' + (data.message || 'Intente de nuevo.'));
+									}
+								})
+								.catch(error => {
+									alert('Error de comunicación con el servidor.');
+								});
+						} else {
+							alert('Por favor, ingrese un token.');
+						}
+					});
+
+				} else {
+					alert('Error al actualizar el token.');
+				}
+			})
+			.catch(error => {
+				alert('Error de comunicación con el servidor.');
+			});
+	}
+});
+
+// Función para generar un token aleatorio de 15 caracteres
+function generarTokenAleatorio() {
+	const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+	let token = '';
+	for (let i = 0; i < 15; i++) {
+		const randomIndex = Math.floor(Math.random() * caracteres.length);
+		token += caracteres[randomIndex];
+	}
+	return token;
+}
+
+const container = document.getElementById('container');
 const registerBtn = document.getElementById('register');
 const loginBtn = document.getElementById('login');
 

@@ -336,3 +336,69 @@ body {
         font-size: 10px !important;
     }
 }
+
+
+
+
+
+/* Estilos del Modal */
+.modal {
+    display: none; /* Se oculta por defecto */
+    position: fixed; /* Posición fija para que se mantenga sobre todo */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Fondo semi-transparente */
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* Asegurarse de que el modal se ponga por encima de todos los elementos */
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px; /* Ancho del modal */
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra suave para dar un toque de profundidad */
+}
+
+#tokenInput {
+    padding: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-align: center;
+}
+
+#submitToken, #closeModal {
+    padding: 10px 20px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Nuevo color para el botón Enviar */
+#submitToken {
+    background-color: #002c42; /* Color personalizado */
+    color: white;
+    transition: background 0.3s ease;
+}
+
+    /* Color del botón al pasar el mouse */
+    #submitToken:hover {
+        background-color: #004d6a; /* Un tono más claro al pasar el mouse */
+    }
+
+#closeModal {
+    background-color: red;
+    color: white;
+}
+
+    /* Efecto al pasar el mouse sobre el botón de cerrar */
+    #closeModal:hover {
+        opacity: 0.8;
+    }

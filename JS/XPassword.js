@@ -5,6 +5,17 @@
     const confirmPassword = document.getElementById('confirm-password').value;
     const userEmail = document.getElementById('user-email').value; // Obtener el correo del campo oculto
 
+    // Validación de longitud y coincidencia de contraseñas
+    if (newPassword.length < 8 && newPassword !== confirmPassword) {
+        alert('La contraseña debe tener al menos 8 caracteres y ambas contraseñas deben coincidir.');
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        alert('La contraseña debe tener al menos 8 caracteres.');
+        return;
+    }
+
     if (newPassword !== confirmPassword) {
         alert('Las contraseñas no coinciden.');
         return;
