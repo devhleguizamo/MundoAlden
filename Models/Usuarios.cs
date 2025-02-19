@@ -31,6 +31,8 @@ namespace VACASIS_ALDEN.Models
         public string Accs_Fis { get; set; }
         public string Accs_BI { get; set; }
         public string Accs_Vaca { get; set; }
+        public string Accs_Tickets { get; set; }
+
 
         public string Accs_ReAdm { get; set; }
         public string Accs_ReCom { get; set; }

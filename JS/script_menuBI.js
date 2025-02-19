@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var spanTI = document.getElementsByClassName('spanTI')[0];
 
     puntualidadCard.addEventListener('click', function () {
-        if (gusuarioAccs_ReAdm === '78E73102') {
+        if (gusuarioAccs_ReAdm.trim() === '78E73102') { // Elimina espacios extra por si acaso
             modal3.classList.add('show');
 
             modal3.querySelectorAll('button').forEach(function (button) {
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     var buttonId = this.id;
 
                     if (tieneAccesoBoton(buttonId)) {
-                        var newWindow = window.open('', '_blank'); // Abre antes del fetch
+                        var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
 
                         fetch('/Acceso/GetReportLink', {
                             method: 'POST',
@@ -32,15 +32,27 @@ document.addEventListener('DOMContentLoaded', function () {
                             .then(response => response.json())
                             .then(data => {
                                 if (data.success) {
-                                    newWindow.location.href = data.url; // Redirige en lugar de escribir HTML
+                                    if (newWindow) { // Verifica si la ventana sigue abierta
+                                        newWindow.document.write(`
+                                        <html>
+                                            <head>
+                                                <title>Reporte</title>
+                                                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+                                            </head>
+                                            <body>
+                                                <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
+                                            </body>
+                                        </html>
+                                    `);
+                                    }
                                 } else {
-                                    newWindow.close(); // Cierra si hay error
-                                    alert(data.message || 'Ocurrió un error al obtener el enlace.');
+                                    alert(data.message || 'No se pudo obtener el enlace.');
+                                    if (newWindow) newWindow.close();
                                 }
                             })
                             .catch(error => {
                                 console.error('Error:', error);
-                                newWindow.close();
+                                if (newWindow) newWindow.close();
                                 alert('Ocurrió un error al comunicarse con el servidor.');
                             });
                     } else {
@@ -99,9 +111,13 @@ document.addEventListener('DOMContentLoaded', function () {
             comercial.querySelectorAll('button').forEach(function (button) {
                 button.onclick = function () {
                     var buttonId = this.id;
+                    console.log('Botón clickeado:', buttonId);
 
                     // Validación de acceso dinámico por botón en Comercial
                     if (tieneAccesoBotonComercial(buttonId)) {
+                        var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
+                        console.log('Ventana emergente abierta:', newWindow);
+
                         fetch('/Acceso/GetReportLink', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -109,20 +125,29 @@ document.addEventListener('DOMContentLoaded', function () {
                         })
                             .then(response => response.json())
                             .then(data => {
+                                console.log('Respuesta del servidor:', data);
                                 if (data.success) {
-                                    var newWindow = window.open('', '_blank');
-                                    newWindow.document.write(`
-                                <html>
-                                    <head><title>Reporte</title></head>
-                                    <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
-                                </html>
-                            `);
+                                    if (newWindow) { // Verifica que la ventana sigue abierta
+                                        newWindow.document.write(`
+                                        <html>
+                                            <head>
+                                                <title>Reporte</title>
+                                                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+                                            </head>
+                                            <body>
+                                                <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
+                                            </body>
+                                        </html>
+                                    `);
+                                    }
                                 } else {
                                     alert(data.message || 'Ocurrió un error al obtener el enlace.');
+                                    if (newWindow) newWindow.close();
                                 }
                             })
                             .catch(error => {
-                                console.error('Error:', error);
+                                console.error('Error en fetch:', error);
+                                if (newWindow) newWindow.close();
                                 alert('Ocurrió un error al comunicarse con el servidor.');
                             });
                     } else {
@@ -134,6 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
             alert('No tienes acceso a la sección Comercial.');
         }
     });
+
 
     // Función para verificar si el usuario tiene acceso al botón presionado en Comercial
     function tieneAccesoBotonComercial(buttonId) {
@@ -155,16 +181,20 @@ document.addEventListener('DOMContentLoaded', function () {
         comercial.classList.remove('show');
     };
 
-    // Seleccionar solo la carta con la clase 'previous--card'
+    // Categoria 'Gestion Humana'
     const previousCard = document.querySelector('.previous--card');
 
     // Agregar evento click a la carta seleccionada
     if (previousCard) {
         previousCard.addEventListener('click', function () {
             const buttonId = this.id;
+            console.log('Botón clickeado:', buttonId);
 
             // Condición: solo proceder si el ID es "NMA" y el usuario tiene acceso
             if (buttonId === 'NMA' && gusuarioAccs_ReGes === '78E73102') {
+                var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
+                console.log('Ventana emergente abierta:', newWindow);
+
                 fetch('/Acceso/GetReportLink', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -172,20 +202,29 @@ document.addEventListener('DOMContentLoaded', function () {
                 })
                     .then(response => response.json())
                     .then(data => {
+                        console.log('Respuesta del servidor:', data);
                         if (data.success) {
-                            var newWindow = window.open('', '_blank');
-                            newWindow.document.write(`
-                            <html>
-                                <head><title>Reporte</title></head>
-                                <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
-                            </html>
-                        `);
+                            if (newWindow) { // Verifica que la ventana sigue abierta
+                                newWindow.document.write(`
+                                <html>
+                                    <head>
+                                        <title>Reporte</title>
+                                        <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+                                    </head>
+                                    <body>
+                                        <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
+                                    </body>
+                                </html>
+                            `);
+                            }
                         } else {
                             alert(data.message || 'No se pudo obtener el enlace.');
+                            if (newWindow) newWindow.close();
                         }
                     })
                     .catch(error => {
-                        console.error('Error:', error);
+                        console.error('Error en fetch:', error);
+                        if (newWindow) newWindow.close();
                         alert('Error al comunicarse con el servidor.');
                     });
             } else {
@@ -194,6 +233,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+
+    
     // Mostrar el modal de Sistemas
     sistemas.addEventListener('click', function () {
         if (gusuarioAccs_ReTI === '78E73102') {
@@ -202,9 +243,13 @@ document.addEventListener('DOMContentLoaded', function () {
             TI.querySelectorAll('button').forEach(function (button) {
                 button.onclick = function () {
                     var buttonId = this.id;
+                    console.log('Botón clickeado:', buttonId);
 
                     // Validación de acceso dinámico por botón en Sistemas
                     if (tieneAccesoBotonSistemas(buttonId)) {
+                        var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
+                        console.log('Ventana emergente abierta:', newWindow);
+
                         fetch('/Acceso/GetReportLink', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -212,20 +257,29 @@ document.addEventListener('DOMContentLoaded', function () {
                         })
                             .then(response => response.json())
                             .then(data => {
+                                console.log('Respuesta del servidor:', data);
                                 if (data.success) {
-                                    var newWindow = window.open('', '_blank');
-                                    newWindow.document.write(`
-                                <html>
-                                    <head><title>Reporte</title></head>
-                                    <body><iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe></body>
-                                </html>
-                            `);
+                                    if (newWindow) { // Verifica que la ventana sigue abierta
+                                        newWindow.document.write(`
+                                        <html>
+                                            <head>
+                                                <title>Reporte</title>
+                                                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+                                            </head>
+                                            <body>
+                                                <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
+                                            </body>
+                                        </html>
+                                    `);
+                                    }
                                 } else {
                                     alert(data.message || 'Ocurrió un error al obtener el enlace.');
+                                    if (newWindow) newWindow.close();
                                 }
                             })
                             .catch(error => {
-                                console.error('Error:', error);
+                                console.error('Error en fetch:', error);
+                                if (newWindow) newWindow.close();
                                 alert('Ocurrió un error al comunicarse con el servidor.');
                             });
                     } else {
@@ -237,6 +291,7 @@ document.addEventListener('DOMContentLoaded', function () {
             alert('No tienes acceso a la sección Sistemas.');
         }
     });
+
 
     // Función para verificar si el usuario tiene acceso al botón presionado en Sistemas
     function tieneAccesoBotonSistemas(buttonId) {

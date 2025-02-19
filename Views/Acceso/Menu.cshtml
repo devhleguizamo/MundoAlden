@@ -81,7 +81,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -107,6 +107,7 @@
                         gusuario.Accs_Fis = reader["Accs_Fis"].ToString();
                         gusuario.Accs_BI = reader["Accs_BI"].ToString();
                         gusuario.Accs_Vaca = reader["Accs_Vaca"].ToString();
+                        gusuario.Accs_Tickets = reader["Accs_Tickets"].ToString();
                     }
                 }
             }
@@ -225,6 +226,12 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                         <p>Visualizacion de reportes en BI.</p>
                     </div>
                 </div>
+                <div class="card next5--card" data-acceso="Accs_Tickets">
+                    <div class="card-body">
+                        <h2>TICKETS ALDEN</h2>
+                        <p>Gestión y seguimiento de tickets.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -271,7 +278,8 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         Accs_Reser: "@gusuario.Accs_Reser",
         Accs_Fis: "@gusuario.Accs_Fis",
         Accs_BI: "@gusuario.Accs_BI",
-        Accs_Vaca: "@gusuario.Accs_Vaca"
+        Accs_Vaca: "@gusuario.Accs_Vaca",
+        Accs_Tickets: "@gusuario.Accs_Vaca"
     };
 
     // Iteramos sobre todas las tarjetas

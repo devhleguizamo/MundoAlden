@@ -17,7 +17,7 @@
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
         string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
 
-        string tabla = "SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE NUM_EMPLEADO = @NumEmpleado";
+        string tabla = "SELECT TOP 30 NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE NUM_EMPLEADO = @NumEmpleado  ORDER BY FECHA DESC";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
