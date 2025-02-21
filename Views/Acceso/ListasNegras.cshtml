@@ -1,0 +1,97 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listas Negras</title>
+    <link rel="stylesheet" href="~/CSS/style.css">
+    <!-- Incluye estas líneas en la sección <head> o justo antes del cierre de </body> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+</head>
+<body>
+    <div class="container">
+        <img src="~/IMAGENES/AldenLogoBlanco.png" alt="">
+        <div class="flex-container">
+            <label for="agencia">Empresa</label>
+            <select id="agencia">
+                <option value="">Selecciona tu empresa</option>
+
+                <option value="b8805cfa75515746a8cce833cae29cd34bca4a950e">Alden Satelite</option>
+                <option value="9e0ec1f292da4001366897cf2914e729284439ea86">Alden OM</option>
+                <option value="2b5d248c5c4cb9394d6d6a92fa88319738f5abe2d4">Marbra Churubusco</option>
+                <option value="107e4cf87e4749f3bf0ec9c5630f7deb0c65e29233">Automotriz Marbra</option>
+                <option value="049b4a381921e8103b0cfd60eb29d6000c07361b32">Alden Polanco</option>
+                <option value="da25a3b0c3d5d2621d55d2fd57040e0a967e7d0fab">Albra Angelopolis</option>
+                <option value="a7497f45ff2a2a935790c07138829aeb7d93ef3f41">Albra Oaxaca</option>
+                <option value="ea6264c0f56e7959f805c844c6b608d9c8f8ee992a">CHIREY LOMAS VERDES</option>
+                <option value="bb3701c0f864f266c3cb655d095010550e583dd745ea0f002f37b06c0a3e94e172">HYUNDAI LOMAS VERDES</option>
+                <option value="71b59bf4a721df279b0eeecfa5856cafb31e912a3b">Alden Camiones SA de CV</option>
+                <option value="e1b8cf4b2fbdaa16ebee2192d586ec07f3d328870b">Alden K satelite</option>
+                <option value="f81fe1f3f7f6ca0a488786f9fe6b06b5fed9b7b76fde270b8f85996a6e9dea1bb9">Alden Pedregal SA de CV</option>
+                <option value="6aed5bb6f257d726358de4">Automotriz Jalbra</option>
+                <option value="f81fe1f3f7f6ca0a488786f9fe6b06b5fed9b7b76fde270b8f85996a6e9dea1bb9">Chirey PEDREGAL</option>
+                <option value="bb3701c0f864f266c3cb655d095010550e583dd745ea0f002f37b06c0a3e94e172">HYUNDAI LOMAS VERDES</option>
+                <option value="ead5b4a0650c5a7b9f20f261a60eb7030ac98ebbbf">Honda Santa Clara</option>
+                <option value="9a4586b54c2ee87463adb3fd36fdc0cdb7368df7d8">Alden Germania SA de CV</option>
+                <option value="78fdb02c0150d05b53f0ef99d9c4b064200b9772c6">Aldyxa SA de CV</option>
+
+            </select>
+        </div>
+
+        <div>
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" placeholder="Ingrese su nombre">
+        </div>
+
+        <div class="btn">
+            <button id="consultar">CONSULTAR</button>
+        </div>
+    </div>
+
+    <!-- Modal para mostrar la información -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span id="closeModal" class="close">&times;</span>
+            <div class="encabezado">
+                <img src="~/IMAGENES/logoAmda.bmp" alt="">
+            </div>
+            <div class="container2">
+                <div class="box">
+                    <pre id="result"></pre>
+                    <div class="coincidencias">
+                    </div>
+                </div>
+                <div class="aviso">
+                    <p>
+                        *En base al articulo 4 de la "RESOLUCION POR LA QUE SE ESTABLECE EL MECANISMO PARA PREVENIR LA REALIZACIÓN DE ACTOS
+                        U OPERACIONES QUE PERMITAN LA COMISION DE LOS DELITOS A QUE HACE REFERENCIA LOS ARTICULOS 1 Y 19 DEL REGLAMENTO DE
+                        LA LEY FEDERAL PARA LA PREVENCIÓN E IDENTIFICACION DE OPERACIONES CON RECURSOS DE PROCEDENCIA ILÍCITA", que se dio
+                        a conocer a los Distribuidores de Automotores mediante notificación en el modulo de notificaciones del Portal en
+                        internet: https://sppid.sat.gob.mx/pld/interiores/sppld.html el dia 22 de enero de 2014, y que se encuentra anexa
+                        al Manual de Políticas para la prevención e <br>
+                        Identificación de Operaciones con Recursos de Procedencia Ilícita, los datos contenidos en este Sistema de listas se obtiene de:<br>
+                        ● Listas publicas por la Oficina para el Control de Activos Extranjeros (Office of Foreign Assets Control, OFAC), que pertenece al departamento de Tesoro del Estados unidos de América;<br>
+                        ● Listas emitidas por el Consejo de Seguridad de las Naciones Unidas;<br>
+                        ● Listas elaboradas por la Unidad de Inteligencia Financiera, tomando en consideración las listas publicas por el Consejo de Seguridad de las Naciones Unidas, y<br>
+                        ● Listas de Recompensas y Acuerdos Especificos mediante los cual se autoriza el ofrecimiento y entrega de recompensa a quien aporten o proporcionen informacion veraz y util, que coadyuve eficaz, eficiente
+                        efectiva y oportunamente para la identificación y localización de recursos, derechos o bienes relacionados o suceptibles de ser vincualdos en operaciones con recursos de procedencia ilícita, asi como para la"
+                    </p>
+                </div>
+                <button id="downloadPDF">Descargar PDF</button> <!-- Botón para descargar PDF -->
+            </div>
+        </div>
+    </div>
+
+
+    <script src="~/JS/acciones.js"></script>
+
+</body>
+</html>

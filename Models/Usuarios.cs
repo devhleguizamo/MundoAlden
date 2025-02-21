@@ -32,12 +32,20 @@ namespace VACASIS_ALDEN.Models
         public string Accs_BI { get; set; }
         public string Accs_Vaca { get; set; }
         public string Accs_Tickets { get; set; }
+        public string Accs_PLD { get; set; }
+        public string Accs_BP { get; set; }
+        public string Accs_PP { get; set; }
 
 
         public string Accs_ReAdm { get; set; }
         public string Accs_ReCom { get; set; }
         public string Accs_ReGes { get; set; }
         public string Accs_ReTI { get; set; }
+
+
+        public string Accs_RDD { get; set; }
+        public string Accs_PRE_PLD { get; set; }
+        public string Accs_LIST_NEGRAS { get; set; }
 
 
         public string Accs_RCM { get; set; }

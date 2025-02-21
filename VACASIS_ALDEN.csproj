@@ -346,6 +346,7 @@
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="CSS\InventAdmin.css" />
+    <Content Include="CSS\style.css" />
     <Content Include="CSS\Style_Alden_Fiscal.css" />
     <Content Include="CSS\CitasAldenAdmin.css" />
     <Content Include="CSS\Style_asis_empleado.css" />
@@ -357,6 +358,7 @@
     <Content Include="CSS\Style_login.css" />
     <Content Include="CSS\Style_menu.css" />
     <Content Include="CSS\Style_MenuBI.css" />
+    <Content Include="CSS\Style_MenuPLD.css" />
     <Content Include="CSS\Style_vaca_corpo.css" />
     <Content Include="CSS\Style_vaca_empleado.css" />
     <Content Include="CSS\Style_vaca_gh.css" />
@@ -372,6 +374,9 @@
     <Content Include="IMAGENES\ciudad.jpg" />
     <Content Include="IMAGENES\ciudad2.jpg" />
     <Content Include="IMAGENES\ciudad3.jpg" />
+    <Content Include="IMAGENES\Documentos_black.png" />
+    <Content Include="IMAGENES\Documentos_white.png" />
+    <Content Include="IMAGENES\FondoAmda.bmp" />
     <Content Include="IMAGENES\gestion_humana_white.png" />
     <Content Include="IMAGENES\Asistencia.png" />
     <Content Include="IMAGENES\base.png" />
@@ -389,19 +394,26 @@
     <Content Include="IMAGENES\fuente_suministro.png" />
     <Content Include="IMAGENES\galaxia.jpg" />
     <Content Include="IMAGENES\gestion_humana.png" />
+    <Content Include="IMAGENES\historico_black.png" />
+    <Content Include="IMAGENES\historico_white.png" />
     <Content Include="IMAGENES\hub.png" />
     <Content Include="IMAGENES\intercomunicador.png" />
     <Content Include="IMAGENES\inv.jpg" />
     <Content Include="IMAGENES\Inventario.png" />
     <Content Include="IMAGENES\ipad.png" />
     <Content Include="IMAGENES\junta.jpg" />
+    <Content Include="IMAGENES\Listas_Negras_black.png" />
+    <Content Include="IMAGENES\Listas_Negras_white.png" />
     <Content Include="IMAGENES\LOGO MUNDO.png" />
+    <Content Include="IMAGENES\logoAmda.bmp" />
     <Content Include="IMAGENES\manejando.jpg" />
     <Content Include="IMAGENES\mundo.png" />
     <Content Include="IMAGENES\patch_panel.png" />
     <Content Include="IMAGENES\PC.png" />
     <Content Include="IMAGENES\perfil2.png" />
     <Content Include="IMAGENES\powerbi.jpg" />
+    <Content Include="IMAGENES\prevencion_black.png" />
+    <Content Include="IMAGENES\prevencion_white.png" />
     <Content Include="IMAGENES\proyector.png" />
     <Content Include="IMAGENES\pruebaa.jpg" />
     <Content Include="IMAGENES\puntual.jpg" />
@@ -413,6 +425,8 @@
     <Content Include="IMAGENES\Rcxp_negro.png" />
     <Content Include="IMAGENES\replicador_puertos.png" />
     <Content Include="IMAGENES\Reservaciones.png" />
+    <Content Include="IMAGENES\resguardo_black.png" />
+    <Content Include="IMAGENES\resguardo_white.png" />
     <Content Include="IMAGENES\Restado_blanco.png" />
     <Content Include="IMAGENES\Restado_negro.png" />
     <Content Include="IMAGENES\Rexcel_blanco.png" />
@@ -434,6 +448,7 @@
     <Content Include="IMAGENES\Vacaciones.png" />
     <Content Include="IMAGENES\videowall.png" />
     <Content Include="IMAGENES\walkie-talkies.png" />
+    <Content Include="JS\acciones.js" />
     <Content Include="JS\CitasAldenAdmin.js" />
     <Content Include="JS\CitasAldenEmpleado.js" />
     <Content Include="JS\controlAsistencia.js" />
@@ -447,6 +462,7 @@
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_login.js" />
     <Content Include="JS\script_menuBI.js" />
+    <Content Include="JS\script_menuPLD.js" />
     <Content Include="JS\script_vacaciones.js" />
     <Content Include="JS\VacacionesGH.js" />
     <Content Include="JS\VacacionesJefe.js" />
@@ -506,6 +522,8 @@
     <Content Include="Tipografia\Avenir-Book.ttf" />
     <Content Include="Views\Acceso\XPassword.cshtml" />
     <Content Include="Views\Acceso\InventAdmin.cshtml" />
+    <Content Include="Views\Acceso\MenuPLD.cshtml" />
+    <Content Include="Views\Acceso\ListasNegras.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

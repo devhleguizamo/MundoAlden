@@ -246,6 +246,20 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult MenuPLD()
+        {
+            return View();
+        }
+
+        public ActionResult MenuPP()
+        {
+            return View();
+        }
+        public ActionResult ListasNegras()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         public ActionResult SolicitudVacaciones(string numEmpleado, string nombreEmpleado, string fechaInicio, string fechaTermino, string IdJefe, string Nombre_Jefe, string Id_Empresa, string Empresa, string Sucursal, string StatusV, int diasVacaciones)

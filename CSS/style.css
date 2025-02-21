@@ -1,0 +1,275 @@
+﻿/* Estilos Generales */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #121212;
+    color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background-image: linear-gradient(135deg, #1a1a1a, #3a3a3a);
+}
+
+.container {
+    background-color: rgba(34, 34, 34, 0.8);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 400px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+img {
+    display: block;
+    margin: 0 auto 1.5rem;
+    max-width: 70%;
+    height: auto;
+}
+
+label {
+    font-size: 1rem;
+    color: #cfd8dc;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+input[type="text"],
+select {
+    width: calc(100% - 1.5rem); /* Ajusta el ancho para incluir el padding */
+    padding: 0.75rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid #444;
+    border-radius: 6px;
+    font-size: 1rem;
+    color: #e0e0e0;
+    background-color: #1f1f1f;
+    transition: border-color 0.3s ease;
+}
+
+input[type="text"] {
+    width: 90%;
+}
+
+    input[type="text"]::placeholder {
+        color: #aaa;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+        border-color: #00bcd4;
+        outline: none;
+    }
+
+.btn {
+    display: flex;
+    justify-content: center;
+}
+
+button {
+    width: 50%;
+    padding: 0.75rem;
+    background-color: #00bcd4;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+    button:hover {
+        background-color: #0097a7;
+        transform: translateY(-2px);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+.flex-container {
+    margin-bottom: 1.5rem;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Estilos del Modal */
+.modal {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgb(0,0,0);
+    background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 816px; /* Ancho de una hoja carta en píxeles */
+    height: 1315px; /* Alto de una hoja carta en píxeles */
+    box-sizing: border-box; /* Incluye el padding y el borde en el tamaño total */
+}
+
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.container2 {
+    background-size: cover; /* Ajusta la imagen para cubrir todo el contenedor */
+    background-position: center; /* Centra la imagen */
+    background-repeat: no-repeat; /* Evita que la imagen se repita */
+    flex: 1; /* Permite que este contenedor ocupe el espacio restante */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Asegura que el contenido se distribuya entre el encabezado y el footer */
+    margin: 2%;
+}
+
+.box {
+    background-image: url('../img/FondoAmda.bmp');
+    width: 100%;
+    height: 100%;
+}
+
+img {
+    display: block;
+    max-width: 70%;
+    margin: 2%;
+    height: auto;
+}
+
+
+
+
+
+
+
+
+
+/* Estilos para el <pre> */
+pre#result {
+    font-size: .8rem;
+    font-family: 'Courier New', Courier, monospace;
+    color: #333;
+    line-height: .7; /* Ajusta el espacio entre líneas */
+    margin: 0; /* Quita el margen entre elementos */
+}
+
+    /* Si estás usando etiquetas <p> dentro del <pre>, ajusta el margen de <p> */
+    pre#result p {
+        margin: 0; /* Elimina margen entre párrafos */
+    }
+
+
+.coincidencias {
+    width: 100%;
+    height: 100%;
+}
+
+
+.alerta {
+    background-color: #ab0000;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    white-space: normal;
+    padding: 1%;
+    box-sizing: border-box;
+    border-radius: 10px;
+}
+
+    .alerta p {
+        line-height: 1;
+        margin-bottom: 10px;
+    }
+
+.titulo_alerta {
+    color: yellow;
+    font-size: 1.2rem;
+}
+
+
+.datos {
+    margin-left: 5%;
+}
+
+
+.sn_resultados {
+    width: 816px;
+    height: 910px;
+}
+
+
+.separador {
+    color: #074310;
+}
+
+.contenedor {
+    width: 100%;
+}
+
+.linea {
+    width: 90%;
+    height: 2px; /* Define el grosor de la línea */
+    background-color: darkgreen;
+}
+
+
+.aviso {
+    color: gray;
+    display: flex;
+    font-size: 10px;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    white-space: normal;
+    padding: 1%;
+}

@@ -81,7 +81,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets FROM USUARIOS WHERE Correo = @Correo";
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -108,6 +108,10 @@
                         gusuario.Accs_BI = reader["Accs_BI"].ToString();
                         gusuario.Accs_Vaca = reader["Accs_Vaca"].ToString();
                         gusuario.Accs_Tickets = reader["Accs_Tickets"].ToString();
+                        gusuario.Accs_PLD = reader["Accs_PLD"].ToString();
+                        gusuario.Accs_BP = reader["Accs_BP"].ToString();
+                        gusuario.Accs_PP = reader["Accs_PP"].ToString();
+
                     }
                 }
             }
@@ -204,8 +208,8 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 </div>
                 <div class="card previous--card" data-acceso="Accs_Inv">
                     <div class="card-body">
-                        <h2>INVENTARIO</h2>
-                        <p>Consulta y gestión del inventario disponible.</p>
+                        <h2>INVENTARIO TI</h2>
+                        <p>Inventario de equipos de cómputo.</p>
                     </div>
                 </div>
                 <div class="card next2--card" data-acceso="Accs_Reser">
@@ -232,8 +236,27 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                         <p>Gestión y seguimiento de tickets.</p>
                     </div>
                 </div>
+                <div class="card next6--card" data-acceso="Accs_PLD">
+                    <div class="card-body">
+                        <h2>PLD</h2>
+                        <p>Prevención de lavado de dinero.</p>
+                    </div>
+                </div>
+                <div class="card next7--card" data-acceso="Accs_BP">
+                    <div class="card-body">
+                        <h2>BÓVEDA PROVEEDORES</h2>
+                        <p>Documentación de proveedores.</p>
+                    </div>
+                </div>
+                <div class="card next8--card" data-acceso="Accs_PP">
+                    <div class="card-body">
+                        <h2>PROCESOS Y POLITICAS</h2>
+                        <p></p>
+                    </div>
+                </div>
             </div>
         </div>
+
     </div>
 
 
@@ -269,6 +292,20 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     </div>
 
 
+    <!-- Modal de Advertencia -->
+    <div id="modalWarning" class="modal warning-modal">
+        <div class="modal-content warning-modal-content">
+            <span class="close warning-close" id="closeModal">&times;</span>
+            <div class="modal-icon warning-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" alt="Warning" width="50" style="filter: invert(64%) sepia(89%) saturate(362%) hue-rotate(358deg) brightness(103%) contrast(103%);">
+            </div>
+            <h2 class="warning-title">MÓDULO EN PROCESO</h2>
+            <p class="warning-text">Este módulo está en desarrollo y estará disponible próximamente.</p>
+            <button id="closeButton" class="warning-button">Cerrar</button>
+        </div>
+    </div>
+
+
 
 
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
@@ -280,26 +317,30 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     <script>
 
 
-    const permisosUsuario = {
-        Accs_Asis: "@gusuario.Accs_Asis",
-        Accs_Inv: "@gusuario.Accs_Inv",
-        Accs_Reser: "@gusuario.Accs_Reser",
-        Accs_Fis: "@gusuario.Accs_Fis",
-        Accs_BI: "@gusuario.Accs_BI",
-        Accs_Vaca: "@gusuario.Accs_Vaca",
-        Accs_Tickets: "@gusuario.Accs_Tickets"
-    };
+        const permisosUsuario = {
+            Accs_Asis: "@gusuario.Accs_Asis",
+            Accs_Inv: "@gusuario.Accs_Inv",
+            Accs_Reser: "@gusuario.Accs_Reser",
+            Accs_Fis: "@gusuario.Accs_Fis",
+            Accs_BI: "@gusuario.Accs_BI",
+            Accs_Vaca: "@gusuario.Accs_Vaca",
+            Accs_Tickets: "@gusuario.Accs_Tickets",
+            Accs_PLD: "@gusuario.Accs_PLD",
+            Accs_BP: "@gusuario.Accs_BP",
+            Accs_PP: "@gusuario.Accs_PP"
+        };
 
-    // Iteramos sobre todas las tarjetas
-    document.querySelectorAll(".card").forEach(card => {
-        // Obtenemos el tipo de acceso necesario para la tarjeta desde el atributo data-acceso
-        const accesoNecesario = card.dataset.acceso;
 
-        // Si el usuario no tiene acceso, eliminamos la tarjeta del DOM
-        if (permisosUsuario[accesoNecesario] !== "ACCESO") {
-            card.remove();
-        }
-    });
+        // Iteramos sobre todas las tarjetas
+        document.querySelectorAll(".card").forEach(card => {
+            // Obtenemos el tipo de acceso necesario para la tarjeta desde el atributo data-acceso
+            const accesoNecesario = card.dataset.acceso;
+
+            // Si el usuario no tiene acceso, eliminamos la tarjeta del DOM
+            if (permisosUsuario[accesoNecesario] !== "ACCESO") {
+                card.remove();
+            }
+        });
 
 
 
@@ -472,6 +513,31 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             });
 
         });
+
+
+
+        // MODAL BI
+        document.addEventListener('DOMContentLoaded', function() {
+
+            var bi = document.querySelector('.next6--card');
+            var user = "@gusuario.Nombre";
+
+            bi.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_PLD : "")";
+
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("MenuPLD", "Acceso")';
+                }
+            });
+
+        });
+
+
+
+
+
+
+
 
 
 

@@ -28,3 +28,65 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     
 });
+
+
+
+document.querySelector(".card.next7--card").addEventListener("click", function () {
+    document.getElementById("modalWarning").classList.add("show");
+});
+document.getElementById("closeModal").addEventListener("click", function () {
+    document.getElementById("modalWarning").classList.remove("show");
+});
+document.getElementById("closeButton").addEventListener("click", function () {
+    document.getElementById("modalWarning").classList.remove("show");
+});
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const cardProcesosPoliticas = document.querySelector(".next8--card");
+
+    if (cardProcesosPoliticas) {
+        cardProcesosPoliticas.addEventListener("click", function () {
+            if (permisosUsuario.Accs_PP.trim() === "ACCESO") {
+                var newWindow = window.open("", "_blank"); // Abre la ventana antes del fetch
+
+                fetch("/Acceso/GetReportLink", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ buttonId: "procesos_politicas" }) // ID específico para este caso
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            if (newWindow) { // Verifica si la ventana sigue abierta
+                                newWindow.document.write(`
+                                <html>
+                                    <head>
+                                        <title>Reporte</title>
+                                        <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+                                    </head>
+                                    <body>
+                                        <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
+                                    </body>
+                                </html>
+                            `);
+                            }
+                        } else {
+                            alert(data.message || "No se pudo obtener el enlace.");
+                            if (newWindow) newWindow.close();
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        if (newWindow) newWindow.close();
+                        alert("Ocurrió un error al comunicarse con el servidor.");
+                    });
+            } else {
+                alert("No tienes acceso a Procesos y Políticas.");
+            }
+        });
+    }
+});

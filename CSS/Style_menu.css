@@ -32,7 +32,7 @@ body {
     overflow: hidden;
 }
 
-/* Contenido principal */
+/* Contenedor principal */
 .main-content {
     position: relative;
     z-index: 1;
@@ -42,6 +42,7 @@ body {
     flex-direction: column;
     min-height: 65vh;
     text-align: center;
+    width: 100%;
 }
 
 .encabezado {
@@ -56,18 +57,23 @@ body {
     height: 50%;
 }
 
+/* Contenedor con desplazamiento si es necesario */
 .container {
     width: 100%;
     max-width: 1200px;
     padding: 20px;
+    overflow: hidden; /* Evita desbordamiento */
 }
 
+/* Grid adaptable */
 .caja {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Se ajusta automáticamente */
+    gap: 10px;
+    justify-content: center;
 }
 
+/* Tarjetas con animaciones */
 .card {
     border-radius: 20px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
@@ -78,12 +84,14 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 20px;
-    height: 100px;
+    padding: 15px;
+    min-height: 100px;
+    background: #FFFFFF;
 }
 
+    /* Efecto hover y active */
     .card:hover {
-        transform: translateY(-10px);
+        transform: translateY(-8px) scale(1.05);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         background-color: #023E5C;
         border: 3px solid white;
@@ -103,14 +111,14 @@ body {
         background-color: #001f2d;
     }
 
-
+/* Ajustar tamaño de texto según espacio disponible */
 .card-body h2 {
-    font-size: 1.5rem;
-    margin-bottom: 10px;
+    font-size: 1.2rem;
+    margin-bottom: 8px;
 }
 
 .card-body p {
-    font-size: 1rem;
+    font-size: 0.9rem;
     color: gray;
 }
 
@@ -143,8 +151,25 @@ body {
     background: #FFFFFF;
 }
 
+.next6--card {
+    background: #FFFFFF;
+}
+
+.next7--card {
+    background: #FFFFFF;
+}
+
+.next8--card {
+    background: #FFFFFF;
+}
 
 
+/* Para pantallas pequeñas */
+@media (max-width: 600px) {
+    .caja {
+        grid-template-columns: 1fr;
+    }
+}
 
 /* Responsividad para pantallas pequeñas */
 @media (max-width: 768px) {
@@ -199,6 +224,9 @@ body {
         margin: 5px;
     }
 }
+
+
+
 
 /* Estilo para los modales */
 .modal {
@@ -286,6 +314,68 @@ body {
     width: 55%;
     height: auto;
 }
+
+
+
+
+
+
+
+
+
+
+/* Estilos para el modal de MODULO EN PROCESO */
+.modal-icon {
+    margin-bottom: 15px;
+}
+
+.modal-icon img {
+    width: 50px;
+    height: 50px;
+}
+
+.warning-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #d9534f;
+    margin-bottom: 10px;
+}
+
+.warning-text {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.warning-button {
+    background-color: #d9534f;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.warning-button:hover {
+    background-color: #c9302c;
+}
+
+.warning-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    color: #333;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.warning-close:hover {
+    color: #d9534f;
+}
+
 
 
 
