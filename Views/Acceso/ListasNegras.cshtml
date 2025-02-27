@@ -18,7 +18,7 @@
 </head>
 <body>
     <div class="container">
-        <img src="~/IMAGENES/AldenLogoBlanco.png" alt="">
+        <img src="@Url.Content("~/IMAGENES/AldenLogoBlanco.png")" alt="" onclick="location.href='@Url.Action("MenuPLD", "Acceso")'">
         <div class="flex-container">
             <label for="agencia">Empresa</label>
             <select id="agencia">

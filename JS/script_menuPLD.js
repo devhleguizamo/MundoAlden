@@ -16,8 +16,6 @@
                     var buttonId = this.id;
 
                     if (tieneAccesoBoton(buttonId)) {
-                        var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
-
                         fetch('/Acceso/GetReportLink', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -26,27 +24,13 @@
                             .then(response => response.json())
                             .then(data => {
                                 if (data.success) {
-                                    if (newWindow) { // Verifica si la ventana sigue abierta
-                                        newWindow.document.write(`
-                                        <html>
-                                            <head>
-                                                <title>Reporte</title>
-                                                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
-                                            </head>
-                                            <body>
-                                                <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                            </body>
-                                        </html>
-                                    `);
-                                    }
+                                    window.open(data.url, '_blank'); // Abre la URL en una nueva pestaña
                                 } else {
                                     alert(data.message || 'No se pudo obtener el enlace.');
-                                    if (newWindow) newWindow.close();
                                 }
                             })
                             .catch(error => {
                                 console.error('Error:', error);
-                                if (newWindow) newWindow.close();
                                 alert('Ocurrió un error al comunicarse con el servidor.');
                             });
                     } else {
@@ -72,8 +56,6 @@
     // Evento para abrir el enlace de prevención
     document.getElementById('card-prevencion').addEventListener('click', function () {
         if (gusuarioAccs_PRE_PLD.trim() === '78E73102') {
-            var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
-
             fetch('/Acceso/GetReportLink', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -82,27 +64,13 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        if (newWindow) { // Verifica si la ventana sigue abierta
-                            newWindow.document.write(`
-                    <html>
-                        <head>
-                            <title>Reporte</title>
-                            <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
-                        </head>
-                        <body>
-                            <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                        </body>
-                    </html>
-                `);
-                        }
+                        window.open(data.url, '_blank'); // Abre la URL en una nueva pestaña
                     } else {
                         alert(data.message || 'No se pudo obtener el enlace.');
-                        if (newWindow) newWindow.close();
                     }
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    if (newWindow) newWindow.close();
                     alert('Ocurrió un error al comunicarse con el servidor.');
                 });
         } else {
