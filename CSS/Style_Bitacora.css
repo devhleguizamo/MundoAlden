@@ -1,0 +1,122 @@
+﻿body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f9fafb;
+    color: #333;
+}
+
+
+.encabezado {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #023E5C;
+    padding: 1.5%;
+}
+
+.logo {
+    width: 15%;
+    height: 50%;
+}
+
+
+button {
+    background-color: #00adb5;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-right: 7%;
+}
+
+    button:hover {
+        background-color: #008a91;
+    }
+
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    background-color: #00adb5;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+    button:hover {
+        background-color: #008a91;
+    }
+
+main {
+    padding: 20px;
+    max-width: 100%;
+    margin: auto;
+}
+
+.mes {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+    border-bottom: 3px solid #00adb5;
+    padding-bottom: 5px;
+}
+
+.registros {
+    display: flex;
+}
+
+.registros-izq {
+    flex: 3;
+    padding: 10px;
+    background: #eeeeee;
+    border-radius: 10px;
+}
+
+.registros-der {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d3e0ea;
+    border-left: 3px solid #00adb5;
+    border-radius: 10px;
+}
+
+.registro-header {
+    display: grid;
+    grid-template-columns: 1.5fr 2fr 2fr 2fr 1.5fr 2fr;
+    gap: 10px;
+    font-weight: bold;
+    background: #00adb5;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+    .registro-header span {
+        text-align: center;
+    }
+
+.registro {
+    display: grid;
+    grid-template-columns: 1.5fr 2fr 2fr 2fr 1.5fr 2fr;
+    gap: 10px;
+    align-items: center;
+    background: white;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+    .registro span {
+        text-align: center;
+    }

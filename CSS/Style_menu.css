@@ -163,6 +163,10 @@ body {
     background: #FFFFFF;
 }
 
+.next9--card {
+    background: #FFFFFF;
+}
+
 
 /* Para pantallas pequeñas */
 @media (max-width: 600px) {

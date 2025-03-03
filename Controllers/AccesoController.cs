@@ -259,6 +259,10 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+        public ActionResult Bitacora()
+        {
+            return View();
+        }
 
 
         [HttpPost]

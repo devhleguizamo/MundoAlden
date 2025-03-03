@@ -77,7 +77,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP FROM USUARIOS WHERE Correo = @Correo";
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -107,6 +107,7 @@
                         gusuario.Accs_PLD = reader["Accs_PLD"].ToString();
                         gusuario.Accs_BP = reader["Accs_BP"].ToString();
                         gusuario.Accs_PP = reader["Accs_PP"].ToString();
+                        gusuario.Accs_BT = reader["Accs_PP"].ToString();
 
                     }
                 }
@@ -250,6 +251,12 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                         <p></p>
                     </div>
                 </div>
+                <div class="card next9--card" data-acceso="Accs_BT">
+                    <div class="card-body">
+                        <h2>BITACORA</h2>
+                        <p></p>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -323,7 +330,8 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             Accs_Tickets: "@gusuario.Accs_Tickets",
             Accs_PLD: "@gusuario.Accs_PLD",
             Accs_BP: "@gusuario.Accs_BP",
-            Accs_PP: "@gusuario.Accs_PP"
+            Accs_PP: "@gusuario.Accs_PP",
+            Accs_BT: "@gusuario.Accs_BT"
         };
 
 
@@ -526,6 +534,21 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 }
             });
 
+        });
+
+
+        // BITACORA
+        document.addEventListener('DOMContentLoaded', function() {
+            var puntualidadCard = document.querySelector('.next9--card');
+
+            puntualidadCard.addEventListener('click', function () {
+                var nombre = "@(gusuario.Nombre)";
+                var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
+
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("Bitacora", "Acceso")';
+                }
+            });
         });
 
 

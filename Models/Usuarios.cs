@@ -35,6 +35,7 @@ namespace VACASIS_ALDEN.Models
         public string Accs_PLD { get; set; }
         public string Accs_BP { get; set; }
         public string Accs_PP { get; set; }
+        public string Accs_BT { get; set; }
 
 
         public string Accs_ReAdm { get; set; }
