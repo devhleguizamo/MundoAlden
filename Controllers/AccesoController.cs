@@ -8455,6 +8455,79 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public JsonResult Reg_Bitacora(DateTime Fecha, TimeSpan HoraEntrada, TimeSpan HoraSalida, string Nombre, string Cargo, string Empresa, string MotivoEntrada)
+        {
+            try
+            {
+                using (SqlConnection conexion = new SqlConnection(_connectionString))
+                {
+                    conexion.Open();
+                    string query = "INSERT INTO Bitacora (FECHA, ENTRADA, SALIDA, NOMBRE, CARGO, EMPRESA, MOTIVO) VALUES (@FECHA, @ENTRADA, @SALIDA, @NOMBRE, @CARGO, @EMPRESA, @MOTIVO)";
+                    using (SqlCommand cmd = new SqlCommand(query, conexion))
+                    {
+                        cmd.Parameters.AddWithValue("@FECHA", Fecha);
+                        cmd.Parameters.AddWithValue("@ENTRADA", HoraEntrada);
+                        cmd.Parameters.AddWithValue("@SALIDA", HoraSalida);
+                        cmd.Parameters.AddWithValue("@NOMBRE", Nombre);
+                        cmd.Parameters.AddWithValue("@CARGO", Cargo);
+                        cmd.Parameters.AddWithValue("@EMPRESA", Empresa);
+                        cmd.Parameters.AddWithValue("@MOTIVO", MotivoEntrada);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                return Json(new { mensaje = "Registro agregado con éxito" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { mensaje = "Error: " + ex.Message });
+            }
+        }
+
+
+        [HttpGet]
+        public JsonResult ObtenerBitacora()
+        {
+            try
+            {
+                List<object> registros = new List<object>();
+
+                using (SqlConnection conexion = new SqlConnection(_connectionString))
+                {
+                    conexion.Open();
+                    string query = "SELECT FECHA, NOMBRE, CARGO, EMPRESA, ENTRADA, SALIDA, MOTIVO FROM Bitacora ORDER BY FECHA DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conexion))
+                    {
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                registros.Add(new
+                                {
+                                    Fecha = ((DateTime)reader["FECHA"]).ToString("yyyy-MM-dd"),
+                                    Nombre = reader["NOMBRE"].ToString(),
+                                    Cargo = reader["CARGO"].ToString(),
+                                    Empresa = reader["EMPRESA"].ToString(),
+                                    Entrada = reader["ENTRADA"].ToString(),
+                                    Salida = reader["SALIDA"].ToString(),
+                                    Motivo = reader["MOTIVO"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+                return Json(registros, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
 
 
 

@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto, Sucursal FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -37,41 +37,14 @@
                     {
                         gusuario.Nombre = reader["Nombre"].ToString();
                         gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
                     }
                 }
             }
         }
     }
 
-    if (gusuario != null)
-    {
-        // Consulta SQL para obtener el ID de rol del usuario
-        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
-        // Crear una conexión a la base de datos
-        using (SqlConnection connection = new SqlConnection(connectionString))
-        {
-            // Abre la conexión
-            connection.Open();
-
-            // Crea un comando para ejecutar la consulta SQL
-            using (SqlCommand command = new SqlCommand(consultaIdRol, connection))
-            {
-                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
-                command.Parameters.AddWithValue("@NumEmpleado", gusuario.IdRol);
-
-                // Ejecuta la consulta y obtiene los resultados
-                using (SqlDataReader reader = command.ExecuteReader())
-                {
-                    // Si se encuentra un resultado, asigna el valor a grol
-                    if (reader.Read())
-                    {
-                        gusuario.grol = reader["IdRol"].ToString();
-                    }
-                }
-            }
-        }
-    }
 
 }
 
@@ -86,13 +59,47 @@
 </head>
 <body>
     <div class="encabezado">
-        <img class="logo" onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'"
+        <img class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'"
              src="~/IMAGENES/AldenLogoBlanco.png" alt="">
         <button onclick="agregarRegistro()">Agregar Registro</button>
     </div>
+
     <main id="bitacora">
         <!-- Contenedor de meses y registros -->
     </main>
+
+    <!-- Modal para agregar registro -->
+    <div id="modalRegistro" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar" onclick="cerrarModal()">&times;</span>
+            <h2>Agregar Registro</h2>
+            <form id="formRegistro">
+                <label>Fecha:</label>
+                <input type="date" id="fecha" required>
+
+                <label>Hora Entrada:</label>
+                <input type="time" id="horaEntrada" required>
+
+                <label>Hora Salida:</label>
+                <input type="time" id="horaSalida" required>
+
+                <label>Nombre Completo:</label>
+                <input type="text" id="nombre" placeholder="Ingrese su nombre" required>
+
+                <label>Cargo:</label>
+                <input type="text" id="cargo" placeholder="Ingrese su cargo" required>
+
+                <label>Empresa:</label>
+                <input type="text" id="empresa" placeholder="Ingrese la empresa" required>
+
+                <label>Motivo Entrada:</label>
+                <input type="text" id="motivoEntrada" placeholder="Motivo de la entrada" required>
+
+                <button type="button" onclick="guardarRegistro()">Guardar</button>
+            </form>
+        </div>
+    </div>
+
     <script src="~/JS/script_bitacora.js"></script>
 </body>
 </html>
