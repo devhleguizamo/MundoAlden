@@ -274,6 +274,17 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         </div>
     </div>
 
+    <!-- Modal Corporativo -->
+    <div id="corporativo" class="modal">
+        <div class="modal-content">
+            <span class="close4">&times;</span>
+            <h2>Control de Asistencia</h2>
+            <button id="visualizarAsistenciaCORPO">Visualizar Asistencia</button>
+            <button id="gestionarAsistenciaCORPO">Gestionar Asistencia</button>
+            <button id="reporteAsistenciaBtn3">Reporte Asistencia</button>
+        </div>
+    </div>
+
     <!-- Modal Vacaciones (Jefe) -->
     <div id="vacacionesModal" class="modal">
         <div class="modal-content">
@@ -352,35 +363,68 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
         document.addEventListener('DOMContentLoaded', function() {
-            // MODAL 3 - ASISTENCIA
+            // MODALES
             var puntualidadCard = document.querySelector('.current--card');
-            var modal3 = document.getElementById('vacacionesModal3'); // Tercer modal
-            var span3 = document.getElementsByClassName('close3')[0]; // Botón de cierre del tercer modal
-            var visualizarBtn3 = document.getElementById('visualizarAsistenciaBtn3'); // Botón para visualizar asistencia
-            var gestionarBtn3 = document.getElementById('gestionarAsistenciaBtn3'); // Botón para gestionar asistencia
+            var modal3 = document.getElementById('vacacionesModal3'); // Modal Asistencia
+            var modalCorp = document.getElementById('corporativo'); // Modal Corporativo
+            var span3 = document.querySelector('#vacacionesModal3 .close3'); // Botón de cierre del modal 3
+            var span4 = document.querySelector('#corporativo .close4'); // Botón de cierre del modal corporativo
 
             puntualidadCard.addEventListener('click', function () {
                 var Acceso = "@(gusuario != null ? gusuario.Accs_Asis : "")";
                 var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+                var numEmp = "@(gusuario != null ? gusuario.NumEmpleado : "")";
 
                 if (Acceso === 'ACCESO') {
-                    modal3.classList.add('show'); // Usar classList para agregar la clase show
+                    if (String(numEmp) === '4007') {
+                        modalCorp.classList.add('show'); // Mostrar modal corporativo
+                    } else {
+                        modal3.classList.add('show'); // Mostrar modal normal
+                    }
 
-                    // Verificar que los eventos se añaden solo una vez
-                    visualizarBtn3.onclick = function() {
-                        window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
-                    };
+                    // Seleccionar botones correctamente
+                    var visualizarBtn3 = modal3.querySelector('#visualizarAsistenciaBtn3');
+                    var gestionarBtn3 = modal3.querySelector('#gestionarAsistenciaBtn3');
 
-                    if (idRol === 'Jefe') {
+                    var visualizarBtnCorp = modalCorp.querySelector('#visualizarAsistenciaCORPO');
+                    var gestionarBtnCorp = modalCorp.querySelector('#gestionarAsistenciaCORPO');
+                    var reporteBtnCorp = modalCorp.querySelector('#reporteAsistenciaBtn3');
+
+                    // Asignar funcionalidad a los botones del modal de asistencia
+                    if (visualizarBtn3) {
+                        visualizarBtn3.onclick = function() {
+                            window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
+                        };
+                    }
+                    if (gestionarBtn3) {
                         gestionarBtn3.onclick = function() {
                             window.location.href = '@Url.Action("controlAsistenciaJefe", "Acceso")';
                         };
-                    } else if (idRol === 'GestionHumana') {
-                        gestionarBtn3.onclick = function() {
-                            window.location.href = '@Url.Action("controlAsistenciaGH", "Acceso")';
+                    }
+
+                    // Asignar funcionalidad a los botones del modal corporativo
+                    if (visualizarBtnCorp) {
+                        visualizarBtnCorp.onclick = function() {
+                            window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
                         };
-                    } else if (idRol === 'Corporativo') {
-                        gestionarBtn3.onclick = function() {
+                    }
+                    if (gestionarBtnCorp) {
+                        if (idRol === 'Jefe') {
+                            gestionarBtnCorp.onclick = function() {
+                                window.location.href = '@Url.Action("controlAsistenciaJefe", "Acceso")';
+                            };
+                        } else if (idRol === 'GestionHumana') {
+                            gestionarBtnCorp.onclick = function() {
+                                window.location.href = '@Url.Action("controlAsistenciaGH", "Acceso")';
+                            };
+                        } else if (idRol === 'Corporativo') {
+                            gestionarBtnCorp.onclick = function() {
+                                window.location.href = '@Url.Action("controlAsistenciaJefe", "Acceso")';
+                            };
+                        }
+                    }
+                    if (reporteBtnCorp) {
+                        reporteBtnCorp.onclick = function() {
                             window.location.href = '@Url.Action("controlAsistenciaCORPO", "Acceso")';
                         };
                     }
@@ -389,11 +433,17 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 }
             });
 
-            // Cerrar el tercer modal (vacacionesModal3) con el botón de cierre
+            // Cerrar los modales con sus respectivos botones
             span3.onclick = function () {
-                modal3.classList.remove('show'); // Usar classList para quitar la clase show
+                modal3.classList.remove('show');
+            };
+
+            span4.onclick = function () {
+                modalCorp.classList.remove('show');
             };
         });
+
+
 
         // VACACIONES
         document.addEventListener('DOMContentLoaded', function () {

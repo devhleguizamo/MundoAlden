@@ -172,7 +172,7 @@ button {
 }
 
 .box {
-    background-image: url('../img/FondoAmda.bmp');
+    background-image: url('/IMAGENES/FondoAmda.bmp');
     width: 100%;
     height: 100%;
 }
