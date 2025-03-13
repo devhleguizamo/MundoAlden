@@ -362,21 +362,29 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
 
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             // MODALES
             var puntualidadCard = document.querySelector('.current--card');
             var modal3 = document.getElementById('vacacionesModal3'); // Modal Asistencia
             var modalCorp = document.getElementById('corporativo'); // Modal Corporativo
-            var span3 = document.querySelector('#vacacionesModal3 .close3'); // Botón de cierre del modal 3
-            var span4 = document.querySelector('#corporativo .close4'); // Botón de cierre del modal corporativo
+            var span3 = document.querySelector('#vacacionesModal3 .close3'); // Botón de cierre modal 3
+            var span4 = document.querySelector('#corporativo .close4'); // Botón de cierre modal corporativo
+
+            // Variables de Razor convertidas a variables JavaScript
+            var Acceso = "@Html.Raw(gusuario != null ? gusuario.Accs_Asis : "")";
+            var idRol = "@Html.Raw(gusuario != null ? gusuario.IdRol : "")";
+            var numEmp = "@Html.Raw(gusuario != null ? gusuario.NumEmpleado : "")";
+            var nombreUsuario = "@Html.Raw(gusuario != null ? gusuario.Nombre : "")";
+
+            // URLs generadas desde Razor
+            var urlControlAsistencia = '@Url.Action("controlAsistencia", "Acceso")';
+            var urlControlAsistenciaJefe = '@Url.Action("controlAsistenciaJefe", "Acceso")';
+            var urlControlAsistenciaGH = '@Url.Action("controlAsistenciaGH", "Acceso")';
+            var urlControlAsistenciaCORPO = '@Url.Action("controlAsistenciaCORPO", "Acceso")';
 
             puntualidadCard.addEventListener('click', function () {
-                var Acceso = "@(gusuario != null ? gusuario.Accs_Asis : "")";
-                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
-                var numEmp = "@(gusuario != null ? gusuario.NumEmpleado : "")";
-
                 if (Acceso === 'ACCESO') {
-                    if (String(numEmp) === '4007') {
+                    if (numEmp === '4007') {
                         modalCorp.classList.add('show'); // Mostrar modal corporativo
                     } else {
                         modal3.classList.add('show'); // Mostrar modal normal
@@ -391,220 +399,194 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                     var reporteBtnCorp = modalCorp.querySelector('#reporteAsistenciaBtn3');
 
                     // Asignar funcionalidad a los botones del modal de asistencia
-                    if (visualizarBtn3) {
-                        visualizarBtn3.onclick = function() {
-                            window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
-                        };
-                    }
+                    if (visualizarBtn3) visualizarBtn3.onclick = () => window.location.href = urlControlAsistencia;
+
+                    // Nueva validación para gestionarBtn3
                     if (gestionarBtn3) {
-                        gestionarBtn3.onclick = function() {
-                            window.location.href = '@Url.Action("controlAsistenciaJefe", "Acceso")';
-                        };
+                        if (idRol === 'Jefe' || nombreUsuario === 'SOFIA MONTSERRAT DIAZ VAZQUEZ') {
+                            gestionarBtn3.onclick = () => window.location.href = urlControlAsistenciaJefe;
+                        }
                     }
 
                     // Asignar funcionalidad a los botones del modal corporativo
-                    if (visualizarBtnCorp) {
-                        visualizarBtnCorp.onclick = function() {
-                            window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
-                        };
-                    }
+                    if (visualizarBtnCorp) visualizarBtnCorp.onclick = () => window.location.href = urlControlAsistencia;
+
                     if (gestionarBtnCorp) {
-                        if (idRol === 'Jefe') {
-                            gestionarBtnCorp.onclick = function() {
-                                window.location.href = '@Url.Action("controlAsistenciaJefe", "Acceso")';
-                            };
+                        if (idRol === 'Jefe' || idRol === 'Corporativo') {
+                            gestionarBtnCorp.onclick = () => window.location.href = urlControlAsistenciaJefe;
                         } else if (idRol === 'GestionHumana') {
-                            gestionarBtnCorp.onclick = function() {
-                                window.location.href = '@Url.Action("controlAsistenciaGH", "Acceso")';
-                            };
-                        } else if (idRol === 'Corporativo') {
-                            gestionarBtnCorp.onclick = function() {
-                                window.location.href = '@Url.Action("controlAsistenciaJefe", "Acceso")';
-                            };
+                            gestionarBtnCorp.onclick = () => window.location.href = urlControlAsistenciaGH;
                         }
                     }
-                    if (reporteBtnCorp) {
-                        reporteBtnCorp.onclick = function() {
-                            window.location.href = '@Url.Action("controlAsistenciaCORPO", "Acceso")';
-                        };
-                    }
-                } else if (Acceso === 'ACCESO' && idRol === 'Empleado') {
-                    window.location.href = '@Url.Action("controlAsistencia", "Acceso")';
+
+                    if (reporteBtnCorp) reporteBtnCorp.onclick = () => window.location.href = urlControlAsistenciaCORPO;
                 }
             });
 
             // Cerrar los modales con sus respectivos botones
-            span3.onclick = function () {
-                modal3.classList.remove('show');
-            };
-
-            span4.onclick = function () {
-                modalCorp.classList.remove('show');
-            };
-        });
-
-
-
-        // VACACIONES
-        document.addEventListener('DOMContentLoaded', function () {
-            var vacacionesCard = document.querySelector('.next--card');
-            var modal = document.getElementById('vacacionesModal');
-            var modal2 = document.getElementById('vacacionesModal2');
-            var span = document.getElementsByClassName('close')[0];
-            var span2 = document.getElementsByClassName('close2')[0];
-            var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
-            var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
-            var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2');
-            var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2');
-
-            vacacionesCard.addEventListener('click', function () {
-                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
-
-                if (idRol === 'Empleado') {
-                    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-                } else if (idRol === 'Jefe') {
-                    modal.classList.add('show'); // Usar classList para agregar la clase show
-
-                    // Verificar que los eventos se añaden solo una vez
-                    solicitarBtn.onclick = function () {
-                        window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-                    };
-                    autorizarBtn.onclick = function () {
-                        window.location.href = '@Url.Action("VacacionesJefe", "Acceso")';
-                    };
-                } else if (idRol === 'GestionHumana') {
-                    modal2.classList.add('show'); // Usar classList para agregar la clase show
-
-                    solicitarBtn2.onclick = function () {
-                        window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-                    };
-                    autorizarBtn2.onclick = function () {
-                        window.location.href = '@Url.Action("VacacionesGH", "Acceso")';
-                    };
-                } else if (idRol === 'Corporativo') {
-                    modal2.classList.add('show'); // Usar classList para agregar la clase show
-
-                    solicitarBtn2.onclick = function () {
-                        window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-                    };
-                    autorizarBtn2.onclick = function () {
-                        window.location.href = '@Url.Action("VacacionesCorpo", "Acceso")';
-                    };
-                }
-            });
-        });
-
-        // INVENTARIO
-        document.addEventListener('DOMContentLoaded', function() {
-            var puntualidadCard = document.querySelector('.previous--card');
-
-            puntualidadCard.addEventListener('click', function () {
-                var nombre = "@(gusuario.Nombre)";
-                var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
-
-                if (nombre == "KEVIN ADAHIR MARTINEZ JIMENEZ") {
-                    window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
-                } else if (Acceso === 'ACCESO'){
-                    window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
-                }
-            });
-        });
-
-        // MODAL RESERVACIONES
-        document.addEventListener('DOMContentLoaded', function() {
-
-            var reservacacionesCard = document.querySelector('.next2--card');
-            var user = "@gusuario.Nombre";
-
-            reservacacionesCard.addEventListener('click', function () {
-                var Acceso = "@(gusuario != null ? gusuario.Accs_Reser : "")";
-                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
-
-                if (Acceso === 'ACCESO') {
-
-                    if (idRol == 'GestionHumana' || idRol == 'Corporativo') {
-                        window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
-                    } else {
-                        window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
-                    }
-
-                }
-            });
-
-        });
-
-
-        // MODAL ALDEN FISCAL
-        document.addEventListener('DOMContentLoaded', function() {
-
-            var fiscalCard = document.querySelector('.next3--card');
-            var user = "@gusuario.Nombre";
-
-            fiscalCard.addEventListener('click', function () {
-                var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
-
-                if (Acceso === 'ACCESO') {
-                    window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
-                }
-            });
-
-        });
-
-
-
-        // MODAL BI
-        document.addEventListener('DOMContentLoaded', function() {
-
-            var bi = document.querySelector('.next4--card');
-            var user = "@gusuario.Nombre";
-
-            bi.addEventListener('click', function () {
-                var Acceso = "@(gusuario != null ? gusuario.Accs_BI : "")";
-
-                if (Acceso === 'ACCESO') {
-                    window.location.href = '@Url.Action("MenuBI", "Acceso")';
-                }
-            });
-
-        });
-
-
-
-        // MODAL BI
-        document.addEventListener('DOMContentLoaded', function() {
-
-            var bi = document.querySelector('.next6--card');
-            var user = "@gusuario.Nombre";
-
-            bi.addEventListener('click', function () {
-                var Acceso = "@(gusuario != null ? gusuario.Accs_PLD : "")";
-
-                if (Acceso === 'ACCESO') {
-                    window.location.href = '@Url.Action("MenuPLD", "Acceso")';
-                }
-            });
-
-        });
-
-
-        // BITACORA
-        document.addEventListener('DOMContentLoaded', function() {
-            var puntualidadCard = document.querySelector('.next9--card');
-
-            puntualidadCard.addEventListener('click', function () {
-                var nombre = "@(gusuario.Nombre)";
-                var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
-
-                if (Acceso === 'ACCESO') {
-                    window.location.href = '@Url.Action("Bitacora", "Acceso")';
-                }
-            });
+            if (span3) span3.onclick = () => modal3.classList.remove('show');
+            if (span4) span4.onclick = () => modalCorp.classList.remove('show');
         });
 
 
 
 
 
+    // VACACIONES
+    document.addEventListener('DOMContentLoaded', function () {
+    var vacacionesCard = document.querySelector('.next--card');
+    var modal = document.getElementById('vacacionesModal');
+    var modal2 = document.getElementById('vacacionesModal2');
+    var span = document.getElementsByClassName('close')[0];
+    var span2 = document.getElementsByClassName('close2')[0];
+    var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
+    var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
+    var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2');
+    var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2');
+
+    vacacionesCard.addEventListener('click', function () {
+    var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+
+    if (idRol === 'Empleado') {
+    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+    } else if (idRol === 'Jefe') {
+    modal.classList.add('show'); // Usar classList para agregar la clase show
+
+    // Verificar que los eventos se añaden solo una vez
+    solicitarBtn.onclick = function () {
+    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+    };
+    autorizarBtn.onclick = function () {
+    window.location.href = '@Url.Action("VacacionesJefe", "Acceso")';
+    };
+    } else if (idRol === 'GestionHumana') {
+    modal2.classList.add('show'); // Usar classList para agregar la clase show
+
+    solicitarBtn2.onclick = function () {
+    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+    };
+    autorizarBtn2.onclick = function () {
+    window.location.href = '@Url.Action("VacacionesGH", "Acceso")';
+    };
+    } else if (idRol === 'Corporativo') {
+    modal2.classList.add('show'); // Usar classList para agregar la clase show
+
+    solicitarBtn2.onclick = function () {
+    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+    };
+    autorizarBtn2.onclick = function () {
+    window.location.href = '@Url.Action("VacacionesCorpo", "Acceso")';
+    };
+    }
+    });
+    });
+
+    // INVENTARIO
+    document.addEventListener('DOMContentLoaded', function() {
+    var puntualidadCard = document.querySelector('.previous--card');
+
+    puntualidadCard.addEventListener('click', function () {
+    var nombre = "@(gusuario.Nombre)";
+    var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
+
+    if (nombre == "KEVIN ADAHIR MARTINEZ JIMENEZ") {
+    window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+    } else if (Acceso === 'ACCESO'){
+    window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+    }
+    });
+    });
+
+    // MODAL RESERVACIONES
+    document.addEventListener('DOMContentLoaded', function() {
+
+    var reservacacionesCard = document.querySelector('.next2--card');
+    var user = "@gusuario.Nombre";
+
+    reservacacionesCard.addEventListener('click', function () {
+    var Acceso = "@(gusuario != null ? gusuario.Accs_Reser : "")";
+    var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+
+    if (Acceso === 'ACCESO') {
+
+    if (idRol == 'GestionHumana' || idRol == 'Corporativo') {
+    window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
+    } else {
+    window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
+    }
+
+    }
+    });
+
+    });
+
+
+    // MODAL ALDEN FISCAL
+    document.addEventListener('DOMContentLoaded', function() {
+
+    var fiscalCard = document.querySelector('.next3--card');
+    var user = "@gusuario.Nombre";
+
+    fiscalCard.addEventListener('click', function () {
+    var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
+
+    if (Acceso === 'ACCESO') {
+    window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
+    }
+    });
+
+    });
+
+
+
+    // MODAL BI
+    document.addEventListener('DOMContentLoaded', function() {
+
+    var bi = document.querySelector('.next4--card');
+    var user = "@gusuario.Nombre";
+
+    bi.addEventListener('click', function () {
+    var Acceso = "@(gusuario != null ? gusuario.Accs_BI : "")";
+
+    if (Acceso === 'ACCESO') {
+    window.location.href = '@Url.Action("MenuBI", "Acceso")';
+    }
+    });
+
+    });
+
+
+
+    // MODAL BI
+    document.addEventListener('DOMContentLoaded', function() {
+
+    var bi = document.querySelector('.next6--card');
+    var user = "@gusuario.Nombre";
+
+    bi.addEventListener('click', function () {
+    var Acceso = "@(gusuario != null ? gusuario.Accs_PLD : "")";
+
+    if (Acceso === 'ACCESO') {
+    window.location.href = '@Url.Action("MenuPLD", "Acceso")';
+    }
+    });
+
+    });
+
+
+    // BITACORA
+    document.addEventListener('DOMContentLoaded', function() {
+    var puntualidadCard = document.querySelector('.next9--card');
+
+    puntualidadCard.addEventListener('click', function () {
+    var nombre = "@(gusuario.Nombre)";
+    var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
+
+    if (Acceso === 'ACCESO') {
+    window.location.href = '@Url.Action("Bitacora", "Acceso")';
+    }
+    });
+    });
 
 
 
@@ -612,18 +594,23 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
 
-        // Cerrar todos los modales al hacer clic fuera de ellos
-        window.onclick = function(event) {
-            var modals = [document.getElementById('vacacionesModal'),
-                          document.getElementById('vacacionesModal2'),
-                          document.getElementById('vacacionesModal3')];
 
-            modals.forEach(function(modal) {
-                if (event.target === modal) {
-                    modal.classList.remove('show'); // Usar classList para quitar la clase show
-                }
-            });
-        };
+
+
+
+
+    // Cerrar todos los modales al hacer clic fuera de ellos
+    window.onclick = function(event) {
+    var modals = [document.getElementById('vacacionesModal'),
+    document.getElementById('vacacionesModal2'),
+    document.getElementById('vacacionesModal3')];
+
+    modals.forEach(function(modal) {
+    if (event.target === modal) {
+    modal.classList.remove('show'); // Usar classList para quitar la clase show
+    }
+    });
+    };
 
 
 
