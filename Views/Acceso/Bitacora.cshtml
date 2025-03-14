@@ -95,11 +95,16 @@
                 <label>Motivo Entrada:</label>
                 <input type="text" id="motivoEntrada" placeholder="Motivo de la entrada" required>
 
+                <input type="hidden" id="agencia" value="@gusuario.Sucursal"/>
+
                 <button type="button" onclick="guardarRegistro()">Guardar</button>
             </form>
         </div>
     </div>
 
     <script src="~/JS/script_bitacora.js"></script>
+    <script>
+        var gsucursal = "@(gusuario != null ? gusuario.Sucursal : "")";
+    </script>
 </body>
 </html>

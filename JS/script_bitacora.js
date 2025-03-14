@@ -19,8 +19,9 @@ function guardarRegistro() {
     let cargo = document.getElementById("cargo").value;
     let empresa = document.getElementById("empresa").value;
     let motivoEntrada = document.getElementById("motivoEntrada").value;
+    let sucursal = document.getElementById("agencia").value;
 
-    if (!fecha || !horaEntrada || !horaSalida || !nombre || !cargo || !empresa || !motivoEntrada) {
+    if (!fecha || !horaEntrada || !horaSalida || !nombre || !cargo || !empresa || !motivoEntrada || !sucursal) {
         alert("Todos los campos son obligatorios.");
         return;
     }
@@ -32,7 +33,8 @@ function guardarRegistro() {
         Nombre: nombre,
         Cargo: cargo,
         Empresa: empresa,
-        MotivoEntrada: motivoEntrada
+        MotivoEntrada: motivoEntrada,
+        sucursal: sucursal
     };
 
     fetch('/Acceso/Reg_Bitacora', {
@@ -65,7 +67,9 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function cargarRegistrosDesdeDB() {
-    fetch('/Acceso/ObtenerBitacora')
+    var gsucursal = document.getElementById("agencia").value; // Obtener el valor del input oculto
+
+    fetch(`/Acceso/ObtenerBitacora?agencia=${encodeURIComponent(gsucursal)}`)
         .then(response => response.json())
         .then(data => {
             let bitacora = document.getElementById("bitacora");

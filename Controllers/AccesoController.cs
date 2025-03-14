@@ -265,6 +265,11 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult BitacoraAdmin()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         public ActionResult SolicitudVacaciones(string numEmpleado, string nombreEmpleado, string fechaInicio, string fechaTermino, string IdJefe, string Nombre_Jefe, string Id_Empresa, string Empresa, string Sucursal, string StatusV, int diasVacaciones)
@@ -8457,14 +8462,14 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
-        public JsonResult Reg_Bitacora(DateTime Fecha, TimeSpan HoraEntrada, TimeSpan HoraSalida, string Nombre, string Cargo, string Empresa, string MotivoEntrada)
+        public JsonResult Reg_Bitacora(DateTime Fecha, TimeSpan HoraEntrada, TimeSpan HoraSalida, string Nombre, string Cargo, string Empresa, string MotivoEntrada, string sucursal)
         {
             try
             {
                 using (SqlConnection conexion = new SqlConnection(_connectionString))
                 {
                     conexion.Open();
-                    string query = "INSERT INTO Bitacora (FECHA, ENTRADA, SALIDA, NOMBRE, CARGO, EMPRESA, MOTIVO) VALUES (@FECHA, @ENTRADA, @SALIDA, @NOMBRE, @CARGO, @EMPRESA, @MOTIVO)";
+                    string query = "INSERT INTO Bitacora (FECHA, ENTRADA, SALIDA, NOMBRE, CARGO, EMPRESA, MOTIVO, AGENCIA) VALUES (@FECHA, @ENTRADA, @SALIDA, @NOMBRE, @CARGO, @EMPRESA, @MOTIVO, @AGENCIA)";
                     using (SqlCommand cmd = new SqlCommand(query, conexion))
                     {
                         cmd.Parameters.AddWithValue("@FECHA", Fecha);
@@ -8474,6 +8479,7 @@ namespace VACASIS_ALDEN.Controllers
                         cmd.Parameters.AddWithValue("@CARGO", Cargo);
                         cmd.Parameters.AddWithValue("@EMPRESA", Empresa);
                         cmd.Parameters.AddWithValue("@MOTIVO", MotivoEntrada);
+                        cmd.Parameters.AddWithValue("@AGENCIA", sucursal);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -8487,7 +8493,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpGet]
-        public JsonResult ObtenerBitacora()
+        public JsonResult ObtenerBitacora(string agencia)
         {
             try
             {
@@ -8496,10 +8502,12 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection conexion = new SqlConnection(_connectionString))
                 {
                     conexion.Open();
-                    string query = "SELECT FECHA, NOMBRE, CARGO, EMPRESA, ENTRADA, SALIDA, MOTIVO FROM Bitacora ORDER BY FECHA DESC";
+                    string query = "SELECT FECHA, NOMBRE, CARGO, EMPRESA, ENTRADA, SALIDA, MOTIVO FROM Bitacora WHERE AGENCIA = @agencia ORDER BY FECHA DESC";
 
                     using (SqlCommand cmd = new SqlCommand(query, conexion))
                     {
+                        cmd.Parameters.AddWithValue("@agencia", agencia ?? (object)DBNull.Value);
+
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
@@ -8525,6 +8533,7 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
 
 

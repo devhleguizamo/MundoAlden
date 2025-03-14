@@ -354,6 +354,7 @@
     <Content Include="CSS\Style_asis_gh.css" />
     <Content Include="CSS\Style_asis_jefe.css" />
     <Content Include="CSS\Style_Bitacora.css" />
+    <Content Include="CSS\Style_Bitacora_Admin.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
     <Content Include="CSS\Style_login.css" />
@@ -460,6 +461,7 @@
     <Content Include="JS\script_asistenciaGH.js" />
     <Content Include="JS\script_asistenciaJefe.js" />
     <Content Include="JS\script_bitacora.js" />
+    <Content Include="JS\script_bitacora_admin.js" />
     <Content Include="JS\script_corpo.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_login.js" />
@@ -528,6 +530,7 @@
     <Content Include="Views\Acceso\MenuPLD.cshtml" />
     <Content Include="Views\Acceso\ListasNegras.cshtml" />
     <Content Include="Views\Acceso\Bitacora.cshtml" />
+    <Content Include="Views\Acceso\BitacoraAdmin.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
