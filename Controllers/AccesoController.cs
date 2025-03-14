@@ -15,6 +15,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Media.Media3D;
+using System.Web;
 
 
 namespace VACASIS_ALDEN.Controllers
@@ -8524,6 +8525,129 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult PDF_Bitacora(HttpPostedFileBase file, string MesAnio)
+        {
+            if (file == null || file.ContentLength == 0)
+            {
+                return Json(new { success = false, message = "Archivo no válido." }, JsonRequestBehavior.AllowGet);
+            }
+
+            try
+            {
+                string uploadsFolder = Server.MapPath("~/uploads/");
+                if (!Directory.Exists(uploadsFolder))
+                {
+                    Directory.CreateDirectory(uploadsFolder);
+                }
+
+                string filePath = Path.Combine(uploadsFolder, Path.GetFileName(file.FileName));
+                file.SaveAs(filePath);
+
+                string rutaBD = "/uploads/" + file.FileName;
+
+                // Guardar en la base de datos
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = "INSERT INTO PDF_Bitacora (MesAnio, RutaArchivo, FechaSubida) VALUES (@MesAnio, @RutaArchivo, GETDATE())";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MesAnio", MesAnio);
+                        cmd.Parameters.AddWithValue("@RutaArchivo", rutaBD);
+
+                        conn.Open();
+                        cmd.ExecuteNonQuery();
+                        conn.Close();
+                    }
+                }
+
+                return Json(new { success = true, message = "PDF subido correctamente.", rutaArchivo = rutaBD }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+        [HttpGet]
+        public ActionResult PDF_Bitacora()
+        {
+            List<object> listaPDFs = new List<object>();
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = "SELECT MesAnio, RutaArchivo FROM PDF_Bitacora";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    conn.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            listaPDFs.Add(new
+                            {
+                                MesAnio = reader["MesAnio"].ToString(),
+                                RutaArchivo = reader["RutaArchivo"].ToString()
+                            });
+                        }
+                    }
+                    conn.Close();
+                }
+            }
+
+            return Json(listaPDFs, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerPDFs()
+        {
+            List<object> pdfs = new List<object>();
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = "SELECT MesAnio, RutaArchivo FROM PDF_Bitacora";
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        conn.Open();
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                pdfs.Add(new
+                                {
+                                    MesAnio = reader["MesAnio"].ToString(),
+                                    RutaArchivo = reader["RutaArchivo"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return Json(pdfs, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
 
 
 
