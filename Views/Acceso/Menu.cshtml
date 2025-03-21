@@ -490,9 +490,9 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
 
     if (nombre == "KEVIN ADAHIR MARTINEZ JIMENEZ") {
-    window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+        window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
     } else if (Acceso === 'ACCESO'){
-    window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+        window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
     }
     });
     });
@@ -509,10 +509,10 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
     if (Acceso === 'ACCESO') {
 
-    if (idRol == 'GestionHumana' || idRol == 'Corporativo') {
-    window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
+        if (idRol == 'GestionHumana' || idRol == 'Corporativo' || user === 'LAURA CATALINA CASTILLA HERRERA') {
+        window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
     } else {
-    window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
+        window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
     }
 
     }

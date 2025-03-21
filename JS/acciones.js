@@ -1,4 +1,46 @@
-﻿document.getElementById("consultar").addEventListener("click", function () {
+﻿document.addEventListener("DOMContentLoaded", function () {
+    const empresaSelect = document.getElementById("agencia");
+    const box = document.querySelector(".box");
+
+    // Mapeo de empresas con imágenes
+    const imagenesDeFondo = {
+        "b8805cfa75515746a8cce833cae29cd34bca4a950e": "/RFC/Alden Satelite.png",
+        "9e0ec1f292da4001366897cf2914e729284439ea86": "/RFC/Alden OM.png",
+        "2b5d248c5c4cb9394d6d6a92fa88319738f5abe2d4": "/RFC/Marbra Churubusco.png",
+        "107e4cf87e4749f3bf0ec9c5630f7deb0c65e29233": "/RFC/Automotriz Marbra.png",
+        "049b4a381921e8103b0cfd60eb29d6000c07361b32": "/RFC/Alden Polanco.png",
+        "da25a3b0c3d5d2621d55d2fd57040e0a967e7d0fab": "/RFC/Albra Angelopolis.png",
+        "a7497f45ff2a2a935790c07138829aeb7d93ef3f41": "/RFC/Albra Oaxaca.png",
+        "ea6264c0f56e7959f805c844c6b608d9c8f8ee992a": "/RFC/CHIREY LOMAS VERDES.png",
+        "bb3701c0f864f266c3cb655d095010550e583dd745ea0f002f37b06c0a3e94e172": "/RFC/HYUNDAI LOMAS VERDES.png",
+        "71b59bf4a721df279b0eeecfa5856cafb31e912a3b": "/RFC/Alden Camiones SA de CV.png",
+        "e1b8cf4b2fbdaa16ebee2192d586ec07f3d328870b": "/RFC/Alden K satelite.png",
+        "f81fe1f3f7f6ca0a488786f9fe6b06b5fed9b7b76fde270b8f85996a6e9dea1bb9": "/RFC/Alden Pedregal SA de CV.png",
+        "6aed5bb6f257d726358de4": "/RFC/Automotriz Jalbra.png",
+        "ead5b4a0650c5a7b9f20f261a60eb7030ac98ebbbf": "/RFC/Honda Santa Clara.png",
+        "9a4586b54c2ee87463adb3fd36fdc0cdb7368df7d8": "/RFC/Alden Germania SA de CV.png",
+        "78fdb02c0150d05b53f0ef99d9c4b064200b9772c6": "/RFC/Aldyxa SA de CV.png"
+    };
+
+    // Función para cambiar la imagen de fondo
+    function cambiarFondo() {
+        const empresa = empresaSelect.value;
+        const imagenFondo = imagenesDeFondo[empresa] || "/IMAGENES/FondoAmda.bmp"; // Imagen por defecto
+
+        box.style.backgroundImage = `url('${imagenFondo}')`;
+        box.style.transition = "background-image 0.5s ease-in-out"; // Suaviza la transición
+    }
+
+    // Evento para detectar cambios en el select
+    empresaSelect.addEventListener("change", cambiarFondo);
+
+    // Establecer imagen de fondo inicial al cargar la página
+    cambiarFondo();
+});
+
+
+
+document.getElementById("consultar").addEventListener("click", function () {
     const agencia = document.getElementById("agencia").value;
     const nombre = document.getElementById("nombre").value;
 
@@ -116,6 +158,8 @@
             alert("Hubo un error en la consulta.");
         });
 });
+
+
 
 
 
