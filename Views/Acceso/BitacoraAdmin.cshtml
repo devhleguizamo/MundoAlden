@@ -60,19 +60,82 @@
 <body>
     <div class="encabezado">
         <img class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'"
-             src="~/IMAGENES/AldenLogoBlanco.png" alt="">
+             src="~/IMAGENES/AldenLogoBlanco.png" alt="Logo">
         <button onclick="agregarRegistro()">Agregar Registro</button>
     </div>
 
-    <main id="bitacora">
-        <!-- Contenedor de meses y registros -->
-    </main>
+    <!-- Dropdown para seleccionar sucursal -->
+    <div class="select-sucursal">
+        <label for="sucursalSelect">Selecciona una Sucursal:</label>
+        <select id="sucursalSelect" onchange="cargarRegistrosPorSucursal()">
+            <option value="">Seleccionar Sucursal</option>
+            <!-- Las sucursales se cargarán aquí dinámicamente -->
+        </select>
+    </div>
 
-    
+    <main id="bitacora">
+        <!-- Contenedor de registros de la bitácora, se llenará dinámicamente -->
+    </main>
 
     <script src="~/JS/script_bitacora_admin.js"></script>
     <script>
+        // Cargar las sucursales al cargar la página
+        document.addEventListener("DOMContentLoaded", function () {
+            cargarSucursales();
+        });
+
+        // Función para cargar las sucursales desde el servidor
+        function cargarSucursales() {
+            fetch('/Acceso/ObtenerSucursales')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById("sucursalSelect");
+                    data.forEach(sucursal => {
+                        const option = document.createElement("option");
+                        option.value = sucursal;
+                        option.textContent = sucursal;
+                        select.appendChild(option);
+                    });
+                })
+                .catch(error => console.error("Error al cargar las sucursales:", error));
+        }
+
+        // Función para cargar los registros de la bitácora por sucursal seleccionada
+        function cargarRegistrosPorSucursal() {
+            let sucursal = document.getElementById("sucursalSelect").value;
+            if (sucursal) {
+                fetch(`/Acceso/ObtenerRegistrosPorSucursal?sucursal=${encodeURIComponent(sucursal)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        // Limpiar registros previos
+                        let bitacora = document.getElementById("bitacora");
+                        bitacora.innerHTML = "";
+
+                        // Mostrar los registros
+                        data.forEach(registro => {
+                            let registroDiv = document.createElement("div");
+                            registroDiv.innerHTML = `
+                                <p>Fecha: ${registro.Fecha}</p>
+                                <p>Nombre: ${registro.Nombre}</p>
+                                <p>Cargo: ${registro.Cargo}</p>
+                                <p>Empresa: ${registro.Empresa}</p>
+                                <p>Entrada: ${registro.Entrada}</p>
+                                <p>Salida: ${registro.Salida}</p>
+                                <p>Motivo: ${registro.Motivo}</p>
+                            `;
+                            bitacora.appendChild(registroDiv);
+                        });
+                    })
+                    .catch(error => console.error("Error al cargar registros por sucursal:", error));
+            }
+        }
+
+        // Mantener la sucursal actual (por si ya se ha seleccionado previamente)
         var gsucursal = "@(gusuario != null ? gusuario.Sucursal : "")";
+        if (gsucursal) {
+            document.getElementById("sucursalSelect").value = gsucursal;
+            cargarRegistrosPorSucursal();
+        }
     </script>
 </body>
 </html>

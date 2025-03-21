@@ -8670,104 +8670,191 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        // API para obtener las sucursales
+        [HttpGet]
+        public JsonResult ObtenerSucursales()
+        {
+            List<string> sucursales = new List<string>();
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string consulta = "SELECT DISTINCT Sucursal FROM USUARIOS";
+
+                using (SqlCommand command = new SqlCommand(consulta, connection))
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            sucursales.Add(reader["Sucursal"].ToString());
+                        }
+                    }
+                }
+            }
+
+            return Json(sucursales, JsonRequestBehavior.AllowGet);
+        }
+
+        // API para obtener los registros de la bitácora por sucursal
+        [HttpGet]
+        public JsonResult ObtenerRegistrosPorSucursal(string sucursal)
+        {
+            List<RegistroBitacora> registros = new List<RegistroBitacora>();
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string consulta = "SELECT Fecha, Nombre, Cargo, Empresa, Entrada, Salida, Motivo " +
+                                  "FROM Bitacora WHERE AGENCIA = @Sucursal";
+
+                using (SqlCommand command = new SqlCommand(consulta, connection))
+                {
+                    command.Parameters.AddWithValue("@Sucursal", sucursal);
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var registro = new RegistroBitacora
+                            {
+                                Fecha = reader["Fecha"].ToString(),
+                                Nombre = reader["Nombre"].ToString(),
+                                Cargo = reader["Cargo"].ToString(),
+                                Empresa = reader["Empresa"].ToString(),
+                                Entrada = reader["Entrada"].ToString(),
+                                Salida = reader["Salida"].ToString(),
+                                Motivo = reader["Motivo"].ToString()
+                            };
+                            registros.Add(registro);
+                        }
+                    }
+                }
+            }
+
+            return Json(registros, JsonRequestBehavior.AllowGet);
+        }
     }
+
+    // Clase para representar los registros de la bitácora
+    public class RegistroBitacora
+    {
+        public string Fecha { get; set; }
+        public string Nombre { get; set; }
+        public string Cargo { get; set; }
+        public string Empresa { get; set; }
+        public string Entrada { get; set; }
+        public string Salida { get; set; }
+        public string Motivo { get; set; }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
+
