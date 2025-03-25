@@ -454,6 +454,7 @@
     <Content Include="JS\CitasAldenAdmin.js" />
     <Content Include="JS\CitasAldenEmpleado.js" />
     <Content Include="JS\controlAsistencia.js" />
+    <Content Include="JS\fiscal.js" />
     <Content Include="JS\inventario.js" />
     <Content Include="JS\Menu.js" />
     <Content Include="JS\script_asistenciaCORPO.js" />

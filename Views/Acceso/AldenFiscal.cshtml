@@ -1,5 +1,4 @@
-﻿
-@{
+﻿@{
     Layout = null;
 }
 
@@ -8,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reporte Fiscal Elegante</title>
+    <title>Reporte Fiscal</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/CSS/Style_Alden_Fiscal.css">
 </head>
@@ -29,33 +28,28 @@
             <label for="empresa">Empresa</label>
             <select id="empresa">
                 <option value="" disabled selected>Seleccione una Empresa</option>
-                <option value="MULTIMARCA">MULTIMARCA</option>
-                <option value="CORPORATIVO PROVEEDORES">CORPORATIVO PROVEEDORES</option>
-                <option value="HONDA SANTA CLARA">HONDA SANTA CLARA</option>
+                <option value="ALDEN SATELITE">ALDEN SATELITE</option>
                 <option value="ALDEN K SATELITE">ALDEN K SATELITE</option>
+                <option value="ALDEN PEDREGAL">ALDEN PEDREGAL</option>
+                <option value="ALDEN NAUCALPAN">ALDEN NAUCALPAN</option>
                 <option value="AUTOMOTRIZ ALBRA">AUTOMOTRIZ ALBRA</option>
                 <option value="MARBRA CHURUBUSCO">MARBRA CHURUBUSCO</option>
-                <option value="ALDEN SATELITE">ALDEN SATELITE</option>
-                <option value="ALDEN PEDREGAL">ALDEN PEDREGAL</option>
-                <option value="ALDEN GERMANIA">ALDEN GERMANIA</option>
-                <option value="ALDYXA">ALDYXA</option>
-                <option value="Alden Vallejo, S.A. de C.V.">Alden Vallejo, S.A. de C.V.</option>
                 <option value="AUTOMOTRIZ MARBRA">AUTOMOTRIZ MARBRA</option>
                 <option value="AUTOMOTRIZ JALBRA">AUTOMOTRIZ JALBRA</option>
-                <option value="ALDEN NAUCALPAN">ALDEN NAUCALPAN</option>
-                <option value="REP CORPORATIVO">REP CORPORATIVO</option>
-                <option value="CORPORATIVO">CORPORATIVO</option>
-                <option value="ALDEN L POLANCO">ALDEN L POLANCO</option>
-                <option value="ALDEN NAUCALPAN">ALDEN NAUCALPAN</option>
+                <option value="ALDEN SANTA CLARA">ALDEN SANTA CLARA</option>
+                <option value="ALDEN POLANCO">ALDEN POLANCO</option>
                 <option value="ALDEN OMODA">ALDEN OMODA</option>
-                <option value="CHIREY LOMAS VERDES">CHIREY LOMAS VERDES</option>
-                <option value="CHIREY PEDREGAL">CHIREY PEDREGAL</option>
-                <option value="MAZDA PUEBLA">MAZDA PUEBLA</option>
-                <option value="MAZDA SERDAN">MAZDA SERDAN</option>
-                <option value="ISUZU NORTE">ISUZU NORTE</option>
-                <option value="ALDEN SATELITE DEV">ALDEN SATELITE DEV</option>
-                <option value="GAC ECATEPEC">GAC ECATEPEC</option>
-                <option value="BAIC OAXACA">BAIC OAXACA</option>
+                <option value="ALDEN CAMIONES">ALDEN CAMIONES</option>
+                <option value="ALDEN ATRACCION AUTOMOTRIZ">ALDEN ATRACCION AUTOMOTRIZ</option>
+                <option value="ALDEN VALLEJO">ALDEN VALLEJO</option>
+                <option value="ALDEN K JUAREZ">ALDEN K JUAREZ</option>
+                <option value="HOTELERA TOBASE">HOTELERA TOBASE</option>
+                <option value="INMOBILIARIA ISUNZA">INMOBILIARIA ISUNZA</option>
+                <option value="ALDEN KEKKO">ALDEN KEKKO</option>
+                <option value="DISTRIBUIDORA SATELITE">DISTRIBUIDORA SATELITE</option>
+                <option value="SERVIALDEN TACUBAYA">SERVIALDEN TACUBAYA</option>
+                <option value="TERRENOS Y CONSTRUCCIONES MEX">TERRENOS Y CONSTRUCCIONES MEX</option>
+                <option value="SERVICIOS CORPORATIVOS OTREBLA">SERVICIOS CORPORATIVOS OTREBLA</option>
             </select>
         </div>
 
@@ -63,10 +57,6 @@
             <label for="ejercicio">Ejercicio</label>
             <select id="ejercicio">
                 <option value="" disabled selected>Seleccione Ejercicio</option>
-                <option value="2019">2019</option>
-                <option value="2020">2020</option>
-                <option value="2021">2021</option>
-                <option value="2022">2022</option>
                 <option value="2023">2023</option>
                 <option value="2024">2024</option>
                 <option value="2025">2025</option>
@@ -91,26 +81,32 @@
                 <option value="12">12</option>
             </select>
         </div>
+        <div class="form-group">
+            <label for="reporte">Reporte</label>
+            <select id="reporte">
+                <option value="" disabled selected>Seleccione Reporte</option>
+                @*<option value="Completo">Completo</option>
+                <option value="Modulo">Modulos</option>*@
+                <option value="Carteras">Carteras</option>
+
+            </select>
+        </div>
 
         <button id="procesar-btn">Procesar</button>
+
+        <!-- Botón de descarga de Excel, inicialmente oculto -->
+        <button id="progress-btn" style="display:none;">Descargar Excel</button>
 
         <div class="progress-bar">
             <div class="progress" id="progress"></div>
         </div>
 
-        <div class="status-message" id="statusMessage">
-            Mensaje de que ya terminó o de que hubo un error
-        </div>
+        <div class="status-message" id="statusMessage"></div>
+
     </div>
 
-    <script>
-        // Simulación de progreso de barra y actualización de mensaje
-        const progressBar = document.getElementById('progress');
-        const statusMessage = document.getElementById('statusMessage');
-        document.getElementById('procesar-btn').addEventListener('click', () => {
-            progressBar.style.width = '100%';
-            statusMessage.textContent = 'Proceso Completado';
-        });
-    </script>
+
+    <script src="~/JS/fiscal.js"></script>
+
 </body>
 </html>

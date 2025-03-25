@@ -16,7 +16,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Media.Media3D;
 using System.Web;
-
+using System.Data;
+using System.Linq;
 
 namespace VACASIS_ALDEN.Controllers
 {
@@ -272,6 +273,74 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
+        public JsonResult fiscal(string empresa, int ejercicio, int periodo, string reporte)
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    using (SqlCommand command = new SqlCommand("spReporteFiscal", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("@Empresa", empresa);
+                        command.Parameters.AddWithValue("@Ejercicio", ejercicio);
+                        command.Parameters.AddWithValue("@Periodo", periodo);
+                        command.Parameters.AddWithValue("@Reporte", reporte);
+
+                        // Establecer el tiempo de espera de la consulta a 10 minutos (600 segundos)
+                        command.CommandTimeout = 600; // 600 segundos = 10 minutos
+
+                        connection.Open();
+                        command.ExecuteNonQuery();
+                    }
+                }
+                return Json(new { success = true, message = "Proceso completado correctamente." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+
+    public ActionResult ExcelCarteras()
+    {
+        // Establecer el contexto de licencia
+        ExcelPackage.LicenseContext = LicenseContext.Commercial;  // O LicenseContext.NonCommercial según corresponda
+
+        DataTable dataTable = new DataTable();
+        using (SqlConnection connection = new SqlConnection(_connectionString))
+        {
+            string query = "SELECT * FROM Cartera";  // Ajusta la consulta si es necesario
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                connection.Open();
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    dataTable.Load(reader);  // Cargar datos en el DataTable
+                }
+            }
+        }
+
+        using (ExcelPackage package = new ExcelPackage())
+        {
+            // Crear la hoja de cálculo
+            ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("Reporte Fiscal");
+            worksheet.Cells.LoadFromDataTable(dataTable, true);  // Cargar el DataTable a la hoja
+
+            var stream = new MemoryStream();
+            package.SaveAs(stream);  // Guardar el archivo en un MemoryStream
+            stream.Position = 0;
+
+            return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ReporteFiscal.xlsx");
+        }
+    }
+
+
+
+
+    [HttpPost]
         public ActionResult SolicitudVacaciones(string numEmpleado, string nombreEmpleado, string fechaInicio, string fechaTermino, string IdJefe, string Nombre_Jefe, string Id_Empresa, string Empresa, string Sucursal, string StatusV, int diasVacaciones)
         {
             string connectionString = _connectionString;
@@ -8763,15 +8832,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
-
-
-
-
-
-
-
-
+    
 
 
 
