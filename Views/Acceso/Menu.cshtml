@@ -483,18 +483,18 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
     // INVENTARIO
     document.addEventListener('DOMContentLoaded', function() {
-    var puntualidadCard = document.querySelector('.previous--card');
+        var puntualidadCard = document.querySelector('.previous--card');
 
-    puntualidadCard.addEventListener('click', function () {
-    var nombre = "@(gusuario.Nombre)";
-    var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
+        puntualidadCard.addEventListener('click', function () {
+        var nombre = "@(gusuario.Nombre)";
+        var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
 
-    if (nombre == "KEVIN ADAHIR MARTINEZ JIMENEZ") {
-        window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
-    } else if (Acceso === 'ACCESO'){
-        window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
-    }
-    });
+        if (nombre == "KEVIN ADAHIR MARTINEZ JIMENEZ") {
+            window.location.href = '@Url.Action("InventAdmin", "Acceso")';
+        } else if (Acceso === 'ACCESO'){
+            window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+        }
+        });
     });
 
     // MODAL RESERVACIONES

@@ -83,16 +83,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 return gusuarioGP === '78E73102';
             case 'CxCDA':
                 return gusuarioCxCDA === '78E73102';
-            case 'CxCMA':
-                return gusuarioCxCMA === '78E73102';
+            
             case 'CxCC':
                 return gusuarioCxCC === '78E73102';
             case 'CxPDA':
                 return gusuarioCxPDA === '78E73102';
-            case 'CxPMA':
-                return gusuarioCxPMA === '78E73102';
-            case 'CxPC':
-                return gusuarioCxPC === '78E73102';
+            
+            
             default:
                 return false;
         }
