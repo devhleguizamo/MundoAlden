@@ -434,50 +434,50 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
     // VACACIONES
     document.addEventListener('DOMContentLoaded', function () {
-    var vacacionesCard = document.querySelector('.next--card');
-    var modal = document.getElementById('vacacionesModal');
-    var modal2 = document.getElementById('vacacionesModal2');
-    var span = document.getElementsByClassName('close')[0];
-    var span2 = document.getElementsByClassName('close2')[0];
-    var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
-    var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
-    var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2');
-    var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2');
+        var vacacionesCard = document.querySelector('.next--card');
+        var modal = document.getElementById('vacacionesModal');
+        var modal2 = document.getElementById('vacacionesModal2');
+        var span = document.getElementsByClassName('close')[0];
+        var span2 = document.getElementsByClassName('close2')[0];
+        var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
+        var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
+        var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2');
+        var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2');
 
-    vacacionesCard.addEventListener('click', function () {
-    var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+        vacacionesCard.addEventListener('click', function () {
+            var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
 
-    if (idRol === 'Empleado') {
-    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-    } else if (idRol === 'Jefe') {
-    modal.classList.add('show'); // Usar classList para agregar la clase show
+            if (idRol === 'Empleado') {
+                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+            } else if (idRol === 'Jefe') {
+                modal.classList.add('show'); // Usar classList para agregar la clase show
 
-    // Verificar que los eventos se añaden solo una vez
-    solicitarBtn.onclick = function () {
-    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-    };
-    autorizarBtn.onclick = function () {
-    window.location.href = '@Url.Action("VacacionesJefe", "Acceso")';
-    };
-    } else if (idRol === 'GestionHumana') {
-    modal2.classList.add('show'); // Usar classList para agregar la clase show
+            // Verificar que los eventos se añaden solo una vez
+            solicitarBtn.onclick = function () {
+                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+            };
+            autorizarBtn.onclick = function () {
+                window.location.href = '@Url.Action("VacacionesJefe", "Acceso")';
+            };
+            } else if (idRol === 'GestionHumana') {
+                modal2.classList.add('show'); // Usar classList para agregar la clase show
 
-    solicitarBtn2.onclick = function () {
-    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-    };
-    autorizarBtn2.onclick = function () {
-    window.location.href = '@Url.Action("VacacionesGH", "Acceso")';
-    };
-    } else if (idRol === 'Corporativo') {
-    modal2.classList.add('show'); // Usar classList para agregar la clase show
+            solicitarBtn2.onclick = function () {
+                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+            };
+            autorizarBtn2.onclick = function () {
+                window.location.href = '@Url.Action("VacacionesGH", "Acceso")';
+            };
+            } else if (idRol === 'Corporativo') {
+                modal2.classList.add('show'); // Usar classList para agregar la clase show
 
-    solicitarBtn2.onclick = function () {
-    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-    };
-    autorizarBtn2.onclick = function () {
-    window.location.href = '@Url.Action("VacacionesCorpo", "Acceso")';
-    };
-    }
+            solicitarBtn2.onclick = function () {
+                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+            };
+            autorizarBtn2.onclick = function () {
+                window.location.href = '@Url.Action("VacacionesCorpo", "Acceso")';
+            };
+        }
     });
     });
 
@@ -486,14 +486,15 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         var puntualidadCard = document.querySelector('.previous--card');
 
         puntualidadCard.addEventListener('click', function () {
-        var nombre = "@(gusuario.Nombre)";
-        var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
+            var nombre = "@(gusuario.NumEmpleado)";
+            var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
 
-        if (nombre == "KEVIN ADAHIR MARTINEZ JIMENEZ") {
-            window.location.href = '@Url.Action("InventAdmin", "Acceso")';
-        } else if (Acceso === 'ACCESO'){
-            window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
-        }
+            if (nombre == '4025') {
+                //window.location.href = '@Url.Action("InventAdmin", "Acceso")';
+                window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+            } else if (Acceso === 'ACCESO'){
+                window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+            }
         });
     });
 

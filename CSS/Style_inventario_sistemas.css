@@ -135,15 +135,14 @@ svg {
 
 
 
-
-
-
+/* Ocultar elementos si es necesario */
 .hidden {
     display: none;
 }
 
+/* Contenedor principal de la tabla */
 .tabla {
-    display: none; /* Inicialmente oculta */
+    display: none;
     width: 100%;
     height: 100vh;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -153,24 +152,49 @@ svg {
     margin-right: auto;
 }
 
+/* Contenedor de la tabla con scroll */
 .tabla-moderna {
     width: 100%;
+    max-height: calc(100vh - 200px);
+    overflow-x: auto;
+    overflow-y: auto;
     border-collapse: collapse;
+    font-size: 0.8rem;
     margin: 0;
-    font-size: 0.8rem; /* Tamaño de fuente reducido */
 }
 
-    /* ENCABEZADO */
+    /* Tabla interna con tamaño ajustable */
+    .tabla-moderna table {
+        width: max-content;
+        min-width: 100%;
+        border-collapse: collapse;
+    }
+
+    /* Encabezado de la tabla */
     .tabla-moderna thead {
         background-color: #40e010;
         color: white;
     }
 
-    .tabla-moderna th, .tabla-moderna td {
-        padding: 5px 5px; /* Reducido el padding */
+    .tabla-moderna th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #01324b;
+        white-space: nowrap; /* Evita saltos de línea en títulos */
+        padding: 8px;
         text-align: center;
     }
 
+    /* Celdas de la tabla */
+    .tabla-moderna td {
+        padding: 5px;
+        text-align: center;
+        min-width: 100px; /* Evita que se encojan demasiado */
+        white-space: nowrap;
+    }
+
+    /* Alternar colores en filas */
     .tabla-moderna tbody tr:nth-child(even) {
         background-color: #E3F2FD;
     }
@@ -179,37 +203,30 @@ svg {
         background-color: #BBDEFB;
     }
 
-    .tabla-moderna th {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        width: 120%; /* Ancho de columna reducido */
-        background-color: #01324b;
-    }
-
-
-/* Scrollbar invisible */
-.tabla-moderna {
-    overflow-y: scroll;
-    max-height: calc(100vh - 200px);
-}
-
+    /* Estilos para el scrollbar */
     .tabla-moderna::-webkit-scrollbar {
-        width: 0;
+        width: 6px;
+        height: 6px; /* Hace visible el scroll horizontal */
     }
 
-.tabla-moderna {
-    scrollbar-width: none;
-}
+    .tabla-moderna::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+    }
 
+    .tabla-moderna::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+/* Ajustes para pantallas pequeñas */
 @media (max-width: 768px) {
     .tabla-moderna th, .tabla-moderna td {
-        padding: 6px 8px; /* Reducido en pantallas pequeñas */
-        font-size: 0.8rem; /* Tamaño de fuente aún más pequeño en móviles */
+        padding: 6px;
+        font-size: 0.8rem;
     }
 }
 
-/* Estilos para el scrollbar invisible */
+
 
 
 
@@ -507,7 +524,6 @@ svg {
 .botones {
     display: flex;
     justify-content: center;
-    padding: 1%;
     gap: 10%;
 }
 
