@@ -376,6 +376,8 @@
     <Content Include="IMAGENES\ciudad.jpg" />
     <Content Include="IMAGENES\ciudad2.jpg" />
     <Content Include="IMAGENES\ciudad3.jpg" />
+    <Content Include="IMAGENES\direccion_black.png" />
+    <Content Include="IMAGENES\direccion_white.png" />
     <Content Include="IMAGENES\Documentos_black.png" />
     <Content Include="IMAGENES\Documentos_white.png" />
     <Content Include="IMAGENES\FondoAmda.bmp" />

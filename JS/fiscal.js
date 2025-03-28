@@ -39,6 +39,15 @@
     statusMessage.textContent = 'Iniciando proceso...';
     downloadBtn.style.display = 'none';  // Ocultar el botón de descarga mientras se procesa
 
+    // Simular el progreso de la barra
+    let progress = 0;
+    let interval = setInterval(() => {
+        if (progress < 90) { // Llenar hasta un 90%
+            progress += 10;
+            progressBar.style.width = progress + '%';
+        }
+    }, 500);  // Actualizar cada 500ms
+
     // Realizar solicitud AJAX al servidor
     fetch('/Acceso/fiscal', {
         method: 'POST',
@@ -49,24 +58,25 @@
     })
         .then(response => response.json())
         .then(data => {
-            // Actualizar barra de progreso
-            progressBar.style.width = '100%';
+            clearInterval(interval); // Detener la simulación de progreso
+            progressBar.style.width = '100%'; // Finalizar la barra al 100%
 
             if (data.success) {
-                statusMessage.textContent = 'Proceso Completado ' + empresa + ' ' + ejercicio + ' ' + periodo + ' ' + reporte;
+                statusMessage.textContent = 'Proceso Completado';
                 downloadBtn.style.display = 'inline-block';  // Mostrar el botón de descarga
             } else {
                 statusMessage.textContent = 'Error: ' + data.message;
             }
         })
         .catch(error => {
-            // Manejar errores en la solicitud AJAX
-            progressBar.style.width = '100%';
+            clearInterval(interval); // Detener la simulación de progreso
+            progressBar.style.width = '100%'; // Finalizar la barra al 100%
             statusMessage.textContent = 'Error: ' + error.message;
         });
 });
 
 // Función para descargar el archivo Excel
 document.getElementById('progress-btn').addEventListener('click', () => {
-    window.location.href = '/Acceso/ExcelCarteras';  // Redirige para descargar el archivo
+    const empresa = document.getElementById('empresa').value; // Asegúrate de obtener el valor de empresa
+    window.location.href = `/Acceso/ExcelCarteras?empresa=${encodeURIComponent(empresa)}`;
 });

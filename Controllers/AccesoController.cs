@@ -26,6 +26,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+        private static readonly string _connectionString2 = @"Data Source=10.110.0.5,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
 
 
 
@@ -271,13 +272,12 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
-
         [HttpPost]
         public JsonResult fiscal(string empresa, int ejercicio, int periodo, string reporte)
         {
             try
             {
-                using (SqlConnection connection = new SqlConnection(_connectionString))
+                using (SqlConnection connection = new SqlConnection(_connectionString2))
                 {
                     using (SqlCommand command = new SqlCommand("spReporteFiscal", connection))
                     {
@@ -304,43 +304,75 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-    public ActionResult ExcelCarteras()
-    {
-        // Establecer el contexto de licencia
-        ExcelPackage.LicenseContext = LicenseContext.Commercial;  // O LicenseContext.NonCommercial según corresponda
-
-        DataTable dataTable = new DataTable();
-        using (SqlConnection connection = new SqlConnection(_connectionString))
+        public ActionResult ExcelCarteras(string empresa)
         {
-            string query = "SELECT * FROM Cartera";  // Ajusta la consulta si es necesario
-            using (SqlCommand command = new SqlCommand(query, connection))
+            if (string.IsNullOrEmpty(empresa))
             {
-                connection.Open();
-                using (SqlDataReader reader = command.ExecuteReader())
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "El parámetro empresa es requerido.");
+            }
+
+            string empresaReal = null;
+
+            using (SqlConnection connection = new SqlConnection(_connectionString2))
+            {
+                string queryEmpresa = "SELECT Empresa FROM EmpresasFiscal WHERE NombreEmpresa = @NombreEmpresa"; // Obtener el valor real de Empresa
+                using (SqlCommand command = new SqlCommand(queryEmpresa, connection))
                 {
-                    dataTable.Load(reader);  // Cargar datos en el DataTable
+                    command.Parameters.AddWithValue("@NombreEmpresa", empresa); // Pasar el parámetro de manera segura
+
+                    connection.Open();
+                    object result = command.ExecuteScalar(); // Obtener el valor de la empresa
+
+                    if (result != null)
+                    {
+                        empresaReal = result.ToString();
+                    }
                 }
+            }
+
+            if (string.IsNullOrEmpty(empresaReal))
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.NotFound, "No se encontró la empresa especificada.");
+            }
+
+            // Establecer el contexto de licencia
+            ExcelPackage.LicenseContext = LicenseContext.Commercial;  // O LicenseContext.NonCommercial según corresponda
+
+            DataTable dataTable = new DataTable();
+            using (SqlConnection connection = new SqlConnection(_connectionString2))
+            {
+                string query = "SELECT * FROM Cartera WHERE Empresa = @Empresa";  // Se usa el valor real de empresa
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Empresa", empresaReal);  // Pasar el valor obtenido de EmpresasFiscal
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        dataTable.Load(reader);  // Cargar datos en el DataTable
+                    }
+                }
+            }
+
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                // Crear la hoja de cálculo
+                ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("Reporte Fiscal");
+                worksheet.Cells.LoadFromDataTable(dataTable, true);  // Cargar el DataTable a la hoja
+
+                var stream = new MemoryStream();
+                package.SaveAs(stream);  // Guardar el archivo en un MemoryStream
+                stream.Position = 0;
+
+                return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ReporteFiscal.xlsx");
             }
         }
 
-        using (ExcelPackage package = new ExcelPackage())
-        {
-            // Crear la hoja de cálculo
-            ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("Reporte Fiscal");
-            worksheet.Cells.LoadFromDataTable(dataTable, true);  // Cargar el DataTable a la hoja
-
-            var stream = new MemoryStream();
-            package.SaveAs(stream);  // Guardar el archivo en un MemoryStream
-            stream.Position = 0;
-
-            return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ReporteFiscal.xlsx");
-        }
-    }
 
 
 
 
-    [HttpPost]
+        [HttpPost]
         public ActionResult SolicitudVacaciones(string numEmpleado, string nombreEmpleado, string fechaInicio, string fechaTermino, string IdJefe, string Nombre_Jefe, string Id_Empresa, string Empresa, string Sucursal, string StatusV, int diasVacaciones)
         {
             string connectionString = _connectionString;

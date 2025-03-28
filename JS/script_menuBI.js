@@ -167,6 +167,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 return gusuarioIDA === '78E73102';
             case 'IDF':
                 return gusuarioIDF === '78E73102';
+            case 'DG':
+                return gusuarioDG === '78E73102';
             default:
                 return false;
         }
