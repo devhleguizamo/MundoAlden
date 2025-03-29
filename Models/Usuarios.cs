@@ -146,6 +146,8 @@ namespace VACASIS_ALDEN.Models
         public List<Tabla_InventarioPP> Tabla_InventarioPP { get; set; }
         public List<Tabla_InventarioPY> Tabla_InventarioPY { get; set; }
         public List<Tabla_InventarioTR> Tabla_InventarioTR { get; set; }
+        public List<Tabla_InventarioCam> Tabla_InventarioCam { get; set; }
+
 
 
 
@@ -213,6 +215,7 @@ namespace VACASIS_ALDEN.Models
         public List<string> SerialesPP { get; set; }
         public List<string> SerialesPY { get; set; }
         public List<string> SerialesTR { get; set; }
+        public List<string> SerialesCam { get; set; }
 
 
 

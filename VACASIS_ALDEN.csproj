@@ -266,6 +266,7 @@
     </Compile>
     <Compile Include="Logica\LO_Usuario.cs" />
     <Compile Include="Models\CitaModel.cs" />
+    <Compile Include="Models\Tabla_InventarioCam.cs" />
     <Compile Include="Models\Tabla_InventarioTR.cs" />
     <Compile Include="Models\Tabla_InventarioPY.cs" />
     <Compile Include="Models\Tabla_InventarioPP.cs" />
