@@ -17,26 +17,6 @@ body {
     color: white;
 }
 
-.logo {
-    width: 15%;
-    height: auto;
-}
-
-/* Buttons */
-button {
-    padding: 10px 15px;
-    border: none;
-    border-radius: 5px;
-    background-color: #00adb5;
-    color: white;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-    button:hover {
-        background-color: #008a91;
-    }
-
 /* Main Content */
 main {
     padding: 20px;
@@ -44,46 +24,61 @@ main {
     margin: auto;
 }
 
-.mes {
+/* Filters Section */
+.filtros {
     background: white;
     padding: 20px;
     margin-bottom: 20px;
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    gap: 20px;
+    justify-content: flex-start;
+    align-items: center;
 }
 
-h2 {
-    border-bottom: 3px solid #00adb5;
-    padding-bottom: 5px;
-    color: #023E5C;
+    .filtros label {
+        font-size: 14px;
+        color: #333;
+    }
+
+    .filtros select, .filtros input {
+        padding: 10px;
+        font-size: 14px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        outline: none;
+        transition: 0.3s;
+    }
+
+        .filtros select:focus, .filtros input:focus {
+            border-color: #007BFF;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        }
+
+/* Button */
+button {
+    padding: 10px 20px;
+    background-color: #00adb5;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
 }
+
+    button:hover {
+        background-color: #008a91;
+    }
 
 /* Records Section */
 .registros {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.registros-izq {
-    flex: 3;
-    padding: 10px;
-    background: #eeeeee;
+    background: white;
+    padding: 20px;
     border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-.registros-der {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #d3e0ea;
-    border-left: 3px solid #00adb5;
-    border-radius: 10px;
-    padding: 10px;
-}
-
-/* Table Headers */
 .registro-header {
     display: grid;
     grid-template-columns: 1.5fr 2fr 2fr 2fr 1.5fr 2fr 2fr;
@@ -97,7 +92,6 @@ h2 {
     text-align: center;
 }
 
-/* Records */
 .registro {
     display: grid;
     grid-template-columns: 1.5fr 2fr 2fr 2fr 1.5fr 2fr 2fr;
@@ -122,121 +116,14 @@ h2 {
         color: #333;
     }
 
+/* Media Queries */
 @media (max-width: 768px) {
-    .registros {
+    .filtros {
         flex-direction: column;
+        gap: 10px;
     }
 
     .registro-header, .registro {
         grid-template-columns: 1fr;
     }
 }
-
-
-
-
-
-
-
-/* Estilo para el fondo del modal */
-.modal {
-    display: none; /* Oculto por defecto */
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.6); /* Fondo oscuro transparente */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-/* Estilo para el contenido del modal */
-.modal-contenido {
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 12px;
-    width: 420px;
-    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.3);
-    position: relative;
-    text-align: center;
-    animation: fadeIn 0.3s ease-in-out;
-}
-
-/* Animación de aparición */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Botón de cerrar */
-.cerrar {
-    position: absolute;
-    top: 10px;
-    right: 15px;
-    font-size: 22px;
-    font-weight: bold;
-    cursor: pointer;
-    color: #333;
-    transition: 0.3s;
-}
-
-    .cerrar:hover {
-        color: red;
-    }
-
-/* Estilos para los campos del formulario */
-.modal-contenido label {
-    display: block;
-    text-align: left;
-    font-weight: bold;
-    margin-top: 10px;
-    font-size: 14px;
-    color: #333;
-}
-
-.modal-contenido input,
-.modal-contenido select {
-    width: 100%;
-    padding: 10px;
-    margin-top: 5px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 14px;
-    outline: none;
-    transition: 0.3s;
-}
-
-    .modal-contenido input:focus,
-    .modal-contenido select:focus {
-        border-color: #007BFF;
-        box-shadow: 0px 0px 5px rgba(0, 123, 255, 0.5);
-    }
-
-/* Botón de guardar */
-.modal-contenido button {
-    width: 100%;
-    background-color: #007BFF;
-    color: white;
-    border: none;
-    padding: 10px;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 6px;
-    cursor: pointer;
-    margin-top: 15px;
-    transition: 0.3s;
-}
-
-    .modal-contenido button:hover {
-        background-color: #0056b3;
-    }

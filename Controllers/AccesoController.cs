@@ -8638,6 +8638,51 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpGet]
+        public JsonResult ObtenerBitacora2(string sucursal, string mes)
+        {
+            try
+            {
+                List<object> registros = new List<object>();
+
+                using (SqlConnection conexion = new SqlConnection(_connectionString))
+                {
+                    conexion.Open();
+                    string query = @"SELECT FECHA, NOMBRE, CARGO, EMPRESA, ENTRADA, SALIDA, MOTIVO 
+                              FROM Bitacora 
+                              WHERE AGENCIA = @sucursal AND FORMAT(FECHA, 'yyyy-MM') = @mes 
+                              ORDER BY FECHA DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conexion))
+                    {
+                        cmd.Parameters.AddWithValue("@sucursal", sucursal ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@mes", mes ?? (object)DBNull.Value);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                registros.Add(new
+                                {
+                                    Fecha = ((DateTime)reader["FECHA"]).ToString("yyyy-MM-dd"),
+                                    Nombre = reader["NOMBRE"].ToString(),
+                                    Cargo = reader["CARGO"].ToString(),
+                                    Empresa = reader["EMPRESA"].ToString(),
+                                    Entrada = reader["ENTRADA"].ToString(),
+                                    Salida = reader["SALIDA"].ToString(),
+                                    Motivo = reader["MOTIVO"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+                return Json(registros, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
 
@@ -8757,9 +8802,6 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { success = false, message = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
-
-
-
 
 
 

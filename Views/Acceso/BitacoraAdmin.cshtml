@@ -45,6 +45,35 @@
     }
 
 
+    List<string> sucursales = new List<string>();
+
+    if (gusuario != null)
+    {
+        string query = "SELECT DISTINCT Sucursal FROM USUARIOS";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            connection.Open();
+
+            // Consulta para obtener las sucursales
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string sucursal = reader["Sucursal"].ToString();
+                        sucursales.Add(sucursal);
+                    }
+                }
+
+                // Aquí asignas las sucursales a la propiedad correspondiente en el modelo de usuario
+                gusuario.Sucursales = sucursales;
+            }
+        }
+    }
+
+
 
 }
 
@@ -63,18 +92,39 @@
              src="~/IMAGENES/AldenLogoBlanco.png" alt="Logo">
         <button onclick="agregarRegistro()">Agregar Registro</button>
     </div>
+    <main>
+        <section class="filtros">
+            <label for="sucursal">Seleccionar Sucursal:</label>
+            <select id="sucursal">
+                <option value="">Seleccione una sucursal</option>
+                @if (gusuario != null && gusuario.Sucursales != null && gusuario.Sucursales.Any())
+                {
+                    foreach (var sucursal in gusuario.Sucursales)
+                    {
+                        <option value="@sucursal">@sucursal</option>
+                    }
+                }
+            </select>
 
-    <!-- Dropdown para seleccionar sucursal -->
-    <div class="select-sucursal">
-        <label for="sucursalSelect">Selecciona una Sucursal:</label>
-        <select id="sucursalSelect" onchange="cargarRegistrosPorSucursal()">
-            <option value="">Seleccionar Sucursal</option>
-            <!-- Las sucursales se cargarán aquí dinámicamente -->
-        </select>
-    </div>
 
-    <main id="bitacora">
-        <!-- Contenedor de registros de la bitácora, se llenará dinámicamente -->
+            <label for="mes">Seleccionar Mes:</label>
+            <input type="month" id="mes">
+
+            <button id="filtrar">Filtrar</button>
+        </section>
+
+        <section class="registros">
+            <div class="registro-header">
+                <span>Fecha</span>
+                <span>Nombre</span>
+                <span>Cargo</span>
+                <span>Empresa</span>
+                <span>Entrada</span>
+                <span>Salida</span>
+                <span>Motivo</span>
+            </div>
+            <div id="contenedor-registros"></div>
+        </section>
     </main>
 
     <script src="~/JS/script_bitacora_admin.js"></script>

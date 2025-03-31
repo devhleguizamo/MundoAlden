@@ -55,6 +55,55 @@ function guardarRegistro() {
 
 
 
+document.addEventListener("DOMContentLoaded", function () {
+    const sucursalSelect = document.getElementById("sucursal");
+    const mesInput = document.getElementById("mes");
+    const filtrarBtn = document.getElementById("filtrar");
+    const contenedorRegistros = document.getElementById("contenedor-registros");
+
+    filtrarBtn.addEventListener("click", function () {
+        const sucursal = sucursalSelect.value;
+        const mes = mesInput.value;
+
+        if (!sucursal || !mes) {
+            alert("Por favor, seleccione una sucursal y un mes.");
+            return;
+        }
+
+        obtenerRegistros(sucursal, mes);
+    });
+
+    function obtenerRegistros(sucursal, mes) {
+        fetch(`/Acceso/ObtenerBitacora2?sucursal=${encodeURIComponent(sucursal)}&mes=${encodeURIComponent(mes)}`)
+            .then(response => response.json())
+            .then(data => mostrarRegistros(data))
+            .catch(error => console.error("Error obteniendo datos:", error));
+    }
+
+    function mostrarRegistros(registros) {
+        contenedorRegistros.innerHTML = ""; // Limpiar registros previos
+
+        if (registros.length === 0) {
+            contenedorRegistros.innerHTML = "<p>No se encontraron registros.</p>";
+            return;
+        }
+
+        registros.forEach(registro => {
+            const registroElemento = document.createElement("div");
+            registroElemento.classList.add("registro");
+            registroElemento.innerHTML = `
+                <span>${registro.Fecha}</span>
+                <span>${registro.Nombre}</span>
+                <span>${registro.Cargo}</span>
+                <span>${registro.Empresa}</span>
+                <span>${registro.Entrada}</span>
+                <span>${registro.Salida}</span>
+                <span>${registro.Motivo}</span>
+            `;
+            contenedorRegistros.appendChild(registroElemento);
+        });
+    }
+});
 
 
 
@@ -226,3 +275,25 @@ function actualizarBotonPDF(mesAnio, rutaArchivo) {
         boton.onclick = null; // Quitar evento de subida para evitar conflicto
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
