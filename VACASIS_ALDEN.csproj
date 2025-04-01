@@ -348,6 +348,7 @@
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="CSS\InventAdmin.css" />
     <Content Include="CSS\style.css" />
+    <Content Include="CSS\Style_Alden_Consejo.css" />
     <Content Include="CSS\Style_Alden_Fiscal.css" />
     <Content Include="CSS\CitasAldenAdmin.css" />
     <Content Include="CSS\Style_asis_empleado.css" />
@@ -459,6 +460,7 @@
     <Content Include="JS\controlAsistencia.js" />
     <Content Include="JS\fiscal.js" />
     <Content Include="JS\inventario.js" />
+    <Content Include="JS\consejo.js" />
     <Content Include="JS\Menu.js" />
     <Content Include="JS\script_asistenciaCORPO.js" />
     <Content Include="JS\script_asistenciaEmpleado.js" />
@@ -552,6 +554,7 @@
     <Content Include="Views\Acceso\ListasNegras.cshtml" />
     <Content Include="Views\Acceso\Bitacora.cshtml" />
     <Content Include="Views\Acceso\BitacoraAdmin.cshtml" />
+    <Content Include="Views\Acceso\AldenReConsejo.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

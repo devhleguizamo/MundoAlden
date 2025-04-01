@@ -27,6 +27,9 @@ namespace VACASIS_ALDEN.Controllers
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
         private static readonly string _connectionString2 = @"Data Source=10.110.0.5,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
+        private static readonly string _connectionString3 = @"Data Source=189.203.198.23;Initial Catalog=AldenBI;User ID=sa;Password=@ld3n";
+        
+        private static readonly string _connectionString2_Prueba = @"Data Source=20.122.118.113,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
 
 
 
@@ -224,6 +227,11 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult AldenReConsejo()
+        {
+            return View();
+        }
+
         public ActionResult CitasAldenEmpleado()
         {
             return View();
@@ -368,6 +376,72 @@ namespace VACASIS_ALDEN.Controllers
             }
         }
 
+
+
+
+        public ActionResult ExcelCarterasConsejo(string empresa, string ejercicio, string periodo)
+        {
+            if (string.IsNullOrEmpty(empresa) || string.IsNullOrEmpty(ejercicio) || string.IsNullOrEmpty(periodo))
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "Todos los parámetros son requeridos.");
+            }
+
+            string empresaReal = null;
+
+            using (SqlConnection connection = new SqlConnection(_connectionString2_Prueba))
+            {
+                string queryEmpresa = "SELECT Empresa FROM EmpresasFiscal WHERE NombreEmpresa = @NombreEmpresa";
+                using (SqlCommand command = new SqlCommand(queryEmpresa, connection))
+                {
+                    command.Parameters.AddWithValue("@NombreEmpresa", empresa);
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    empresaReal = result?.ToString();
+                }
+            }
+
+            if (string.IsNullOrEmpty(empresaReal))
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.NotFound, "No se encontró la empresa especificada.");
+            }
+
+            DataTable dataTable = new DataTable();
+            using (SqlConnection connection = new SqlConnection(_connectionString3))
+            {
+                string query = "SELECT * FROM AldenDWHConsejo WHERE DEmpresa = @Empresa AND DEjercicio = @Ejercicio AND DPeriodo = @Periodo";
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Empresa", empresaReal);
+                    command.Parameters.AddWithValue("@Ejercicio", ejercicio);
+                    command.Parameters.AddWithValue("@Periodo", periodo);
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        dataTable.Load(reader);
+                    }
+                }
+            }
+
+            if (dataTable.Rows.Count == 0)
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.NoContent, "No se encontraron datos para los parámetros proporcionados.");
+            }
+
+            // Configurar la licencia de EPPlus
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("Reporte Consejo");
+                worksheet.Cells.LoadFromDataTable(dataTable, true);
+
+                var stream = new MemoryStream();
+                package.SaveAs(stream);
+                stream.Position = 0;
+
+                return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ReporteFiscal.xlsx");
+            }
+        }
 
 
 
@@ -8637,52 +8711,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
-        [HttpGet]
-        public JsonResult ObtenerBitacora2(string sucursal, string mes)
-        {
-            try
-            {
-                List<object> registros = new List<object>();
-
-                using (SqlConnection conexion = new SqlConnection(_connectionString))
-                {
-                    conexion.Open();
-                    string query = @"SELECT FECHA, NOMBRE, CARGO, EMPRESA, ENTRADA, SALIDA, MOTIVO 
-                              FROM Bitacora 
-                              WHERE AGENCIA = @sucursal AND FORMAT(FECHA, 'yyyy-MM') = @mes 
-                              ORDER BY FECHA DESC";
-
-                    using (SqlCommand cmd = new SqlCommand(query, conexion))
-                    {
-                        cmd.Parameters.AddWithValue("@sucursal", sucursal ?? (object)DBNull.Value);
-                        cmd.Parameters.AddWithValue("@mes", mes ?? (object)DBNull.Value);
-
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                registros.Add(new
-                                {
-                                    Fecha = ((DateTime)reader["FECHA"]).ToString("yyyy-MM-dd"),
-                                    Nombre = reader["NOMBRE"].ToString(),
-                                    Cargo = reader["CARGO"].ToString(),
-                                    Empresa = reader["EMPRESA"].ToString(),
-                                    Entrada = reader["ENTRADA"].ToString(),
-                                    Salida = reader["SALIDA"].ToString(),
-                                    Motivo = reader["MOTIVO"].ToString()
-                                });
-                            }
-                        }
-                    }
-                }
-                return Json(registros, JsonRequestBehavior.AllowGet);
-            }
-            catch (Exception ex)
-            {
-                return Json(new { mensaje = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
-            }
-        }
 
 
 
