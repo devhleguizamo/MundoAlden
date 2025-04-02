@@ -4,9 +4,10 @@
         Accs_Asis: gusuario.Accs_Asis === "ACCESO",
         Accs_Reser: gusuario.Accs_Reser === "ACCESO",
         Accs_Fis: gusuario.Accs_Fis === "ACCESO",
-        Accs_BI: gusuario.Accs_BI === "ACCESO", // Agrega más accesos si es necesario
+        Accs_BI: gusuario.Accs_BI === "ACCESO",
         Accs_Vaca: gusuario.Accs_Vaca === "ACCESO",
         Accs_Tickets: gusuario.Accs_Tickets === "ACCESO",
+        Accs_RConsejo: gusuario.Accs_RConsejo === "ACCESO",
     };
 
     // Recorre todas las tarjetas

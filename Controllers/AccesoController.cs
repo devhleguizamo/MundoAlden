@@ -388,7 +388,7 @@ namespace VACASIS_ALDEN.Controllers
 
             string empresaReal = null;
 
-            using (SqlConnection connection = new SqlConnection(_connectionString2_Prueba))
+            using (SqlConnection connection = new SqlConnection(_connectionString2))
             {
                 string queryEmpresa = "SELECT Empresa FROM EmpresasFiscal WHERE NombreEmpresa = @NombreEmpresa";
                 using (SqlCommand command = new SqlCommand(queryEmpresa, connection))

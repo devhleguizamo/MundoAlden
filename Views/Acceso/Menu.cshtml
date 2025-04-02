@@ -77,7 +77,9 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI, Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT FROM USUARIOS WHERE Correo = @Correo";
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI," +
+                    "Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT, " +
+                    "Accs_RConsj FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -108,6 +110,7 @@
                         gusuario.Accs_BP = reader["Accs_BP"].ToString();
                         gusuario.Accs_PP = reader["Accs_PP"].ToString();
                         gusuario.Accs_BT = reader["Accs_PP"].ToString();
+                        gusuario.Accs_RConsj = reader["Accs_RConsj"].ToString();
 
                     }
                 }
@@ -257,6 +260,12 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                         <p></p>
                     </div>
                 </div>
+                <div class="card next10--card" data-acceso="Accs_RConsj">
+                    <div class="card-body">
+                        <h2>REPORTE DE CONSEJO</h2>
+                        <p></p>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -342,7 +351,8 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             Accs_PLD: "@gusuario.Accs_PLD",
             Accs_BP: "@gusuario.Accs_BP",
             Accs_PP: "@gusuario.Accs_PP",
-            Accs_BT: "@gusuario.Accs_BT"
+            Accs_BT: "@gusuario.Accs_BT",
+            Accs_RConsj: "@gusuario.Accs_RConsj"
         };
 
 
@@ -501,23 +511,23 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     // MODAL RESERVACIONES
     document.addEventListener('DOMContentLoaded', function() {
 
-    var reservacacionesCard = document.querySelector('.next2--card');
-    var user = "@gusuario.Nombre";
+        var reservacacionesCard = document.querySelector('.next2--card');
+        var user = "@gusuario.Nombre";
 
-    reservacacionesCard.addEventListener('click', function () {
-    var Acceso = "@(gusuario != null ? gusuario.Accs_Reser : "")";
-    var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+        reservacacionesCard.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_Reser : "")";
+            var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
 
-    if (Acceso === 'ACCESO') {
+            if (Acceso === 'ACCESO') {
 
-        if (idRol == 'GestionHumana' || idRol == 'Corporativo' || user === 'LAURA CATALINA CASTILLA HERRERA') {
-        window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
-    } else {
-        window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
-    }
+                if (idRol == 'GestionHumana' || idRol == 'Corporativo' || user === 'LAURA CATALINA CASTILLA HERRERA') {
+                    window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
+                } else {
+                    window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
+                }
 
-    }
-    });
+            }
+        });
 
     });
 
@@ -525,34 +535,16 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     // MODAL ALDEN FISCAL
     document.addEventListener('DOMContentLoaded', function() {
 
-    var fiscalCard = document.querySelector('.next3--card');
-    var user = "@gusuario.Nombre";
+        var fiscalCard = document.querySelector('.next3--card');
+        var user = "@gusuario.Nombre";
 
-    fiscalCard.addEventListener('click', function () {
-    var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
+        fiscalCard.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
 
-    if (Acceso === 'ACCESO') {
-    window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
-    }
-    });
-
-    });
-
-
-
-    // MODAL BI
-    document.addEventListener('DOMContentLoaded', function() {
-
-    var bi = document.querySelector('.next4--card');
-    var user = "@gusuario.Nombre";
-
-    bi.addEventListener('click', function () {
-    var Acceso = "@(gusuario != null ? gusuario.Accs_BI : "")";
-
-    if (Acceso === 'ACCESO') {
-    window.location.href = '@Url.Action("MenuBI", "Acceso")';
-    }
-    });
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
+            }
+        });
 
     });
 
@@ -561,32 +553,65 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     // MODAL BI
     document.addEventListener('DOMContentLoaded', function() {
 
-    var bi = document.querySelector('.next6--card');
-    var user = "@gusuario.Nombre";
+        var bi = document.querySelector('.next4--card');
+        var user = "@gusuario.Nombre";
 
-    bi.addEventListener('click', function () {
-    var Acceso = "@(gusuario != null ? gusuario.Accs_PLD : "")";
+        bi.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_BI : "")";
 
-    if (Acceso === 'ACCESO') {
-    window.location.href = '@Url.Action("MenuPLD", "Acceso")';
-    }
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("MenuBI", "Acceso")';
+            }
+        });
+
     });
+
+
+
+    // MODAL PLD
+    document.addEventListener('DOMContentLoaded', function() {
+
+        var bi = document.querySelector('.next6--card');
+        var user = "@gusuario.Nombre";
+
+        bi.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_PLD : "")";
+
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("MenuPLD", "Acceso")';
+            }
+        });
 
     });
 
 
     // BITACORA
     document.addEventListener('DOMContentLoaded', function() {
-    var puntualidadCard = document.querySelector('.next9--card');
+        var puntualidadCard = document.querySelector('.next9--card');
 
-    puntualidadCard.addEventListener('click', function () {
-    var nombre = "@(gusuario.Nombre)";
-    var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
+        puntualidadCard.addEventListener('click', function () {
+            var nombre = "@(gusuario.Nombre)";
+            var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
 
-    if (Acceso === 'ACCESO') {
-    window.location.href = '@Url.Action("BitacoraAdmin", "Acceso")';
-    }
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("BitacoraAdmin", "Acceso")';
+            }
+        });
     });
+
+
+    // REPORTE DE CONSEJO
+    document.addEventListener('DOMContentLoaded', function() {
+        var puntualidadCard = document.querySelector('.next10--card');
+
+        puntualidadCard.addEventListener('click', function () {
+            var nombre = "@(gusuario.Nombre)";
+            var Acceso = "@(gusuario != null ? gusuario.Accs_RConsj : "")";
+
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("AldenReConsejo", "Acceso")';
+            }
+        });
     });
 
 
@@ -602,15 +627,15 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
     // Cerrar todos los modales al hacer clic fuera de ellos
     window.onclick = function(event) {
-    var modals = [document.getElementById('vacacionesModal'),
-    document.getElementById('vacacionesModal2'),
-    document.getElementById('vacacionesModal3')];
+        var modals = [document.getElementById('vacacionesModal'),
+            document.getElementById('vacacionesModal2'),
+            document.getElementById('vacacionesModal3')];
 
-    modals.forEach(function(modal) {
-    if (event.target === modal) {
-    modal.classList.remove('show'); // Usar classList para quitar la clase show
-    }
-    });
+            modals.forEach(function(modal) {
+            if (event.target === modal) {
+                modal.classList.remove('show'); // Usar classList para quitar la clase show
+            }
+        });
     };
 
 
