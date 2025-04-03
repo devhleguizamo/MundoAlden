@@ -1,129 +1,204 @@
-﻿/* General Styles */
+﻿/* Estilos generales */
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: Arial, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #f9fafb;
-    color: #333;
+    background-color: #f4f4f9;
 }
 
-/* Header */
+/* Encabezado */
 .encabezado {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    background: #023E5C;
-    padding: 1.5%;
+    padding: 20px;
+    background-color: #2d2d2d;
     color: white;
 }
 
-/* Main Content */
-main {
-    padding: 20px;
-    max-width: 100%;
-    margin: auto;
-}
-
-/* Filters Section */
-.filtros {
-    background: white;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    display: flex;
-    gap: 20px;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-    .filtros label {
-        font-size: 14px;
-        color: #333;
+    .encabezado .logo {
+        height: 50px;
+        cursor: pointer;
     }
 
-    .filtros select, .filtros input {
-        padding: 10px;
+    .encabezado button {
+        padding: 10px 20px;
         font-size: 14px;
-        border-radius: 6px;
-        border: 1px solid #ccc;
-        outline: none;
-        transition: 0.3s;
+        background-color: #ff6600;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: background 0.3s;
     }
 
-        .filtros select:focus, .filtros input:focus {
-            border-color: #007BFF;
-            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        .encabezado button:hover {
+            background-color: #e65c00;
         }
 
-/* Button */
-button {
-    padding: 10px 20px;
-    background-color: #00adb5;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s;
+/* Filtros */
+.filtro-container {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    background-color: #fff;
+    margin: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-    button:hover {
-        background-color: #008a91;
+    .filtro-container label {
+        font-size: 16px;
+        font-weight: bold;
     }
 
-/* Records Section */
-.registros {
-    background: white;
+    .filtro-container select,
+    .filtro-container input {
+        padding: 8px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    .filtro-container button {
+        padding: 10px 20px;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .filtro-container button:hover {
+            background-color: #218838;
+        }
+
+/* Contenedor de la bitácora */
+#bitacora {
+    display: flex;
+    justify-content: space-between;
     padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    align-items: center;
+}
+
+/* Estilo de los registros */
+.registros {
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .registro-header {
-    display: grid;
-    grid-template-columns: 1.5fr 2fr 2fr 2fr 1.5fr 2fr 2fr;
-    gap: 10px;
-    font-weight: bold;
-    background: #00adb5;
+    display: flex;
+    background-color: yellow;
     color: white;
     padding: 10px;
+    font-weight: bold;
     border-radius: 5px;
-    margin-bottom: 5px;
-    text-align: center;
 }
+
+    .registro-header span,
+    .registro span {
+        width: 16%;
+        text-align: center;
+    }
 
 .registro {
-    display: grid;
-    grid-template-columns: 1.5fr 2fr 2fr 2fr 1.5fr 2fr 2fr;
-    gap: 10px;
-    align-items: center;
-    background: white;
+    display: flex;
     padding: 10px;
-    margin: 5px 0;
+    background-color: #fff;
+    border: 1px solid #ddd;
     border-radius: 5px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s;
 }
 
-    .registro:hover {
-        transform: scale(1.02);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+/* Estilo para el área del PDF */
+.registros-der {
+    width: 28%;
+    display: none; /* Inicialmente oculto */
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Centrado vertical */
+    align-items: center; /* Centrado horizontal */
+    height: 100%; /* Ajusta la altura para alinearse con los registros */
+}
+
+    .registros-der.show {
+        display: flex;
     }
 
-    .registro span {
-        text-align: center;
-        font-size: 14px;
-        color: #333;
+    /* Icono PDF centrado */
+    .registros-der img {
+        width: 50px; /* Ajusta el tamaño del icono */
+        cursor: pointer;
+        margin-bottom: 10px;
     }
 
-/* Media Queries */
+    /* Estilo para el botón "Actualizar PDF" */
+    .registros-der button {
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        background-color: #007bff; /* Azul llamativo */
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+        margin-top: 15px;
+    }
+
+        .registros-der button:hover {
+            background-color: #0056b3; /* Azul más oscuro al pasar el mouse */
+            transform: scale(1.05);
+        }
+
+        .registros-der button:active {
+            background-color: #004494;
+            transform: scale(1);
+        }
+
+/* Estilos para el caso cuando no hay registros */
+#bitacora p {
+    text-align: center;
+    font-size: 18px;
+    color: #666;
+    margin-top: 20px;
+}
+
+/* Responsividad */
 @media (max-width: 768px) {
-    .filtros {
+    .filtro-container {
         flex-direction: column;
-        gap: 10px;
+        align-items: center;
     }
 
-    .registro-header, .registro {
-        grid-template-columns: 1fr;
+    .registros {
+        width: 100%;
     }
+
+    .registros-der {
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .registro-header {
+        display: none; /* Ocultar cabecera en pantallas pequeñas */
+    }
+
+    .registro {
+        flex-direction: column;
+        align-items: center;
+    }
+
+        .registro span {
+            width: 100%;
+            text-align: left;
+            padding: 5px;
+        }
 }

@@ -142,7 +142,6 @@ function cargarRegistrosDesdeDB() {
 
 
 
-
 function subirPDF(mesAnio) {
     let input = document.createElement("input");
     input.type = "file";
@@ -154,6 +153,7 @@ function subirPDF(mesAnio) {
             let formData = new FormData();
             formData.append("file", file);
             formData.append("MesAnio", mesAnio);
+            formData.append("Sucursal", gsucursal); // Enviar sucursal
 
             fetch('/Acceso/PDF_Bitacora', {
                 method: 'POST',
@@ -174,6 +174,7 @@ function subirPDF(mesAnio) {
 
     input.click();
 }
+
 
 function actualizarBotonPDF(mesAnio, rutaArchivo) {
     let boton = document.querySelector(`button[onclick="subirPDF('${mesAnio}')"]`);

@@ -77,7 +77,6 @@
 
 }
 
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -90,102 +89,32 @@
     <div class="encabezado">
         <img class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'"
              src="~/IMAGENES/AldenLogoBlanco.png" alt="Logo">
-        <button onclick="agregarRegistro()">Agregar Registro</button>
     </div>
-    <main>
-        <section class="filtros">
-            <label for="sucursal">Seleccionar Sucursal:</label>
-            <select id="sucursal">
-                <option value="">Seleccione una sucursal</option>
-                @if (gusuario != null && gusuario.Sucursales != null && gusuario.Sucursales.Any())
+
+    <!-- Filtros -->
+    <div class="filtro-container">
+        <label for="empresa">Empresa:</label>
+        <select id="empresa">
+            <option value="">Seleccione una empresa</option>
+            @if (gusuario?.Sucursales != null)
+            {
+                foreach (var sucursal in gusuario.Sucursales)
                 {
-                    foreach (var sucursal in gusuario.Sucursales)
-                    {
-                        <option value="@sucursal">@sucursal</option>
-                    }
+                    <option value="@sucursal">@sucursal</option>
                 }
-            </select>
+            }
+        </select>
 
+        <label for="mes">Mes:</label>
+        <input type="month" id="mes">
 
-            <label for="mes">Seleccionar Mes:</label>
-            <input type="month" id="mes">
+        <button onclick="filtrarRegistros()">Filtrar</button>
+    </div>
 
-            <button id="filtrar">Filtrar</button>
-        </section>
-
-        <section class="registros">
-            <div class="registro-header">
-                <span>Fecha</span>
-                <span>Nombre</span>
-                <span>Cargo</span>
-                <span>Empresa</span>
-                <span>Entrada</span>
-                <span>Salida</span>
-                <span>Motivo</span>
-            </div>
-            <div id="contenedor-registros"></div>
-        </section>
+    <main id="bitacora">
+        <!-- Aquí se mostrarán los registros filtrados -->
     </main>
 
     <script src="~/JS/script_bitacora_admin.js"></script>
-    <script>
-        // Cargar las sucursales al cargar la página
-        document.addEventListener("DOMContentLoaded", function () {
-            cargarSucursales();
-        });
-
-        // Función para cargar las sucursales desde el servidor
-        function cargarSucursales() {
-            fetch('/Acceso/ObtenerSucursales')
-                .then(response => response.json())
-                .then(data => {
-                    const select = document.getElementById("sucursalSelect");
-                    data.forEach(sucursal => {
-                        const option = document.createElement("option");
-                        option.value = sucursal;
-                        option.textContent = sucursal;
-                        select.appendChild(option);
-                    });
-                })
-                .catch(error => console.error("Error al cargar las sucursales:", error));
-        }
-
-        // Función para cargar los registros de la bitácora por sucursal seleccionada
-        function cargarRegistrosPorSucursal() {
-            let sucursal = document.getElementById("sucursalSelect").value;
-            if (sucursal) {
-                fetch(`/Acceso/ObtenerRegistrosPorSucursal?sucursal=${encodeURIComponent(sucursal)}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        // Limpiar registros previos
-                        let bitacora = document.getElementById("bitacora");
-                        bitacora.innerHTML = "";
-
-                        // Mostrar los registros
-                        data.forEach(registro => {
-                            let registroDiv = document.createElement("div");
-                            registroDiv.innerHTML = `
-                                <p>Fecha: ${registro.Fecha}</p>
-                                <p>Nombre: ${registro.Nombre}</p>
-                                <p>Cargo: ${registro.Cargo}</p>
-                                <p>Empresa: ${registro.Empresa}</p>
-                                <p>Entrada: ${registro.Entrada}</p>
-                                <p>Salida: ${registro.Salida}</p>
-                                <p>Motivo: ${registro.Motivo}</p>
-                            `;
-                            bitacora.appendChild(registroDiv);
-                        });
-                    })
-                    .catch(error => console.error("Error al cargar registros por sucursal:", error));
-            }
-        }
-
-        // Mantener la sucursal actual (por si ya se ha seleccionado previamente)
-        var gsucursal = "@(gusuario != null ? gusuario.Sucursal : "")";
-        if (gsucursal) {
-            document.getElementById("sucursalSelect").value = gsucursal;
-            cargarRegistrosPorSucursal();
-        }
-    </script>
 </body>
 </html>

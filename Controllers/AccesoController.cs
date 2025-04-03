@@ -8718,7 +8718,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
-        public ActionResult PDF_Bitacora(HttpPostedFileBase file, string MesAnio)
+        public ActionResult PDF_Bitacora(HttpPostedFileBase file, string MesAnio, string Sucursal)
         {
             if (file == null || file.ContentLength == 0)
             {
@@ -8741,11 +8741,12 @@ namespace VACASIS_ALDEN.Controllers
                 // Guardar en la base de datos
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "INSERT INTO PDF_Bitacora (MesAnio, RutaArchivo, FechaSubida) VALUES (@MesAnio, @RutaArchivo, GETDATE())";
+                    string query = "INSERT INTO PDF_Bitacora (MesAnio, RutaArchivo, FechaSubida, Agencia) VALUES (@MesAnio, @RutaArchivo, GETDATE(), @Agencia)";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@MesAnio", MesAnio);
+                        cmd.Parameters.AddWithValue("@Agencia", Sucursal);
                         cmd.Parameters.AddWithValue("@RutaArchivo", rutaBD);
 
                         conn.Open();
@@ -8761,6 +8762,7 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { success = false, message = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
 
 
@@ -8834,6 +8836,76 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public ActionResult FiltrarBitacora(string empresa, string mes)
+        {
+            List<object> registros = new List<object>();
+            string pdfRuta = null;
+
+            // Extraer año y mes como números
+            int año = int.Parse(mes.Split('-')[0]); // "2025-04" -> 2025
+            int mesNumerico = int.Parse(mes.Split('-')[1]); // "2025-04" -> 4
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                // 🔹 Buscar registros en la tabla Bitacora
+                string query = @"
+            SELECT FECHA, ENTRADA, SALIDA, NOMBRE, CARGO, MOTIVO  
+            FROM Bitacora 
+            WHERE AGENCIA = @Empresa 
+            AND YEAR(FECHA) = @Año 
+            AND MONTH(FECHA) = @Mes";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Empresa", empresa);
+                    cmd.Parameters.AddWithValue("@Año", año);
+                    cmd.Parameters.AddWithValue("@Mes", mesNumerico);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            registros.Add(new
+                            {
+                                Fecha = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd"),
+                                HoraEntrada = reader["ENTRADA"].ToString(),
+                                HoraSalida = reader["SALIDA"].ToString(),
+                                Nombre = reader["NOMBRE"].ToString(),
+                                Cargo = reader["CARGO"].ToString(),
+                                MotivoEntrada = reader["MOTIVO"].ToString()
+                            });
+                        }
+                    }
+                }
+
+                // 🔹 Buscar archivo PDF en PDF_Bitacora
+                string queryPDF = @"
+            SELECT RutaArchivo FROM PDF_Bitacora 
+            WHERE Agencia = @Empresa 
+            AND MesAnio LIKE '%' + @MesTexto + '%'";
+
+                using (SqlCommand cmdPDF = new SqlCommand(queryPDF, conn))
+                {
+                    // Convertimos "2025-04" a "abril 2025"
+                    string mesTexto = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(mesNumerico) + " " + año;
+                    cmdPDF.Parameters.AddWithValue("@Empresa", empresa);
+                    cmdPDF.Parameters.AddWithValue("@MesTexto", mesTexto);
+
+                    object result = cmdPDF.ExecuteScalar();
+                    if (result != null)
+                    {
+                        pdfRuta = result.ToString();
+                    }
+                }
+
+                conn.Close();
+            }
+
+            return Json(new { registros, pdf = pdfRuta }, JsonRequestBehavior.AllowGet);
+        }
 
 
 

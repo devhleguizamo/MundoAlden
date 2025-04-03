@@ -592,9 +592,12 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         puntualidadCard.addEventListener('click', function () {
             var nombre = "@(gusuario.Nombre)";
             var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
+            var nmp = "@(gusuario.NumEmpleado)";
 
-            if (Acceso === 'ACCESO') {
+            if (Acceso === 'ACCESO' && nmp == '2334') {
                 window.location.href = '@Url.Action("BitacoraAdmin", "Acceso")';
+            } else {
+                window.location.href = '@Url.Action("Bitacora", "Acceso")';
             }
         });
     });

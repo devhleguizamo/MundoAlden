@@ -1,198 +1,72 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
-    let modal = document.getElementById("modalRegistro");
-    if (modal) { modal.style.display = "none"; }
-});
-
-function agregarRegistro() {
-    document.getElementById("modalRegistro").style.display = "flex"; // Mostrar modal centrado
-}
-
-function cerrarModal() {
-    document.getElementById("modalRegistro").style.display = "none"; // Ocultar modal
-}
-
-function guardarRegistro() {
-    let fecha = document.getElementById("fecha").value;
-    let horaEntrada = document.getElementById("horaEntrada").value + ":00";
-    let horaSalida = document.getElementById("horaSalida").value + ":00";
-    let nombre = document.getElementById("nombre").value;
-    let cargo = document.getElementById("cargo").value;
+﻿// Función para filtrar registros
+function filtrarRegistros() {
     let empresa = document.getElementById("empresa").value;
-    let motivoEntrada = document.getElementById("motivoEntrada").value;
-    let sucursal = document.getElementById("agencia").value;
+    let mes = document.getElementById("mes").value;
 
-    if (!fecha || !horaEntrada || !horaSalida || !nombre || !cargo || !empresa || !motivoEntrada || !sucursal) {
-        alert("Todos los campos son obligatorios.");
+    if (!empresa || !mes) {
+        alert("Seleccione una empresa y un mes.");
         return;
     }
 
-    let datos = {
-        Fecha: fecha,
-        HoraEntrada: horaEntrada,
-        HoraSalida: horaSalida,
-        Nombre: nombre,
-        Cargo: cargo,
-        Empresa: empresa,
-        MotivoEntrada: motivoEntrada,
-        sucursal: sucursal
-    };
+    let formData = new FormData();
+    formData.append("empresa", empresa);
+    formData.append("mes", mes);
 
-    fetch('/Acceso/Reg_Bitacora', {
+    fetch('/Acceso/FiltrarBitacora', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(datos)
+        body: formData
     })
         .then(response => response.json())
         .then(data => {
-            alert(data.mensaje);
-            cerrarModal();
-            location.reload();
-        })
-        .catch(error => console.error("Error:", error));
-}
+            let contenedor = document.getElementById("bitacora");
+            contenedor.innerHTML = "";
 
+            if (data.registros.length === 0) {
+                contenedor.innerHTML = "<p>No hay registros para la selección.</p>";
+            } else {
+                let table = `<div class='registros'>
+                                <div class='registro-header'>
+                                    <span>Fecha</span>
+                                    <span>Hora Entrada</span>
+                                    <span>Hora Salida</span>
+                                    <span>Nombre</span>
+                                    <span>Cargo</span>
+                                    <span>Motivo Entrada</span>
+                                </div>`;
 
-
-
-
-document.addEventListener("DOMContentLoaded", function () {
-    const sucursalSelect = document.getElementById("sucursal");
-    const mesInput = document.getElementById("mes");
-    const filtrarBtn = document.getElementById("filtrar");
-    const contenedorRegistros = document.getElementById("contenedor-registros");
-
-    filtrarBtn.addEventListener("click", function () {
-        const sucursal = sucursalSelect.value;
-        const mes = mesInput.value;
-
-        if (!sucursal || !mes) {
-            alert("Por favor, seleccione una sucursal y un mes.");
-            return;
-        }
-
-        obtenerRegistros(sucursal, mes);
-    });
-
-    function obtenerRegistros(sucursal, mes) {
-        fetch(`/Acceso/ObtenerBitacora2?sucursal=${encodeURIComponent(sucursal)}&mes=${encodeURIComponent(mes)}`)
-            .then(response => response.json())
-            .then(data => mostrarRegistros(data))
-            .catch(error => console.error("Error obteniendo datos:", error));
-    }
-
-    function mostrarRegistros(registros) {
-        contenedorRegistros.innerHTML = ""; // Limpiar registros previos
-
-        if (registros.length === 0) {
-            contenedorRegistros.innerHTML = "<p>No se encontraron registros.</p>";
-            return;
-        }
-
-        registros.forEach(registro => {
-            const registroElemento = document.createElement("div");
-            registroElemento.classList.add("registro");
-            registroElemento.innerHTML = `
-                <span>${registro.Fecha}</span>
-                <span>${registro.Nombre}</span>
-                <span>${registro.Cargo}</span>
-                <span>${registro.Empresa}</span>
-                <span>${registro.Entrada}</span>
-                <span>${registro.Salida}</span>
-                <span>${registro.Motivo}</span>
-            `;
-            contenedorRegistros.appendChild(registroElemento);
-        });
-    }
-});
-
-
-
-
-
-
-
-document.addEventListener("DOMContentLoaded", function () {
-    cargarRegistrosDesdeDB();
-});
-
-function cargarRegistrosDesdeDB() {
-    var gsucursal = document.getElementById("agencia").value; // Obtener el valor del input oculto
-
-    fetch(`/Acceso/ObtenerBitacora?agencia=${encodeURIComponent(gsucursal)}`)
-        .then(response => response.json())
-        .then(data => {
-            let bitacora = document.getElementById("bitacora");
-            bitacora.innerHTML = ""; // Limpiar contenido previo
-
-            let registrosPorMes = {};
-
-            // Agrupar registros por mes y año
-            data.forEach(registro => {
-                let fecha = new Date(registro.Fecha);
-                let mesAnio = `${fecha.toLocaleString('es-ES', { month: 'long' })} ${fecha.getFullYear()}`;
-
-                if (!registrosPorMes[mesAnio]) {
-                    registrosPorMes[mesAnio] = [];
-                }
-                registrosPorMes[mesAnio].push(registro);
-            });
-
-            // Crear los contenedores por mes
-            for (let mesAnio in registrosPorMes) {
-                let mesDiv = document.createElement("div");
-                mesDiv.className = "mes";
-                mesDiv.innerHTML = `
-                    <h2>${mesAnio.charAt(0).toUpperCase() + mesAnio.slice(1)}</h2>
-                    <div class="registros">
-                        <div class="registros-izq" id="registros-mes-${mesAnio}">
-                            <div class="registro-header">
-                                <span>FECHA</span>
-                                <span>NOMBRE COMPLETO</span>
-                                <span>CARGO</span>
-                                <span>EMPRESA</span>
-                                <span>ENTRADA</span>
-                                <span>SALIDA</span>
-                                <span>MOTIVO ENTRADA</span>
-                            </div>
-                        </div>
-                        <div class="registros-der">
-                            <button onclick="subirPDF('${mesAnio}')" id="btn-pdf-${mesAnio}">Subir PDF</button>
-                        </div>
-                    </div>`;
-
-                bitacora.appendChild(mesDiv);
-
-                let contenedorRegistros = document.getElementById(`registros-mes-${mesAnio}`);
-
-                registrosPorMes[mesAnio].forEach(registro => {
-                    let registroDiv = document.createElement("div");
-                    registroDiv.classList.add("registro");
-                    registroDiv.innerHTML = `
-                        <span>${registro.Fecha}</span>
-                        <span>${registro.Nombre}</span>
-                        <span>${registro.Cargo}</span>
-                        <span>${registro.Empresa}</span>
-                        <span>${registro.Entrada}</span>
-                        <span>${registro.Salida}</span>
-                        <span>${registro.Motivo}</span>
-                    `;
-                    contenedorRegistros.appendChild(registroDiv);
+                data.registros.forEach(registro => {
+                    table += `<div class='registro'>
+                                <span>${registro.Fecha}</span>
+                                <span>${registro.HoraEntrada}</span>
+                                <span>${registro.HoraSalida}</span>
+                                <span>${registro.Nombre}</span>
+                                <span>${registro.Cargo}</span>
+                                <span>${registro.MotivoEntrada}</span>
+                              </div>`;
                 });
+                table += "</div>";
+                contenedor.innerHTML = table;
             }
 
-            // Cargar PDFs después de crear la tabla
-            cargarPDFsExistentes();
+            if (data.pdf) {
+                let pdfSection = `<div class='registros-der show'>
+                                    <p>Archivo PDF disponible:</p>
+                                    <img src="https://img.icons8.com/external-others-inmotus-design/67/external-accept-adobe-acrobat-pdf-others-inmotus-design.png" 
+                                         alt="Descargar PDF" 
+                                         onclick="window.open('${data.pdf}', '_blank')">
+                                    <button onclick="subirPDF('${mes}', '${empresa}')">Actualizar PDF</button>
+                                </div>`;
+                contenedor.innerHTML += pdfSection;
+            } else {
+                contenedor.innerHTML += "<p>No hay archivo PDF disponible.</p>";
+            }
         })
-        .catch(error => console.error("Error al cargar registros:", error));
+        .catch(error => console.error("Error al obtener registros:", error));
 }
 
 
-
-
-
-
-
-function subirPDF(mesAnio) {
+// Función para subir un PDF
+function subirPDF(mesAnio, empresa) {
     let input = document.createElement("input");
     input.type = "file";
     input.accept = "application/pdf";
@@ -203,6 +77,7 @@ function subirPDF(mesAnio) {
             let formData = new FormData();
             formData.append("file", file);
             formData.append("MesAnio", mesAnio);
+            formData.append("Empresa", empresa);
 
             fetch('/Acceso/PDF_Bitacora', {
                 method: 'POST',
@@ -224,76 +99,18 @@ function subirPDF(mesAnio) {
     input.click();
 }
 
+// Función para actualizar el botón de PDF
 function actualizarBotonPDF(mesAnio, rutaArchivo) {
-    let boton = document.querySelector(`button[onclick="subirPDF('${mesAnio}')"]`);
-    if (boton) {
-        boton.innerHTML = `<a href="${rutaArchivo}" target="_blank">
-                              <img src="https://img.icons8.com/papercut/60/pdf.png" alt="PDF">
-                           </a>`;
-        boton.onclick = null; // Quitar evento de subida para evitar conflicto
+    let contenedor = document.getElementById("bitacora");
+    let pdfSection = `<div class='registros-der show'>
+                        <p>Archivo PDF disponible: <a href="${rutaArchivo}" target="_blank">Descargar</a></p>
+                        <button onclick="subirPDF('${mesAnio}', '${empresa}')">Actualizar PDF</button>
+                    </div>`;
+
+    let pdfElement = contenedor.querySelector(".registros-der");
+    if (pdfElement) {
+        pdfElement.innerHTML = pdfSection;
+    } else {
+        contenedor.innerHTML += pdfSection;
     }
 }
-
-// Cargar los PDFs al iniciar la página
-document.addEventListener("DOMContentLoaded", function () {
-    fetch('/Acceso/PDF_Bitacora')
-        .then(response => response.json())
-        .then(data => {
-            data.forEach(pdf => {
-                actualizarBotonPDF(pdf.MesAnio, pdf.RutaArchivo);
-            });
-        })
-        .catch(error => console.error("Error al obtener PDFs:", error));
-});
-
-
-
-
-
-document.addEventListener("DOMContentLoaded", function () {
-    cargarRegistrosDesdeDB();
-    cargarPDFsExistentes();
-});
-
-function cargarPDFsExistentes() {
-    fetch('/Acceso/ObtenerPDFs')
-        .then(response => response.json())
-        .then(data => {
-            data.forEach(pdf => {
-                actualizarBotonPDF(pdf.MesAnio, pdf.RutaArchivo);
-            });
-        })
-        .catch(error => console.error("Error al obtener PDFs:", error));
-}
-
-function actualizarBotonPDF(mesAnio, rutaArchivo) {
-    let boton = document.querySelector(`button[onclick="subirPDF('${mesAnio}')"]`);
-    if (boton) {
-        boton.innerHTML = `<a href="${rutaArchivo}" target="_blank">
-                              <img src="https://img.icons8.com/papercut/60/pdf.png" alt="PDF">
-                           </a>`;
-        boton.onclick = null; // Quitar evento de subida para evitar conflicto
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
