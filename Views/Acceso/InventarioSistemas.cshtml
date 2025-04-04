@@ -20004,122 +20004,76 @@
             }
         }
 
-        // Función para actualizar el contenido del modal con la clase .caja2
         function actualizarModalUpload(tipo) {
             var agencia = '@gusuario.Sucursal';
+
+            const tablaMap = {
+                CELULAR: 'tabla-celulares',
+                LAPTOP: 'tabla-laptops',
+                IMPRESORA: 'tabla-impresoras',
+                PC: 'tabla-pc',
+                MONITOR: 'tabla-monitor',
+                TABLET: 'tabla-tablet',
+                PANTALLA: 'tabla-pantalla',
+                TELEFONO: 'tabla-telefono',
+                MULTIFUNCIONAL: 'tabla-multifuncional',
+                ETIQUETADORA: 'tabla-etiquetadora',
+                PROYECTOR: 'tabla-proyector',
+                TRANSMISOR: 'tabla-transmisor',
+                CONSOLA_JUEGOS: 'tabla-consola_juegos',
+                VCI: 'tabla-vci',
+                REPLICADOR_PUERTOS: 'tabla-replicador_puertos',
+                VIDEO_WALL: 'tabla-tabla-wall',
+                WALKIE_TALKIE: 'tabla-walkie_talkie',
+                BOCINA: 'tabla-bocina',
+                DIADEMA: 'tabla-diadema',
+                MANOS_LIBRES: 'tabla-manos_libres',
+                ROUTER: 'tabla-router',
+                ANTENA_TV: 'tabla-antena_tv',
+                SERVIDOR: 'tabla-servidor',
+                NASS: 'tabla-nass',
+                ACCESS_POINT: 'tabla-access_point',
+                CHECADOR: 'tabla-checador',
+                CONMUTADOR: 'tabla-conmutador',
+                MODEM: 'tabla-modem',
+                NO_BREAK: 'tabla-no-break',
+                FORTINET: 'tabla-fortinet',
+                UPS: 'tabla-ups',
+                HUB: 'tabla-hub',
+                DISCO_DURO: 'tabla-disco-duro',
+                NC: 'tabla-nc',
+                MULTIPLEXOR: 'tabla-multiplexor',
+                DVR: 'tabla-dvr',
+                SWITCH: 'tabla-switch',
+                INTERCOMUNICADOR: 'tabla-intercomunicador',
+                PATCH_PANEL: 'tabla-patch_panel',
+                TRANSMISOR_RE: 'tabla-transmisor_re',
+                CAMARA: 'tabla-camara'
+            };
+
+            const tbodyId = tablaMap[tipo];
+            if (!tbodyId) {
+                console.error("Tipo no reconocido: " + tipo);
+                return;
+            }
+
+            const tbody = document.getElementById(tbodyId);
+            if (!tbody) {
+                console.error("No se encontró el tbody: " + tbodyId);
+                return;
+            }
+
             $.ajax({
                 url: '@Url.Action("upload", "Acceso")',
                 type: 'GET',
                 data: { tipo: tipo, agencia: agencia },
                 success: function (result) {
-                    var tbody;
-
-                    // Seleccionar el tbody correspondiente según el tipo
-                    if (tipo === "CELULAR") {
-                        tbody = document.getElementById('tabla-celulares');
-                    } else if (tipo === "LAPTOP") {
-                        tbody = document.getElementById('tabla-laptops');
-                    } else if (tipo === "IMPRESORA") {
-                        tbody = document.getElementById('tabla-impresoras');
-                    } else if (tipo === "PC") {
-                        tbody = document.getElementById('tabla-pc');
-                    } else if (tipo === "MONITOR") {
-                        tbody = document.getElementById('tabla-monitor');
-                    } else if (tipo === "TABLET") {
-                        tbody = document.getElementById('tabla-tablet');
-                    } else if (tipo === "PANTALLA") {
-                        tbody = document.getElementById('tabla-pantalla');
-                    } else if (tipo === "TELEFONO") {
-                        tbody = document.getElementById('tabla-telefono');
-                    } else if (tipo === "MULTIFUNCIONAL") {
-                        tbody = document.getElementById('tabla-tablet');
-                    } else if (tipo === "ETIQUETADORA") {
-                        tbody = document.getElementById('tabla-etiquetadora');
-                    } else if (tipo === "PROYECTOR") {
-                        tbody = document.getElementById('tabla-proyector');
-                    } else if (tipo === "TRANSMISOR") {
-                        tbody = document.getElementById('tabla-transmisor');
-                    } else if (tipo === "CONSOLA_JUEGOS") {
-                        tbody = document.getElementById('tabla-consola_juegos');
-                    } else if (tipo === "VCI") {
-                        tbody = document.getElementById('tabla-vci');
-                    } else if (tipo === "REPLICADOR_PUERTOS") {
-                        tbody = document.getElementById('tabla-replicador_puertos');
-                    } else if (tipo === "VIDEO-WALL") {
-                        tbody = document.getElementById('tabla-tabla-wall');
-                    } else if (tipo === "WALKIE_TALKIE") {
-                        tbody = document.getElementById('tabla-walkie_talkie');
-                    } else if (tipo === "BOCINA") {
-                        tbody = document.getElementById('tabla-bocina');
-                    } else if (tipo === "DIADEMA") {
-                        tbody = document.getElementById('tabla-diadema');
-                    } else if (tipo === "MANOS_LIBRES") {
-                        tbody = document.getElementById('tabla-manos_libres');
-                    } else if (tipo === "ROUTER") {
-                        tbody = document.getElementById('tabla-router');
-                    } else if (tipo === "ANTENA_TV") {
-                        tbody = document.getElementById('tabla-antena_tv');
-                    } else if (tipo === "SERVIDOR") {
-                        tbody = document.getElementById('tabla-servidor');
-                    } else if (tipo === "NASS") {
-                        tbody = document.getElementById('tabla-nass');
-                    } else if (tipo === "ACCESS_POINT") {
-                        tbody = document.getElementById('tabla-access_point');
-                    } else if (tipo === "CHECADOR") {
-                        tbody = document.getElementById('tabla-checador');
-                    } else if (tipo === "VCI") {
-                        tbody = document.getElementById('tabla-vci');
-                    } else if (tipo === "CONMUTADOR") {
-                        tbody = document.getElementById('tabla-conmutador');
-                    } else if (tipo === "MODEM") {
-                        tbody = document.getElementById('tabla-modem');
-                    } else if (tipo === "NO-BREAK") {
-                        tbody = document.getElementById('tabla-no-break');
-                    } else if (tipo === "FORTINET") {
-                        tbody = document.getElementById('tabla-fortinet');
-                    } else if (tipo === "UPS") {
-                        tbody = document.getElementById('tabla-ups');
-                    } else if (tipo === "REPLICADOR-PUERTOS") {
-                        tbody = document.getElementById('tabla-replicador-puertos');
-                    } else if (tipo === "HUB") {
-                        tbody = document.getElementById('tabla-hub');
-                    } else if (tipo === "DISCO-DURO") {
-                        tbody = document.getElementById('tabla-disco-duro');
-                    } else if (tipo === "NC") {
-                        tbody = document.getElementById('tabla-nc');
-                    } else if (tipo === "MULTIPLEXOR") {
-                        tbody = document.getElementById('tabla-multiplexor');
-                    } else if (tipo === "DVR") {
-                        tbody = document.getElementById('tabla-dvr');
-                    } else if (tipo === "SWITCH") {
-                        tbody = document.getElementById('tabla-switch');
-                    } else if (tipo === "INTERCOMUNICADOR") {
-                        tbody = document.getElementById('tabla-intercomunicador');
-                    } else if (tipo === "PATCH_PANEL") {
-                        tbody = document.getElementById('tabla-patch_panel');
-                    } else if (tipo === "PROYECTOR") {
-                        tbody = document.getElementById('tabla-proyector');
-                    } else if (tipo === "TRANSMISOR_RE") {
-                        tbody = document.getElementById('tabla-transmisor_re');
-                    } else if (tipo === "CAMARA") {
-                        tbody = document.getElementById('tabla-camara');
-                    }
-
-                    
-
-                    if (!tbody) {
-                        console.error("El elemento de tabla correspondiente no existe.");
-                        return;
-                    }
-
-                    tbody.innerHTML = ''; // Limpiar la tabla antes de insertar nuevas filas
+                    tbody.innerHTML = '';
 
                     result.forEach(function (item) {
-                        var rowHtml = '';
-
-                        // Construir la fila HTML basada en el tipo
+                        let rowHtml = '';
                         if (tipo === "CELULAR") {
-                            rowHtml = `<tr>
+                            rowHtml = `<tr data-id="${item.ID}">
                                 <td>${item.ID}</td>
                                 <td>${item.Nomenclatura}</td>
                                 <td>${item.E_Estado}</td>
@@ -20141,21 +20095,20 @@
                                 <td>
                                     <form id="upload-form-${item.ID}" enctype="multipart/form-data">
                                         <input type="file" id="file-upload-${item.ID}" name="pdfFile" style="display:none" accept=".pdf"
-                                               onchange="uploadPDF(${item.ID}, '${item.tipo}')" />
+                                            onchange="uploadPDF(${item.ID}, '${item.tipo}')" />
                                     </form>
-                                    ${item.NombreArchivo === null || item.NombreArchivo === "" ? `
+                                    ${!item.NombreArchivo ? `
                                         <button type="button" onclick="document.getElementById('file-upload-${item.ID}').click()">
-                                            <img width="45" height="45" src="https://img.icons8.com/flat-round/100/upload-document--v1.png" alt="Subir PDF" />
-                                        </button>
-                                    ` : `
-                                        <button type="button" onclick="downloadPDF(${item.ID}, '${item.E_Tipo}')">
-                                            <img width="45" height="45" src="https://img.icons8.com/papercut/60/export-pdf.png" alt="Descargar PDF" />
-                                        </button>
-                                    `}
+                                            <img width="45" height="45" src="https://img.icons8.com/flat-round/100/upload-document--v1.png" />
+                                        </button>` :
+                                        `<button type="button" onclick="downloadPDF(${item.ID}, '${item.E_Tipo}')">
+                                            <img width="45" height="45" src="https://img.icons8.com/papercut/60/export-pdf.png" />
+                                        </button>`
+                                    }
                                 </td>
                             </tr>`;
                         } else if (tipo === "LAPTOP") {
-                            rowHtml = `<tr>
+                            rowHtml = `<tr data-id="${item.ID}">
                                 <td>${item.ID}</td>
                                 <td>${item.Nomenclatura}</td>
                                 <td>${item.E_Estado}</td>
@@ -20191,55 +20144,19 @@
                                 <td>
                                     <form id="upload-form-${item.ID}" enctype="multipart/form-data">
                                         <input type="file" id="file-upload-${item.ID}" name="pdfFile" style="display:none" accept=".pdf"
-                                               onchange="uploadPDF(${item.ID}, '${item.tipo}')" />
+                                            onchange="uploadPDF(${item.ID}, '${item.tipo}')" />
                                     </form>
-                                    ${item.NombreArchivo === null || item.NombreArchivo === "" ? `
+                                    ${!item.NombreArchivo ? `
                                         <button type="button" onclick="document.getElementById('file-upload-${item.ID}').click()">
-                                            <img width="45" height="45" src="https://img.icons8.com/flat-round/100/upload-document--v1.png" alt="Subir PDF" />
-                                        </button>
-                                    ` : `
-                                        <button type="button" onclick="downloadPDF(${item.ID}, '${item.E_Tipo}')">
-                                            <img width="45" height="45" src="https://img.icons8.com/papercut/60/export-pdf.png" alt="Descargar PDF" />
-                                        </button>
-                                    `}
+                                            <img width="45" height="45" src="https://img.icons8.com/flat-round/100/upload-document--v1.png" />
+                                        </button>` :
+                                        `<button type="button" onclick="downloadPDF(${item.ID}, '${item.E_Tipo}')">
+                                            <img width="45" height="45" src="https://img.icons8.com/papercut/60/export-pdf.png" />
+                                        </button>`
+                                    }
                                 </td>
                             </tr>`;
-                        } else if (tipo === "IMPRESORA") {
-                            rowHtml = `<tr>
-                            <td>${item.ID}</td>
-                            <td>${item.Nomenclatura}</td>
-                            <td>${item.E_Estado}</td>
-                            <td>${item.E_Tipo}</td>
-                            <td>${item.Agencia}</td>
-                            <td>${item.E_Marca}</td>
-                            <td>${item.E_Serie}</td>
-                            <td>${item.E_Modelo}</td>
-                            <td>${item.E_IP}</td>
-                            <td>${item.E_TIPO_IP}</td>
-                            <td>${item.U_Correo}</td>
-                            <td>${item.U_Nombre}</td>
-                            <td>${item.U_Usuario}</td>
-                            <td>${item.Departamento}</td>
-                            <td>${item.Puesto}</td>
-                            <td>${item.Observaciones}</td>
-                            <td>
-                                <form id="upload-form-${item.ID}" enctype="multipart/form-data">
-                                    <input type="file" id="file-upload-${item.ID}" name="pdfFile" style="display:none" accept=".pdf"
-                                           onchange="uploadPDF(${item.ID}, '${item.E_Tipo}')" />
-                                </form>
-                                ${item.NombreArchivo === null || item.NombreArchivo === "" ? `
-                                    <button type="button" onclick="document.getElementById('file-upload-${item.ID}').click()">
-                                        <img width="45" height="45" src="https://img.icons8.com/flat-round/100/upload-document--v1.png" alt="Subir PDF" />
-                                    </button>
-                                ` : `
-                                    <button type="button" onclick="downloadPDF(${item.ID}, '${item.E_Tipo}')">
-                                        <img width="45" height="45" src="https://img.icons8.com/papercut/60/export-pdf.png" alt="Descargar PDF" />
-                                    </button>
-                                `}
-                            </td>
-                        </tr>`;
-
-                        } else if (tipo === "PC") {
+                        }  else if (tipo === "PC") {
                             rowHtml = `<tr>
                                 <td>${item.ID}</td>
                                 <td>${item.Nomenclatura}</td>
@@ -21765,14 +21682,29 @@
 
                         }
 
+
+
+                        // Agrega más tipos si lo deseas...
+
                         tbody.insertAdjacentHTML('beforeend', rowHtml);
+                    });
+
+                    // Delegar evento para clics de selección después de actualizar la tabla
+                    tbody.querySelectorAll('tr').forEach(row => {
+                        row.addEventListener('click', function () {
+                            const id = this.getAttribute('data-id');
+                            if (id) {
+                                abrirModalModificar(id); // función que abre el modal y carga datos
+                            }
+                        });
                     });
                 },
                 error: function (xhr, status, error) {
-                    console.log(xhr.responseText);
+                    console.error(xhr.responseText);
                 }
             });
         }
+
 
 
 
@@ -22358,11 +22290,11 @@
                 serial = document.getElementById("serialML").value;
             } else if (tipo === "ROUTER") {
                 serial = document.getElementById("serialRT").value;
-            } else if (tipo === "ANTENA_TV") {  
+            } else if (tipo === "ANTENA_TV") {
                 serial = document.getElementById("serialATV").value;
-            } else if (tipo === "SERVIDOR") {  
+            } else if (tipo === "SERVIDOR") {
                 serial = document.getElementById("serialSV").value;
-            } else if (tipo === "NASS") {  
+            } else if (tipo === "NASS") {
                 serial = document.getElementById("serialNS").value;
             } else if (tipo === "ACCESS_POINT") {
                 serial = document.getElementById("serialAP").value;
@@ -23870,7 +23802,7 @@
                 tbody = document.getElementById('tabla-nuc');
                 tbody.innerHTML = ''; // Limpiar la tabla antes de insertar nuevas filas
                 data.forEach(function (item) {
-                    var row = `<tr> 
+                    var row = `<tr>
                 <td>${item.ID}</td>
                 <td>${item.Nomenclatura}</td>
                 <td>${item.E_Estado}</td>
@@ -24180,7 +24112,7 @@
         });
 
         document.querySelector('.cajCJ').addEventListener('click', function () {
-            showModalCJ(); 
+            showModalCJ();
         });
 
         document.querySelector('.cajVCI').addEventListener('click', function () {
@@ -24397,19 +24329,19 @@
                                 closeModalML();
                                 alert("Registro agregado con éxito para Manos Libres.");
                                 actualizarModal("MANOS_LIBRES");
-                            } else if (formId === 'form-ingresarRT') { 
+                            } else if (formId === 'form-ingresarRT') {
                                 closeModalRT();
                                 alert("Registro agregado con éxito para Router.");
                                 actualizarModal("ROUTER");
-                            } else if (formId === 'form-ingresarATV') { 
+                            } else if (formId === 'form-ingresarATV') {
                                 closeModalATV();
                                 alert("Registro agregado con éxito para Antena TV.");
                                 actualizarModal("ANTENA_TV");
-                            } else if (formId === 'form-ingresarSV') { 
+                            } else if (formId === 'form-ingresarSV') {
                                 closeModalSV();
                                 alert("Registro agregado con éxito para Servidor.");
                                 actualizarModal("SERVIDOR");
-                            } else if (formId === 'form-ingresarNS') { 
+                            } else if (formId === 'form-ingresarNS') {
                                 closeModalNS();
                                 alert("Registro agregado con éxito para NASS.");
                                 actualizarModal("NASS");
@@ -24559,13 +24491,13 @@
                         tbody = document.getElementById('tabla-diadema');
                     } else if (tipo === "MANOS_LIBRES") {
                         tbody = document.getElementById('tabla-manos_libres');
-                    } else if (tipo === "ROUTER") { 
+                    } else if (tipo === "ROUTER") {
                         tbody = document.getElementById('tabla-router');
                     } else if (tipo === "ANTENA_TV") {
                         tbody = document.getElementById('tabla-antena_tv');
-                    } else if (tipo === "SERVIDOR") { 
+                    } else if (tipo === "SERVIDOR") {
                         tbody = document.getElementById('tabla-servidor');
-                    } else if (tipo === "NASS") { 
+                    } else if (tipo === "NASS") {
                         tbody = document.getElementById('tabla-nass');
                     } else if (tipo === "ACCESS_POINT") {
                         tbody = document.getElementById('tabla-access_point');
@@ -26239,10 +26171,10 @@
         setupRowSelection("#tabla-bocina");
         setupRowSelection("#tabla-diadema");
         setupRowSelection("#tabla-manos_libres");
-        setupRowSelection("#tabla-router");      
-        setupRowSelection("#tabla-antena_tv");     
-        setupRowSelection("#tabla-servidor");     
-        setupRowSelection("#tabla-nass");         
+        setupRowSelection("#tabla-router");
+        setupRowSelection("#tabla-antena_tv");
+        setupRowSelection("#tabla-servidor");
+        setupRowSelection("#tabla-nass");
         setupRowSelection("#tabla-access_point");
         setupRowSelection("#tabla-checador");
         setupRowSelection("#tabla-vci");
@@ -27088,7 +27020,7 @@
 
 
 
-        
+
         //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         // FUNCIONAMIENTO DEL BOTON  ----- MODIFICAR TABLET -----
 
@@ -27713,24 +27645,24 @@
                 id: document.getElementById("modificar-id").value,
                 nomenclatura: document.getElementById("modificar-nomenclatura-Etiq").value,
                 estadoM: estado,
-                tipo: document.getElementById("modificar-tipo-Etiq").value, 
-                agencia: document.getElementById("modificar-agencia-Etiq").value, 
-                marca: document.getElementById("modificar-marca-Etiq").value, 
-                serie: document.getElementById("modificar-serie-Etiq").value, 
-                modelo: document.getElementById("modificar-modelo-Etiq").value, 
-                memoriaM: document.getElementById("modificar-memoria-Etiq").value, 
-                edd: document.getElementById("modificar-edd-Etiq").value, 
-                ip: document.getElementById("modificar-ip-Etiq").value, 
+                tipo: document.getElementById("modificar-tipo-Etiq").value,
+                agencia: document.getElementById("modificar-agencia-Etiq").value,
+                marca: document.getElementById("modificar-marca-Etiq").value,
+                serie: document.getElementById("modificar-serie-Etiq").value,
+                modelo: document.getElementById("modificar-modelo-Etiq").value,
+                memoriaM: document.getElementById("modificar-memoria-Etiq").value,
+                edd: document.getElementById("modificar-edd-Etiq").value,
+                ip: document.getElementById("modificar-ip-Etiq").value,
                 tipoIp: document.getElementById("modificar-tipoIp-Etiq").value,
-                swSo: document.getElementById("modificar-so-Etiq").value, 
-                correo: document.getElementById("modificar-correo-Etiq").value, 
-                nombre: document.getElementById("modificar-nombre-Etiq").value, 
-                usuario: document.getElementById("modificar-usuario-Etiq").value, 
-                departamento: document.getElementById("modificar-departamento-Etiq").value, 
-                puesto: document.getElementById("modificar-puesto-Etiq").value, 
-                observaciones: document.getElementById("modificar-observaciones-Etiq").value 
+                swSo: document.getElementById("modificar-so-Etiq").value,
+                correo: document.getElementById("modificar-correo-Etiq").value,
+                nombre: document.getElementById("modificar-nombre-Etiq").value,
+                usuario: document.getElementById("modificar-usuario-Etiq").value,
+                departamento: document.getElementById("modificar-departamento-Etiq").value,
+                puesto: document.getElementById("modificar-puesto-Etiq").value,
+                observaciones: document.getElementById("modificar-observaciones-Etiq").value
             };
-        
+
 
 
             console.log(data);
@@ -27745,7 +27677,7 @@
                 .then(response => response.json())
                 .then(result => {
                     if (result.success) {
-                        
+
                         const cells = selectedRow.querySelectorAll("td");
                         cells[1].innerText = data.nomenclatura;
                         cells[2].innerText = data.estadoM;
@@ -27778,7 +27710,7 @@
         });
 
 
-        
+
 
 
         //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -29247,7 +29179,7 @@
 
                         const cells = selectedRow.querySelectorAll("td");
                         cells[1].innerText = data.nomenclatura;
-                        cells[2].innerText = data.estadoM; 
+                        cells[2].innerText = data.estadoM;
                         cells[3].innerText = data.tipo;
                         cells[4].innerText = data.agencia;
                         cells[5].innerText = data.marca;
@@ -32015,7 +31947,7 @@
 
 
 
- 
+
 
 
 

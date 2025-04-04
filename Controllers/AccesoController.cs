@@ -2216,12 +2216,12 @@ namespace VACASIS_ALDEN.Controllers
                             INSERT INTO Inventario (
                                 NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, 
                                 E_Memoria, E_EDD, E_Proc, E_IP, U_Correo, U_Nombre, 
-                                Departamento, Puesto, Observaciones
+                                Departamento, Puesto, Observaciones, Proveedor 
                             ) 
                             VALUES (
                                 @Nomenclatura, @Estado, @Tipo, @Agencia, @Marca, @Serie, @Modelo, 
                                 @Memoria, @EDD, @Proc, @IP, @Correo, @Nombre, 
-                                @Departamento, @Puesto, @Observaciones
+                                @Departamento, @Puesto, @Observaciones, @Proveedor
                             )";
 
                             insertCommand.Parameters.AddWithValue("@Nomenclatura", nomenclatura);
@@ -2240,6 +2240,8 @@ namespace VACASIS_ALDEN.Controllers
                             insertCommand.Parameters.AddWithValue("@Departamento", departamento);
                             insertCommand.Parameters.AddWithValue("@Puesto", puesto);
                             insertCommand.Parameters.AddWithValue("@Observaciones", observaciones);
+                            insertCommand.Parameters.AddWithValue("@Proveedor", proveedor);
+
                             break;
 
                         case "LAPTOP":
