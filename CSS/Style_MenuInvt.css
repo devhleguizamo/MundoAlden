@@ -1,22 +1,40 @@
-﻿/* Reset de márgenes y padding */
+﻿@font-face {
+    font-family: 'Avenir Book';
+    src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Black.woff') format('woff'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
 * {
+    font-family: 'Avenir Book';
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* Estilos del body */
-body {
-    font-family: 'Arial', sans-serif;
-    background-color: #f9f9f9;
-    color: #333;
+html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #006da4;
 }
 
-/* Header */
+.background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: hidden;
+}
+
 .header {
-    background-color: #4DB6AC; /* Color pastel */
+    background-color: #002c42;
     padding: 20px;
     text-align: center;
+    flex: 0 0 auto;
 }
 
     .header .logo img {
@@ -24,17 +42,19 @@ body {
         height: auto;
     }
 
-/* Contenido principal */
 .contenido {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 30px;
+    justify-content: center;
+    background-color: transparent;
+    gap: 20px;
+    z-index: 2;
 }
 
-/* Opciones Rápidas */
 .opciones-rapidas h3 {
-    color: #009688; /* Color más oscuro para los encabezados */
+    color: #009688;
     font-size: 24px;
     margin-bottom: 20px;
 }
@@ -48,7 +68,7 @@ body {
 }
 
 .boton-opcion {
-    background-color: #E0F2F1; /* Color pastel claro */
+    background-color: #ffffff;
     padding: 15px;
     border-radius: 8px;
     border: none;
@@ -56,8 +76,7 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, transform 0.3s ease;
+    transition: 0.3s ease, transform 0.3s ease;
 }
 
     .boton-opcion img {
@@ -68,17 +87,15 @@ body {
 
     .boton-opcion span {
         font-size: 14px;
-        color: #00796B; /* Color más oscuro */
+        color: black;
     }
 
     .boton-opcion:hover {
-        background-color: #B2DFDB;
         transform: translateY(-5px);
     }
 
-/* Menú inferior */
 .menus-inferiores h3 {
-    color: #00796B;
+    color: #ffffff;
     font-size: 24px;
     margin-bottom: 20px;
 }
@@ -91,7 +108,7 @@ body {
 }
 
 .menu-btn {
-    background-color: #E0F2F1;
+    background-color: #ffffff;
     padding: 15px;
     border-radius: 8px;
     border: none;
@@ -100,7 +117,7 @@ body {
     justify-content: center;
     align-items: center;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, transform 0.3s ease;
+    transition: 0.3s ease, transform 0.3s ease;
 }
 
     .menu-btn img {
@@ -111,11 +128,10 @@ body {
 
     .menu-btn span {
         font-size: 14px;
-        color: #00796B;
+        color: black;
     }
 
     .menu-btn:hover {
-        background-color: #B2DFDB;
         transform: translateY(-5px);
     }
 
@@ -136,9 +152,12 @@ body {
     background-color: #ffffff;
     padding: 30px;
     border-radius: 8px;
-    width: 80%;
-    max-width: 500px;
+    width: auto; /* Se adapta al contenido */
+    max-width: 90vw; /* Límite máximo horizontal */
+    max-height: 90vh;
+    overflow-y: auto;
     box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.1);
+    position: relative;
 }
 
 .cerrar {
@@ -154,32 +173,57 @@ body {
         color: #004D40;
     }
 
+/* ✅ Mejora: Botones del modal en fila (flex-wrap) */
 .opciones-menu {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
     margin-top: 20px;
 }
 
+    /* ✅ Mejora: Botones compactos y adaptables */
     .opciones-menu button {
         background-color: #E0F2F1;
-        padding: 15px;
-        border-radius: 8px;
+        padding: 10px;
+        border-radius: 6px;
         border: none;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        justify-content: center;
+        flex-direction: column;
+        box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.1);
         transition: background-color 0.3s ease, transform 0.3s ease;
+        text-align: center;
+        font-size: 12px;
+        width: 100px;
+        flex: 0 1 auto;
     }
 
         .opciones-menu button img {
-            margin-right: 10px;
+            margin-bottom: 5px;
             width: 24px;
             height: 24px;
         }
 
         .opciones-menu button:hover {
             background-color: #B2DFDB;
-            transform: translateY(-5px);
+            transform: translateY(-3px);
         }
+
+/* Responsive */
+@media (max-width: 600px) {
+    .modal-contenido {
+        width: 95%;
+        max-width: 95%;
+        max-height: 85vh;
+    }
+
+    .opciones-menu {
+        justify-content: flex-start;
+    }
+
+        .opciones-menu button {
+            width: 90px;
+        }
+}
