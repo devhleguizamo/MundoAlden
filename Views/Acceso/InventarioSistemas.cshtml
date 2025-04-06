@@ -17365,6 +17365,7 @@
                         <label for="modificar-proc-SV">Tipo Procesador:</label>
                         <select id="modificar-proc-SV" name="proc" required>
                             <option value="">SELECCIONA PROCESADOR</option>
+
                             <!-- INTEL -->
                             <optgroup label="INTEL">
                                 <option value="INTEL XEON BRONZE">INTEL XEON BRONZE</option>
@@ -17399,38 +17400,41 @@
                                 <option value="IBM POWER10">IBM POWER10</option>
                                 <option value="ORACLE SPARC">ORACLE SPARC</option>
                             </optgroup>
-
+                        </select> 
                     </div>
+
 
                     <div>
                         <label for="modificar-velocidadProcesador-SV">Veloc. Procesador:</label>
                         <select id="modificar-velocidadProcesador-SV" name="velocidadProcesador" required>
                             <option value="">SELECCIONA VELOCIDAD</option>
-
-                            <!-- Velocidades de Procesador -->
-                            <option value="1.7 GHz">1.7 GHz</option>
-                            <option value="1.8 GHz">1.8 GHz</option>
-                            <option value="1.9 GHz">1.9 GHz</option>
-                            <option value="2.0 GHz">2.0 GHz</option>
-                            <option value="2.1 GHz">2.1 GHz</option>
-                            <option value="2.2 GHz">2.2 GHz</option>
-                            <option value="2.4 GHz">2.4 GHz</option>
-                            <option value="2.5 GHz">2.5 GHz</option>
-                            <option value="2.6 GHz">2.6 GHz</option>
-                            <option value="2.8 GHz">2.8 GHz</option>
-                            <option value="3.0 GHz">3.0 GHz</option>
-                            <option value="3.2 GHz">3.2 GHz</option>
-                            <option value="3.4 GHz">3.4 GHz</option>
-                            <option value="3.6 GHz">3.6 GHz</option>
-                            <option value="3.8 GHz">3.8 GHz</option>
-                            <option value="4.0 GHz">4.0 GHz</option>
-                            <option value="4.2 GHz">4.2 GHz</option>
-                            <option value="4.4 GHz">4.4 GHz</option>
-                            <option value="4.6 GHz">4.6 GHz</option>
-                            <option value="4.8 GHz">4.8 GHz</option>
-                            <option value="5.0 GHz">5.0 GHz</option>
+                            <!-- Grupo de opciones -->
+                            <optgroup label="Velocidades de Procesador">
+                                <option value="1.7 GHz">1.7 GHz</option>
+                                <option value="1.8 GHz">1.8 GHz</option>
+                                <option value="1.9 GHz">1.9 GHz</option>
+                                <option value="2.0 GHz">2.0 GHz</option>
+                                <option value="2.1 GHz">2.1 GHz</option>
+                                <option value="2.2 GHz">2.2 GHz</option>
+                                <option value="2.4 GHz">2.4 GHz</option>
+                                <option value="2.5 GHz">2.5 GHz</option>
+                                <option value="2.6 GHz">2.6 GHz</option>
+                                <option value="2.8 GHz">2.8 GHz</option>
+                                <option value="3.0 GHz">3.0 GHz</option>
+                                <option value="3.2 GHz">3.2 GHz</option>
+                                <option value="3.4 GHz">3.4 GHz</option>
+                                <option value="3.6 GHz">3.6 GHz</option>
+                                <option value="3.8 GHz">3.8 GHz</option>
+                                <option value="4.0 GHz">4.0 GHz</option>
+                                <option value="4.2 GHz">4.2 GHz</option>
+                                <option value="4.4 GHz">4.4 GHz</option>
+                                <option value="4.6 GHz">4.6 GHz</option>
+                                <option value="4.8 GHz">4.8 GHz</option>
+                                <option value="5.0 GHz">5.0 GHz</option>
+                            </optgroup>
                         </select>
                     </div>
+
 
                     <div>
                         <label for="modificar-ip-SV">IP:</label>
@@ -20004,6 +20008,7 @@
             }
         }
 
+
         function actualizarModalUpload(tipo) {
             var agencia = '@gusuario.Sucursal';
 
@@ -21689,15 +21694,8 @@
                         tbody.insertAdjacentHTML('beforeend', rowHtml);
                     });
 
-                    // Delegar evento para clics de selección después de actualizar la tabla
-                    tbody.querySelectorAll('tr').forEach(row => {
-                        row.addEventListener('click', function () {
-                            const id = this.getAttribute('data-id');
-                            if (id) {
-                                abrirModalModificar(id); // función que abre el modal y carga datos
-                            }
-                        });
-                    });
+                    
+
                 },
                 error: function (xhr, status, error) {
                     console.error(xhr.responseText);

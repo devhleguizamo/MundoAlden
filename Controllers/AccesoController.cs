@@ -280,6 +280,12 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult MenInvt()
+        {
+            return View("Inventario/MenInvt");
+        }
+
+
         [HttpPost]
         public JsonResult fiscal(string empresa, int ejercicio, int periodo, string reporte)
         {

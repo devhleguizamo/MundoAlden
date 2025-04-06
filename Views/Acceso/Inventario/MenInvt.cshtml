@@ -1,0 +1,252 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
+
+        string tabla = "SELECT TOP 30 NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE NUM_EMPLEADO = @NumEmpleado  ORDER BY FECHA DESC";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.NSS = reader["NSS"].ToString();
+                        gusuario.CURP = reader["CURP"].ToString();
+                        gusuario.IdJefe = reader["IdJefe"].ToString();
+                        gusuario.Nombre_Jefe = reader["Nombre_Jefe"].ToString();
+                        gusuario.Id_Empresa = reader["Id_Empresa"].ToString();
+                        gusuario.Empresa = reader["Empresa"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
+                    }
+                }
+            }
+
+            using (SqlCommand command = new SqlCommand(tabla, connection))
+            {
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                List<VACASIS_ALDEN.Models.Tabla_asistenciaControl> historial = new List<VACASIS_ALDEN.Models.Tabla_asistenciaControl>();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        VACASIS_ALDEN.Models.Tabla_asistenciaControl solicitud = new VACASIS_ALDEN.Models.Tabla_asistenciaControl
+                        {
+                            NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString(),
+                            NOMBRE = reader["NOMBRE"].ToString(),
+                            FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("dd/MM/yyyy"),
+                            ENTRADA = reader["ENTRADA"].ToString(),
+                            SALIDA = reader["SALIDA"].ToString(),
+                            ESTATUS = reader["ESTATUS"].ToString()
+                        };
+
+                        historial.Add(solicitud);
+                    }
+                }
+
+                gusuario.Tabla_asistenciaControl = historial;
+            }
+
+        }
+    }
+}
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario</title>
+    <link rel="stylesheet" href="~/CSS/Style_MenuInvt.css" />
+</head>
+<body>
+
+    <div class="header">
+
+        <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+            <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+        </div>
+
+        
+    </div>
+
+    <!-- Contenedor principal -->
+    <main class="contenido">
+
+        <!-- Opciones rápidas (9 botones con imagen) -->
+        <section class="opciones-rapidas">
+            <h3>Opciones Rápidas</h3>
+            <div class="botones-rapidos">
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Router" />
+                    <span>Router</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Antena" />
+                    <span>Antena</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/server.png" alt="Servidor" />
+                    <span>Servidor</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/nas.png" alt="NAS" />
+                    <span>NAS</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Access Point" />
+                    <span>Access Point</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/fingerprint-scan.png" alt="Checador" />
+                    <span>Checador</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="DVR" />
+                    <span>DVR</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/hdd.png" alt="Disco Duro" />
+                    <span>Disco Duro</span>
+                </button>
+                <button class="boton-opcion">
+                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Switch" />
+                    <span>Switch</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Menú inferior con 4 botones -->
+        <section class="menus-inferiores">
+            <h3>Menús</h3>
+            <div class="botones-menus">
+                <button class="menu-btn" onclick="abrirModal('modal1')">
+                    <img src="https://img.icons8.com/ios-filled/50/tools.png" alt="Herramientas" />
+                    <span>Herramientas</span>
+                </button>
+                <button class="menu-btn" onclick="abrirModal('modal2')">
+                    <img src="https://img.icons8.com/ios-filled/50/shield.png" alt="Seguridad" />
+                    <span>Seguridad</span>
+                </button>
+                <button class="menu-btn" onclick="abrirModal('modal3')">
+                    <img src="https://img.icons8.com/ios-filled/50/domain.png" alt="Infraestructura" />
+                    <span>Infraestructura</span>
+                </button>
+                <button class="menu-btn" onclick="abrirModal('modal4')">
+                    <img src="https://img.icons8.com/ios-filled/50/speaker.png" alt="Audio" />
+                    <span>Audio</span>
+                </button>
+            </div>
+        </section>
+
+
+
+        <!-- Modal 1 -->
+        <div id="modal1" class="modal">
+            <div class="modal-contenido">
+                <span class="cerrar" onclick="cerrarModal('modal1')">&times;</span>
+                <h3>Opciones de Menú 1</h3>
+                <div class="opciones-menu">
+                    <button><img src="https://img.icons8.com/ios-filled/24/price-tag.png" /> Etiquetadora</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/controller.png" /> Consola de video juegos</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/walkie-talkie.png" /> Walkie Talkies</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal 2 -->
+        <div id="modal2" class="modal">
+            <div class="modal-contenido">
+                <span class="cerrar" onclick="cerrarModal('modal2')">&times;</span>
+                <h3>Opciones de Menú 2</h3>
+                <div class="opciones-menu">
+                    <button><img src="https://img.icons8.com/ios-filled/24/camera.png" /> Cámara</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/surveillance.png" /> DVR</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal 3 -->
+        <div id="modal3" class="modal">
+            <div class="modal-contenido">
+                <span class="cerrar" onclick="cerrarModal('modal3')">&times;</span>
+                <h3>Opciones de Menú 3</h3>
+                <div class="opciones-menu">
+                    <button><img src="https://img.icons8.com/ios-filled/24/wifi-router.png" /> Router</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/tv.png" /> Antena TV</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/server.png" /> Servidor</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/nas.png" /> NASS</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/wifi-router.png" /> Access Point</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/fingerprint-scan.png" /> Checador</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/video-conference.png" /> VCI</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/phone.png" /> Conmutador</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/router.png" /> Modem</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/battery.png" /> No-Break</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/firewall.png" /> Fortinet</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/electrical.png" /> UPS</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/ethernet-on.png" /> Replicador de Puertos</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/hub.png" /> HUB</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/hdd.png" /> Disco duro</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/monitor.png" /> NC</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/expand.png" /> Multiplexor</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/surveillance.png" /> DVR</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/video-wall.png" /> Video wall</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/switch.png" /> Switch</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/chip.png" /> NUC</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/intercom.png" /> Intercomunicador</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/network-cable.png" /> Patch panel</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/projector.png" /> Proyector</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/antenna.png" /> Transmisor RE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal 4 -->
+        <div id="modal4" class="modal">
+            <div class="modal-contenido">
+                <span class="cerrar" onclick="cerrarModal('modal4')">&times;</span>
+                <h3>Opciones de Menú 4</h3>
+                <div class="opciones-menu">
+                    <button><img src="https://img.icons8.com/ios-filled/24/speaker.png" /> Bocina</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/headphones.png" /> Diademas</button>
+                    <button><img src="https://img.icons8.com/ios-filled/24/bluetooth-headset.png" /> Manos libres</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="~/JS/script_MenuInvt.js"></script>
+</body>
+</html>

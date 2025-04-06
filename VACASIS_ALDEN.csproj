@@ -362,6 +362,7 @@
     <Content Include="CSS\Style_login.css" />
     <Content Include="CSS\Style_menu.css" />
     <Content Include="CSS\Style_MenuBI.css" />
+    <Content Include="CSS\Style_MenuInvt.css" />
     <Content Include="CSS\Style_MenuPLD.css" />
     <Content Include="CSS\Style_vaca_corpo.css" />
     <Content Include="CSS\Style_vaca_empleado.css" />
@@ -472,6 +473,7 @@
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_login.js" />
     <Content Include="JS\script_menuBI.js" />
+    <Content Include="JS\script_MenuInvt.js" />
     <Content Include="JS\script_menuPLD.js" />
     <Content Include="JS\script_vacaciones.js" />
     <Content Include="JS\VacacionesGH.js" />
@@ -555,6 +557,7 @@
     <Content Include="Views\Acceso\Bitacora.cshtml" />
     <Content Include="Views\Acceso\BitacoraAdmin.cshtml" />
     <Content Include="Views\Acceso\AldenReConsejo.cshtml" />
+    <Content Include="Views\Acceso\Inventario\MenInvt.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
