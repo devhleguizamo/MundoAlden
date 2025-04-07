@@ -261,10 +261,12 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AccesoController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\InventarioController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Logica\LO_Usuario.cs" />
+    <Compile Include="Models\Articulo.cs" />
     <Compile Include="Models\CitaModel.cs" />
     <Compile Include="Models\Tabla_InventarioCam.cs" />
     <Compile Include="Models\Tabla_InventarioTR.cs" />
@@ -359,6 +361,7 @@
     <Content Include="CSS\Style_Bitacora_Admin.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
+    <Content Include="CSS\Style_inventARTICULO.css" />
     <Content Include="CSS\Style_login.css" />
     <Content Include="CSS\Style_menu.css" />
     <Content Include="CSS\Style_MenuBI.css" />
@@ -471,6 +474,7 @@
     <Content Include="JS\script_bitacora_admin.js" />
     <Content Include="JS\script_corpo.js" />
     <Content Include="JS\script_inventAdmin.js" />
+    <Content Include="JS\script_inventARTICULO.js" />
     <Content Include="JS\script_login.js" />
     <Content Include="JS\script_menuBI.js" />
     <Content Include="JS\script_MenuInvt.js" />
@@ -557,7 +561,8 @@
     <Content Include="Views\Acceso\Bitacora.cshtml" />
     <Content Include="Views\Acceso\BitacoraAdmin.cshtml" />
     <Content Include="Views\Acceso\AldenReConsejo.cshtml" />
-    <Content Include="Views\Acceso\Inventario\MenInvt.cshtml" />
+    <Content Include="Views\Inventario\MenInvt.cshtml" />
+    <Content Include="Views\Inventario\invent_CELULAR.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

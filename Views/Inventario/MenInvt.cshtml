@@ -158,44 +158,45 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         <!-- Opciones rápidas (9 botones con imagen) -->
         <section class="opciones-rapidas">
             <div class="botones-rapidos">
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Router" />
-                    <span>Router</span>
+                <button class="boton-opcion" data-producto="CELULAR">
+                    <img src="https://img.icons8.com/ios-filled/50/smartphone.png" alt="Celular" />
+                    <span>Celular</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Antena" />
-                    <span>Antena</span>
+                <button class="boton-opcion" data-producto="LAPTOP">
+                    <img src="https://img.icons8.com/ios-filled/50/laptop.png" alt="Laptop" />
+                    <span>Laptop</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/server.png" alt="Servidor" />
-                    <span>Servidor</span>
+                <button class="boton-opcion" data-producto="IMPRESORA">
+                    <img src="https://img.icons8.com/ios-filled/50/print.png" alt="Impresora" />
+                    <span>Impresora</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/nas.png" alt="NAS" />
-                    <span>NAS</span>
+                <button class="boton-opcion" data-producto="PC">
+                    <img src="https://img.icons8.com/ios-filled/50/monitor--v1.png" alt="PC" />
+                    <span>PC</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Access Point" />
-                    <span>Access Point</span>
+                <button class="boton-opcion" data-producto="MONITOR">
+                    <img src="https://img.icons8.com/ios-filled/50/display.png" alt="Monitor" />
+                    <span>Monitor</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/fingerprint-scan.png" alt="Checador" />
-                    <span>Checador</span>
+                <button class="boton-opcion" data-producto="TABLET">
+                    <img src="https://img.icons8.com/ios-filled/50/tablet.png" alt="Tablet" />
+                    <span>Tablet</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="DVR" />
-                    <span>DVR</span>
+                <button class="boton-opcion" data-producto="PANTALLA">
+                    <img src="https://img.icons8.com/ios-filled/50/tv.png" alt="Pantalla" />
+                    <span>Pantalla</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/hdd.png" alt="Disco Duro" />
-                    <span>Disco Duro</span>
+                <button class="boton-opcion" data-producto="TELEFONO">
+                    <img src="https://img.icons8.com/ios-filled/50/phone.png" alt="Teléfono" />
+                    <span>Teléfono</span>
                 </button>
-                <button class="boton-opcion">
-                    <img src="https://img.icons8.com/ios-filled/50/wifi-router.png" alt="Switch" />
-                    <span>Switch</span>
+                <button class="boton-opcion" data-producto="MULTIFUNCIONAL">
+                    <img src="https://img.icons8.com/ios-filled/50/copier.png" alt="Multifuncional" />
+                    <span>Multifuncional</span>
                 </button>
             </div>
         </section>
+
 
         <!-- Menú inferior con 4 botones -->
         <section class="menus-inferiores">
@@ -228,9 +229,15 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 <span class="cerrar" onclick="cerrarModal('modal1')">&times;</span>
                 <h3>Opciones de Menú 1</h3>
                 <div class="opciones-menu">
-                    <button><img src="https://img.icons8.com/ios-filled/24/price-tag.png" /> Etiquetadora</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/controller.png" /> Consola de video juegos</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/walkie-talkie.png" /> Walkie Talkies</button>
+                    <button data-producto="ETIQUETADORA">
+                        <img src="https://img.icons8.com/ios-filled/24/price-tag.png" /> Etiquetadora
+                    </button>
+                    <button data-producto="CONSOLA_JUEGOS">
+                        <img src="https://img.icons8.com/ios-filled/24/controller.png" /> Consola de video juegos
+                    </button>
+                    <button data-producto="WALKIE_TALKIE">
+                        <img src="https://img.icons8.com/ios-filled/24/walkie-talkie.png" /> Walkie Talkies
+                    </button>
                 </div>
             </div>
         </div>
@@ -241,8 +248,12 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 <span class="cerrar" onclick="cerrarModal('modal2')">&times;</span>
                 <h3>Opciones de Menú 2</h3>
                 <div class="opciones-menu">
-                    <button><img src="https://img.icons8.com/ios-filled/24/camera.png" /> Cámara</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/surveillance.png" /> DVR</button>
+                    <button data-producto="CAMARA">
+                        <img src="https://img.icons8.com/ios-filled/24/camera.png" /> Cámara
+                    </button>
+                    <button data-producto="DVR">
+                        <img src="https://img.icons8.com/ios-filled/24/surveillance.png" /> DVR
+                    </button>
                 </div>
             </div>
         </div>
@@ -253,32 +264,32 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 <span class="cerrar" onclick="cerrarModal('modal3')">&times;</span>
                 <h3>Opciones de Menú 3</h3>
                 <div class="opciones-menu">
-                    <button><img src="https://img.icons8.com/ios-filled/24/wifi-router.png" /> Router</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/tv.png" /> Antena TV</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/server.png" /> Servidor</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/nas.png" /> NASS</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/wifi-router.png" /> Access Point</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/fingerprint-scan.png" /> Checador</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/video-conference.png" /> VCI</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/phone.png" /> Conmutador</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/router.png" /> Modem</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/battery.png" /> No-Break</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/firewall.png" /> Fortinet</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/electrical.png" /> UPS</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/ethernet-on.png" /> Replicador de Puertos</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/hub.png" /> HUB</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/hdd.png" /> Disco duro</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/monitor.png" /> NC</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/expand.png" /> Multiplexor</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/surveillance.png" /> DVR</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/video-wall.png" /> Video wall</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/switch.png" /> Switch</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/chip.png" /> NUC</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/intercom.png" /> Intercomunicador</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/network-cable.png" /> Patch panel</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/projector.png" /> Proyector</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/antenna.png" /> Transmisor RE</button>
+                    <button data-producto="ROUTER"><img src="https://img.icons8.com/ios-filled/24/wifi-router.png" /> Router</button>
+                    <button data-producto="ANTENA_TV"><img src="https://img.icons8.com/ios-filled/24/tv.png" /> Antena TV</button>
+                    <button data-producto="SERVIDOR"><img src="https://img.icons8.com/ios-filled/24/server.png" /> Servidor</button>
+                    <button data-producto="NASS"><img src="https://img.icons8.com/ios-filled/24/nas.png" /> NASS</button>
+                    <button data-producto="ACCESS_POINT"><img src="https://img.icons8.com/ios-filled/24/wifi-router.png" /> Access Point</button>
+                    <button data-producto="CHECADOR"><img src="https://img.icons8.com/ios-filled/24/fingerprint-scan.png" /> Checador</button>
+                    <button data-producto="VCI"><img src="https://img.icons8.com/ios-filled/24/video-conference.png" /> VCI</button>
+                    <button data-producto="CONMUTADOR"><img src="https://img.icons8.com/ios-filled/24/phone.png" /> Conmutador</button>
+                    <button data-producto="MODEM"><img src="https://img.icons8.com/ios-filled/24/router.png" /> Modem</button>
+                    <button data-producto="NO-BREAK"><img src="https://img.icons8.com/ios-filled/24/battery.png" /> No-Break</button>
+                    <button data-producto="FORTINET"><img src="https://img.icons8.com/ios-filled/24/firewall.png" /> Fortinet</button>
+                    <button data-producto="UPS"><img src="https://img.icons8.com/ios-filled/24/electrical.png" /> UPS</button>
+                    <button data-producto="REPLICADOR-PUERTOS"><img src="https://img.icons8.com/ios-filled/24/ethernet-on.png" /> Replicador de Puertos</button>
+                    <button data-producto="HUB"><img src="https://img.icons8.com/ios-filled/24/hub.png" /> HUB</button>
+                    <button data-producto="DISCO-DURO"><img src="https://img.icons8.com/ios-filled/24/hdd.png" /> Disco duro</button>
+                    <button data-producto="NC"><img src="https://img.icons8.com/ios-filled/24/monitor.png" /> NC</button>
+                    <button data-producto="MULTIPLEXOR"><img src="https://img.icons8.com/ios-filled/24/expand.png" /> Multiplexor</button>
+                    <button data-producto="VIDEO-WALL"><img src="https://img.icons8.com/ios-filled/24/video-wall.png" /> Video wall</button>
+                    <button data-producto="SWITCH"><img src="https://img.icons8.com/ios-filled/24/switch.png" /> Switch</button>
+                    <button data-producto="NUC"><img src="https://img.icons8.com/ios-filled/24/chip.png" /> NUC</button> <!-- No tiene ID definido -->
+                    <button data-producto="INTERCOMUNICADOR"><img src="https://img.icons8.com/ios-filled/24/intercom.png" /> Intercomunicador</button>
+                    <button data-producto="PATCH_PANEL"><img src="https://img.icons8.com/ios-filled/24/network-cable.png" /> Patch panel</button>
+                    <button data-producto="PROYECTOR"><img src="https://img.icons8.com/ios-filled/24/projector.png" /> Proyector</button>
+                    <button data-producto="TRANSMISOR_RE"><img src="https://img.icons8.com/ios-filled/24/antenna.png" /> Transmisor RE</button>
                 </div>
+
             </div>
         </div>
 
@@ -288,10 +299,17 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 <span class="cerrar" onclick="cerrarModal('modal4')">&times;</span>
                 <h3>Opciones de Menú 4</h3>
                 <div class="opciones-menu">
-                    <button><img src="https://img.icons8.com/ios-filled/24/speaker.png" /> Bocina</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/headphones.png" /> Diademas</button>
-                    <button><img src="https://img.icons8.com/ios-filled/24/bluetooth-headset.png" /> Manos libres</button>
+                    <button data-producto="BOCINA">
+                        <img src="https://img.icons8.com/ios-filled/24/speaker.png" alt="Bocina" /> Bocina
+                    </button>
+                    <button data-producto="DIADEMAS">
+                        <img src="https://img.icons8.com/ios-filled/24/headphones.png" alt="Diademas" /> Diademas
+                    </button>
+                    <button data-producto="MANOS-LIBRES">
+                        <img src="https://img.icons8.com/ios-filled/24/bluetooth-headset.png" alt="Manos libres" /> Manos libres
+                    </button>
                 </div>
+
             </div>
         </div>
 

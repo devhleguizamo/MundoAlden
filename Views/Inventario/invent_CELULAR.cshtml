@@ -1,0 +1,152 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.NSS = reader["NSS"].ToString();
+                        gusuario.CURP = reader["CURP"].ToString();
+                        gusuario.IdJefe = reader["IdJefe"].ToString();
+                        gusuario.Nombre_Jefe = reader["Nombre_Jefe"].ToString();
+                        gusuario.Id_Empresa = reader["Id_Empresa"].ToString();
+                        gusuario.Empresa = reader["Empresa"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
+                    }
+                }
+            }
+
+        }
+    }
+}
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario</title>
+    <link rel="stylesheet" href="~/CSS/Style_inventARTICULO.css" />
+</head>
+<body>
+
+    <section class="articulo-container">
+        <header>
+            <h1>Vista del Artículo</h1>
+        </header>
+
+        <!-- Filtro -->
+        <div class="filtro">
+            <label for="serial">Buscar por Serial:</label>
+            <input type="text" id="serial" name="serial" placeholder="Ingrese serial para buscar">
+            <button id="btn-filtrar">Filtrar</button>
+        </div>
+
+        <!-- Botones "Ingresar" y "Modificar" -->
+        <div class="botones-accion">
+            <button id="btn-ingresar">Ingresar</button>
+            <button id="btn-modificar" disabled>Modificar</button>
+        </div>
+
+        <!-- Tabla -->
+        <table id="tabla-articulos">
+            <thead>
+                <tr>
+                    <th>Serial</th>
+                    <th>Modelo</th>
+                    <th>Memoria</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Los registros se llenarán aquí dinámicamente con JavaScript -->
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Modal para ingresar artículo -->
+    <div class="modal" id="modal-ingresar">
+        <div class="modal-content">
+            <span class="cerrar" id="cerrar-ingresar">&times;</span>
+            <h2>Ingresar Artículo</h2>
+            <form id="form-ingresar">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+
+                <label for="serial">Serial:</label>
+                <input type="text" id="serial" name="serial" required>
+
+                <label for="fecha">Fecha de Registro:</label>
+                <input type="date" id="fecha" name="fecha" required>
+
+                <button type="submit">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para modificar artículo -->
+    <div class="modal" id="modal-modificar">
+        <div class="modal-content">
+            <span class="cerrar" id="cerrar-modificar">&times;</span>
+            <h2>Modificar Artículo</h2>
+            <form id="form-modificar">
+                <input type="hidden" id="id-modificar" name="id">
+
+                <label for="nombre-modificar">Nombre:</label>
+                <input type="text" id="nombre-modificar" name="nombre" required>
+
+                <label for="serial-modificar">Serial:</label>
+                <input type="text" id="serial-modificar" name="serial" required>
+
+                <label for="fecha-modificar">Fecha de Registro:</label>
+                <input type="date" id="fecha-modificar" name="fecha" required>
+
+                <button type="submit">Actualizar</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/JS/script_inventARTICULO.js"></script>
+    <script>
+        const permisosUsuario = {
+            sucursal: "@gusuario.Sucursal",  // Usamos Razor para insertar el valor dinámico
+            tipo: 'CELULAR'
+        };
+    </script>
+
+
+</body>
+</html>

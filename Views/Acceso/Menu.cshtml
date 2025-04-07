@@ -499,9 +499,11 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             var nombre = "@(gusuario.NumEmpleado)";
             var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
 
-            if (nombre == '4025') {
+            if (nombre == '4012') {
                 //window.location.href = '@Url.Action("InventAdmin", "Acceso")';
-                window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+                //window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+
+                window.location.href = '@Url.Action("MenInvt", "Inventario")';
             } else if (Acceso === 'ACCESO'){
                 window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
             }
@@ -595,7 +597,7 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             var nmp = "@(gusuario.NumEmpleado)";
 
             if (Acceso === 'ACCESO' && nmp == '4012') {
-                window.location.href = '@Url.Action("MenInvt", "Acceso")';
+                window.location.href = '@Url.Action("BitacoraAdmin", "Acceso")';
             } else {
                 window.location.href = '@Url.Action("Bitacora", "Acceso")';
             }

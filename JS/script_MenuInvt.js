@@ -16,3 +16,20 @@ window.onclick = function (event) {
         event.target.style.display = 'none';
     }
 };
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const botones = document.querySelectorAll('[data-producto]');
+
+    botones.forEach(boton => {
+        boton.addEventListener('click', function () {
+
+            const producto = this.getAttribute('data-producto');
+
+            if (producto) {
+                window.location.href = `/Inventario/invent_${producto}`;
+            }
+        });
+    });
+});
