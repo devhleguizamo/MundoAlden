@@ -64,37 +64,62 @@
 <body>
 
     <section class="articulo-container">
-        <header>
-            <h1>Vista del Artículo</h1>
-        </header>
 
-        <!-- Filtro -->
-        <div class="filtro">
-            <label for="serial">Buscar por Serial:</label>
-            <input type="text" id="serial" name="serial" placeholder="Ingrese serial para buscar">
-            <button id="btn-filtrar">Filtrar</button>
+        <div class="header">
+            <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
         </div>
 
-        <!-- Botones "Ingresar" y "Modificar" -->
-        <div class="botones-accion">
-            <button id="btn-ingresar">Ingresar</button>
-            <button id="btn-modificar" disabled>Modificar</button>
+        <div class="box">
+            <!-- Filtro -->
+            <div class="filtro">
+                <label for="serial">Buscar por Serial:</label>
+                <input type="text" id="serial" name="serial" placeholder="Ingrese serial para buscar">
+                <button id="btn-filtrar">Filtrar</button>
+            </div>
+
+            <!-- Botones "Ingresar" y "Modificar" -->
+            <div class="botones-accion">
+                <button id="btn-ingresar">Ingresar</button>
+                <button id="btn-modificar" disabled>Modificar</button>
+            </div>
         </div>
 
-        <!-- Tabla -->
-        <table id="tabla-articulos">
-            <thead>
-                <tr>
-                    <th>Serial</th>
-                    <th>Modelo</th>
-                    <th>Memoria</th>
-                    <th>IP</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Los registros se llenarán aquí dinámicamente con JavaScript -->
-            </tbody>
-        </table>
+
+        <!-- Contenedor con scroll horizontal -->
+        <div class="tabla-scroll-container">
+            <table id="tabla-articulos">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nomenclatura</th>
+                        <th>Estado</th>
+                        <th>Tipo</th>
+                        <th>Agencia</th>
+                        <th>Marca</th>
+                        <th>Serie</th>
+                        <th>Modelo</th>
+                        <th>Memoria</th>
+                        <th>EDD</th>
+                        <th>Proc</th>
+                        <th>IP</th>
+                        <th>Correo</th>
+                        <th>Nombre usuario</th>
+                        <th>Departamento</th>
+                        <th>Puesto</th>
+                        <th>Observaciones</th>
+                        <th>Proveedor</th>
+                        <th>Observaciones</th>
+                        <th>Responsivas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Los registros se llenarán aquí dinámicamente con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
     </section>
 
     <!-- Modal para ingresar artículo -->
