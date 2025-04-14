@@ -52,23 +52,19 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     if (usuario.Contraseña == "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4")
                     {
-                        // Redirigir a la vista XPassword
                         return RedirectToAction("XPassword", "Acceso");
                     }
 
-                    // Redirigir a la página principal si la contraseña no es "1234"
                     return RedirectToAction("Menu", "Acceso");
                 }
                 else
                 {
-                    // Pasar mensaje de error a la vista si el estatus no es "ACTIVO"
                     ViewBag.ErrorMessage = "ACCESO DENEGADO - SIN PERMISO PARA INGRESAR.";
                     return View("Login");
                 }
             }
             else
             {
-                // Pasar mensaje de error a la vista si las credenciales son incorrectas
                 ViewBag.ErrorMessage = "Usuario, Password o Empresa incorrectos. Por favor, intente nuevamente.";
                 return View("Login");
             }
@@ -280,6 +276,11 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult PLAN_PISO()
+        {
+            return View();
+        }
+
         public ActionResult MenInvt()
         {
             return View("Inventario/MenInvt");
@@ -446,6 +447,71 @@ namespace VACASIS_ALDEN.Controllers
                 stream.Position = 0;
 
                 return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ReporteFiscal.xlsx");
+            }
+        }
+
+
+
+
+        public ActionResult PlanPiso(string empresa)
+        {
+            if (string.IsNullOrEmpty(empresa))
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "Todos los parámetros son requeridos.");
+            }
+
+            string empresaReal = null;
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string queryEmpresa = "SELECT Empresa FROM EmpresasFiscal WHERE NombreEmpresa = @NombreEmpresa";
+                using (SqlCommand command = new SqlCommand(queryEmpresa, connection))
+                {
+                    command.Parameters.AddWithValue("@NombreEmpresa", empresa);
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    empresaReal = result?.ToString();
+                }
+            }
+
+            if (string.IsNullOrEmpty(empresaReal))
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.NotFound, "No se encontró la empresa especificada.");
+            }
+
+            DataTable dataTable = new DataTable();
+            using (SqlConnection connection = new SqlConnection(_connectionString3))
+            {
+                string query = "select * from VW_BI_PlanPiso_Toyota WHERE Empresa = @Empresa";
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Empresa", empresaReal);
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        dataTable.Load(reader);
+                    }
+                }
+            }
+
+            if (dataTable.Rows.Count == 0)
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.NoContent, "No se encontraron datos para los parámetros proporcionados.");
+            }
+
+            // Configurar la licencia de EPPlus
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("Plan Piso");
+                worksheet.Cells.LoadFromDataTable(dataTable, true);
+
+                var stream = new MemoryStream();
+                package.SaveAs(stream);
+                stream.Position = 0;
+
+                return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "PlanPiso.xlsx");
             }
         }
 

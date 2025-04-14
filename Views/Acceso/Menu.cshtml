@@ -79,7 +79,7 @@
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
         string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI," +
                     "Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT, " +
-                    "Accs_RConsj FROM USUARIOS WHERE Correo = @Correo";
+                    "Accs_RConsj, Accs_DGK, Accs_PLP FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -111,6 +111,9 @@
                         gusuario.Accs_PP = reader["Accs_PP"].ToString();
                         gusuario.Accs_BT = reader["Accs_PP"].ToString();
                         gusuario.Accs_RConsj = reader["Accs_RConsj"].ToString();
+                        gusuario.Accs_DGK = reader["Accs_DGK"].ToString();
+                        gusuario.Accs_PLP = reader["Accs_PLP"].ToString();
+
 
                     }
                 }
@@ -220,7 +223,7 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 </div>
                 <div class="card next3--card" data-acceso="Accs_Fis">
                     <div class="card-body">
-                        <h2>FISCAL</h2>
+                        <h2>DATA - REPORTE FISCAL</h2>
                         <p>Generación de reportes fiscales.</p>
                     </div>
                 </div>
@@ -262,7 +265,19 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 </div>
                 <div class="card next10--card" data-acceso="Accs_RConsj">
                     <div class="card-body">
-                        <h2>REPORTE DE CONSEJO</h2>
+                        <h2>DATA - REPORTE DE CONSEJO</h2>
+                        <p></p>
+                    </div>
+                </div>
+                <div class="card next11--card" data-acceso="Accs_DGK">
+                    <div class="card-body">
+                        <h2>DEALER GEEK</h2>
+                        <p></p>
+                    </div>
+                </div>
+                <div class="card next12--card" data-acceso="Accs_PLP">
+                    <div class="card-body">
+                        <h2>DATA - PLAN PISO</h2>
                         <p></p>
                     </div>
                 </div>
@@ -352,7 +367,10 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             Accs_BP: "@gusuario.Accs_BP",
             Accs_PP: "@gusuario.Accs_PP",
             Accs_BT: "@gusuario.Accs_BT",
-            Accs_RConsj: "@gusuario.Accs_RConsj"
+            Accs_RConsj: "@gusuario.Accs_RConsj",
+            Accs_DGK: "@gusuario.Accs_DGK",
+            Accs_PLP: "@gusuario.Accs_PLP"
+
         };
 
 
@@ -615,6 +633,22 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
             if (Acceso === 'ACCESO') {
                 window.location.href = '@Url.Action("AldenReConsejo", "Acceso")';
+            }
+        });
+    });
+
+
+
+    // REPORTE DE PLAN PISO
+    document.addEventListener('DOMContentLoaded', function() {
+        var puntualidadCard = document.querySelector('.next12--card');
+
+        puntualidadCard.addEventListener('click', function () {
+            var nombre = "@(gusuario.Nombre)";
+            var Acceso = "@(gusuario != null ? gusuario.Accs_PLP : "")";
+
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("PLAN_PISO", "Acceso")';
             }
         });
     });

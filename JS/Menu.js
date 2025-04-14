@@ -8,6 +8,8 @@
         Accs_Vaca: gusuario.Accs_Vaca === "ACCESO",
         Accs_Tickets: gusuario.Accs_Tickets === "ACCESO",
         Accs_RConsejo: gusuario.Accs_RConsejo === "ACCESO",
+        Accs_DGK: gusuario.Accs_DGK === "ACCESO",
+        Accs_PLP: gusuario.Accs_PLP === "ACCESO",
     };
 
     // Recorre todas las tarjetas
@@ -32,9 +34,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-document.querySelector(".card.next7--card").addEventListener("click", function () {
-    document.getElementById("modalWarning").classList.add("show");
-});
+//document.querySelector(".card.next--card").addEventListener("click", function () {
+//    document.getElementById("modalWarning").classList.add("show");
+//});
+
 document.getElementById("closeModal").addEventListener("click", function () {
     document.getElementById("modalWarning").classList.remove("show");
 });
@@ -44,7 +47,7 @@ document.getElementById("closeButton").addEventListener("click", function () {
 
 
 
-
+// FUNCION PARA LA ==> TARJETA DE PROCESOS Y POLITICAS
 document.addEventListener("DOMContentLoaded", function () {
     const cardProcesosPoliticas = document.querySelector(".next8--card");
 
@@ -74,3 +77,69 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
+
+
+// FUNCION PARA LA ==> BOVEDA DE PROCESOS
+document.addEventListener("DOMContentLoaded", function () {
+    const BovedaProcesos = document.querySelector(".next7--card");
+
+    if (BovedaProcesos) {
+        BovedaProcesos.addEventListener("click", function () {
+            if (permisosUsuario.Accs_BP.trim() === "ACCESO") {
+                fetch("/Acceso/GetReportLink", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ buttonId: "boveda_procesos" }) // ID específico para este caso
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.open(data.url, "_blank"); // Abre la URL en una nueva pestaña
+                        } else {
+                            alert(data.message || "No se pudo obtener el enlace.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        alert("Ocurrió un error al comunicarse con el servidor.");
+                    });
+            } else {
+                alert("No tienes acceso a Boveda Proveedores.");
+            }
+        });
+    }
+});
+
+
+
+// FUNCION PARA LA ==> DEALER GEEK
+document.addEventListener("DOMContentLoaded", function () {
+    const DealerGeek = document.querySelector(".next11--card");
+
+    if (DealerGeek) {
+        DealerGeek.addEventListener("click", function () {
+            if (permisosUsuario.Accs_DGK.trim() === "ACCESO") {
+                fetch("/Acceso/GetReportLink", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ buttonId: "DGK" }) // ID específico para este caso
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.open(data.url, "_blank"); // Abre la URL en una nueva pestaña
+                        } else {
+                            alert(data.message || "No se pudo obtener el enlace.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        alert("Ocurrió un error al comunicarse con el servidor.");
+                    });
+            } else {
+                alert("No tienes acceso a Boveda Proveedores.");
+            }
+        });
+    }
+});
+

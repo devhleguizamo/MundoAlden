@@ -245,11 +245,12 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                string query = "SELECT ID, NOMENCLATURA, E_Estado, E_Tipo, Agencia, E_Marca, E_Serie, E_Modelo, E_Memoria, E_EDD, E_Proc, E_VelProc, " +
-                               "E_Impresora, E_SN_Impresora, E_Modelo_Impresora, E_Monitor, E_Mouse, E_Teclado, T_Extencion, T_Marca, E_IP, E_TIPO_IP, " +
-                               "SW_SO, SW_Office, SW_AntiV, SW_DMS, U_Correo, U_Nombre, U_Usuario, Departamento, Puesto, Observaciones, Proveedor, " +
-                               "FechaCompra, NumFactura, Costo, NombreArchivo, ArchivoPDF, FechaSubida, Extension, ARREND, Num_Int " +
-                               "FROM Inventario WHERE Agencia = @Sucursal AND E_Tipo = @Tipo";
+                string query = "SELECT ID, FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION, MARCA, SERIE, MODELO, RAM, DISCO_DURO, PROCESADOR, VELPROC, " +
+                               "MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, " +
+                               "T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, " +
+                               "USUARIO, DEPARTAMENTO, PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, " +
+                               "PDFContenido, ImagenContenido " +  // <-- AÑADIDO AQUÍ
+                               "FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = @Tipo";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -263,47 +264,53 @@ namespace VACASIS_ALDEN.Controllers
                             Articulo articulo = new Articulo
                             {
                                 ID = reader["ID"].ToString(),
+                                FechaRegistro = reader["FechaRegistro"].ToString(),
                                 NOMENCLATURA = reader["NOMENCLATURA"].ToString(),
-                                E_Estado = reader["E_Estado"].ToString(),
-                                E_Tipo = reader["E_Tipo"].ToString(),
-                                Agencia = reader["Agencia"].ToString(),
-                                E_Marca = reader["E_Marca"].ToString(),
-                                E_Serie = reader["E_Serie"].ToString(),
-                                E_Modelo = reader["E_Modelo"].ToString(),
-                                E_Memoria = reader["E_Memoria"].ToString(),
-                                E_EDD = reader["E_EDD"].ToString(),
-                                E_Proc = reader["E_Proc"].ToString(),
-                                E_VelProc = reader["E_VelProc"].ToString(),
-                                E_Impresora = reader["E_Impresora"].ToString(),
-                                E_SN_Impresora = reader["E_SN_Impresora"].ToString(),
-                                E_Modelo_Impresora = reader["E_Modelo_Impresora"].ToString(),
-                                E_Monitor = reader["E_Monitor"].ToString(),
-                                E_Mouse = reader["E_Mouse"].ToString(),
-                                E_Teclado = reader["E_Teclado"].ToString(),
-                                T_Extencion = reader["T_Extencion"].ToString(),
-                                T_Marca = reader["T_Marca"].ToString(),
-                                E_IP = reader["E_IP"].ToString(),
-                                E_TIPO_IP = reader["E_TIPO_IP"].ToString(),
-                                SW_SO = reader["SW_SO"].ToString(),
-                                SW_Office = reader["SW_Office"].ToString(),
-                                SW_AntiV = reader["SW_AntiV"].ToString(),
-                                SW_DMS = reader["SW_DMS"].ToString(),
-                                U_Correo = reader["U_Correo"].ToString(),
-                                U_Nombre = reader["U_Nombre"].ToString(),
-                                U_Usuario = reader["U_Usuario"].ToString(),
-                                Departamento = reader["Departamento"].ToString(),
-                                Puesto = reader["Puesto"].ToString(),
-                                Observaciones = reader["Observaciones"].ToString(),
-                                Proveedor = reader["Proveedor"].ToString(),
+                                ESTADO = reader["ESTADO"].ToString(),
+                                TIPO = reader["TIPO"].ToString(),
+                                UBICACION = reader["UBICACION"].ToString(),
+                                MARCA = reader["MARCA"].ToString(),
+                                SERIE = reader["SERIE"].ToString(),
+                                MODELO = reader["MODELO"].ToString(),
+                                RAM = reader["RAM"].ToString(),
+                                DISCO_DURO = reader["DISCO_DURO"].ToString(),
+                                PROCESADOR = reader["PROCESADOR"].ToString(),
+                                VELPROC = reader["VELPROC"].ToString(),
+                                MARCA_IMPRE = reader["MARCA_IMPRE"].ToString(),
+                                NS_IMPRE = reader["NS_IMPRE"].ToString(),
+                                MDL_IMPRE = reader["MDL_IMPRE"].ToString(),
+                                MOUSE = reader["MOUSE"].ToString(),
+                                TECLADO = reader["TECLADO"].ToString(),
+                                MONITOR1 = reader["MONITOR1"].ToString(),
+                                NS_MONITOR1 = reader["NS_MONITOR1"].ToString(),
+                                MONITOR2 = reader["MONITOR2"].ToString(),
+                                NS_MONITOR2 = reader["NS_MONITOR2"].ToString(),
+                                MAC_WIFI = reader["MAC_WIFI"].ToString(),
+                                MAC_ETHERNET = reader["MAC_ETHERNET"].ToString(),
+                                T_MARCA = reader["T_MARCA"].ToString(),
+                                T_SERIE = reader["T_SERIE"].ToString(),
+                                EXTENSION = reader["EXTENSION"].ToString(),
+                                IP = reader["IP"].ToString(),
+                                TipoIP = reader["TipoIP"].ToString(),
+                                SOFTWARE = reader["SOFTWARE"].ToString(),
+                                LICENCIA = reader["LICENCIA"].ToString(),
+                                OFFICE = reader["OFFICE"].ToString(),
+                                ANTIVIRUS = reader["ANTIVIRUS"].ToString(),
+                                CrowdStrike = reader["CrowdStrike"].ToString(),
+                                DMS = reader["DMS"].ToString(),
+                                CORREO = reader["CORREO"].ToString(),
+                                NOMBRE = reader["NOMBRE"].ToString(),
+                                USUARIO = reader["USUARIO"].ToString(),
+                                DEPARTAMENTO = reader["DEPARTAMENTO"].ToString(),
+                                PUESTO = reader["PUESTO"].ToString(),
+                                OBSERVACIONES = reader["OBSERVACIONES"].ToString(),
+                                COSTO = reader["COSTO"].ToString(),
+                                PROVEEDOR = reader["PROVEEDOR"].ToString(),
                                 FechaCompra = reader["FechaCompra"].ToString(),
                                 NumFactura = reader["NumFactura"].ToString(),
-                                Costo = reader["Costo"].ToString(),
-                                NombreArchivo = reader["NombreArchivo"].ToString(),
-                                ArchivoPDF = reader["ArchivoPDF"].ToString(),
-                                FechaSubida = reader["FechaSubida"].ToString(),
-                                Extension = reader["Extension"].ToString(),
-                                ARREND = reader["ARREND"].ToString(),
-                                Num_Int = reader["Num_Int"].ToString()
+                                ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
+                                TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
+                                TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"])
                             };
                             articulos.Add(articulo);
                         }
@@ -313,6 +320,7 @@ namespace VACASIS_ALDEN.Controllers
 
             return Json(articulos, JsonRequestBehavior.AllowGet);
         }
+
 
 
 
@@ -385,6 +393,84 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { message = "Error al modificar el registro." });
             }
         }
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult SubirArchivoPDF(int id, HttpPostedFileBase archivo)
+        {
+            if (archivo != null && archivo.ContentLength > 0 && archivo.ContentType == "application/pdf")
+            {
+                string nombreArchivo = $"PDF_{id}_{Path.GetFileName(archivo.FileName)}";
+                string rutaRelativa = $"/Uploads/PDF/{nombreArchivo}";
+                string rutaFisica = Server.MapPath(rutaRelativa);
+
+                Directory.CreateDirectory(Server.MapPath("~/Uploads/PDF/"));
+                archivo.SaveAs(rutaFisica);
+
+                // Guardar ruta en base de datos
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    string query = @"UPDATE Inventario SET RutaPDF = @RutaPDF WHERE ID = @ID";
+                    using (SqlCommand cmd = new SqlCommand(query, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@RutaPDF", rutaRelativa);
+                        cmd.Parameters.AddWithValue("@ID", id);
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
+                        connection.Close();
+                    }
+                }
+
+                return Json(new { message = "PDF subido y guardado correctamente." });
+            }
+
+            return Json(new { message = "Archivo inválido o no seleccionado." });
+        }
+
+
+
+
+
+        [HttpPost]
+        public ActionResult SubirArchivoImagen(int id, HttpPostedFileBase archivo)
+        {
+            if (archivo != null && archivo.ContentLength > 0 && archivo.ContentType.StartsWith("image/"))
+            {
+                string nombreArchivo = $"IMG_{id}_{Path.GetFileName(archivo.FileName)}";
+                string rutaRelativa = $"/Uploads/Imagenes/{nombreArchivo}";
+                string rutaFisica = Server.MapPath(rutaRelativa);
+
+                Directory.CreateDirectory(Server.MapPath("~/Uploads/Imagenes/"));
+                archivo.SaveAs(rutaFisica);
+
+                // Guardar ruta en base de datos
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    string query = @"UPDATE Inventario SET RutaImagen = @RutaImagen WHERE ID = @ID";
+                    using (SqlCommand cmd = new SqlCommand(query, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@RutaImagen", rutaRelativa);
+                        cmd.Parameters.AddWithValue("@ID", id);
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
+                        connection.Close();
+                    }
+                }
+
+                return Json(new { message = "Imagen subida y guardada correctamente." });
+            }
+
+            return Json(new { message = "Archivo inválido o no seleccionado." });
+        }
+
+
 
 
 

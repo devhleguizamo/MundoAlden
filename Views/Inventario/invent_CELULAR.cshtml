@@ -93,25 +93,29 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Nomenclatura</th>
-                        <th>Estado</th>
-                        <th>Tipo</th>
-                        <th>Agencia</th>
-                        <th>Marca</th>
-                        <th>Serie</th>
-                        <th>Modelo</th>
-                        <th>Memoria</th>
-                        <th>EDD</th>
-                        <th>Proc</th>
-                        <th>IP</th>
-                        <th>Correo</th>
-                        <th>Nombre usuario</th>
-                        <th>Departamento</th>
-                        <th>Puesto</th>
-                        <th>Observaciones</th>
-                        <th>Proveedor</th>
-                        <th>Observaciones</th>
-                        <th>Responsivas</th>
+                        <th>INGRESO</th>
+                        <th>NOMENCLATURA</th>
+                        <th>ESTADO</th>
+                        <th>TIPO</th>
+                        <th>UBICACION</th>
+                        <th>MARCA</th>
+                        <th>SERIE</th>
+                        <th>MODELO</th>
+                        <th>RAM</th>
+                        <th>ALMACENAMIENTO</th>
+                        <th>SISTEMA</th>
+                        <th>CORREO</th>
+                        <th>NOMBRE</th>
+                        <th>DEPARTAMENTO</th>
+                        <th>PUESTO</th>
+                        <th>OBSERVACIONES</th>
+                        <th>COSTO</th>
+                        <th>PROVEEDOR</th>
+                        <th>FECHA COMPRA</th>
+                        <th>ID FACTURA</th>
+                        <th>ARRENDAMIENTO</th>
+                        <th>RESPONSIVA</th>
+                        <th>IMG</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -128,19 +132,74 @@
             <span class="cerrar" id="cerrar-ingresar">&times;</span>
             <h2>Ingresar Artículo</h2>
             <form id="form-ingresar">
+                <label for="fecha-registro">Fecha de Registro:</label>
+                <input type="date" id="fecha-registro" name="fecha-registro" required>
+
+                <label for="nomenclatura">Nomenclatura:</label>
+                <input type="text" id="nomenclatura" name="nomenclatura" required>
+
+                <label for="estado">Estado:</label>
+                <input type="text" id="estado" name="estado" required>
+
+                <label for="tipo">Tipo:</label>
+                <input type="text" id="tipo" name="tipo" required>
+
+                <label for="ubicacion">Ubicación:</label>
+                <input type="text" id="ubicacion" name="ubicacion" required>
+
+                <label for="marca">Marca:</label>
+                <input type="text" id="marca" name="marca" required>
+
+                <label for="serie">Serie:</label>
+                <input type="text" id="serie" name="serie" required>
+
+                <label for="modelo">Modelo:</label>
+                <input type="text" id="modelo" name="modelo" required>
+
+                <label for="ram">RAM:</label>
+                <input type="text" id="ram" name="ram" required>
+
+                <label for="almacenamiento">Almacenamiento:</label>
+                <input type="text" id="almacenamiento" name="almacenamiento" required>
+
+                <label for="sistema">Sistema:</label>
+                <input type="text" id="sistema" name="sistema" required>
+
+                <label for="correo">Correo:</label>
+                <input type="email" id="correo" name="correo" required>
+
                 <label for="nombre">Nombre:</label>
                 <input type="text" id="nombre" name="nombre" required>
 
-                <label for="serial">Serial:</label>
-                <input type="text" id="serial" name="serial" required>
+                <label for="departamento">Departamento:</label>
+                <input type="text" id="departamento" name="departamento" required>
 
-                <label for="fecha">Fecha de Registro:</label>
-                <input type="date" id="fecha" name="fecha" required>
+                <label for="puesto">Puesto:</label>
+                <input type="text" id="puesto" name="puesto" required>
+
+                <label for="observaciones">Observaciones:</label>
+                <textarea id="observaciones" name="observaciones" required></textarea>
+
+                <label for="costo">Costo:</label>
+                <input type="number" id="costo" name="costo" required>
+
+                <label for="proveedor">Proveedor:</label>
+                <input type="text" id="proveedor" name="proveedor" required>
+
+                <label for="fecha-compra">Fecha de Compra:</label>
+                <input type="date" id="fecha-compra" name="fecha-compra" required>
+
+                <label for="id-factura">ID Factura:</label>
+                <input type="text" id="id-factura" name="id-factura" required>
+
+                <label for="arrendamiento">Arrendamiento:</label>
+                <input type="text" id="arrendamiento" name="arrendamiento" required>
 
                 <button type="submit">Guardar</button>
             </form>
         </div>
     </div>
+
 
     <!-- Modal para modificar artículo -->
     <div class="modal" id="modal-modificar">
@@ -148,21 +207,98 @@
             <span class="cerrar" id="cerrar-modificar">&times;</span>
             <h2>Modificar Artículo</h2>
             <form id="form-modificar">
+
                 <input type="hidden" id="id-modificar" name="id">
 
+                <label for="fecha-registro-modificar">Fecha de Registro:</label>
+                <input type="date" id="fecha-registro-modificar" name="fecha-registro" required>
+
+                <label for="nomenclatura-modificar">Nomenclatura:</label>
+                <input type="text" id="nomenclatura-modificar" name="nomenclatura" required>
+
+                <!-- Campo Estado -->
+                <label for="estado-modificar">Estado:</label>
+                <input type="text" id="estado-modificar" name="estado" required>
+
+                <!-- Campo Tipo -->
+                <label for="tipo-modificar">Tipo:</label>
+                <input type="text" id="tipo-modificar" name="tipo" required>
+
+                <!-- Campo Ubicación -->
+                <label for="ubicacion-modificar">Ubicación:</label>
+                <input type="text" id="ubicacion-modificar" name="ubicacion" required>
+
+                <!-- Campo Marca -->
+                <label for="marca-modificar">Marca:</label>
+                <input type="text" id="marca-modificar" name="marca" required>
+
+                <!-- Campo Serie -->
+                <label for="serie-modificar">Serie:</label>
+                <input type="text" id="serie-modificar" name="serie" required>
+
+                <!-- Campo Modelo -->
+                <label for="modelo-modificar">Modelo:</label>
+                <input type="text" id="modelo-modificar" name="modelo" required>
+
+                <!-- Campo RAM -->
+                <label for="ram-modificar">RAM:</label>
+                <input type="text" id="ram-modificar" name="ram" required>
+
+                <!-- Campo Almacenamiento -->
+                <label for="almacenamiento-modificar">Almacenamiento:</label>
+                <input type="text" id="almacenamiento-modificar" name="almacenamiento" required>
+
+                <!-- Campo Sistema -->
+                <label for="sistema-modificar">Sistema:</label>
+                <input type="text" id="sistema-modificar" name="sistema" required>
+
+                <!-- Campo Correo -->
+                <label for="correo-modificar">Correo:</label>
+                <input type="email" id="correo-modificar" name="correo" required>
+
+                <!-- Campo Nombre -->
                 <label for="nombre-modificar">Nombre:</label>
                 <input type="text" id="nombre-modificar" name="nombre" required>
 
-                <label for="serial-modificar">Serial:</label>
-                <input type="text" id="serial-modificar" name="serial" required>
+                <!-- Campo Departamento -->
+                <label for="departamento-modificar">Departamento:</label>
+                <input type="text" id="departamento-modificar" name="departamento" required>
 
-                <label for="fecha-modificar">Fecha de Registro:</label>
-                <input type="date" id="fecha-modificar" name="fecha" required>
+                <!-- Campo Puesto -->
+                <label for="puesto-modificar">Puesto:</label>
+                <input type="text" id="puesto-modificar" name="puesto" required>
+
+                <!-- Campo Observaciones -->
+                <label for="observaciones-modificar">Observaciones:</label>
+                <textarea id="observaciones-modificar" name="observaciones" required></textarea>
+
+                <!-- Campo Costo -->
+                <label for="costo-modificar">Costo:</label>
+                <input type="number" id="costo-modificar" name="costo" required>
+
+                <!-- Campo Proveedor -->
+                <label for="proveedor-modificar">Proveedor:</label>
+                <input type="text" id="proveedor-modificar" name="proveedor" required>
+
+                <!-- Campo Fecha Compra -->
+                <label for="fecha-compra-modificar">Fecha de Compra:</label>
+                <input type="date" id="fecha-compra-modificar" name="fecha-compra" required>
+
+                <!-- Campo ID Factura -->
+                <label for="id-factura-modificar">ID Factura:</label>
+                <input type="text" id="id-factura-modificar" name="id-factura" required>
+
+                <!-- Campo Arrendamiento -->
+                <label for="arrendamiento-modificar">Arrendamiento:</label>
+                <input type="text" id="arrendamiento-modificar" name="arrendamiento" required>
 
                 <button type="submit">Actualizar</button>
             </form>
         </div>
     </div>
+
+
+
 
     <script src="~/JS/script_inventARTICULO.js"></script>
     <script>

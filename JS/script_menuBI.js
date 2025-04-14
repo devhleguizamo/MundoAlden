@@ -88,6 +88,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 return gusuarioCxCC === '78E73102';
             case 'CxPDA':
                 return gusuarioCxPDA === '78E73102';
+            case 'PPS':
+                return gusuarioPPS === '78E73102';
             
             
             default:

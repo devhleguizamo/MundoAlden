@@ -12,25 +12,65 @@ namespace VACASIS_ALDEN.Logica
 {
     public class LO_Usuario
     {
-        public Usuarios EncontrarUsuario(string NumEmpleado, string Contraseña, string Id_Empresa)
+        // Correos que NO deben pasar por encriptación
+        private static readonly List<string> CorreosSinEncriptar = new List<string>
         {
-            Usuarios obj = null; // Inicializar como null
+            "abraham_campos@alden.mx",
+            "acervantesr@kiasatelite.mx",
+            "acr@alden.mx",
+            "agandara@alden.mx",
+            "alabastida@mazdachurubusco.mx",
+            "caln@alden.mx",
+            "cln@alden.mx",
+            "cgarfias@hyundaipedregal.mx",
+            "ealvear@mazdaacapulco.mx",
+            "emarcial@alden.mx",
+            "evillegas@alden.mx",
+            "ghernandez@alden.mx",
+            "ghuerta@alden.mx",
+            "gmoran@mazdaacapulco.mx",
+            "hmedina@mazdapuebla.mx",
+            "jbravo@jalbra.mx",
+            "jdeleon@lexuspolanco.mx",
+            "jlopezv@alden.mx",
+            "lrivera@alden.mx",
+            "mario@mazdachurubusco.mx",
+            "mgh@alden.mx",
+            "mortegap1@isuzuvallejo.mx",
+            "ohernandezj@mazdaserdan.mx",
+            "ouribe@mazdalosfuertes.mx",
+            "raguilarh@alden.mx",
+            "rarredondo@aldyxa.mx",
+            "rclopez@mazdaserdan.mx",
+            "rhernandeze@alden.mx",
+            "rlojero@toyotasatelite.mx",
+            "rmargain@alden.mx",
+            "roberto_carro@alden.mx",
+            "rrodriguezr@alden.mx",
+            "rsoledad@alden.mx",
+            "ssantiago@mazdaoaxaca.mx",
+            "wendy_martinez@alden.mx"
+        };
 
-            using (SqlConnection conexion = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
 
+        public Usuarios EncontrarUsuario(string correo, string contraseñaIngresada, string Id_Empresa)
+        {
+            Usuarios obj = null;
 
-                ))
+            // Verifica si debe encriptar o no la contraseña según el correo
+            bool debeEncriptar = !CorreosSinEncriptar.Contains(correo.ToLower());
+            string contraseñaFinal = debeEncriptar ? EncriptarSHA256(contraseñaIngresada) : contraseñaIngresada;
+
+            using (SqlConnection conexion = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
             {
-                // Encriptar la contraseña
-                string contraseñaEncriptada = EncriptarSHA256(Contraseña);
+                string query = @"SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus,
+                                 Accs_Inv, Accs_Asis, Accs_Reser, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI
+                                 FROM USUARIOS 
+                                 WHERE Correo = @Correo AND Contraseña = @Contraseña";
 
-                // Imprimir la contraseña encriptada en la respuesta HTTP
-                HttpContext.Current.Response.Write("Contraseña Encriptada: " + contraseñaEncriptada + "<br/>");
-
-                string query = "SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus, Accs_Inv, Accs_Asis, Accs_Reser, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI FROM USUARIOS WHERE Correo = @Correo AND Contraseña = @Contraseña";
                 SqlCommand cmd = new SqlCommand(query, conexion);
-                cmd.Parameters.AddWithValue("@Correo", NumEmpleado);
-                cmd.Parameters.AddWithValue("@Contraseña", contraseñaEncriptada);
+                cmd.Parameters.AddWithValue("@Correo", correo);
+                cmd.Parameters.AddWithValue("@Contraseña", contraseñaFinal);
                 cmd.CommandType = CommandType.Text;
 
                 conexion.Open();
@@ -55,7 +95,6 @@ namespace VACASIS_ALDEN.Logica
 
             if (obj != null)
             {
-                // Guardar el usuario en la sesión actual
                 HttpContext.Current.Session["UsuarioActual"] = obj;
             }
 

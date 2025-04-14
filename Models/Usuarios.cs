@@ -37,6 +37,8 @@ namespace VACASIS_ALDEN.Models
         public string Accs_PP { get; set; }
         public string Accs_BT { get; set; }
         public string Accs_RConsj { get; set; }
+        public string Accs_DGK { get; set; }
+        public string Accs_PLP { get; set; }
 
 
         public string Accs_ReAdm { get; set; }
@@ -71,6 +73,7 @@ namespace VACASIS_ALDEN.Models
         public string Accs_IPA { get; set; }
         public string Accs_LIC { get; set; }
         public string Accs_DG { get; set; }
+        public string Accs_PPS { get; set; }
 
 
         public List<string> Sucursales { get; set; }

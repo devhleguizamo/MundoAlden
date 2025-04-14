@@ -466,6 +466,7 @@
     <Content Include="JS\inventario.js" />
     <Content Include="JS\consejo.js" />
     <Content Include="JS\Menu.js" />
+    <Content Include="JS\plan_piso.js" />
     <Content Include="JS\script_asistenciaCORPO.js" />
     <Content Include="JS\script_asistenciaEmpleado.js" />
     <Content Include="JS\script_asistenciaGH.js" />
@@ -563,6 +564,7 @@
     <Content Include="Views\Acceso\AldenReConsejo.cshtml" />
     <Content Include="Views\Inventario\MenInvt.cshtml" />
     <Content Include="Views\Inventario\invent_CELULAR.cshtml" />
+    <Content Include="Views\Acceso\PLAN_PISO.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
