@@ -1,15 +1,11 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
-    const btnIngresar = document.getElementById("btn-ingresar");
-    const btnModificar = document.getElementById("btn-modificar");
-    const cerrarModificar = document.getElementById("cerrar-modificar");
-    const formModificar = document.getElementById("form-modificar");
+﻿// *******************************************
+// *     Sección: CARGAR DATOS AL INICIO     *
+// *******************************************
 
-    let registroSeleccionado = null; // Variable global para mantener el registro seleccionado
+let filaSeleccionada = null;
+let registroSeleccionado = null;
 
-    // *******************************************
-    // *     Sección: CARGAR DATOS AL INICIO     *
-    // *******************************************
-
+document.addEventListener("DOMContentLoaded", function () {
     function cargarRegistros() {
         fetch(`/Inventario/ObtenerUltimos30Registros?sucursal=${permisosUsuario.sucursal}&tipo=${permisosUsuario.tipo}`)
             .then(response => {
@@ -20,13 +16,12 @@
             })
             .then(data => {
                 const tbody = document.querySelector('#tabla-articulos tbody');
-                tbody.innerHTML = ''; // Limpiar tabla antes de agregar los registros
+                tbody.innerHTML = '';
 
                 data.forEach(articulo => {
                     const tr = document.createElement('tr');
                     tr.dataset.id = articulo.ID;
 
-                    // Mostrar solo las columnas necesarias según el tipo de artículo
                     let columnas = '';
                     if (articulo.TIPO === 'CELULAR') {
                         columnas = `
@@ -52,58 +47,46 @@
                         <td>${articulo.FECHA_COMPRA}</td>
                         <td>${articulo.NumFactura}</td>
                         <td>${articulo.ARRENDAMIENTO}</td>
-                        <td>${articulo.RESPONSIVA}</td>
                         `;
-                                    } else if (articulo.TIPO === 'LAPTOP') {
-                                        columnas = `
+                    } else if (articulo.TIPO === 'LAPTOP') {
+                        columnas = `
                         <td>${articulo.ID}</td>
                         <td>${articulo.NOMENCLATURA}</td>
                         <td>${articulo.ESTADO}</td>
                         <td>${articulo.UBICACION}</td>
                         <td>${articulo.TIPO}</td>
                         `;
-                                    } else {
-                                        columnas = `
+                    } else {
+                        columnas = `
                         <td>${articulo.E_Serie}</td>
                         <td>${articulo.NOMENCLATURA}</td>
                         `;
                     }
 
-                    // Verificamos si hay contenido en PDF e Imagen
-                    const tienePDF = articulo.PDFContenido !== null;
-                    const tieneImagen = articulo.ImagenContenido !== null;
+                    const btnPDF = articulo.TienePDF
+                        ? `<span style="cursor:pointer;" title="PDF cargado"><img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/></span>`
+                        : `<button class="btn-subir-pdf" data-id="${articulo.ID}" title="Subir PDF" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/></button>`;
 
-                    // Botones dinámicos según contenido
-                    const btnPDF = tienePDF
-                        ? `<span style="color: green;">✅ PDF</span>`
-                        : `<button class="btn-subir-pdf" data-id="${articulo.ID}">📄 Subir PDF</button>`;
-
-                    const btnImagen = tieneImagen
-                        ? `<span style="color: green;">🖼️ Imagen</span>`
-                        : `<button class="btn-subir-img" data-id="${articulo.ID}">🖼️ Subir Imagen</button>`;
+                    const btnImagen = articulo.TieneImagen
+                        ? `<span style="cursor:pointer;" title="Imagen cargada"><img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/></span>`
+                        : `<button class="btn-subir-img" data-id="${articulo.ID}" title="Subir Imagen" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/></button>`;
 
                     tr.innerHTML = `
                         ${columnas}
-                        <td>
-                            ${btnPDF}
-                            ${btnImagen}
-                            <button class="btn-modificar">✏️ Modificar</button>
-                        </td>
+                        <td>${btnPDF}</td>
+                        <td>${btnImagen}</td>
                     `;
 
-                    // Agregar el evento de selección
                     tr.addEventListener('click', () => {
                         if (registroSeleccionado) {
                             registroSeleccionado.classList.remove('seleccionado');
                         }
                         tr.classList.add('seleccionado');
                         registroSeleccionado = tr;
-                        btnModificar.disabled = false;
                     });
 
                     tbody.appendChild(tr);
                 });
-
             })
             .catch(error => {
                 console.error('Error al cargar los datos:', error);
@@ -111,45 +94,107 @@
             });
     }
 
-
-
-    // ────────────────► Funcionalidad Botones PDF e IMG ◄───────────────
-    
-
+    cargarRegistros(); // Llamada al cargar el DOM
+});
 
 
 
 
 
 
+// ***********************************************
+// *     Sección: INGRESAR DATOS A LA BASE       *
+// ***********************************************
+document.addEventListener("DOMContentLoaded", function () {
+    const modalIngresar = document.getElementById("modal-ingresar");
+    const btnIngresar = document.getElementById("btn-ingresar");
+    const cerrarIngresar = document.getElementById("cerrar-ingresar");
+    const formIngresar = document.getElementById("form-ingresar");
 
-
-    // ***********************************************
-    // *     Sección: INGRESAR DATOS A LA BASE       *
-    // ***********************************************
-
-    document.addEventListener("DOMContentLoaded", function () {
-        const modalIngresar = document.getElementById("modal-ingresar");
-        const btnIngresar = document.getElementById("btn-ingresar");
-        const cerrarIngresar = document.getElementById("cerrar-ingresar");
-
-        btnIngresar.addEventListener("click", () => {
-            console.log("Botón Ingresar clickeado");
-            modalIngresar.style.display = "block";
-        });
-
-
-        cerrarIngresar.addEventListener("click", () => {
-            modalIngresar.style.display = "none";
-        });
-
-        window.addEventListener("click", (e) => {
-            if (e.target === modalIngresar) {
-                modalIngresar.style.display = "none";
-            }
-        });
+    // Abrir modal
+    btnIngresar.addEventListener("click", () => {
+        modalIngresar.style.display = "block";
     });
 
+    // Cerrar modal con X
+    cerrarIngresar.addEventListener("click", () => {
+        modalIngresar.style.display = "none";
+    });
+
+    // Cerrar al hacer clic fuera del contenido
+    window.addEventListener("click", (e) => {
+        if (e.target === modalIngresar) {
+            modalIngresar.style.display = "none";
+        }
+    });
+
+    // Envío del formulario
+    formIngresar.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const tipo = document.getElementById('tipo').value.toUpperCase();
+        let data = {};
+
+        // Campos comunes
+        data.TIPO = tipo;
+        data.FechaRegistro = document.getElementById('fecha-registro').value;
+        data.NOMENCLATURA = document.getElementById('nomenclatura').value;
+        data.ESTADO = document.getElementById('estado').value;
+        data.UBICACION = document.getElementById('ubicacion').value;
+
+        // Campos opcionales por tipo
+        if (tipo === 'CELULAR') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+            data.CORREO = document.getElementById('correo').value;
+        }
+
+        if (tipo === 'LAPTOP') {
+            data.RAM = document.getElementById('ram').value;
+            data.DISCO_DURO = document.getElementById('almacenamiento').value;
+            data.PROCESADOR = document.getElementById('sistema').value;
+            data.NOMBRE = document.getElementById('nombre').value;
+            data.DEPARTAMENTO = document.getElementById('departamento').value;
+            data.PUESTO = document.getElementById('puesto').value;
+        }
+
+        // Campos comunes para todos los tipos
+        data.OBSERVACIONES = document.getElementById('observaciones').value;
+        data.COSTO = document.getElementById('costo').value;
+        data.PROVEEDOR = document.getElementById('proveedor').value;
+        data.FechaCompra = document.getElementById('fecha-compra').value;
+        data.NumFactura = document.getElementById('id-factura').value;
+        data.ARRENDAMIENTO = document.getElementById('arrendamiento').value;
+
+        fetch('/Inventario/IngresarArticulo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    // Cerrar modal y limpiar antes de recargar
+                    formIngresar.reset();
+                    modalIngresar.style.display = "none";
+
+                    // Pequeño delay para que se vea fluido y sin parpadeos
+                    setTimeout(() => {
+                        location.reload(); // Recarga toda la página de forma rápida
+                    }, 100); // 100 milisegundos
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error en la petición.');
+            });
+    });
+});
 
 
 
@@ -157,138 +202,178 @@
 
 
 
-
-
-
-
-
-
-
-
-    // ****************************************************
-    // *     Sección: CARGAR DATOS AL MODAL MODIFICAR     *
-    // ****************************************************
-
-    const modalModificar = document.getElementById("modal-modificar");
-    const cerrarBtn = document.getElementById("cerrar-modificar");
-
-    // Función para ocultar todos los modales
-    function ocultarModales() {
-        const modales = document.querySelectorAll('.modal');
-        modales.forEach(modal => modal.style.display = 'none');
+// ***********************************************
+// *     Sección: Funcion Botones PDF e IMG      *
+// ***********************************************
+document.addEventListener('click', function (e) {
+    // SUBIR PDF
+    if (e.target.closest('.btn-subir-pdf')) {
+        const id = e.target.closest('.btn-subir-pdf').dataset.id;
+        const inputPDF = document.getElementById('input-pdf');
+        inputPDF.dataset.id = id;
+        inputPDF.click();
     }
 
-    // Cerrar al dar clic en el botón (X)
-    cerrarBtn.addEventListener("click", () => {
-        modalModificar.style.display = "none"; // Oculta el modal
-    });
-
-    // Cerrar al dar clic fuera del contenido del modal
-    window.addEventListener("click", (event) => {
-        if (event.target === modalModificar) {
-            modalModificar.style.display = "none"; // Oculta el modal
-        }
-    });
-
-    // Mostrar el modal para modificar artículo
-    btnModificar.addEventListener("click", () => {
-        if (registroSeleccionado) {
-            // Primero ocultamos cualquier modal que esté visible
-            ocultarModales();
-            // Mostrar el modal de modificar
-            modalModificar.style.display = "flex"; // Muestra el modal
-        } else {
-            alert("Por favor, seleccione un registro para modificar.");
-        }
-    });
-
-    btnModificar.addEventListener('click', () => {
-        if (registroSeleccionado) {
-            const id = registroSeleccionado.dataset.id;
-            const tipo = registroSeleccionado.cells[4]?.textContent || registroSeleccionado.cells[2]?.textContent; // depende del diseño
-            const celdas = registroSeleccionado.cells;
-
-            document.getElementById('id-modificar').value = id;
-
-            // Adaptar valores según el tipo de artículo
-            switch (tipo) {
-                case 'CELULAR':
-                    document.getElementById('id-modificar').value = celdas[0].textContent;  // ID
-
-                    // Limpiar y formatear la fecha de Registro
-                    let fechaRegistro = celdas[1].textContent.trim();  // Fecha de Registro
-                    let fechaRegistroFormateada = fechaRegistro.split(' ')[0];  // Obtener solo la parte de la fecha (ignoramos la hora)
-                    let [dia, mes, año] = fechaRegistroFormateada.split('/');  // Dividir la fecha "dd/mm/yyyy"
-                    let fechaRegistroISO = `${año}-${mes}-${dia}`;  // Reformatar a "yyyy-mm-dd"
-
-                    if (!isNaN(new Date(fechaRegistroISO))) {
-                        document.getElementById('fecha-registro-modificar').value = fechaRegistroISO;  // Asignar la fecha formateada
-                    } else {
-                        console.error('Fecha de registro no válida:', fechaRegistro);
-                    }
-
-                    document.getElementById('nomenclatura-modificar').value = celdas[2].textContent;  // Nomenclatura
-                    document.getElementById('estado-modificar').value = celdas[3].textContent;  // Estado
-                    document.getElementById('tipo-modificar').value = celdas[4].textContent;  // Tipo
-                    document.getElementById('ubicacion-modificar').value = celdas[5].textContent;  // Ubicación
-                    document.getElementById('marca-modificar').value = celdas[6].textContent;  // Marca
-                    document.getElementById('serie-modificar').value = celdas[7].textContent;  // Serie
-                    document.getElementById('modelo-modificar').value = celdas[8].textContent;  // Modelo
-                    document.getElementById('ram-modificar').value = celdas[9].textContent;  // RAM
-                    document.getElementById('almacenamiento-modificar').value = celdas[10].textContent;  // Almacenamiento
-                    document.getElementById('sistema-modificar').value = celdas[11].textContent;  // Sistema
-                    document.getElementById('correo-modificar').value = celdas[12].textContent;  // Correo
-                    document.getElementById('nombre-modificar').value = celdas[13].textContent;  // Nombre
-                    document.getElementById('departamento-modificar').value = celdas[14].textContent;  // Departamento
-                    document.getElementById('puesto-modificar').value = celdas[15].textContent;  // Puesto
-                    document.getElementById('observaciones-modificar').value = celdas[16].textContent;  // Observaciones
-                    document.getElementById('costo-modificar').value = celdas[17].textContent;  // Costo
-                    document.getElementById('proveedor-modificar').value = celdas[18].textContent;  // Proveedor
-
-                    // Limpiar y formatear la fecha de Compra
-                    let fechaCompra = celdas[19].textContent.trim();  // Fecha de Compra
-                    let fechaCompraFormateada = fechaCompra.split(' ')[0];  // Obtener solo la parte de la fecha (ignoramos la hora)
-                    let [diaCompra, mesCompra, añoCompra] = fechaCompraFormateada.split('/');  // Dividir la fecha "dd/mm/yyyy"
-                    let fechaCompraISO = `${añoCompra}-${mesCompra}-${diaCompra}`;  // Reformatar a "yyyy-mm-dd"
-
-                    if (!isNaN(new Date(fechaCompraISO))) {
-                        document.getElementById('fecha-compra-modificar').value = fechaCompraISO;  // Asignar la fecha formateada
-                    } else {
-                        console.error('Fecha de compra no válida:', fechaCompra);
-                    }
-
-                    document.getElementById('id-factura-modificar').value = celdas[20].textContent;  // ID Factura
-                    document.getElementById('arrendamiento-modificar').value = celdas[21].textContent;  // Arrendamiento
-                    break;
-
-                case 'LAPTOP':
-                    document.getElementById('nombre-modificar').value = celdas[1].textContent;
-                    document.getElementById('estado-modificar').value = celdas[2].textContent;
-                    break;
-
-                default: // Otros tipos
-                    document.getElementById('nombre-modificar').value = celdas[1].textContent;
-                    document.getElementById('estado-modificar').value = ''; // Si no aplica, lo dejamos vacío
-                    break;
-            }
-
-            modalModificar.style.display = 'block';
-        } else {
-            alert("Por favor, seleccione un registro para modificar.");
-        }
-    });
-
-
-    // Cargar registros al inicio
-    cargarRegistros();
-
-    // Este evento se asegura de que puedas seleccionar un registro en todo momento
-    // y que el registro seleccionado sea siempre accesible, incluso después de filtrar o modificar datos.
-    setInterval(() => {
-        if (registroSeleccionado) {
-            // Al hacer una llamada repetida, se asegura de que la selección se mantenga
-            // sin importar otras acciones que se realicen en la página.
-            console.log("Último registro seleccionado:", registroSeleccionado.dataset.id);
-        }
-    }, 1000); // Revisa cada segundo si hay un registro seleccionado
+    // SUBIR IMAGEN
+    if (e.target.closest('.btn-subir-img')) {
+        const id = e.target.closest('.btn-subir-img').dataset.id;
+        const inputIMG = document.getElementById('input-img');
+        inputIMG.dataset.id = id;
+        inputIMG.click();
+    }
 });
+
+document.getElementById('input-pdf').addEventListener('change', function () {
+    const file = this.files[0];
+    const id = this.dataset.id;
+    if (file) {
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('pdfFile', file);
+
+        fetch('/Inventario/SubirPDF', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => {
+                if (!response.ok) throw new Error('Error al subir PDF');
+                return response.json();
+            })
+            .then(data => {
+                alert('PDF subido correctamente');
+                cargarRegistros(); // refresca la tabla
+            })
+            .catch(err => alert(err.message));
+    }
+});
+
+document.getElementById('input-img').addEventListener('change', function () {
+    const file = this.files[0];
+    const id = this.dataset.id;
+    if (file) {
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('imgFile', file);
+
+        fetch('/Inventario/SubirImagen', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => {
+                if (!response.ok) throw new Error('Error al subir imagen');
+                return response.json();
+            })
+            .then(data => {
+                alert('Imagen subida correctamente');
+                cargarRegistros(); // refresca la tabla
+            })
+            .catch(err => alert(err.message));
+    }
+});
+
+
+
+
+
+
+
+
+// **************************************************
+// *     Sección: CARGAR INFORMACION EN MODAL       *
+// **************************************************
+
+document.addEventListener('DOMContentLoaded', function () {
+    const tabla = document.getElementById('tabla-articulos').getElementsByTagName('tbody')[0];
+    const btnModificar = document.getElementById('btn-modificar');
+
+    tabla.addEventListener('click', function (e) {
+        let fila = e.target.closest('tr');
+        if (!fila) return;
+
+        // Quitar selección anterior
+        if (filaSeleccionada) {
+            filaSeleccionada.classList.remove('fila-seleccionada');
+        }
+
+        // Guardar nueva fila seleccionada
+        filaSeleccionada = fila;
+        filaSeleccionada.classList.add('fila-seleccionada');
+
+        // Habilitar botón Modificar
+        btnModificar.disabled = false;
+    });
+
+    // Botón modificar abre modal con datos
+    btnModificar.addEventListener('click', function () {
+        if (filaSeleccionada) {
+            cargarDatosEnModal(filaSeleccionada);
+            document.getElementById('modal-modificar').style.display = 'block';
+        }
+    });
+
+    // Cerrar modal
+    document.getElementById('cerrar-modificar').addEventListener('click', function () {
+        document.getElementById('modal-modificar').style.display = 'none';
+    });
+});
+
+
+function cargarDatosEnModal(fila) {
+    const celdas = fila.getElementsByTagName('td');
+
+    const tipo = celdas[4].textContent.trim(); // Índice 4 es TIPO
+
+    // Carga común a todos
+    document.getElementById('id-modificar').value = celdas[0].textContent.trim();
+    document.getElementById('fecha-registro-modificar').value = formatearFecha(celdas[1].textContent.trim());
+    document.getElementById('nomenclatura-modificar').value = celdas[2].textContent.trim();
+    document.getElementById('estado-modificar').value = celdas[3].textContent.trim();
+    document.getElementById('tipo-modificar').value = tipo;
+    document.getElementById('ubicacion-modificar').value = celdas[5].textContent.trim();
+    document.getElementById('marca-modificar').value = celdas[6].textContent.trim();
+    document.getElementById('serie-modificar').value = celdas[7].textContent.trim();
+    document.getElementById('modelo-modificar').value = celdas[8].textContent.trim();
+
+    // Dependiendo del tipo, carga ciertos campos
+    switch (tipo.toUpperCase()) {
+        case 'CELULAR':
+        case 'LAPTOP':
+        case 'PC':
+            document.getElementById('ram-modificar').value = celdas[9].textContent.trim();
+            document.getElementById('almacenamiento-modificar').value = celdas[10].textContent.trim();
+            document.getElementById('sistema-modificar').value = celdas[11].textContent.trim();
+            break;
+
+        case 'ANTENA':
+        case 'ROUTER':
+            // Estos pueden no tener RAM/almacenamiento, entonces los limpiamos
+            document.getElementById('ram-modificar').value = '';
+            document.getElementById('almacenamiento-modificar').value = '';
+            document.getElementById('sistema-modificar').value = '';
+            break;
+
+        // Agrega más tipos si es necesario
+    }
+
+    // Resto de campos comunes
+    document.getElementById('correo-modificar').value = celdas[12].textContent.trim();
+    document.getElementById('nombre-modificar').value = celdas[13].textContent.trim();
+    document.getElementById('departamento-modificar').value = celdas[14].textContent.trim();
+    document.getElementById('puesto-modificar').value = celdas[15].textContent.trim();
+    document.getElementById('observaciones-modificar').value = celdas[16].textContent.trim();
+    document.getElementById('costo-modificar').value = celdas[17].textContent.trim();
+    document.getElementById('proveedor-modificar').value = celdas[18].textContent.trim();
+    document.getElementById('fecha-compra-modificar').value = formatearFecha(celdas[19].textContent.trim());
+    document.getElementById('id-factura-modificar').value = celdas[20].textContent.trim();
+    document.getElementById('arrendamiento-modificar').value = celdas[21].textContent.trim();
+}
+
+function formatearFecha(fecha) {
+    if (!fecha || fecha.includes('-')) return fecha; // Ya está en formato correcto o vacío
+
+    const partes = fecha.split('/');
+    if (partes.length !== 3) return ''; // Fecha malformada, regresa vacío para evitar error
+
+    return `${partes[2]}-${partes[1].padStart(2, '0')}-${partes[0].padStart(2, '0')}`;
+}
+

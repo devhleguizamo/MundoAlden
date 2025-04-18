@@ -317,7 +317,6 @@ namespace VACASIS_ALDEN.Controllers
                     }
                 }
             }
-
             return Json(articulos, JsonRequestBehavior.AllowGet);
         }
 
@@ -329,37 +328,97 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        // Método para ingresar un nuevo registro
         [HttpPost]
-        public ActionResult IngresarArticulo(string producto, string serial, string descripcion)
+        public ActionResult IngresarArticulo(Articulo datos)
         {
-            string connectionString = _connectionString;
-            int rowsAffected = 0;
-
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            try
             {
-                string sql = "INSERT INTO Articulos (Producto, Serial, Descripcion, Fecha) VALUES (@Producto, @Serial, @Descripcion, GETDATE())";
-                using (SqlCommand command = new SqlCommand(sql, connection))
+                string query = @"
+        INSERT INTO InventarioF (
+            FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
+            MARCA, SERIE, MODELO, RAM, DISCO_DURO,
+            PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MOUSE, TECLADO, MONITOR1,
+            NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA,
+            T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS,
+            CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO,
+            OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO
+        )
+        VALUES (
+            @FechaRegistro, @Nomenclatura, @Estado, @Tipo, @Ubicacion,
+            @Marca, @Serie, @Modelo, @RAM, @DISCO_DURO,
+            @PROCESADOR, @VELPROC, @MARCA_IMPRE, @NS_IMPRE, @MOUSE, @TECLADO, @MONITOR1,
+            @NS_MONITOR1, @MONITOR2, @NS_MONITOR2, @MAC_WIFI, @MAC_ETHERNET, @T_MARCA,
+            @T_SERIE, @EXTENSION, @IP, @TipoIP, @SOFTWARE, @LICENCIA, @OFFICE, @ANTIVIRUS,
+            @CrowStrike, @DMS, @CORREO, @NOMBRE, @USUARIO, @DEPARTAMENTO, @PUESTO,
+            @OBSERVACIONES, @COSTO, @PROVEEDOR, @FechaCompra, @NumFactura, @ARRENDAMIENTO
+        )";
+
+                using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@Producto", producto);
-                    command.Parameters.AddWithValue("@Serial", serial);
-                    command.Parameters.AddWithValue("@Descripcion", descripcion);
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@FechaRegistro", datos.FechaRegistro ?? "");
+                    cmd.Parameters.AddWithValue("@Nomenclatura", datos.NOMENCLATURA ?? "");
+                    cmd.Parameters.AddWithValue("@Estado", datos.ESTADO ?? "");
+                    cmd.Parameters.AddWithValue("@Tipo", datos.TIPO ?? "");
+                    cmd.Parameters.AddWithValue("@Ubicacion", datos.UBICACION ?? "");
+                    cmd.Parameters.AddWithValue("@Marca", datos.MARCA ?? "");
+                    cmd.Parameters.AddWithValue("@Serie", datos.SERIE ?? "");
+                    cmd.Parameters.AddWithValue("@Modelo", datos.MODELO ?? "");
+                    cmd.Parameters.AddWithValue("@RAM", datos.RAM ?? "");
+                    cmd.Parameters.AddWithValue("@DISCO_DURO", datos.DISCO_DURO ?? "");
+                    cmd.Parameters.AddWithValue("@PROCESADOR", datos.PROCESADOR ?? "");
+                    cmd.Parameters.AddWithValue("@VELPROC", datos.VELPROC ?? "");
+                    cmd.Parameters.AddWithValue("@MARCA_IMPRE", datos.MARCA_IMPRE ?? "");
+                    cmd.Parameters.AddWithValue("@NS_IMPRE", datos.NS_IMPRE ?? "");
+                    cmd.Parameters.AddWithValue("@MOUSE", datos.MOUSE ?? "");
+                    cmd.Parameters.AddWithValue("@TECLADO", datos.TECLADO ?? "");
+                    cmd.Parameters.AddWithValue("@MONITOR1", datos.MONITOR1 ?? "");
+                    cmd.Parameters.AddWithValue("@NS_MONITOR1", datos.NS_MONITOR1 ?? "");
+                    cmd.Parameters.AddWithValue("@MONITOR2", datos.MONITOR2 ?? "");
+                    cmd.Parameters.AddWithValue("@NS_MONITOR2", datos.NS_MONITOR2 ?? "");
+                    cmd.Parameters.AddWithValue("@MAC_WIFI", datos.MAC_WIFI ?? "");
+                    cmd.Parameters.AddWithValue("@MAC_ETHERNET", datos.MAC_ETHERNET ?? "");
+                    cmd.Parameters.AddWithValue("@T_MARCA", datos.T_MARCA ?? "");
+                    cmd.Parameters.AddWithValue("@T_SERIE", datos.T_SERIE ?? "");
+                    cmd.Parameters.AddWithValue("@EXTENSION", datos.EXTENSION ?? "");
+                    cmd.Parameters.AddWithValue("@IP", datos.IP ?? "");
+                    cmd.Parameters.AddWithValue("@TipoIP", datos.TipoIP ?? "");
+                    cmd.Parameters.AddWithValue("@SOFTWARE", datos.SOFTWARE ?? "");
+                    cmd.Parameters.AddWithValue("@LICENCIA", datos.LICENCIA ?? "");
+                    cmd.Parameters.AddWithValue("@OFFICE", datos.OFFICE ?? "");
+                    cmd.Parameters.AddWithValue("@ANTIVIRUS", datos.ANTIVIRUS ?? "");
+                    cmd.Parameters.AddWithValue("@CrowStrike", datos.CrowdStrike ?? "");
+                    cmd.Parameters.AddWithValue("@DMS", datos.DMS ?? "");
+                    cmd.Parameters.AddWithValue("@CORREO", datos.CORREO ?? "");
+                    cmd.Parameters.AddWithValue("@NOMBRE", datos.NOMBRE ?? "");
+                    cmd.Parameters.AddWithValue("@USUARIO", datos.USUARIO ?? "");
+                    cmd.Parameters.AddWithValue("@DEPARTAMENTO", datos.DEPARTAMENTO ?? "");
+                    cmd.Parameters.AddWithValue("@PUESTO", datos.PUESTO ?? "");
+                    cmd.Parameters.AddWithValue("@OBSERVACIONES", datos.OBSERVACIONES ?? "");
+                    cmd.Parameters.AddWithValue("@COSTO", datos.COSTO ?? "");
+                    cmd.Parameters.AddWithValue("@PROVEEDOR", datos.PROVEEDOR ?? "");
+                    cmd.Parameters.AddWithValue("@FechaCompra", datos.FechaCompra ?? "");
+                    cmd.Parameters.AddWithValue("@NumFactura", datos.NumFactura ?? "");
+                    cmd.Parameters.AddWithValue("@Arrendamiento", datos.ARRENDAMIENTO ?? "");
 
-                    connection.Open();
-                    rowsAffected = command.ExecuteNonQuery();
-                    connection.Close();
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
                 }
-            }
 
-            if (rowsAffected > 0)
-            {
-                return Json(new { message = "Registro ingresado exitosamente." });
+                return Json(new { success = true });
             }
-            else
+            catch (Exception ex)
             {
-                return Json(new { message = "Error al ingresar el registro." });
+                return Json(new { success = false, message = ex.Message });
             }
         }
+
+
+
+
+
+
+
 
         // Método para modificar un registro
         [HttpPost]
@@ -402,73 +461,68 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        [HttpPost]
-        public ActionResult SubirArchivoPDF(int id, HttpPostedFileBase archivo)
-        {
-            if (archivo != null && archivo.ContentLength > 0 && archivo.ContentType == "application/pdf")
-            {
-                string nombreArchivo = $"PDF_{id}_{Path.GetFileName(archivo.FileName)}";
-                string rutaRelativa = $"/Uploads/PDF/{nombreArchivo}";
-                string rutaFisica = Server.MapPath(rutaRelativa);
 
-                Directory.CreateDirectory(Server.MapPath("~/Uploads/PDF/"));
-                archivo.SaveAs(rutaFisica);
-
-                // Guardar ruta en base de datos
-                using (SqlConnection connection = new SqlConnection(_connectionString))
-                {
-                    string query = @"UPDATE Inventario SET RutaPDF = @RutaPDF WHERE ID = @ID";
-                    using (SqlCommand cmd = new SqlCommand(query, connection))
-                    {
-                        cmd.Parameters.AddWithValue("@RutaPDF", rutaRelativa);
-                        cmd.Parameters.AddWithValue("@ID", id);
-                        connection.Open();
-                        cmd.ExecuteNonQuery();
-                        connection.Close();
-                    }
-                }
-
-                return Json(new { message = "PDF subido y guardado correctamente." });
-            }
-
-            return Json(new { message = "Archivo inválido o no seleccionado." });
-        }
 
 
 
 
 
         [HttpPost]
-        public ActionResult SubirArchivoImagen(int id, HttpPostedFileBase archivo)
+        public ActionResult SubirPDF(int id)
         {
-            if (archivo != null && archivo.ContentLength > 0 && archivo.ContentType.StartsWith("image/"))
+            var file = Request.Files["pdfFile"];
+            if (file != null && file.ContentLength > 0)
             {
-                string nombreArchivo = $"IMG_{id}_{Path.GetFileName(archivo.FileName)}";
-                string rutaRelativa = $"/Uploads/Imagenes/{nombreArchivo}";
-                string rutaFisica = Server.MapPath(rutaRelativa);
-
-                Directory.CreateDirectory(Server.MapPath("~/Uploads/Imagenes/"));
-                archivo.SaveAs(rutaFisica);
-
-                // Guardar ruta en base de datos
-                using (SqlConnection connection = new SqlConnection(_connectionString))
+                byte[] pdfData;
+                using (var binaryReader = new BinaryReader(file.InputStream))
                 {
-                    string query = @"UPDATE Inventario SET RutaImagen = @RutaImagen WHERE ID = @ID";
-                    using (SqlCommand cmd = new SqlCommand(query, connection))
-                    {
-                        cmd.Parameters.AddWithValue("@RutaImagen", rutaRelativa);
-                        cmd.Parameters.AddWithValue("@ID", id);
-                        connection.Open();
-                        cmd.ExecuteNonQuery();
-                        connection.Close();
-                    }
+                    pdfData = binaryReader.ReadBytes(file.ContentLength);
                 }
 
-                return Json(new { message = "Imagen subida y guardada correctamente." });
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = "UPDATE InventarioF SET PDFContenido = @PDF WHERE ID = @ID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PDF", pdfData);
+                    cmd.Parameters.AddWithValue("@ID", id);
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+
+                return Json(new { success = true });
             }
 
-            return Json(new { message = "Archivo inválido o no seleccionado." });
+            return Json(new { success = false, message = "No se subió ningún archivo PDF" });
         }
+
+        [HttpPost]
+        public ActionResult SubirImagen(int id)
+        {
+            var file = Request.Files["imgFile"];
+            if (file != null && file.ContentLength > 0)
+            {
+                byte[] imgData;
+                using (var binaryReader = new BinaryReader(file.InputStream))
+                {
+                    imgData = binaryReader.ReadBytes(file.ContentLength);
+                }
+
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = "UPDATE InventarioF SET ImagenContenido = @IMG WHERE ID = @ID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@IMG", imgData);
+                    cmd.Parameters.AddWithValue("@ID", id);
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+
+                return Json(new { success = true });
+            }
+
+            return Json(new { success = false, message = "No se subió ninguna imagen" });
+        }
+
 
 
 
