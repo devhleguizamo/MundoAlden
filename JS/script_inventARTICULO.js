@@ -5,99 +5,99 @@
 let filaSeleccionada = null;
 let registroSeleccionado = null;
 
-document.addEventListener("DOMContentLoaded", function () {
-    function cargarRegistros() {
-        fetch(`/Inventario/ObtenerUltimos30Registros?sucursal=${permisosUsuario.sucursal}&tipo=${permisosUsuario.tipo}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Error en la respuesta del servidor');
-                }
-                return response.json();
-            })
-            .then(data => {
-                const tbody = document.querySelector('#tabla-articulos tbody');
-                tbody.innerHTML = '';
+function cargarRegistros() {
+    fetch(`/Inventario/ObtenerUltimos30Registros?sucursal=${permisosUsuario.sucursal}&tipo=${permisosUsuario.tipo}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Error en la respuesta del servidor');
+            }
+            return response.json();
+        })
+        .then(data => {
+            const tbody = document.querySelector('#tabla-articulos tbody');
+            tbody.innerHTML = '';
 
-                data.forEach(articulo => {
-                    const tr = document.createElement('tr');
-                    tr.dataset.id = articulo.ID;
+            data.forEach(articulo => {
+                const tr = document.createElement('tr');
+                tr.dataset.id = articulo.ID;
 
-                    let columnas = '';
-                    if (articulo.TIPO === 'CELULAR') {
-                        columnas = `
-                        <td>${articulo.ID}</td>
-                        <td>${articulo.FechaRegistro}</td>
-                        <td>${articulo.NOMENCLATURA}</td>
-                        <td>${articulo.ESTADO}</td>
-                        <td>${articulo.TIPO}</td>
-                        <td>${articulo.UBICACION}</td>
-                        <td>${articulo.MARCA}</td>
-                        <td>${articulo.SERIE}</td>
-                        <td>${articulo.MODELO}</td>
-                        <td>${articulo.RAM}</td>
-                        <td>${articulo.DISCO_DURO}</td>
-                        <td>${articulo.PROCESADOR}</td>
-                        <td>${articulo.CORREO}</td>
-                        <td>${articulo.NOMBRE}</td>
-                        <td>${articulo.DEPARTAMENTO}</td>
-                        <td>${articulo.PUESTO}</td>
-                        <td>${articulo.OBSERVACIONES}</td>
-                        <td>${articulo.COSTO}</td>
-                        <td>${articulo.PROVEEDOR}</td>
-                        <td>${articulo.FECHA_COMPRA}</td>
-                        <td>${articulo.NumFactura}</td>
-                        <td>${articulo.ARRENDAMIENTO}</td>
-                        `;
-                    } else if (articulo.TIPO === 'LAPTOP') {
-                        columnas = `
-                        <td>${articulo.ID}</td>
-                        <td>${articulo.NOMENCLATURA}</td>
-                        <td>${articulo.ESTADO}</td>
-                        <td>${articulo.UBICACION}</td>
-                        <td>${articulo.TIPO}</td>
-                        `;
-                    } else {
-                        columnas = `
-                        <td>${articulo.E_Serie}</td>
-                        <td>${articulo.NOMENCLATURA}</td>
-                        `;
-                    }
-
-                    const btnPDF = articulo.TienePDF
-                        ? `<span style="cursor:pointer;" title="PDF cargado"><img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/></span>`
-                        : `<button class="btn-subir-pdf" data-id="${articulo.ID}" title="Subir PDF" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/></button>`;
-
-                    const btnImagen = articulo.TieneImagen
-                        ? `<span style="cursor:pointer;" title="Imagen cargada"><img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/></span>`
-                        : `<button class="btn-subir-img" data-id="${articulo.ID}" title="Subir Imagen" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/></button>`;
-
-                    tr.innerHTML = `
-                        ${columnas}
-                        <td>${btnPDF}</td>
-                        <td>${btnImagen}</td>
+                let columnas = '';
+                if (articulo.TIPO === 'CELULAR') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td>
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.RAM}</td>
+                    <td>${articulo.DISCO_DURO}</td>
+                    <td>${articulo.PROCESADOR}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td>
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     `;
+                } else if (articulo.TIPO === 'LAPTOP') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.TIPO}</td>
+                    `;
+                } else {
+                    columnas = `
+                    <td>${articulo.E_Serie}</td>
+                    <td>${articulo.NOMENCLATURA}</td>
+                    `;
+                }
 
-                    tr.addEventListener('click', () => {
-                        if (registroSeleccionado) {
-                            registroSeleccionado.classList.remove('seleccionado');
-                        }
-                        tr.classList.add('seleccionado');
-                        registroSeleccionado = tr;
-                    });
+                const btnPDF = articulo.TienePDF
+                    ? `<span style="cursor:pointer;" title="PDF cargado"><img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/></span>`
+                    : `<button class="btn-subir-pdf" data-id="${articulo.ID}" title="Subir PDF" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/></button>`;
 
-                    tbody.appendChild(tr);
+                const btnImagen = articulo.TieneImagen
+                    ? `<span style="cursor:pointer;" title="Imagen cargada"><img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/></span>`
+                    : `<button class="btn-subir-img" data-id="${articulo.ID}" title="Subir Imagen" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/></button>`;
+
+                tr.innerHTML = `
+                    ${columnas}
+                    <td>${btnPDF}</td>
+                    <td>${btnImagen}</td>
+                `;
+
+                tr.addEventListener('click', () => {
+                    if (registroSeleccionado) {
+                        registroSeleccionado.classList.remove('seleccionado');
+                    }
+                    tr.classList.add('seleccionado');
+                    registroSeleccionado = tr;
                 });
-            })
-            .catch(error => {
-                console.error('Error al cargar los datos:', error);
-                alert('Ocurrió un error al intentar cargar los datos.');
+
+                tbody.appendChild(tr);
             });
-    }
+        })
+        .catch(error => {
+            console.error('Error al cargar los datos:', error);
+            alert('Ocurrió un error al intentar cargar los datos.');
+        });
+}
 
-    cargarRegistros(); // Llamada al cargar el DOM
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    cargarRegistros(); // Llamada inicial
 });
-
-
 
 
 
@@ -277,7 +277,6 @@ document.getElementById('input-img').addEventListener('change', function () {
 
 
 
-
 // **************************************************
 // *     Sección: CARGAR INFORMACION EN MODAL       *
 // **************************************************
@@ -285,6 +284,8 @@ document.getElementById('input-img').addEventListener('change', function () {
 document.addEventListener('DOMContentLoaded', function () {
     const tabla = document.getElementById('tabla-articulos').getElementsByTagName('tbody')[0];
     const btnModificar = document.getElementById('btn-modificar');
+    const modal = document.getElementById('modal-modificar');
+    const cerrarBtn = document.getElementById('cerrar-modificar');
 
     tabla.addEventListener('click', function (e) {
         let fila = e.target.closest('tr');
@@ -307,15 +308,23 @@ document.addEventListener('DOMContentLoaded', function () {
     btnModificar.addEventListener('click', function () {
         if (filaSeleccionada) {
             cargarDatosEnModal(filaSeleccionada);
-            document.getElementById('modal-modificar').style.display = 'block';
+            modal.style.display = 'block';
         }
     });
 
-    // Cerrar modal
-    document.getElementById('cerrar-modificar').addEventListener('click', function () {
-        document.getElementById('modal-modificar').style.display = 'none';
+    // Cerrar modal con botón cerrar
+    cerrarBtn.addEventListener('click', function () {
+        modal.style.display = 'none';
+    });
+
+    // Cerrar modal al hacer clic fuera del contenido
+    window.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
     });
 });
+
 
 
 function cargarDatosEnModal(fila) {
@@ -377,3 +386,102 @@ function formatearFecha(fecha) {
     return `${partes[2]}-${partes[1].padStart(2, '0')}-${partes[0].padStart(2, '0')}`;
 }
 
+
+
+
+
+
+
+
+
+
+
+// ***********************************************
+// *     Sección: ACTUALIZAR DATOS A LA BASE     * 
+// ***********************************************
+
+const formModificar = document.getElementById("form-modificar");
+const modalModificar = document.getElementById("modal-modificar");
+const cerrarModificar = document.getElementById("cerrar-modificar");
+
+cerrarModificar.addEventListener("click", () => {
+    modalModificar.style.display = "none";
+});
+
+window.addEventListener("click", (e) => {
+    if (e.target === modalModificar) {
+        modalModificar.style.display = "none";
+    }
+});
+
+formModificar.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const tipo = document.getElementById('tipo-modificar').value.toUpperCase();
+    let data = {};
+
+    // Campos comunes
+    data.ID = document.getElementById('id-modificar').value;
+    data.TIPO = tipo;
+    data.FechaRegistro = document.getElementById('fecha-registro-modificar').value || "";
+    data.NOMENCLATURA = document.getElementById('nomenclatura-modificar').value || "";
+    data.ESTADO = document.getElementById('estado-modificar').value || "";
+    data.UBICACION = document.getElementById('ubicacion-modificar').value || "";
+
+    // Campos opcionales por tipo
+    if (tipo === "CELULAR") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+        data.RAM = document.getElementById('ram-modificar').value || "";
+        data.DISCO_DURO = document.getElementById('almacenamiento-modificar').value || "";
+        data.PROCESADOR = document.getElementById('sistema-modificar').value || "";
+        data.CORREO = document.getElementById('correo-modificar').value || "";
+        data.NOMBRE = document.getElementById('nombre-modificar').value || "";
+        data.DEPARTAMENTO = document.getElementById('departamento-modificar').value || "";
+        data.PUESTO = document.getElementById('puesto-modificar').value || "";
+    }
+
+    //if (tipo === "GENERAL") {
+    //    data.MARCA = document.getElementById('marca-modificar').value || "";
+    //    data.SERIE = document.getElementById('serie-modificar').value || "";
+    //    data.MODELO = document.getElementById('modelo-modificar').value || "";
+    //}
+    //
+    //if (tipo === "MUEBLE") {
+    //    data.NOMBRE = document.getElementById('nombre-modificar').value || "";
+    //    data.DEPARTAMENTO = document.getElementById('departamento-modificar').value || "";
+    //    data.PUESTO = document.getElementById('puesto-modificar').value || "";
+    //}
+
+    // Campos opcionales por tipo
+    data.OBSERVACIONES = document.getElementById('observaciones-modificar').value || "";
+    data.COSTO = document.getElementById('costo-modificar').value || "";
+    data.PROVEEDOR = document.getElementById('proveedor-modificar').value || "";
+    data.FechaCompra = document.getElementById('fecha-compra-modificar').value || "";
+    data.NumFactura = document.getElementById('id-factura-modificar').value || "";
+    data.ARRENDAMIENTO = document.getElementById('arrendamiento-modificar').value || "";
+
+    // Enviar datos al servidor
+    fetch('/Inventario/ActualizarArticulo', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                formModificar.reset();
+                modalModificar.style.display = "none";
+                cargarRegistros(); // Recargar la tabla
+            } else {
+                alert('Error al actualizar: ' + result.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error en la petición.');
+        });
+});

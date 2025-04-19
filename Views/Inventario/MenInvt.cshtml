@@ -49,34 +49,6 @@
                     }
                 }
             }
-
-            using (SqlCommand command = new SqlCommand(tabla, connection))
-            {
-                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
-
-                List<VACASIS_ALDEN.Models.Tabla_asistenciaControl> historial = new List<VACASIS_ALDEN.Models.Tabla_asistenciaControl>();
-
-                using (SqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        VACASIS_ALDEN.Models.Tabla_asistenciaControl solicitud = new VACASIS_ALDEN.Models.Tabla_asistenciaControl
-                        {
-                            NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString(),
-                            NOMBRE = reader["NOMBRE"].ToString(),
-                            FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("dd/MM/yyyy"),
-                            ENTRADA = reader["ENTRADA"].ToString(),
-                            SALIDA = reader["SALIDA"].ToString(),
-                            ESTATUS = reader["ESTATUS"].ToString()
-                        };
-
-                        historial.Add(solicitud);
-                    }
-                }
-
-                gusuario.Tabla_asistenciaControl = historial;
-            }
-
         }
     }
 }
@@ -89,6 +61,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Inventario</title>
     <link rel="stylesheet" href="~/CSS/Style_MenuInvt.css" />
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
 </head>
 <body>
 

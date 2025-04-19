@@ -249,14 +249,15 @@ namespace VACASIS_ALDEN.Controllers
                                "MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, " +
                                "T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, " +
                                "USUARIO, DEPARTAMENTO, PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, " +
-                               "PDFContenido, ImagenContenido " +  // <-- AÑADIDO AQUÍ
-                               "FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = @Tipo";
+                               "PDFContenido, ImagenContenido " +
+                               "FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = @Tipo ORDER BY ID DESC";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@Sucursal", sucursal);
                     command.Parameters.AddWithValue("@Tipo", tipo);
                     connection.Open();
+
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
                         while (reader.Read())
@@ -264,7 +265,9 @@ namespace VACASIS_ALDEN.Controllers
                             Articulo articulo = new Articulo
                             {
                                 ID = reader["ID"].ToString(),
-                                FechaRegistro = reader["FechaRegistro"].ToString(),
+                                FechaRegistro = reader["FechaRegistro"] != DBNull.Value
+                                    ? Convert.ToDateTime(reader["FechaRegistro"]).ToString("dd/MM/yyyy")
+                                    : string.Empty,
                                 NOMENCLATURA = reader["NOMENCLATURA"].ToString(),
                                 ESTADO = reader["ESTADO"].ToString(),
                                 TIPO = reader["TIPO"].ToString(),
@@ -306,7 +309,9 @@ namespace VACASIS_ALDEN.Controllers
                                 OBSERVACIONES = reader["OBSERVACIONES"].ToString(),
                                 COSTO = reader["COSTO"].ToString(),
                                 PROVEEDOR = reader["PROVEEDOR"].ToString(),
-                                FechaCompra = reader["FechaCompra"].ToString(),
+                                FechaCompra = reader["FechaCompra"] != DBNull.Value
+                                    ? Convert.ToDateTime(reader["FechaCompra"]).ToString("dd/MM/yyyy")
+                                    : string.Empty,
                                 NumFactura = reader["NumFactura"].ToString(),
                                 ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
                                 TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
@@ -317,8 +322,10 @@ namespace VACASIS_ALDEN.Controllers
                     }
                 }
             }
+
             return Json(articulos, JsonRequestBehavior.AllowGet);
         }
+
 
 
 
@@ -333,83 +340,113 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                string query = @"
-        INSERT INTO InventarioF (
-            FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
-            MARCA, SERIE, MODELO, RAM, DISCO_DURO,
-            PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MOUSE, TECLADO, MONITOR1,
-            NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA,
-            T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS,
-            CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO,
-            OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO
-        )
-        VALUES (
-            @FechaRegistro, @Nomenclatura, @Estado, @Tipo, @Ubicacion,
-            @Marca, @Serie, @Modelo, @RAM, @DISCO_DURO,
-            @PROCESADOR, @VELPROC, @MARCA_IMPRE, @NS_IMPRE, @MOUSE, @TECLADO, @MONITOR1,
-            @NS_MONITOR1, @MONITOR2, @NS_MONITOR2, @MAC_WIFI, @MAC_ETHERNET, @T_MARCA,
-            @T_SERIE, @EXTENSION, @IP, @TipoIP, @SOFTWARE, @LICENCIA, @OFFICE, @ANTIVIRUS,
-            @CrowStrike, @DMS, @CORREO, @NOMBRE, @USUARIO, @DEPARTAMENTO, @PUESTO,
-            @OBSERVACIONES, @COSTO, @PROVEEDOR, @FechaCompra, @NumFactura, @ARRENDAMIENTO
-        )";
-
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@FechaRegistro", datos.FechaRegistro ?? "");
-                    cmd.Parameters.AddWithValue("@Nomenclatura", datos.NOMENCLATURA ?? "");
-                    cmd.Parameters.AddWithValue("@Estado", datos.ESTADO ?? "");
-                    cmd.Parameters.AddWithValue("@Tipo", datos.TIPO ?? "");
-                    cmd.Parameters.AddWithValue("@Ubicacion", datos.UBICACION ?? "");
-                    cmd.Parameters.AddWithValue("@Marca", datos.MARCA ?? "");
-                    cmd.Parameters.AddWithValue("@Serie", datos.SERIE ?? "");
-                    cmd.Parameters.AddWithValue("@Modelo", datos.MODELO ?? "");
-                    cmd.Parameters.AddWithValue("@RAM", datos.RAM ?? "");
-                    cmd.Parameters.AddWithValue("@DISCO_DURO", datos.DISCO_DURO ?? "");
-                    cmd.Parameters.AddWithValue("@PROCESADOR", datos.PROCESADOR ?? "");
-                    cmd.Parameters.AddWithValue("@VELPROC", datos.VELPROC ?? "");
-                    cmd.Parameters.AddWithValue("@MARCA_IMPRE", datos.MARCA_IMPRE ?? "");
-                    cmd.Parameters.AddWithValue("@NS_IMPRE", datos.NS_IMPRE ?? "");
-                    cmd.Parameters.AddWithValue("@MOUSE", datos.MOUSE ?? "");
-                    cmd.Parameters.AddWithValue("@TECLADO", datos.TECLADO ?? "");
-                    cmd.Parameters.AddWithValue("@MONITOR1", datos.MONITOR1 ?? "");
-                    cmd.Parameters.AddWithValue("@NS_MONITOR1", datos.NS_MONITOR1 ?? "");
-                    cmd.Parameters.AddWithValue("@MONITOR2", datos.MONITOR2 ?? "");
-                    cmd.Parameters.AddWithValue("@NS_MONITOR2", datos.NS_MONITOR2 ?? "");
-                    cmd.Parameters.AddWithValue("@MAC_WIFI", datos.MAC_WIFI ?? "");
-                    cmd.Parameters.AddWithValue("@MAC_ETHERNET", datos.MAC_ETHERNET ?? "");
-                    cmd.Parameters.AddWithValue("@T_MARCA", datos.T_MARCA ?? "");
-                    cmd.Parameters.AddWithValue("@T_SERIE", datos.T_SERIE ?? "");
-                    cmd.Parameters.AddWithValue("@EXTENSION", datos.EXTENSION ?? "");
-                    cmd.Parameters.AddWithValue("@IP", datos.IP ?? "");
-                    cmd.Parameters.AddWithValue("@TipoIP", datos.TipoIP ?? "");
-                    cmd.Parameters.AddWithValue("@SOFTWARE", datos.SOFTWARE ?? "");
-                    cmd.Parameters.AddWithValue("@LICENCIA", datos.LICENCIA ?? "");
-                    cmd.Parameters.AddWithValue("@OFFICE", datos.OFFICE ?? "");
-                    cmd.Parameters.AddWithValue("@ANTIVIRUS", datos.ANTIVIRUS ?? "");
-                    cmd.Parameters.AddWithValue("@CrowStrike", datos.CrowdStrike ?? "");
-                    cmd.Parameters.AddWithValue("@DMS", datos.DMS ?? "");
-                    cmd.Parameters.AddWithValue("@CORREO", datos.CORREO ?? "");
-                    cmd.Parameters.AddWithValue("@NOMBRE", datos.NOMBRE ?? "");
-                    cmd.Parameters.AddWithValue("@USUARIO", datos.USUARIO ?? "");
-                    cmd.Parameters.AddWithValue("@DEPARTAMENTO", datos.DEPARTAMENTO ?? "");
-                    cmd.Parameters.AddWithValue("@PUESTO", datos.PUESTO ?? "");
-                    cmd.Parameters.AddWithValue("@OBSERVACIONES", datos.OBSERVACIONES ?? "");
-                    cmd.Parameters.AddWithValue("@COSTO", datos.COSTO ?? "");
-                    cmd.Parameters.AddWithValue("@PROVEEDOR", datos.PROVEEDOR ?? "");
-                    cmd.Parameters.AddWithValue("@FechaCompra", datos.FechaCompra ?? "");
-                    cmd.Parameters.AddWithValue("@NumFactura", datos.NumFactura ?? "");
-                    cmd.Parameters.AddWithValue("@Arrendamiento", datos.ARRENDAMIENTO ?? "");
-
                     conn.Open();
-                    cmd.ExecuteNonQuery();
+
+                    // Validar si ya existe por NOMENCLATURA
+                    string queryValidarNomenclatura = "SELECT COUNT(*) FROM InventarioF WHERE NOMENCLATURA = @Nomenclatura";
+                    using (SqlCommand cmdValidar = new SqlCommand(queryValidarNomenclatura, conn))
+                    {
+                        cmdValidar.Parameters.AddWithValue("@Nomenclatura", datos.NOMENCLATURA ?? "");
+                        int existeNomenclatura = (int)cmdValidar.ExecuteScalar();
+
+                        if (existeNomenclatura > 0)
+                        {
+                            return Json(new { success = false, tipo = "nomenclatura", message = "Ya existe un registro con esta NOMENCLATURA." });
+                        }
+                    }
+
+                    // Validar si ya existe por SERIE
+                    string queryValidarSerie = "SELECT COUNT(*) FROM InventarioF WHERE SERIE = @Serie";
+                    using (SqlCommand cmdValidar = new SqlCommand(queryValidarSerie, conn))
+                    {
+                        cmdValidar.Parameters.AddWithValue("@Serie", datos.SERIE ?? "");
+                        int existeSerie = (int)cmdValidar.ExecuteScalar();
+
+                        if (existeSerie > 0)
+                        {
+                            return Json(new { success = false, tipo = "serie", message = "Ya existe un registro con esta SERIE." });
+                        }
+                    }
+
+                    // Insertar si todo está bien
+                    string queryInsert = @"
+            INSERT INTO InventarioF (
+                FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
+                MARCA, SERIE, MODELO, RAM, DISCO_DURO,
+                PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MOUSE, TECLADO, MONITOR1,
+                NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA,
+                T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS,
+                CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO,
+                OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO
+            )
+            VALUES (
+                @FechaRegistro, @Nomenclatura, @Estado, @Tipo, @Ubicacion,
+                @Marca, @Serie, @Modelo, @RAM, @DISCO_DURO,
+                @PROCESADOR, @VELPROC, @MARCA_IMPRE, @NS_IMPRE, @MOUSE, @TECLADO, @MONITOR1,
+                @NS_MONITOR1, @MONITOR2, @NS_MONITOR2, @MAC_WIFI, @MAC_ETHERNET, @T_MARCA,
+                @T_SERIE, @EXTENSION, @IP, @TipoIP, @SOFTWARE, @LICENCIA, @OFFICE, @ANTIVIRUS,
+                @CrowStrike, @DMS, @CORREO, @NOMBRE, @USUARIO, @DEPARTAMENTO, @PUESTO,
+                @OBSERVACIONES, @COSTO, @PROVEEDOR, @FechaCompra, @NumFactura, @ARRENDAMIENTO
+            )";
+
+                    using (SqlCommand cmd = new SqlCommand(queryInsert, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@FechaRegistro", datos.FechaRegistro ?? "");
+                        cmd.Parameters.AddWithValue("@Nomenclatura", datos.NOMENCLATURA ?? "");
+                        cmd.Parameters.AddWithValue("@Estado", datos.ESTADO ?? "");
+                        cmd.Parameters.AddWithValue("@Tipo", datos.TIPO ?? "");
+                        cmd.Parameters.AddWithValue("@Ubicacion", datos.UBICACION ?? "");
+                        cmd.Parameters.AddWithValue("@Marca", datos.MARCA ?? "");
+                        cmd.Parameters.AddWithValue("@Serie", datos.SERIE ?? "");
+                        cmd.Parameters.AddWithValue("@Modelo", datos.MODELO ?? "");
+                        cmd.Parameters.AddWithValue("@RAM", datos.RAM ?? "");
+                        cmd.Parameters.AddWithValue("@DISCO_DURO", datos.DISCO_DURO ?? "");
+                        cmd.Parameters.AddWithValue("@PROCESADOR", datos.PROCESADOR ?? "");
+                        cmd.Parameters.AddWithValue("@VELPROC", datos.VELPROC ?? "");
+                        cmd.Parameters.AddWithValue("@MARCA_IMPRE", datos.MARCA_IMPRE ?? "");
+                        cmd.Parameters.AddWithValue("@NS_IMPRE", datos.NS_IMPRE ?? "");
+                        cmd.Parameters.AddWithValue("@MOUSE", datos.MOUSE ?? "");
+                        cmd.Parameters.AddWithValue("@TECLADO", datos.TECLADO ?? "");
+                        cmd.Parameters.AddWithValue("@MONITOR1", datos.MONITOR1 ?? "");
+                        cmd.Parameters.AddWithValue("@NS_MONITOR1", datos.NS_MONITOR1 ?? "");
+                        cmd.Parameters.AddWithValue("@MONITOR2", datos.MONITOR2 ?? "");
+                        cmd.Parameters.AddWithValue("@NS_MONITOR2", datos.NS_MONITOR2 ?? "");
+                        cmd.Parameters.AddWithValue("@MAC_WIFI", datos.MAC_WIFI ?? "");
+                        cmd.Parameters.AddWithValue("@MAC_ETHERNET", datos.MAC_ETHERNET ?? "");
+                        cmd.Parameters.AddWithValue("@T_MARCA", datos.T_MARCA ?? "");
+                        cmd.Parameters.AddWithValue("@T_SERIE", datos.T_SERIE ?? "");
+                        cmd.Parameters.AddWithValue("@EXTENSION", datos.EXTENSION ?? "");
+                        cmd.Parameters.AddWithValue("@IP", datos.IP ?? "");
+                        cmd.Parameters.AddWithValue("@TipoIP", datos.TipoIP ?? "");
+                        cmd.Parameters.AddWithValue("@SOFTWARE", datos.SOFTWARE ?? "");
+                        cmd.Parameters.AddWithValue("@LICENCIA", datos.LICENCIA ?? "");
+                        cmd.Parameters.AddWithValue("@OFFICE", datos.OFFICE ?? "");
+                        cmd.Parameters.AddWithValue("@ANTIVIRUS", datos.ANTIVIRUS ?? "");
+                        cmd.Parameters.AddWithValue("@CrowStrike", datos.CrowdStrike ?? "");
+                        cmd.Parameters.AddWithValue("@DMS", datos.DMS ?? "");
+                        cmd.Parameters.AddWithValue("@CORREO", datos.CORREO ?? "");
+                        cmd.Parameters.AddWithValue("@NOMBRE", datos.NOMBRE ?? "");
+                        cmd.Parameters.AddWithValue("@USUARIO", datos.USUARIO ?? "");
+                        cmd.Parameters.AddWithValue("@DEPARTAMENTO", datos.DEPARTAMENTO ?? "");
+                        cmd.Parameters.AddWithValue("@PUESTO", datos.PUESTO ?? "");
+                        cmd.Parameters.AddWithValue("@OBSERVACIONES", datos.OBSERVACIONES ?? "");
+                        cmd.Parameters.AddWithValue("@COSTO", datos.COSTO ?? "");
+                        cmd.Parameters.AddWithValue("@PROVEEDOR", datos.PROVEEDOR ?? "");
+                        cmd.Parameters.AddWithValue("@FechaCompra", datos.FechaCompra ?? "");
+                        cmd.Parameters.AddWithValue("@NumFactura", datos.NumFactura ?? "");
+                        cmd.Parameters.AddWithValue("@ARRENDAMIENTO", datos.ARRENDAMIENTO ?? "");
+
+                        cmd.ExecuteNonQuery();
+                    }
                 }
 
                 return Json(new { success = true });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                return Json(new { success = false, tipo = "error", message = ex.Message });
             }
         }
 
@@ -420,38 +457,157 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        // Método para modificar un registro
+
         [HttpPost]
-        public ActionResult ModificarArticulo(int id, string producto, string serial, string descripcion)
+        public ActionResult ActualizarArticulo(Articulo datos)
         {
-            string connectionString = _connectionString;
-            int rowsAffected = 0;
-
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            try
             {
-                string sql = "UPDATE Articulos SET Producto = @Producto, Serial = @Serial, Descripcion = @Descripcion WHERE Id = @Id";
-                using (SqlCommand command = new SqlCommand(sql, connection))
+                using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@Id", id);
-                    command.Parameters.AddWithValue("@Producto", producto);
-                    command.Parameters.AddWithValue("@Serial", serial);
-                    command.Parameters.AddWithValue("@Descripcion", descripcion);
-
                     connection.Open();
-                    rowsAffected = command.ExecuteNonQuery();
-                    connection.Close();
-                }
-            }
 
-            if (rowsAffected > 0)
-            {
-                return Json(new { message = "Registro modificado exitosamente." });
+                    // Verificar si la nomenclatura ya existe en otro registro
+                    string queryVerificaNomenclatura = @"
+                SELECT COUNT(*) FROM InventarioF 
+                WHERE NOMENCLATURA = @NOMENCLATURA AND ID <> @ID";
+                    using (SqlCommand cmd = new SqlCommand(queryVerificaNomenclatura, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@NOMENCLATURA", datos.NOMENCLATURA ?? "");
+                        cmd.Parameters.AddWithValue("@ID", datos.ID);
+                        int count = (int)cmd.ExecuteScalar();
+                        if (count > 0)
+                        {
+                            return Json(new { success = false, message = "La nomenclatura ya está registrada en otro artículo." });
+                        }
+                    }
+
+                    // Verificar si la serie ya existe en otro registro
+                    string queryVerificaSerie = @"
+                SELECT COUNT(*) FROM InventarioF 
+                WHERE SERIE = @SERIE AND ID <> @ID";
+                    using (SqlCommand cmd = new SqlCommand(queryVerificaSerie, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@SERIE", datos.SERIE ?? "");
+                        cmd.Parameters.AddWithValue("@ID", datos.ID);
+                        int count = (int)cmd.ExecuteScalar();
+                        if (count > 0)
+                        {
+                            return Json(new { success = false, message = "La serie ya está registrada en otro artículo." });
+                        }
+                    }
+
+                    // Si pasa las validaciones, entonces se hace el UPDATE
+                    string query = @"UPDATE InventarioF
+                SET 
+                    TIPO = @TIPO,
+                    FechaRegistro = @FechaRegistro,
+                    NOMENCLATURA = @NOMENCLATURA,
+                    ESTADO = @ESTADO,
+                    UBICACION = @UBICACION,
+                    MARCA = @MARCA,
+                    SERIE = @SERIE,
+                    MODELO = @MODELO,
+                    CORREO = @CORREO,
+                    NOMBRE = @NOMBRE,
+                    DEPARTAMENTO = @DEPARTAMENTO,
+                    PUESTO = @PUESTO,
+                    RAM = @RAM,
+                    DISCO_DURO = @DISCO_DURO,
+                    PROCESADOR = @PROCESADOR,
+                    VELPROC = @VELPROC,
+                    MARCA_IMPRE = @MARCA_IMPRE,
+                    NS_IMPRE = @NS_IMPRE,
+                    MOUSE = @MOUSE,
+                    TECLADO = @TECLADO,
+                    MONITOR1 = @MONITOR1,
+                    NS_MONITOR1 = @NS_MONITOR1,
+                    MONITOR2 = @MONITOR2,
+                    NS_MONITOR2 = @NS_MONITOR2,
+                    MAC_WIFI = @MAC_WIFI,
+                    MAC_ETHERNET = @MAC_ETHERNET,
+                    T_MARCA = @T_MARCA,
+                    T_SERIE = @T_SERIE,
+                    EXTENSION = @EXTENSION,
+                    IP = @IP,
+                    TipoIP = @TipoIP,
+                    SOFTWARE = @SOFTWARE,
+                    LICENCIA = @LICENCIA,
+                    OFFICE = @OFFICE,
+                    ANTIVIRUS = @ANTIVIRUS,
+                    CrowdStrike = @CrowdStrike,
+                    DMS = @DMS,
+                    USUARIO = @USUARIO,
+                    OBSERVACIONES = @OBSERVACIONES,
+                    COSTO = @COSTO,
+                    PROVEEDOR = @PROVEEDOR,
+                    FechaCompra = @FechaCompra,
+                    NumFactura = @NumFactura,
+                    ARRENDAMIENTO = @ARRENDAMIENTO
+                WHERE ID = @ID";
+
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@ID", datos.ID);
+                        command.Parameters.AddWithValue("@TIPO", datos.TIPO ?? "");
+                        command.Parameters.AddWithValue("@FechaRegistro", datos.FechaRegistro ?? "");
+                        command.Parameters.AddWithValue("@NOMENCLATURA", datos.NOMENCLATURA ?? "");
+                        command.Parameters.AddWithValue("@ESTADO", datos.ESTADO ?? "");
+                        command.Parameters.AddWithValue("@UBICACION", datos.UBICACION ?? "");
+                        command.Parameters.AddWithValue("@MARCA", datos.MARCA ?? "");
+                        command.Parameters.AddWithValue("@SERIE", datos.SERIE ?? "");
+                        command.Parameters.AddWithValue("@MODELO", datos.MODELO ?? "");
+                        command.Parameters.AddWithValue("@CORREO", datos.CORREO ?? "");
+                        command.Parameters.AddWithValue("@NOMBRE", datos.NOMBRE ?? "");
+                        command.Parameters.AddWithValue("@DEPARTAMENTO", datos.DEPARTAMENTO ?? "");
+                        command.Parameters.AddWithValue("@PUESTO", datos.PUESTO ?? "");
+                        command.Parameters.AddWithValue("@RAM", datos.RAM ?? "");
+                        command.Parameters.AddWithValue("@DISCO_DURO", datos.DISCO_DURO ?? "");
+                        command.Parameters.AddWithValue("@PROCESADOR", datos.PROCESADOR ?? "");
+                        command.Parameters.AddWithValue("@VELPROC", datos.VELPROC ?? "");
+                        command.Parameters.AddWithValue("@MARCA_IMPRE", datos.MARCA_IMPRE ?? "");
+                        command.Parameters.AddWithValue("@NS_IMPRE", datos.NS_IMPRE ?? "");
+                        command.Parameters.AddWithValue("@MOUSE", datos.MOUSE ?? "");
+                        command.Parameters.AddWithValue("@TECLADO", datos.TECLADO ?? "");
+                        command.Parameters.AddWithValue("@MONITOR1", datos.MONITOR1 ?? "");
+                        command.Parameters.AddWithValue("@NS_MONITOR1", datos.NS_MONITOR1 ?? "");
+                        command.Parameters.AddWithValue("@MONITOR2", datos.MONITOR2 ?? "");
+                        command.Parameters.AddWithValue("@NS_MONITOR2", datos.NS_MONITOR2 ?? "");
+                        command.Parameters.AddWithValue("@MAC_WIFI", datos.MAC_WIFI ?? "");
+                        command.Parameters.AddWithValue("@MAC_ETHERNET", datos.MAC_ETHERNET ?? "");
+                        command.Parameters.AddWithValue("@T_MARCA", datos.T_MARCA ?? "");
+                        command.Parameters.AddWithValue("@T_SERIE", datos.T_SERIE ?? "");
+                        command.Parameters.AddWithValue("@EXTENSION", datos.EXTENSION ?? "");
+                        command.Parameters.AddWithValue("@IP", datos.IP ?? "");
+                        command.Parameters.AddWithValue("@TipoIP", datos.TipoIP ?? "");
+                        command.Parameters.AddWithValue("@SOFTWARE", datos.SOFTWARE ?? "");
+                        command.Parameters.AddWithValue("@LICENCIA", datos.LICENCIA ?? "");
+                        command.Parameters.AddWithValue("@OFFICE", datos.OFFICE ?? "");
+                        command.Parameters.AddWithValue("@ANTIVIRUS", datos.ANTIVIRUS ?? "");
+                        command.Parameters.AddWithValue("@CrowdStrike", datos.CrowdStrike ?? "");
+                        command.Parameters.AddWithValue("@DMS", datos.DMS ?? "");
+                        command.Parameters.AddWithValue("@USUARIO", datos.USUARIO ?? "");
+                        command.Parameters.AddWithValue("@OBSERVACIONES", datos.OBSERVACIONES ?? "");
+                        command.Parameters.AddWithValue("@COSTO", datos.COSTO ?? "");
+                        command.Parameters.AddWithValue("@PROVEEDOR", datos.PROVEEDOR ?? "");
+                        command.Parameters.AddWithValue("@FechaCompra", datos.FechaCompra ?? "");
+                        command.Parameters.AddWithValue("@NumFactura", datos.NumFactura ?? "");
+                        command.Parameters.AddWithValue("@ARRENDAMIENTO", datos.ARRENDAMIENTO ?? "");
+
+                        command.ExecuteNonQuery();
+                    }
+                }
+
+                return Json(new { success = true, message = "Artículo actualizado correctamente." });
             }
-            else
+            catch (Exception ex)
             {
-                return Json(new { message = "Error al modificar el registro." });
+                return Json(new { success = false, message = "Error: " + ex.Message });
             }
         }
+
+
+
 
 
 

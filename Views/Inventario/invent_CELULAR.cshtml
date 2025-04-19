@@ -49,6 +49,37 @@
             }
 
         }
+
+
+        //////////////////////////////////////// SERIALES /////////////////////////////////////////////////////////////
+
+        List<string> numSerie = new List<string>();
+
+        if (gusuario != null)
+        {
+            string query = "SELECT DISTINCT SERIE FROM InventarioF ORDER BY SERIE ASC";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                // Consulta para obtener las sucursales
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string serie = reader["SERIE"].ToString();
+                            numSerie.Add(serie);
+                        }
+                    }
+
+                    // Aquí asignas las sucursales a la propiedad correspondiente en el modelo de usuario
+                    gusuario.Seriales = numSerie;
+                }
+            }
+        }
     }
 }
 
@@ -60,6 +91,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Inventario</title>
     <link rel="stylesheet" href="~/CSS/Style_inventARTICULO.css" />
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
 </head>
 <body>
 
@@ -75,9 +109,16 @@
             <!-- Filtro -->
             <div class="filtro">
                 <label for="serial">Buscar por Serial:</label>
-                <input type="text" id="serial" name="serial" placeholder="Ingrese serial para buscar">
+                <select id="serial" name="serial">
+                    <option value="">-- Selecciona un serial --</option>
+                    @foreach (var serie in gusuario.Seriales)
+                    {
+                        <option value="@serie">@serie</option>
+                    }
+                </select>
                 <button id="btn-filtrar">Filtrar</button>
             </div>
+
 
             <!-- Botones "Ingresar" y "Modificar" -->
             <div class="botones-accion">
