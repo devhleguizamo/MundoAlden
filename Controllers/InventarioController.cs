@@ -372,24 +372,24 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Insertar si todo está bien
                     string queryInsert = @"
-            INSERT INTO InventarioF (
-                FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
-                MARCA, SERIE, MODELO, RAM, DISCO_DURO,
-                PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MOUSE, TECLADO, MONITOR1,
-                NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA,
-                T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS,
-                CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO,
-                OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO
-            )
-            VALUES (
-                @FechaRegistro, @Nomenclatura, @Estado, @Tipo, @Ubicacion,
-                @Marca, @Serie, @Modelo, @RAM, @DISCO_DURO,
-                @PROCESADOR, @VELPROC, @MARCA_IMPRE, @NS_IMPRE, @MOUSE, @TECLADO, @MONITOR1,
-                @NS_MONITOR1, @MONITOR2, @NS_MONITOR2, @MAC_WIFI, @MAC_ETHERNET, @T_MARCA,
-                @T_SERIE, @EXTENSION, @IP, @TipoIP, @SOFTWARE, @LICENCIA, @OFFICE, @ANTIVIRUS,
-                @CrowStrike, @DMS, @CORREO, @NOMBRE, @USUARIO, @DEPARTAMENTO, @PUESTO,
-                @OBSERVACIONES, @COSTO, @PROVEEDOR, @FechaCompra, @NumFactura, @ARRENDAMIENTO
-            )";
+                        INSERT INTO InventarioF (
+                            FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
+                            MARCA, SERIE, MODELO, RAM, DISCO_DURO,
+                            PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MOUSE, TECLADO, MONITOR1,
+                            NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA,
+                            T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS,
+                            CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO,
+                            OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO
+                        )
+                        VALUES (
+                            @FechaRegistro, @Nomenclatura, @Estado, @Tipo, @Ubicacion,
+                            @Marca, @Serie, @Modelo, @RAM, @DISCO_DURO,
+                            @PROCESADOR, @VELPROC, @MARCA_IMPRE, @NS_IMPRE, @MOUSE, @TECLADO, @MONITOR1,
+                            @NS_MONITOR1, @MONITOR2, @NS_MONITOR2, @MAC_WIFI, @MAC_ETHERNET, @T_MARCA,
+                            @T_SERIE, @EXTENSION, @IP, @TipoIP, @SOFTWARE, @LICENCIA, @OFFICE, @ANTIVIRUS,
+                            @CrowStrike, @DMS, @CORREO, @NOMBRE, @USUARIO, @DEPARTAMENTO, @PUESTO,
+                            @OBSERVACIONES, @COSTO, @PROVEEDOR, @FechaCompra, @NumFactura, @ARRENDAMIENTO
+                        )";
 
                     using (SqlCommand cmd = new SqlCommand(queryInsert, conn))
                     {
@@ -499,52 +499,52 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Si pasa las validaciones, entonces se hace el UPDATE
                     string query = @"UPDATE InventarioF
-                SET 
-                    TIPO = @TIPO,
-                    FechaRegistro = @FechaRegistro,
-                    NOMENCLATURA = @NOMENCLATURA,
-                    ESTADO = @ESTADO,
-                    UBICACION = @UBICACION,
-                    MARCA = @MARCA,
-                    SERIE = @SERIE,
-                    MODELO = @MODELO,
-                    CORREO = @CORREO,
-                    NOMBRE = @NOMBRE,
-                    DEPARTAMENTO = @DEPARTAMENTO,
-                    PUESTO = @PUESTO,
-                    RAM = @RAM,
-                    DISCO_DURO = @DISCO_DURO,
-                    PROCESADOR = @PROCESADOR,
-                    VELPROC = @VELPROC,
-                    MARCA_IMPRE = @MARCA_IMPRE,
-                    NS_IMPRE = @NS_IMPRE,
-                    MOUSE = @MOUSE,
-                    TECLADO = @TECLADO,
-                    MONITOR1 = @MONITOR1,
-                    NS_MONITOR1 = @NS_MONITOR1,
-                    MONITOR2 = @MONITOR2,
-                    NS_MONITOR2 = @NS_MONITOR2,
-                    MAC_WIFI = @MAC_WIFI,
-                    MAC_ETHERNET = @MAC_ETHERNET,
-                    T_MARCA = @T_MARCA,
-                    T_SERIE = @T_SERIE,
-                    EXTENSION = @EXTENSION,
-                    IP = @IP,
-                    TipoIP = @TipoIP,
-                    SOFTWARE = @SOFTWARE,
-                    LICENCIA = @LICENCIA,
-                    OFFICE = @OFFICE,
-                    ANTIVIRUS = @ANTIVIRUS,
-                    CrowdStrike = @CrowdStrike,
-                    DMS = @DMS,
-                    USUARIO = @USUARIO,
-                    OBSERVACIONES = @OBSERVACIONES,
-                    COSTO = @COSTO,
-                    PROVEEDOR = @PROVEEDOR,
-                    FechaCompra = @FechaCompra,
-                    NumFactura = @NumFactura,
-                    ARRENDAMIENTO = @ARRENDAMIENTO
-                WHERE ID = @ID";
+                        SET 
+                            TIPO = @TIPO,
+                            FechaRegistro = @FechaRegistro,
+                            NOMENCLATURA = @NOMENCLATURA,
+                            ESTADO = @ESTADO,
+                            UBICACION = @UBICACION,
+                            MARCA = @MARCA,
+                            SERIE = @SERIE,
+                            MODELO = @MODELO,
+                            CORREO = @CORREO,
+                            NOMBRE = @NOMBRE,
+                            DEPARTAMENTO = @DEPARTAMENTO,
+                            PUESTO = @PUESTO,
+                            RAM = @RAM,
+                            DISCO_DURO = @DISCO_DURO,
+                            PROCESADOR = @PROCESADOR,
+                            VELPROC = @VELPROC,
+                            MARCA_IMPRE = @MARCA_IMPRE,
+                            NS_IMPRE = @NS_IMPRE,
+                            MOUSE = @MOUSE,
+                            TECLADO = @TECLADO,
+                            MONITOR1 = @MONITOR1,
+                            NS_MONITOR1 = @NS_MONITOR1,
+                            MONITOR2 = @MONITOR2,
+                            NS_MONITOR2 = @NS_MONITOR2,
+                            MAC_WIFI = @MAC_WIFI,
+                            MAC_ETHERNET = @MAC_ETHERNET,
+                            T_MARCA = @T_MARCA,
+                            T_SERIE = @T_SERIE,
+                            EXTENSION = @EXTENSION,
+                            IP = @IP,
+                            TipoIP = @TipoIP,
+                            SOFTWARE = @SOFTWARE,
+                            LICENCIA = @LICENCIA,
+                            OFFICE = @OFFICE,
+                            ANTIVIRUS = @ANTIVIRUS,
+                            CrowdStrike = @CrowdStrike,
+                            DMS = @DMS,
+                            USUARIO = @USUARIO,
+                            OBSERVACIONES = @OBSERVACIONES,
+                            COSTO = @COSTO,
+                            PROVEEDOR = @PROVEEDOR,
+                            FechaCompra = @FechaCompra,
+                            NumFactura = @NumFactura,
+                            ARRENDAMIENTO = @ARRENDAMIENTO
+                        WHERE ID = @ID";
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
@@ -678,6 +678,122 @@ namespace VACASIS_ALDEN.Controllers
 
             return Json(new { success = false, message = "No se subió ninguna imagen" });
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public ActionResult FiltrarPorSerieSucursal(string sucursal, string serie)
+        {
+            string connectionString = _connectionString;
+            List<Articulo> articulos = new List<Articulo>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string query = @"SELECT * FROM InventarioF 
+                         WHERE UBICACION = @Sucursal AND SERIE = @Serie";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Sucursal", sucursal);
+                    command.Parameters.AddWithValue("@Serie", serie);
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Articulo articulo = new Articulo
+                            {
+                                ID = reader["ID"].ToString(),
+                                FechaRegistro = reader["FechaRegistro"] != DBNull.Value
+                                    ? Convert.ToDateTime(reader["FechaRegistro"]).ToString("dd/MM/yyyy")
+                                    : string.Empty,
+                                NOMENCLATURA = reader["NOMENCLATURA"].ToString(),
+                                ESTADO = reader["ESTADO"].ToString(),
+                                TIPO = reader["TIPO"].ToString(),
+                                UBICACION = reader["UBICACION"].ToString(),
+                                MARCA = reader["MARCA"].ToString(),
+                                SERIE = reader["SERIE"].ToString(),
+                                MODELO = reader["MODELO"].ToString(),
+                                RAM = reader["RAM"].ToString(),
+                                DISCO_DURO = reader["DISCO_DURO"].ToString(),
+                                PROCESADOR = reader["PROCESADOR"].ToString(),
+                                VELPROC = reader["VELPROC"].ToString(),
+                                MARCA_IMPRE = reader["MARCA_IMPRE"].ToString(),
+                                NS_IMPRE = reader["NS_IMPRE"].ToString(),
+                                MDL_IMPRE = reader["MDL_IMPRE"].ToString(),
+                                MOUSE = reader["MOUSE"].ToString(),
+                                TECLADO = reader["TECLADO"].ToString(),
+                                MONITOR1 = reader["MONITOR1"].ToString(),
+                                NS_MONITOR1 = reader["NS_MONITOR1"].ToString(),
+                                MONITOR2 = reader["MONITOR2"].ToString(),
+                                NS_MONITOR2 = reader["NS_MONITOR2"].ToString(),
+                                MAC_WIFI = reader["MAC_WIFI"].ToString(),
+                                MAC_ETHERNET = reader["MAC_ETHERNET"].ToString(),
+                                T_MARCA = reader["T_MARCA"].ToString(),
+                                T_SERIE = reader["T_SERIE"].ToString(),
+                                EXTENSION = reader["EXTENSION"].ToString(),
+                                IP = reader["IP"].ToString(),
+                                TipoIP = reader["TipoIP"].ToString(),
+                                SOFTWARE = reader["SOFTWARE"].ToString(),
+                                LICENCIA = reader["LICENCIA"].ToString(),
+                                OFFICE = reader["OFFICE"].ToString(),
+                                ANTIVIRUS = reader["ANTIVIRUS"].ToString(),
+                                CrowdStrike = reader["CrowdStrike"].ToString(),
+                                DMS = reader["DMS"].ToString(),
+                                CORREO = reader["CORREO"].ToString(),
+                                NOMBRE = reader["NOMBRE"].ToString(),
+                                USUARIO = reader["USUARIO"].ToString(),
+                                DEPARTAMENTO = reader["DEPARTAMENTO"].ToString(),
+                                PUESTO = reader["PUESTO"].ToString(),
+                                OBSERVACIONES = reader["OBSERVACIONES"].ToString(),
+                                COSTO = reader["COSTO"].ToString(),
+                                PROVEEDOR = reader["PROVEEDOR"].ToString(),
+                                FechaCompra = reader["FechaCompra"] != DBNull.Value
+                                    ? Convert.ToDateTime(reader["FechaCompra"]).ToString("dd/MM/yyyy")
+                                    : string.Empty,
+                                NumFactura = reader["NumFactura"].ToString(),
+                                ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
+                                TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
+                                TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"])
+                            };
+                            articulos.Add(articulo);
+                        }
+                    }
+                }
+            }
+
+            return Json(articulos, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

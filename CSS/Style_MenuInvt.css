@@ -42,6 +42,13 @@ html, body {
         height: auto;
     }
 
+.logo {
+    position: relative; /* o absolute si lo necesitas flotante */
+    z-index: 9999;
+    cursor: pointer;
+}
+
+
 .contenido {
     flex: 1 1 auto;
     display: flex;
@@ -202,8 +209,8 @@ html, body {
 
         .opciones-menu button img {
             margin-bottom: 5px;
-            width: 24px;
-            height: 24px;
+            width: 48px;
+            height: 48px;
         }
 
         .opciones-menu button:hover {

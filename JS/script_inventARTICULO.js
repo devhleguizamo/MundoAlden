@@ -147,7 +147,13 @@ document.addEventListener("DOMContentLoaded", function () {
             data.MARCA = document.getElementById('marca').value;
             data.SERIE = document.getElementById('serie').value;
             data.MODELO = document.getElementById('modelo').value;
+            data.RAM = document.getElementById('ram').value;
+            data.DISCO_DURO = document.getElementById('almacenamiento').value;
+            data.PROCESADOR = document.getElementById('sistema').value;
             data.CORREO = document.getElementById('correo').value;
+            data.NOMBRE = document.getElementById('nombre').value;
+            data.DEPARTAMENTO = document.getElementById('departamento').value;
+            data.PUESTO = document.getElementById('puesto').value;
         }
 
         if (tipo === 'LAPTOP') {
@@ -484,4 +490,119 @@ formModificar.addEventListener("submit", function (e) {
             console.error('Error:', error);
             alert('Error en la petición.');
         });
+});
+
+
+
+
+
+
+
+// ***********************************************
+// *     Sección:     FILTRAR POR SERIE          *
+// ***********************************************
+
+document.addEventListener("DOMContentLoaded", function () {
+    const btnFiltrar = document.getElementById("btn-filtrar");
+
+    btnFiltrar.addEventListener("click", function () {
+        const serie = document.getElementById("serial").value;
+        const sucursal = permisosUsuario.sucursal;
+
+        if (!serie) {
+            alert("Selecciona un serial.");
+            return;
+        }
+
+        fetch(`/Inventario/FiltrarPorSerieSucursal?sucursal=${encodeURIComponent(sucursal)}&serie=${encodeURIComponent(serie)}`)
+            .then(response => {
+                if (!response.ok) throw new Error("Error al obtener los datos.");
+                return response.json();
+            })
+            .then(data => {
+                llenarTablaArticulos(data);
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Ocurrió un error al filtrar los datos.");
+            });
+    });
+
+    function llenarTablaArticulos(articulos) {
+        const tbody = document.querySelector("#tabla-articulos tbody");
+        tbody.innerHTML = ""; // Limpiar contenido anterior
+
+        articulos.forEach(articulo => {
+            const fila = document.createElement("tr");
+
+            // Variables por defecto
+            let columnas = `
+            <td>${articulo.ID}</td>
+            <td>${articulo.FechaRegistro}</td>
+            <td>${articulo.NOMENCLATURA}</td>
+            <td>${articulo.ESTADO}</td>
+            <td>${articulo.TIPO}</td>
+            <td>${articulo.UBICACION}</td>
+        `;
+
+            if (articulo.TIPO === "CELULAR") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.RAM}</td>
+                <td>${articulo.ALMACENAMIENTO}</td>
+                <td>${articulo.SISTEMA}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FECHA_COMPRA}</td>
+                <td>${articulo.ID_FACTURA}</td>
+                <td>${articulo.ARRENDAMIENTO}</td>
+            `;
+            } else if (articulo.TIPO === "LAPTOP") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.RAM}</td>
+                <td>${articulo.DISCO_DURO}</td>
+                <td>${articulo.PROCESADOR}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+            `;
+            }
+
+            // Agregar botones PDF e Imagen
+            const btnPDF = articulo.TienePDF
+                ? `<span style="cursor:pointer;" title="PDF cargado">
+                    <img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/>
+               </span>`
+                : `<button class="btn-subir-pdf" data-id="${articulo.ID}" title="Subir PDF" style="background:none;border:none;cursor:pointer;">
+                    <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/>
+               </button>`;
+
+            const btnImagen = articulo.TieneImagen
+                ? `<span style="cursor:pointer;" title="Imagen cargada">
+                    <img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/>
+               </span>`
+                : `<button class="btn-subir-img" data-id="${articulo.ID}" title="Subir Imagen" style="background:none;border:none;cursor:pointer;">
+                    <img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/>
+               </button>`;
+
+            fila.innerHTML = `
+            ${columnas}
+            <td>${btnPDF}</td>
+            <td>${btnImagen}</td>
+        `;
+            tbody.appendChild(fila);
+        });
+    }
+
+
+
 });

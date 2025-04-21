@@ -57,15 +57,17 @@
 
         if (gusuario != null)
         {
-            string query = "SELECT DISTINCT SERIE FROM InventarioF ORDER BY SERIE ASC";
+            string query = "SELECT DISTINCT SERIE FROM InventarioF WHERE UBICACION = @Sucursal ORDER BY SERIE ASC";
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 connection.Open();
 
-                // Consulta para obtener las sucursales
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
+                    // ✅ Agregar el parámetro de sucursal
+                    command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
                         while (reader.Read())
@@ -75,7 +77,7 @@
                         }
                     }
 
-                    // Aquí asignas las sucursales a la propiedad correspondiente en el modelo de usuario
+                    // Asignar al modelo
                     gusuario.Seriales = numSerie;
                 }
             }
@@ -100,7 +102,7 @@
     <section class="articulo-container">
 
         <div class="header">
-            <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+            <div class="logo" onclick="location.href='@Url.Action("MenInvt", "Inventario")'">
                 <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
             </div>
         </div>
@@ -156,7 +158,6 @@
                         <th>ID FACTURA</th>
                         <th>ARRENDAMIENTO</th>
                         <th>RESPONSIVA</th>
-
                         <th>IMG</th>
                     </tr>
                 </thead>
@@ -175,22 +176,42 @@
             <h2>Ingresar Artículo</h2>
             <form id="form-ingresar">
                 <label for="fecha-registro">Fecha de Registro:</label>
-                <input type="date" id="fecha-registro" name="fecha-registro" required>
+                <input type="date" id="fecha-registro" name="fecha-registro" readonly required>
 
                 <label for="nomenclatura">Nomenclatura:</label>
                 <input type="text" id="nomenclatura" name="nomenclatura" required>
 
                 <label for="estado">Estado:</label>
-                <input type="text" id="estado" name="estado" required>
+                <select id="estado" name="estado" required>
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                    <option value="OBSOLETO">OBSOLETO</option>
+                    <option value="EXTRAVIO">EXTRAVIO</option>
+                </select>
 
                 <label for="tipo">Tipo:</label>
-                <input type="text" id="tipo" name="tipo" required>
+                <input type="text" id="tipo" name="tipo" value="CELULAR" readonly required>
 
                 <label for="ubicacion">Ubicación:</label>
-                <input type="text" id="ubicacion" name="ubicacion" required>
+                <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required>
 
                 <label for="marca">Marca:</label>
-                <input type="text" id="marca" name="marca" required>
+                <select id="marca" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="APPLE">APPLE</option>
+                    <option value="SAMSUNG">SAMSUNG</option>
+                    <option value="MOTOROLA">MOTOROLA</option>
+                    <option value="HUAWEI">HUAWEI</option>
+                    <option value="XIAOMI">XIAOMI</option>
+                    <option value="ONEPLUS">ONEPLUS</option>
+                    <option value="GOOGLE">GOOGLE</option>
+                    <option value="SONY">SONY</option>
+                    <option value="LG">LG</option>
+                    <option value="NOKIA">NOKIA</option>
+                    <option value="OPPO">OPPO</option>
+                    <option value="HONOR">HONOR</option>
+                    <option value="ACER">ACER</option>
+                </select>
 
                 <label for="serie">Serie:</label>
                 <input type="text" id="serie" name="serie" required>
@@ -199,12 +220,26 @@
                 <input type="text" id="modelo" name="modelo" required>
 
                 <label for="ram">RAM:</label>
-                <input type="text" id="ram" name="ram" required>
+                <select id="ram" name="ram" required>
+                    <option value="">SELECCIONA LA RAM</option>
+                    <option value="4GB">4GB</option>
+                    <option value="8GB">8GB</option>
+                    <option value="12GB">12GB</option>
+                    <option value="16GB">16GB</option>
+                </select>
 
                 <label for="almacenamiento">Almacenamiento:</label>
-                <input type="text" id="almacenamiento" name="almacenamiento" required>
+                <select id="almacenamiento" name="almacenamiento" required>
+                    <option value="">SELECCIONA EL ALMACENAMIENTO</option>
+                    <option value="32GB">32GB</option>
+                    <option value="64GB">64GB</option>
+                    <option value="128GB">128GB</option>
+                    <option value="256GB">256GB</option>
+                    <option value="512GB">512GB</option>
+                    <option value="1TB">1TB</option>
+                </select>
 
-                <label for="sistema">Sistema:</label>
+                <label for="sistema">Procesador:</label>
                 <input type="text" id="sistema" name="sistema" required>
 
                 <label for="correo">Correo:</label>
@@ -235,7 +270,11 @@
                 <input type="text" id="id-factura" name="id-factura" required>
 
                 <label for="arrendamiento">Arrendamiento:</label>
-                <input type="text" id="arrendamiento" name="arrendamiento" required>
+                <select id="arrendamiento" name="arrendamiento" required>
+                    <option value="">¿ESTÁ ARRENDADO?</option>
+                    <option value="SI">SI</option>
+                    <option value="NO">NO</option>
+                </select>
 
                 <button type="submit">Guardar</button>
             </form>
@@ -260,19 +299,39 @@
 
                 <!-- Campo Estado -->
                 <label for="estado-modificar">Estado:</label>
-                <input type="text" id="estado-modificar" name="estado" required>
+                <select id="estado-modificar" name="estado" required>
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                    <option value="OBSOLETO">OBSOLETO</option>
+                    <option value="EXTRAVIO">EXTRAVIO</option>
+                </select>
 
                 <!-- Campo Tipo -->
                 <label for="tipo-modificar">Tipo:</label>
-                <input type="text" id="tipo-modificar" name="tipo" required>
+                <input type="text" id="tipo-modificar" name="tipo" required readonly>
 
                 <!-- Campo Ubicación -->
                 <label for="ubicacion-modificar">Ubicación:</label>
-                <input type="text" id="ubicacion-modificar" name="ubicacion" required>
+                <input type="text" id="ubicacion-modificar" name="ubicacion" required readonly value="@gusuario.Sucursal">
 
                 <!-- Campo Marca -->
                 <label for="marca-modificar">Marca:</label>
-                <input type="text" id="marca-modificar" name="marca" required>
+                <select id="marca-modificar" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="APPLE">APPLE</option>
+                    <option value="SAMSUNG">SAMSUNG</option>
+                    <option value="MOTOROLA">MOTOROLA</option>
+                    <option value="HUAWEI">HUAWEI</option>
+                    <option value="XIAOMI">XIAOMI</option>
+                    <option value="ONEPLUS">ONEPLUS</option>
+                    <option value="GOOGLE">GOOGLE</option>
+                    <option value="SONY">SONY</option>
+                    <option value="LG">LG</option>
+                    <option value="NOKIA">NOKIA</option>
+                    <option value="OPPO">OPPO</option>
+                    <option value="HONOR">HONOR</option>
+                    <option value="ACER">ACER</option>
+                </select>
 
                 <!-- Campo Serie -->
                 <label for="serie-modificar">Serie:</label>
@@ -284,11 +343,25 @@
 
                 <!-- Campo RAM -->
                 <label for="ram-modificar">RAM:</label>
-                <input type="text" id="ram-modificar" name="ram" required>
+                <select id="ram-modificar" name="ram" required>
+                    <option value="">SELECCIONA LA RAM</option>
+                    <option value="4GB">4GB</option>
+                    <option value="8GB">8GB</option>
+                    <option value="12GB">12GB</option>
+                    <option value="16GB">16GB</option>
+                </select>
 
                 <!-- Campo Almacenamiento -->
                 <label for="almacenamiento-modificar">Almacenamiento:</label>
-                <input type="text" id="almacenamiento-modificar" name="almacenamiento" required>
+                <select id="almacenamiento-modificar" name="almacenamiento" required>
+                    <option value="">SELECCIONA EL ALMACENAMIENTO</option>
+                    <option value="32GB">32GB</option>
+                    <option value="64GB">64GB</option>
+                    <option value="128GB">128GB</option>
+                    <option value="256GB">256GB</option>
+                    <option value="512GB">512GB</option>
+                    <option value="1TB">1TB</option>
+                </select>
 
                 <!-- Campo Sistema -->
                 <label for="sistema-modificar">Sistema:</label>
@@ -332,12 +405,17 @@
 
                 <!-- Campo Arrendamiento -->
                 <label for="arrendamiento-modificar">Arrendamiento:</label>
-                <input type="text" id="arrendamiento-modificar" name="arrendamiento" required>
+                <select id="arrendamiento-modificar" name="arrendamiento" required>
+                    <option value="">¿ESTÁ ARRENDADO?</option>
+                    <option value="SI">SI</option>
+                    <option value="NO">NO</option>
+                </select>
 
                 <button type="submit">Actualizar</button>
             </form>
         </div>
     </div>
+
 
 
     <!-- Botones -->
@@ -352,6 +430,20 @@
             sucursal: "@gusuario.Sucursal",  // Usamos Razor para insertar el valor dinámico
             tipo: 'CELULAR'
         };
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const fechaInput = document.getElementById("fecha-registro");
+
+            // Obtener la fecha actual en CDMX (UTC-6) y ajustarla
+            const today = new Date();
+            const offset = today.getTimezoneOffset() / 60; // Obtener la diferencia de zona horaria en horas
+            today.setHours(today.getHours() - offset); // Ajustar la hora según la zona horaria
+
+            // Convertir la fecha ajustada al formato YYYY-MM-DD
+            const formattedDate = today.toISOString().split('T')[0];
+            fechaInput.value = formattedDate;
+        });
+
     </script>
 
 
