@@ -244,10 +244,11 @@ body {
     background-color: rgba(0, 0, 0, 0.5);
     justify-content: center;
     align-items: center;
+    padding: 10px; /* Añadir algo de padding para evitar que el modal quede pegado al borde de la pantalla */
 }
 
     .modal.show {
-        display: flex;
+        display: flex; /* Mantener el modal visible */
     }
 
 .modal-content {
@@ -258,6 +259,7 @@ body {
     text-align: center;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
+
 
 .modal h2 {
     margin-bottom: 20px;
@@ -281,7 +283,7 @@ body {
         background-color: #1976d2;
     }
 
-.close, .close2, .close3, .close4 {
+.close, .close2, .close3, .close4, .close5 {
     position: absolute;
     top: 10px;
     right: 20px;
@@ -318,6 +320,7 @@ body {
     width: 55%;
     height: auto;
 }
+
 
 
 
@@ -382,12 +385,10 @@ body {
 
 
 
-
-
-
-
 .card.disabled {
     cursor: not-allowed;
     background-color: #e0e0e0;
     color: #a0a0a0;
 }
+
+

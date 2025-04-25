@@ -1,328 +1,372 @@
-﻿function buscarfecha() {
-    var agencia = jQuery("#agencia").val();
-    var articulo = jQuery("#articulo").val();
-    var id = jQuery("#id").val();
+﻿let debounceTimeout;
 
-    if (!agencia && !articulo && !id) {
-        alert("Por favor, ingresa al menos un criterio de búsqueda.");
-        return;
-    }
+function buscarfecha() {
+    // Obtener los valores de los filtros
+    const agencia = document.getElementById('agencia').value;
+    const articulo = document.getElementById('articulo').value;
+    const id = document.getElementById('id').value;
 
-    jQuery.ajax({
-        url: '/Acceso/InventarioAdmin',
-        type: 'GET',
-        data: { agencia: agencia, articulo: articulo, id: id },
-        success: function (data) {
-            jQuery("#tabla-encabezados").empty();
-            jQuery("#tabla-cuerpo").empty();
+    // Construir la URL con los parámetros
+    const url = `/Inventario/FiltrarInventario?agencia=${agencia}&articulo=${articulo}&id=${id}`;
 
-            if (data.length > 0) {
-                var headers = Object.keys(data[0]);
+    // Realizar la solicitud GET con fetch
+    fetch(url)
+        .then(response => response.json())  // Parsear la respuesta como JSON
+        .then(data => {
+            // Limpiar la tabla de resultados
+            const tablaCuerpo = document.getElementById('tabla-cuerpo');
+            tablaCuerpo.innerHTML = '';  // Limpiar los datos previos en la tabla
 
-                // Agregar encabezados sin "TienePDF"
-                headers.forEach(function (header) {
-                    if (header !== "TienePDF") {
-                        jQuery("#tabla-encabezados").append("<th>" + header + "</th>");
+            // Insertar los resultados en la tabla
+            data.forEach(articulo => {
+                const fila = document.createElement('tr');
+
+                fila.innerHTML = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td>
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.RAM}</td>
+                    <td>${articulo.DISCO_DURO}</td>
+                    <td>${articulo.PROCESADOR}</td>
+                    <td>${articulo.VELPROC}</td>
+                    <td>${articulo.MARCA_IMPRE}</td>
+                    <td>${articulo.NS_IMPRE}</td>
+                    <td>${articulo.MDL_IMPRE}</td>
+                    <td>${articulo.MOUSE}</td>
+                    <td>${articulo.TECLADO}</td>
+                    <td>${articulo.MONITOR1}</td>
+                    <td>${articulo.NS_MONITOR1}</td>
+                    <td>${articulo.MONITOR2}</td>
+                    <td>${articulo.NS_MONITOR2}</td>
+                    <td>${articulo.MAC_WIFI}</td>
+                    <td>${articulo.MAC_ETHERNET}</td>
+                    <td>${articulo.T_MARCA}</td>
+                    <td>${articulo.T_SERIE}</td>
+                    <td>${articulo.EXTENSION}</td>
+                    <td>${articulo.IP}</td>
+                    <td>${articulo.TipoIP}</td>
+                    <td>${articulo.SOFTWARE}</td>
+                    <td>${articulo.LICENCIA}</td>
+                    <td>${articulo.OFFICE}</td>
+                    <td>${articulo.ANTIVIRUS}</td>
+                    <td>${articulo.CrowdStrike}</td>
+                    <td>${articulo.DMS}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.USUARIO}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td>
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    
+                    <!-- Icono PDF -->
+                    <td>
+                        ${articulo.TienePDF
+                        ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
+                                    <img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/>
+                               </a>`
+                        : `<label title="Subir PDF" style="cursor:pointer;">
+                                    <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/>
+                                    <input type="file" accept="application/pdf" style="display:none" onchange="subirPDF(${articulo.ID}, this)" />
+                               </label>`
                     }
-                });
+                    </td>
+                    
+                    <!-- Icono Imagen -->
+                    <td>
+                        ${articulo.TieneImagen
+                        ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
+                                    <img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/>
+                               </a>`
+                        : `<label title="Subir Imagen" style="cursor:pointer;">
+                                    <img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/>
+                                    <input type="file" accept="image/*" style="display:none" onchange="subirImagen(${articulo.ID}, this)" />
+                               </label>`
+                    }
+                    </td>
+                    
+                    <!-- Botón Modificar -->
+                    <td>
+                        <button onclick="modificarRegistro(${articulo.ID})" title="Modificar" style="background:none; border:none; cursor:pointer;">
+                            <img src="https://img.icons8.com/color/48/edit--v1.png" alt="Modificar" width="35"/>
+                        </button>
+                    </td>
+                    
+                    <!-- Botón Eliminar -->
+                    <td>
+                        <button onclick="eliminarRegistro(${articulo.ID})" title="Eliminar" style="background:none; border:none; cursor:pointer;">
+                            <img src="https://img.icons8.com/color/48/delete-forever.png" alt="Eliminar" width="35"/>
+                        </button>
+                    </td>
+                `;
 
-                // Agregar encabezado para PDF y Acciones
-                jQuery("#tabla-encabezados").append("<th>PDF</th><th>Acciones</th>");
-
-                data.forEach(function (item) {
-                    var row = "<tr>";
-
-                    headers.forEach(function (header) {
-                        if (header !== "TienePDF") {
-                            row += "<td>" + (item[header] || "") + "</td>";
-                        }
-                    });
-
-                    // Verificar si el valor de E_Serie es válido antes de pasar a subirPDF
-                    var pdfButton = item.TienePDF
-                        ? `<a href='/Acceso/DescargarArchivo?id=${item.E_Serie}' target='_blank'>
-                            <img src='https://img.icons8.com/papercut/60/export-pdf.png' alt='Ver PDF'>
-                           </a>`
-                        : (item.E_Serie ?
-                            `<span onclick='subirPDF("${item.E_Serie}")'>
-                                <img src='https://img.icons8.com/fluency/48/upload--v16.png' alt='Subir PDF'>
-                            </span>` :
-                                                `<span>
-                                <img src='https://img.icons8.com/fluency/48/upload--v16.png' alt='Subir PDF'>
-                            </span>`
-                        );
-
-
-
-
-                    row += `<td>${pdfButton}</td>`;
-                    row += `<td>
-                                <button onclick='modificar("${item.E_Serie}")'>Modificar</button>
-                                <button onclick='eliminar("${item.E_Serie}")'>Eliminar</button>
-                            </td>`;
-
-                    row += "</tr>";
-                    jQuery("#tabla-cuerpo").append(row);
-                });
-            } else {
-                jQuery("#tabla-cuerpo").append("<tr><td colspan='100%'>No se encontraron resultados.</td></tr>");
-            }
-        },
-        error: function () {
-            alert("Hubo un error al cargar los datos.");
-        }
-    });
+                tablaCuerpo.appendChild(fila); // Agregar la fila a la tabla
+            });
+        })
+        .catch(error => {
+            console.error('Error al obtener los datos:', error);
+            alert('Hubo un error al realizar la búsqueda.');
+        });
 }
 
 
 
 
-function verPDF(serie) {
-    // Redirigir a una URL que te permita descargar o ver el PDF
-    window.location.href = '/Acceso/DescargarArchivo?id=' + serie;
-}
+function subirPDF(id, input) {
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append("pdfFile", file);
 
-
-// Función para modificar un registro
-function modificar(id) {
-    // Obtener los detalles del registro por ID
-    obtenerRegistroPorId(id);
-}
-
-// Función para obtener el registro por ID y mostrarlo en el formulario
-function obtenerRegistroPorId(id) {
-    jQuery.ajax({
-        url: '/Acceso/ObtenerRegistroPorId', // Ruta del controlador
-        type: 'GET',
-        data: { id: id }, // Pasamos el ID como parámetro
+    $.ajax({
+        url: '/Inventario/SubirPDF?id=' + id,
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
         success: function (response) {
-            if (response.success === false) {
-                alert(response.message);
+            if (response.success) {
+                alert("PDF subido correctamente.");
+                buscarfecha();
             } else {
-                // Si la respuesta es exitosa, muestra los detalles del registro
-                mostrarDetallesRegistro(response);
+                alert(response.message);
             }
-        },
-        error: function () {
-            alert('Error al obtener el registro.');
         }
     });
 }
 
-// Función para mostrar los detalles del registro en la UI
-function mostrarDetallesRegistro(registro) {
-    // Mostrar los detalles del registro en campos del formulario
-    jQuery("#modificar-nomenclatura").val(registro.Nomenclatura);
+function subirImagen(id, input) {
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append("imgFile", file);
 
-    // Manejo de los radios de Estado
-    if (registro.Estado === "ACTIVO") {
-        jQuery("#modificar-estadoActivo").prop("checked", true);
-    } else if (registro.Estado === "INACTIVO") {
-        jQuery("#modificar-estadoInactivo").prop("checked", true);
-    } else if (registro.Estado === "OBSOLETO") {
-        jQuery("#modificar-estadoObsleto").prop("checked", true);
-    }
-
-    // Campos de texto
-    jQuery("#modificar-tipo").val(registro.Tipo);
-    jQuery("#modificar-agencia").val(registro.Agencia);  // Si está en un valor dinámico como "@gusuario.Sucursal", debes tenerlo en cuenta
-    jQuery("#modificar-marca").val(registro.Marca);
-    jQuery("#modificar-serie").val(registro.Serie);
-    jQuery("#modificar-modelo").val(registro.Modelo);
-    jQuery("#modificar-edd").val(registro.Memoria);
-    jQuery("#modificar-memoria").val(registro.RAM);
-    jQuery("#modificar-proc").val(registro.Procesador);
-    jQuery("#modificar-velocidadProcesador").val(registro.VelocidadProcesador);
-    jQuery("#modificar-modeloImpresora").val(registro.ModeloImpresora);
-    jQuery("#modificar-extencion").val(registro.Extension);
-    jQuery("#modificar-marcaTelefono").val(registro.MarcaTelefono);
-    jQuery("#modificar-ip").val(registro.IP);
-    jQuery("#modificar-tipoIp").val(registro.TipoIP);
-    jQuery("#modificar-so").val(registro.SistemaOperativo);
-    jQuery("#modificar-office").val(registro.Office);
-    jQuery("#modificar-dms").val(registro.DMS);
-    jQuery("#modificar-AntiV").val(registro.Antivirus);
-    jQuery("#modificar-correo").val(registro.Correo);
-    jQuery("#modificar-nombre").val(registro.Nombre);
-    jQuery("#modificar-usuario").val(registro.Usuario);
-    jQuery("#modificar-departamento").val(registro.Departamento);
-    jQuery("#modificar-puesto").val(registro.Puesto);
-    jQuery("#modificar-observaciones").val(registro.Observaciones);
-    jQuery("#modificar-proveedor").val(registro.Proveedor);
-    jQuery("#modificar-fechaCompra").val(registro.FechaCompra);
-    jQuery("#modificar-numFactura").val(registro.NumFactura);
-    jQuery("#modificar-cantidad").val(registro.Costo);
-
-
-
-    // Manejo de los radios de Impresora
-    if (registro.Impresora === "si") {
-        jQuery("#modificar-impresora_si").prop("checked", true);
-    } else if (registro.Impresora === "no") {
-        jQuery("#modificar-impresora_no").prop("checked", true);
-    }
-
-    // Mostrar el modal
-    mostrarModalModificar();
+    $.ajax({
+        url: '/Inventario/SubirImagen?id=' + id,
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+            if (response.success) {
+                alert("Imagen subida correctamente.");
+                buscarfecha();
+            } else {
+                alert(response.message);
+            }
+        }
+    });
 }
 
 
-function mostrarModalModificar() {
-    // Cambiar el estilo para mostrar el modal
-    document.getElementById("modal-modificar").style.display = "flex"; }
 
-function closeModalModificar() {
-    // Cambiar el estilo para ocultar el modal
-    document.getElementById("modal-modificar").style.display = "none";
-}
-
-// Función para eliminar un registro
-function eliminar(id) {
+function eliminarRegistro(id) {
     if (confirm("¿Estás seguro de que deseas eliminar este registro?")) {
-        jQuery.ajax({
-            url: '/Acceso/EliminarInventario',
-            type: 'POST',
-            data: { id: id }, // Pasar el ID como parámetro
+        $.ajax({
+            url: '/Inventario/EliminarRegistro?id=' + id, // Manteniendo la estructura deseada
+            type: 'POST',  // Asegurándote que el verbo sea POST
             success: function (response) {
                 if (response.success) {
-                    alert(response.message);
-                    buscarfecha(); // Actualizar la tabla
+                    alert("Registro eliminado correctamente.");
+                    buscarfecha();  // Refrescar los datos después de eliminar
                 } else {
-                    alert(response.message);
+                    alert(response.message || "Error al eliminar.");
                 }
             },
             error: function () {
-                alert("Hubo un error al intentar eliminar el registro.");
+                alert("Error en la petición para eliminar.");
             }
         });
     }
 }
 
+function modificarRegistro(id) {
+    // Función para formatear fecha al formato yyyy-MM-dd
+    function formatFechaInput(fechaTexto) {
+        if (!fechaTexto || fechaTexto.trim() === "") return "";
 
+        const partes = fechaTexto.split('/');
+        if (partes.length !== 3) {
+            console.log("Fecha no válida:", fechaTexto);
+            return "";
+        }
 
+        const dia = partes[0].padStart(2, '0');
+        const mes = partes[1].padStart(2, '0');
+        const anio = partes[2];
 
-
-
-
-
-function guardarCambios() {
-    // Obtener la cantidad ingresada con validación para evitar errores
-    var cantidad = jQuery("#modificar-cantidad").val() || ""; // Si es undefined, usa ""
-    cantidad = cantidad.trim(); // Elimina espacios en blanco
-
-    // Si la cantidad contiene comas, se eliminan para procesarla como número
-    var cantidadNumerica = cantidad.replace(/,/g, ''); // Quitar comas
-
-    // Verificar si la cantidad es un número válido
-    if (!isNaN(cantidadNumerica) && cantidadNumerica !== "") {
-        // Convertir a número, formatear con separador de miles y agregar " mxn."
-        cantidad = new Intl.NumberFormat("es-MX").format(parseFloat(cantidadNumerica)) + " mxn.";
-    } else {
-        cantidad = ""; // Si no es un número válido, se deja vacío
+        return `${anio}-${mes}-${dia}`; // yyyy-MM-dd
     }
 
-    // Mostrar en consola lo que se enviará al servidor
-    console.log("Cantidad enviada al servidor:", cantidad);
 
-    var data = {
-        id: jQuery("#modificar-id").val(),
-        nomenclatura: jQuery("#modificar-nomenclatura").val(),
-        estado: jQuery("input[name='estado']:checked").val(),
-        tipo: jQuery("#modificar-tipo").val(),
-        agencia: jQuery("#modificar-agencia").val(),
-        marca: jQuery("#modificar-marca").val(),
-        serie: jQuery("#modificar-serie").val(),
-        modelo: jQuery("#modificar-modelo").val(),
-        memoria: jQuery("#modificar-memoria").val(),
-        ram: jQuery("#modificar-ram").val(),
-        procesador: jQuery("#modificar-procesador").val(),
-        velocidadProcesador: jQuery("#modificar-velocidadProcesador").val(),
-        modeloImpresora: jQuery("#modificar-modeloImpresora").val(),
-        extension: jQuery("#modificar-extencion").val(),
-        marcaTelefono: jQuery("#modificar-marcaTelefono").val(),
-        ip: jQuery("#modificar-ip").val(),
-        tipoIp: jQuery("#modificar-tipoIp").val(),
-        sistemaOperativo: jQuery("#modificar-so").val(),
-        office: jQuery("#modificar-office").val(),
-        dms: jQuery("#modificar-dms").val(),
-        antivirus: jQuery("#modificar-AntiV").val(),
-        correo: jQuery("#modificar-correo").val(),
-        nombre: jQuery("#modificar-nombre").val(),
-        usuario: jQuery("#modificar-usuario").val(),
-        departamento: jQuery("#modificar-departamento").val(),
-        puesto: jQuery("#modificar-puesto").val(),
-        observaciones: jQuery("#modificar-observaciones").val(),
-        impresora: jQuery("input[name='impresora']:checked").val(),
-        proveedor: jQuery("#modificar-proveedor").val(),
-        fechaCompra: jQuery("#modificar-fechaCompra").val(),
-        numFactura: jQuery("#modificar-numFactura").val(),
-        costo: cantidad // Se envía la cantidad con el formato "9,000 mxn."
-    };
+    // Obtener los datos del registro por AJAX
+    $.ajax({
+        url: '/Inventario/ObtenerRegistro',
+        type: 'GET',
+        data: { id: id },
+        success: function (data) {
+            console.log("Datos recuperados para el ID:", id);
+            console.log(data); // Mostrar todos los datos recuperados para ver si hay algún problema
 
-    jQuery.ajax({
-        url: '/Acceso/ActualizarRegistroAdm',
-        type: 'POST',
-        data: data,
-        success: function (response) {
-            alert(response.message);
-            if (response.success) {
-                closeModalModificar();
-                buscarfecha(); // Actualizar la tabla
-            }
-        },
-        error: function () {
-            alert('Error al actualizar el registro.');
-        }
-    });
-}
+            // Llenar el formulario del modal con los datos obtenidos
+            $('#id-modificar').val(data.ID);
+            $('#fecha-registro-modificar').val(formatFechaInput(data.FechaRegistro));
+            $('#nomenclatura-modificar').val(data.NOMENCLATURA);
+            $('#estado-modificar').val(data.ESTADO);
+            $('#tipo-modificar').val(data.TIPO);
+            $('#ubicacion-modificar').val(data.UBICACION);
+            $('#marca-modificar').val(data.MARCA);
+            $('#serie-modificar').val(data.SERIE);
+            $('#modelo-modificar').val(data.MODELO);
+            $('#ram-modificar').val(data.RAM);
+            $('#almacenamiento-modificar').val(data.DISCO_DURO);
+            $('#procesador-modificar').val(data.PROCESADOR);
+            $('#vel_procesador-modificar').val(data.VELPROC);
+            $('#marca_impre-modificar').val(data.MARCA_IMPRE);
+            $('#ns_impre-modificar').val(data.NS_IMPRE);
+            $('#mdl_impre-modificar').val(data.MDL_IMPRE);
+            $('#mouse-modificar').val(data.MOUSE);
+            $('#teclado-modificar').val(data.TECLADO);
+            $('#monitor1-modificar').val(data.MONITOR1);
+            $('#ns_monitor1-modificar').val(data.NS_MONITOR1);
+            $('#monitor2-modificar').val(data.MONITOR2);
+            $('#ns_monitor2-modificar').val(data.NS_MONITOR2);
+            $('#mac_wifi-modificar').val(data.MAC_WIFI);
+            $('#mac_ethernet-modificar').val(data.MAC_ETHERNET);
+            $('#tel_marca-modificar').val(data.T_MARCA);
+            $('#tel_serie-modificar').val(data.T_SERIE);
+            $('#extension-modificar').val(data.EXTENSION);
+            $('#ip-modificar').val(data.IP);
+            $('#tipo_ip-modificar').val(data.TipoIP);
+            $('#software-modificar').val(data.SOFTWARE);
+            $('#licencia-modificar').val(data.LICENCIA);
+            $('#office-modificar').val(data.OFFICE);
+            $('#antivirus-modificar').val(data.ANTIVIRUS);
+            $('#crowdstrike-modificar').val(data.CrowdStrike);
+            $('#dms-modificar').val(data.DMS);
+            $('#correo-modificar').val(data.CORREO);
+            $('#nombre-modificar').val(data.NOMBRE);
+            $('#usuario-modificar').val(data.USUARIO);
+            $('#departamento-modificar').val(data.DEPARTAMENTO);
+            $('#puesto-modificar').val(data.PUESTO);
+            $('#observaciones-modificar').val(data.OBSERVACIONES);
+            $('#costo-modificar').val(data.COSTO);
+            $('#proveedor-modificar').val(data.PROVEEDOR);
+            $('#fecha-compra-modificar').val(formatFechaInput(data.FechaCompra));
+            $('#id-factura-modificar').val(data.NumFactura);
+            $('#arrendamiento-modificar').val(data.ARRENDAMIENTO);
 
+            // Mostrar el modal
+            $('#modal-modificar').css('display', 'flex');
 
-
-
-
-
-function subirPDF(id) {
-    // Crea un elemento de input tipo "file"
-    var input = document.createElement("input");
-    input.type = "file";
-    input.accept = "application/pdf";  // Solo permite archivos PDF
-
-    // Cuando el usuario selecciona un archivo
-    input.onchange = function (event) {
-        var file = event.target.files[0];
-        if (file) {
-            var formData = new FormData();
-            formData.append("id", id);  // El número de serie del registro
-            formData.append("file", file);  // El archivo seleccionado
-
-            console.log("ID enviado:", id);  // Verifica que el ID no sea NULL o indefinido
-
-            jQuery.ajax({
-                url: "/Acceso/UploadPDF2",
-                type: "POST",
-                data: formData,
-                contentType: false,
-                processData: false,
-                success: function (response) {
-                    if (response.success) {
-                        alert("PDF subido correctamente.");
-                        buscarfecha();
-                    } else {
-                        alert("Error al subir el PDF: " + response.message);
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.log("Error:", error);
-                    console.log("Status:", status);
-                    console.log("Response:", xhr.responseText);
-                    alert("Hubo un error al intentar subir el archivo.");
+            // Función para cerrar el modal al hacer clic fuera de él
+            $(window).on('click', function (event) {
+                if ($(event.target).is('#modal-modificar')) {
+                    $('#modal-modificar').css('display', 'none');
                 }
             });
-
+        },
+        error: function () {
+            alert('Error al obtener los datos del registro');
         }
-    };
+    });
 
-    // Abre el explorador de archivos
-    input.click();
 }
+
+
+
+
+$(document).ready(function () {
+    $('#form-modificar').on('submit', function (event) {
+        event.preventDefault(); // Evitar el envío normal del formulario
+
+        const datos = {
+            ID: $('#id-modificar').val(),
+            FechaRegistro: $('#fecha-registro-modificar').val(),
+            NOMENCLATURA: $('#nomenclatura-modificar').val(),
+            ESTADO: $('#estado-modificar').val(),
+            TIPO: $('#tipo-modificar').val(),
+            UBICACION: $('#ubicacion-modificar').val(),
+            MARCA: $('#marca-modificar').val(),
+            SERIE: $('#serie-modificar').val(),
+            MODELO: $('#modelo-modificar').val(),
+            RAM: $('#ram-modificar').val(),
+            DISCO_DURO: $('#almacenamiento-modificar').val(),
+            PROCESADOR: $('#procesador-modificar').val(),
+            VELPROC: $('#vel_procesador-modificar').val(),
+            MARCA_IMPRE: $('#marca_impre-modificar').val(),
+            NS_IMPRE: $('#ns_impre-modificar').val(),
+            MDL_IMPRE: $('#mdl_impre-modificar').val(),
+            MOUSE: $('#mouse-modificar').val(),
+            TECLADO: $('#teclado-modificar').val(),
+            MONITOR1: $('#monitor1-modificar').val(),
+            NS_MONITOR1: $('#ns_monitor1-modificar').val(),
+            MONITOR2: $('#monitor2-modificar').val(),
+            NS_MONITOR2: $('#ns_monitor2-modificar').val(),
+            MAC_WIFI: $('#mac_wifi-modificar').val(),
+            MAC_ETHERNET: $('#mac_ethernet-modificar').val(),
+            T_MARCA: $('#tel_marca-modificar').val(),
+            T_SERIE: $('#tel_serie-modificar').val(),
+            EXTENSION: $('#extension-modificar').val(),
+            IP: $('#ip-modificar').val(),
+            TipoIP: $('#tipo_ip-modificar').val(),
+            SOFTWARE: $('#software-modificar').val(),
+            LICENCIA: $('#licencia-modificar').val(),
+            OFFICE: $('#office-modificar').val(),
+            ANTIVIRUS: $('#antivirus-modificar').val(),
+            CrowdStrike: $('#crowdstrike-modificar').val(),
+            DMS: $('#dms-modificar').val(),
+            CORREO: $('#correo-modificar').val(),
+            NOMBRE: $('#nombre-modificar').val(),
+            USUARIO: $('#usuario-modificar').val(),
+            DEPARTAMENTO: $('#departamento-modificar').val(),
+            PUESTO: $('#puesto-modificar').val(),
+            OBSERVACIONES: $('#observaciones-modificar').val(),
+            COSTO: $('#costo-modificar').val(),
+            PROVEEDOR: $('#proveedor-modificar').val(),
+            FechaCompra: $('#fecha-compra-modificar').val(),
+            NumFactura: $('#id-factura-modificar').val(),
+            ARRENDAMIENTO: $('#arrendamiento-modificar').val()
+        };
+
+        $.ajax({
+            url: '/Inventario/ActualizarArticulo', // Asegúrate de que coincida con tu ruta real
+            type: 'POST',
+            data: datos,
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message || 'Registro actualizado con éxito');
+                    $('#modal-modificar').hide(); // Cerrar el modal
+                    buscarfecha(); // Recargar la tabla
+                } else {
+                    alert(response.message || 'Error al actualizar el registro');
+                }
+            },
+            error: function () {
+                alert('Error al realizar la petición al servidor.');
+            }
+        });
+    });
+});
+
+
+
+document.getElementById("descargarExcelBtn").addEventListener("click", function () {
+    const agencia = document.getElementById("agencia").value;
+    const articulo = document.getElementById("articulo").value;
+    const id = document.getElementById("id").value;
+
+    const url = `/Inventario/ExportarExcel?agencia=${encodeURIComponent(agencia)}&articulo=${encodeURIComponent(articulo)}&id=${encodeURIComponent(id)}`;
+
+    // Forzar descarga con redirección
+    window.location.href = url;
+});
 

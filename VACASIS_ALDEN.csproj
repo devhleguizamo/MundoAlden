@@ -50,6 +50,12 @@
     <Reference Include="Azure.Identity, Version=1.10.4.0, Culture=neutral, PublicKeyToken=92742159e12e44c8, processorArchitecture=MSIL">
       <HintPath>packages\Azure.Identity.1.10.4\lib\netstandard2.0\Azure.Identity.dll</HintPath>
     </Reference>
+    <Reference Include="Dapper, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\Dapper.2.1.66\lib\net461\Dapper.dll</HintPath>
+    </Reference>
+    <Reference Include="Dapper.Contrib, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\Dapper.Contrib.2.0.78\lib\net461\Dapper.Contrib.dll</HintPath>
+    </Reference>
     <Reference Include="EPPlus, Version=7.5.1.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
       <HintPath>packages\EPPlus.7.5.1\lib\net462\EPPlus.dll</HintPath>
     </Reference>
@@ -74,8 +80,8 @@
     <Reference Include="Microsoft.AspNetCore.Routing.Abstractions, Version=2.2.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.AspNetCore.Routing.Abstractions.2.2.0\lib\netstandard2.0\Microsoft.AspNetCore.Routing.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.9.0.1\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
@@ -565,6 +571,21 @@
     <Content Include="Views\Inventario\MenInvt.cshtml" />
     <Content Include="Views\Inventario\invent_CELULAR.cshtml" />
     <Content Include="Views\Acceso\PLAN_PISO.cshtml" />
+    <Content Include="Views\Inventario\invent_LAPTOP.cshtml" />
+    <Content Include="Views\Inventario\invent_IMPRESORA.cshtml" />
+    <Content Include="Views\Inventario\invent_PC.cshtml" />
+    <Content Include="Views\Inventario\invent_MONITOR.cshtml" />
+    <Content Include="Views\Inventario\invent_TABLET.cshtml" />
+    <Content Include="Views\Inventario\invent_PANTALLA.cshtml" />
+    <Content Include="Views\Inventario\invent_TELEFONO.cshtml" />
+    <Content Include="Views\Inventario\invent_MULTIFUNCIONAL.cshtml" />
+    <Content Include="Views\Inventario\invent_ETIQUETADORA.cshtml" />
+    <Content Include="Views\Inventario\invent_CONSOLA_JUEGOS.cshtml" />
+    <Content Include="Views\Inventario\invent_WALKIE_TALKIE.cshtml" />
+    <Content Include="Views\Inventario\invent_CAMARA.cshtml" />
+    <Content Include="Views\Inventario\invent_DVR.cshtml" />
+    <Content Include="Views\Inventario\invent_BOCINA.cshtml" />
+    <Content Include="Views\Inventario\invent_DIADEMAS.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

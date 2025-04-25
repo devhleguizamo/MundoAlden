@@ -12,8 +12,8 @@
 
     if (gusuario != null)
     {
-        string filtro = "SELECT DISTINCT Agencia FROM Inventario";
-        string filtroTipo = "SELECT DISTINCT E_Tipo FROM Inventario";
+        string filtro = "SELECT DISTINCT UBICACION FROM InventarioF";
+        string filtroTipo = "SELECT DISTINCT TIPO FROM InventarioF";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
@@ -27,7 +27,7 @@
                     {
                         while (reader.Read())
                         {
-                            string agencia = reader["Agencia"].ToString();
+                            string agencia = reader["UBICACION"].ToString();
                             agenciaTipoResultados1.Add((agencia));
                         }
                     }
@@ -51,7 +51,7 @@
                     {
                         while (reader.Read())
                         {
-                            string tipo = reader["E_Tipo"].ToString();
+                            string tipo = reader["TIPO"].ToString();
                             agenciaTipoResultados2.Add((tipo));
                         }
                     }
@@ -117,15 +117,11 @@
 
         <div class="info_filtro">
 
-
             <div class="filtro">
-                <div class="titulo">
-                    <h3>Buscador</h3>
-                </div>
                 <form class="solicitud" id="buscarVacacionesForm">
+                    <a>Agencia:</a>
                     <div class="caja">
-                        <a>Agencia:</a>
-                        <select id="agencia" name="agencia">
+                        <select id="agencia" name="agencia" class="form-select">
                             <option value="" selected>Selecciona una agencia</option>
                             @foreach (var resultado in agenciaTipoResultados1)
                             {
@@ -133,9 +129,9 @@
                             }
                         </select>
                     </div>
+                    <a>Artículo:</a>
                     <div class="caja">
-                        <a>Articulo:</a>
-                        <select id="articulo" name="articulo">
+                        <select id="articulo" name="articulo" class="form-select">
                             <option value="" selected>Selecciona un tipo</option>
                             @foreach (var resultado in agenciaTipoResultados2)
                             {
@@ -143,13 +139,22 @@
                             }
                         </select>
                     </div>
+                    <a>ID:</a>
                     <div class="caja">
-                        <a>ID:</a>
                         <input type="text" id="id" name="id" placeholder="Digita Serial">
                     </div>
+
                     <div class="caja">
                         <button class="btn_soli" type="button" onclick="buscarfecha()">Buscar</button>
                     </div>
+
+                    <div class="caja">
+                        <button type="reset" class="btn btn-primary" onclick="abrirModalIngreso()">Limpiar</button>
+                        <a class="btn btn-success" id="descargarExcelBtn">Excel</a>
+
+                    </div>
+
+                    
                 </form>
             </div>
 
@@ -160,8 +165,57 @@
         <div class="tabla">
             <table>
                 <thead>
-                    <tr id="tabla-encabezados">
-                        <!-- Los encabezados se generarán dinámicamente -->
+                    <tr>
+                        <th>ID</th>
+                        <th>INGRESO</th>
+                        <th>NOMENCLATURA</th>
+                        <th>ESTADO</th>
+                        <th>TIPO</th>
+                        <th>UBICACION</th>
+                        <th>MARCA</th>
+                        <th>SERIE</th>
+                        <th>MODELO</th>
+                        <th>RAM</th>
+                        <th>ALMACENAMIENTO</th>
+                        <th>PROCESADOR</th>
+                        <th>VEL.PROCESADOR</th>
+                        <th>MARCA IMPRE</th>
+                        <th>NS IMPRE</th>
+                        <th>MDL IMPRE</th>
+                        <th>MOUSE</th>
+                        <th>TECLADO</th>
+                        <th>MONITOR1</th>
+                        <th>NS MONITOR1</th>
+                        <th>MONITOR2</th>
+                        <th>NS MONITOR2</th>
+                        <th>MAC WIFI</th>
+                        <th>MAC ETHERNET</th>
+                        <th>TEL MARCA</th>
+                        <th>TEL SERIE</th>
+                        <th>EXTENSION</th>
+                        <th>IP</th>
+                        <th>Tipo IP</th>
+                        <th>SOFTWARE</th>
+                        <th>LICENCIA</th>
+                        <th>OFFICE</th>
+                        <th>ANTIVIRUS</th>
+                        <th>CrowdStrike</th>
+                        <th>DMS</th>
+                        <th>CORREO</th>
+                        <th>NOMBRE</th>
+                        <th>USUARIO</th>
+                        <th>DEPARTAMENTO</th>
+                        <th>PUESTO</th>
+                        <th>OBSERVACIONES</th>
+                        <th>COSTO</th>
+                        <th>PROVEEDOR</th>
+                        <th>FECHA COMPRA</th>
+                        <th>ID FACTURA</th>
+                        <th>ARRENDAMIENTO</th>
+                        <th>RESPONSIVA</th>
+                        <th>IMG</th>
+                        <th>MODIFICAR</th>
+                        <th>BORRAR</th>
                     </tr>
                 </thead>
                 <tbody id="tabla-cuerpo">
@@ -170,192 +224,170 @@
             </table>
         </div>
 
-        <div id="modal-modificar" class="modal">
+
+
+        <div id="modal-ingresar" class="modal">
+
+        </div>
+
+        <!-- Modal para modificar artículo -->
+        <div class="modal" id="modal-modificar">
             <div class="modal-content">
-                <span class="close" onclick="closeModalModificar()">&times;</span>
-                <form id="form-modificar" class="form-modificar" onsubmit="guardarCambios(); return false;">
-                    <h2>Modificar Registro</h2>
-                    <!-- Nomenclatura -->
-                    <div>
-                        <label for="modificar-nomenclatura">Nomenclatura:</label>
-                        <input type="text" id="modificar-nomenclatura" name="nomenclatura">
-                    </div>
-                    <!-- Estado -->
-                    <div class="estatus">
-                        <label for="modificar-estado">Estado:</label>
-                        <div class="radios-btn">
-                            <div class="r">
-                                <input type="radio" id="modificar-estadoActivo" name="estado" value="ACTIVO" checked>
-                                <label for="modificar-estadoActivo">ACTIVO</label>
-                            </div>
-                            <div class="r">
-                                <input type="radio" id="modificar-estadoInactivo" name="estado" value="INACTIVO">
-                                <label for="modificar-estadoInactivo">INACTIVO</label>
-                            </div>
-                            <div class="r">
-                                <input type="radio" id="modificar-estadoObsleto" name="estado" value="OBSOLETO">
-                                <label for="modificar-estadoObsleto">OBSOLETO</label>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Tipo -->
-                    <div>
-                        <label for="modificar-tipo">Tipo:</label>
-                        <input type="text" id="modificar-tipo" name="tipo" readonly>
-                    </div>
-                    <!-- Agencia -->
-                    <div>
-                        <label for="modificar-agencia">Agencia:</label>
-                        <input type="text" id="modificar-agencia" name="agencia" value="@gusuario.Sucursal" readonly>
-                    </div>
-                    <!-- Marca -->
-                    <div>
-                        <label for="modificar-marca">Marca:</label>
-                        <input type="text" id="modificar-marca" name="marca" placeholder="Ejemplo: APPLE, HP, DELL">
-                    </div>
-                    <!-- Serie -->
-                    <div>
-                        <label for="modificar-serie">Serie:</label>
-                        <input type="text" id="modificar-serie" name="serie">
-                    </div>
-                    <!-- Modelo -->
-                    <div>
-                        <label for="modificar-modelo">Modelo:</label>
-                        <input type="text" id="modificar-modelo" name="modelo">
-                    </div>
-                    <!-- Memoria -->
-                    <div>
-                        <label for="modificar-edd">Memoria:</label>
-                        <input type="text" id="modificar-edd" name="edd" placeholder="Ejemplo: 128GB SSD, 1TB HDD">
-                    </div>
-                    <!-- RAM -->
-                    <div>
-                        <label for="modificar-memoria">Memoria RAM:</label>
-                        <input type="text" id="modificar-memoria" name="memoria" placeholder="Ejemplo: 8GB, 16GB">
-                    </div>
-                    <!-- Procesador -->
-                    <div>
-                        <label for="modificar-proc">Tipo Procesador:</label>
-                        <input type="text" id="modificar-proc" name="proc" placeholder="Ejemplo: Intel Core i5, AMD Ryzen 5">
-                    </div>
-                    <!-- Velocidad Procesador -->
-                    <div>
-                        <label for="modificar-velocidadProcesador">Veloc. Procesador:</label>
-                        <input type="text" id="modificar-velocidadProcesador" name="velocidadProcesador" placeholder="Ejemplo: 3.2 GHz">
-                    </div>
-                    <!-- Impresora -->
-                    <div>
-                        <label for="modificar-impresora">Impresora:</label>
-                        <input type="radio" id="modificar-impresora_si" name="impresora" value="si">
-                        <label for="impresora_si">Sí</label>
-                        <input type="radio" id="modificar-impresora_no" name="impresora" value="no">
-                        <label for="impresora_no">No</label>
-                    </div>
-                    <!-- Modelo Impresora -->
-                    <div>
-                        <label for="modificar-modeloImpresora">Modelo Impresora:</label>
-                        <input type="text" id="modificar-modeloImpresora" name="modeloImpresora">
-                    </div>
+                <span class="cerrar" id="cerrar-modificar">&times;</span>
+                <h2>Modificar Artículo</h2>
+                <form id="form-modificar">
 
-                    <!-- Otros campos -->
-                    <div>
-                        <label for="modificar-extencion">Extensión T:</label>
-                        <input type="text" id="modificar-extencion" name="extencion">
-                    </div>
+                    <input type="hidden" id="id-modificar" name="id">
 
+                    <label for="fecha-registro-modificar">Fecha de Registro:</label>
+                    <input type="date" id="fecha-registro-modificar" name="fecha-registro" required>
 
+                    <label for="nomenclatura-modificar">Nomenclatura:</label>
+                    <input type="text" id="nomenclatura-modificar" name="nomenclatura" required>
 
-                    <div>
-                        <label for="modificar-marcaTelefono">Marca T:</label>
-                        <input type="text" id="modificar-marcaTelefono" name="marcaTelefono">
-                    </div>
-                    <div>
-                        <label for="modificar-ip">IP:</label>
-                        <input type="text" id="modificar-ip" name="ip">
-                    </div>
-                    <div>
-                        <label for="modificar-tipoIp">Tipo IP:</label>
-                        <input type="text" id="modificar-tipoIp" name="tipoIp">
-                    </div>
-                    <div>
-                        <label for="modificar-so">Sistema Operativo:</label>
-                        <input type="text" id="modificar-so" name="so" placeholder="Ejemplo: Windows 10 Pro, macOS Ventura, Ubuntu">
-                    </div>
+                    <label for="estado-modificar">Estado:</label>
+                    <input type="text" id="estado-modificar" name="estado" placeholder="ACTIVO, INACTIVO, OBSOLETO, EXTRAVIO" required>
 
-                    <div>
-                        <label for="modificar-office">Office:</label>
-                        <input type="text" id="modificar-office" name="office" placeholder="Ejemplo: Office 365, Libre Office, WPS Office">
-                    </div>
+                    <label for="tipo-modificar">Tipo:</label>
+                    <input type="text" id="tipo-modificar" name="tipo" value="PC" readonly required>
 
-                    <div>
-                        <label for="modificar-dms">DMS:</label>
-                        <input type="text" id="modificar-dms" name="dms" placeholder="Ejemplo: INTELISIS, GDS, INTELISIS/GDS">
-                    </div>
-                    <div class="estatus-antiV">
-                        <label for="modificar-AntiV">Anti-Virus:</label>
-                        <input type="text" id="modificar-AntiV" name="AntiV" placeholder="Ejemplo: BITDEFENDER, BUSSINES">
-                    </div>
-                    <div>
-                        <label for="modificar-correo">Correo:</label>
-                        <input type="email" id="modificar-correo" name="correo">
-                    </div>
-                    <div>
-                        <label for="modificar-nombre">Nombre:</label>
-                        <input type="text" id="modificar-nombre" name="nombre">
-                    </div>
-                    <div>
-                        <label for="modificar-usuario">Usuario:</label>
-                        <input type="text" id="modificar-usuario" name="usuario">
-                    </div>
-                    <div>
-                        <label for="modificar-departamento">Departamento:</label>
-                        <input type="text" id="modificar-departamento" name="departamento">
-                    </div>
-                    <div>
-                        <label for="modificar-puesto">Puesto:</label>
-                        <input type="text" id="modificar-puesto" name="puesto">
-                    </div>
-                    <div>
-                        <label for="modificar-observaciones">Observaciones:</label>
-                        <input type="text" id="modificar-observaciones" name="observaciones">
-                    </div>
-                    <div>
-                        <label for="modificar-proveedor">Proveedor:</label>
-                        <input type="text" id="modificar-proveedor" name="proveedor">
-                    </div>
-                    <div>
-                        <label for="modificar-fechaCompra">Fecha Compra:</label>
-                        <input type="text" id="modificar-fechaCompra" name="fechaCompra">
-                    </div>
-                    <div>
-                        <label for="modificar-numFactura">Num Factura:</label>
-                        <input type="text" id="modificar-numFactura" name="numFactura">
-                    </div>
-                    <div>
-                        <label for="modificar-cantidad">Costo:</label>
-                        <input type="text" id="modificar-cantidad" name="cantidad">
-                    </div>
-                    <div class="modal-buttons">
-                        <button type="button" onclick="closeModalModificar()">Cancelar</button>
-                        <button type="button" onclick="guardarCambios()">Guardar cambios</button>
+                    <label for="ubicacion-modificar">Ubicación:</label>
+                    <input type="text" id="ubicacion-modificar" name="ubicacion" required readonly value="@gusuario.Sucursal">
 
-                    </div>
+                    <label for="marca-modificar">Marca:</label>
+                    <input type="text" id="marca-modificar" name="marca" required>
+
+                    <label for="serie-modificar">Serie:</label>
+                    <input type="text" id="serie-modificar" name="serie" required>
+
+                    <label for="modelo-modificar">Modelo:</label>
+                    <input type="text" id="modelo-modificar" name="modelo" required>
+
+                    <label for="ram-modificar">RAM:</label>
+                    <input type="text" id="ram-modificar" name="ram" required>
+
+                    <label for="almacenamiento-modificar">Almacenamiento:</label>
+                    <input type="text" id="almacenamiento-modificar" name="almacenamiento" required>
+
+                    <label for="procesador-modificar">Procesador:</label>
+                    <input type="text" id="procesador-modificar" name="procesador">
+
+                    <label for="vel_procesador-modificar">Vel. Procesador:</label>
+                    <input type="text" id="vel_procesador-modificar" name="vel_procesador" required>
+
+                    <label for="marca_impre-modificar">Marca Impresora:</label>
+                    <input type="text" id="marca_impre-modificar" name="marca_impre" required>
+
+                    <label for="ns_impre-modificar">NS Impresora:</label>
+                    <input type="text" id="ns_impre-modificar" name="ns_impre" required>
+
+                    <label for="mdl_impre-modificar">Modelo Impresora:</label>
+                    <input type="text" id="mdl_impre-modificar" name="mdl_impre" required>
+
+                    <label for="mouse-modificar">Mouse:</label>
+                    <input type="text" id="mouse-modificar" name="mouse" required>
+
+                    <label for="teclado-modificar">Teclado:</label>
+                    <input type="text" id="teclado-modificar" name="teclado" required>
+
+                    <label for="monitor1-modificar">Monitor 1:</label>
+                    <input type="text" id="monitor1-modificar" name="monitor1" required>
+
+                    <label for="ns_monitor1-modificar">NS Monitor 1:</label>
+                    <input type="text" id="ns_monitor1-modificar" name="ns_monitor1" required>
+
+                    <label for="monitor2-modificar">Monitor 2:</label>
+                    <input type="text" id="monitor2-modificar" name="monitor2" required>
+
+                    <label for="ns_monitor2-modificar">NS Monitor 2:</label>
+                    <input type="text" id="ns_monitor2-modificar" name="ns_monitor2" required>
+
+                    <label for="mac_wifi-modificar">MAC WiFi:</label>
+                    <input type="text" id="mac_wifi-modificar" name="mac_wifi" required>
+
+                    <label for="mac_ethernet-modificar">MAC Ethernet:</label>
+                    <input type="text" id="mac_ethernet-modificar" name="mac_ethernet" required>
+
+                    <label for="tel_marca-modificar">Tel. Marca:</label>
+                    <input type="text" id="tel_marca-modificar" name="tel_marca" required>
+
+                    <label for="tel_serie-modificar">Tel. Serie:</label>
+                    <input type="text" id="tel_serie-modificar" name="tel_serie" required>
+
+                    <label for="extension-modificar">Extensión:</label>
+                    <input type="text" id="extension-modificar" name="extension" required>
+
+                    <label for="ip-modificar">IP:</label>
+                    <input type="text" id="ip-modificar" name="ip" required>
+
+                    <label for="tipo_ip-modificar">Tipo IP:</label>
+                    <input type="text" id="tipo_ip-modificar" name="tipo_ip" required>
+
+                    <label for="software-modificar">Software:</label>
+                    <input type="text" id="software-modificar" name="software" required>
+
+                    <label for="licencia-modificar">Licencia:</label>
+                    <input type="text" id="licencia-modificar" name="licencia" required>
+
+                    <label for="office-modificar">Office:</label>
+                    <input type="text" id="office-modificar" name="office" required>
+
+                    <label for="antivirus-modificar">Antivirus:</label>
+                    <input type="text" id="antivirus-modificar" name="antivirus" required>
+
+                    <label for="crowdstrike-modificar">CrowdStrike:</label>
+                    <input type="text" id="crowdstrike-modificar" name="crowdstrike" required>
+
+                    <label for="dms-modificar">DMS:</label>
+                    <input type="text" id="dms-modificar" name="dms" required>
+
+                    <label for="correo-modificar">Correo:</label>
+                    <input type="email" id="correo-modificar" name="correo" required>
+
+                    <label for="nombre-modificar">Nombre:</label>
+                    <input type="text" id="nombre-modificar" name="nombre" required>
+
+                    <label for="usuario-modificar">Usuario:</label>
+                    <input type="text" id="usuario-modificar" name="usuario" required>
+
+                    <label for="departamento-modificar">Departamento:</label>
+                    <input type="text" id="departamento-modificar" name="departamento" required>
+
+                    <label for="puesto-modificar">Puesto:</label>
+                    <input type="text" id="puesto-modificar" name="puesto" required>
+
+                    <label for="observaciones-modificar">Observaciones:</label>
+                    <input type="text" id="observaciones-modificar" name="observaciones" required>
+
+                    <label for="costo-modificar">Costo:</label>
+                    <input type="number" id="costo-modificar" name="costo" required>
+
+                    <label for="proveedor-modificar">Proveedor:</label>
+                    <input type="text" id="proveedor-modificar" name="proveedor" required>
+
+                    <label for="fecha-compra-modificar">Fecha de Compra:</label>
+                    <input type="date" id="fecha-compra-modificar" name="fecha-compra" required>
+
+                    <label for="id-factura-modificar">ID Factura:</label>
+                    <input type="text" id="id-factura-modificar" name="id-factura" required>
+
+                    <label for="arrendamiento-modificar">Arrendamiento:</label>
+                    <input type="text" id="arrendamiento-modificar" name="arrendamiento" required>
+
+                    <button type="submit">Guardar Cambios</button>
+
                 </form>
             </div>
         </div>
 
 
+
     </div>
-
-
 
     <!-- jQuery, Popper.js y Bootstrap JS -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
     
-
-
     <script src="~/JS/script_inventAdmin.js"></script>
 </body>
 </html>

@@ -1,0 +1,444 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.NSS = reader["NSS"].ToString();
+                        gusuario.CURP = reader["CURP"].ToString();
+                        gusuario.IdJefe = reader["IdJefe"].ToString();
+                        gusuario.Nombre_Jefe = reader["Nombre_Jefe"].ToString();
+                        gusuario.Id_Empresa = reader["Id_Empresa"].ToString();
+                        gusuario.Empresa = reader["Empresa"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
+                    }
+                }
+            }
+
+        }
+
+
+        //////////////////////////////////////// SERIALES /////////////////////////////////////////////////////////////
+
+        List<string> numSerie = new List<string>();
+
+        if (gusuario != null)
+        {
+            string query = "SELECT DISTINCT SERIE FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = 'MONITOR' ORDER BY SERIE ASC";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    // ✅ Agregar el parámetro de sucursal
+                    command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string serie = reader["SERIE"].ToString();
+                            numSerie.Add(serie);
+                        }
+                    }
+
+                    // Asignar al modelo
+                    gusuario.Seriales = numSerie;
+                }
+            }
+        }
+    }
+}
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario</title>
+    <link rel="stylesheet" href="~/CSS/Style_inventARTICULO.css" />
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+</head>
+<body>
+
+    <section class="articulo-container">
+
+        <div class="header">
+            <div class="logo" onclick="location.href='@Url.Action("MenInvt", "Inventario")'">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+        </div>
+
+        <div class="box">
+            <!-- Filtro -->
+            <div class="filtro">
+                <label for="serial">Buscar por Serial:</label>
+                <select id="serial" name="serial">
+                    <option value="">-- Selecciona un serial --</option>
+                    @foreach (var serie in gusuario.Seriales)
+                    {
+                        <option value="@serie">@serie</option>
+                    }
+                </select>
+                <button id="btn-filtrar">Filtrar</button>
+            </div>
+
+
+            <!-- Botones "Ingresar" y "Modificar" -->
+            <div class="botones-accion">
+                <button id="btn-ingresar">Ingresar</button>
+                <button id="btn-modificar" disabled>Modificar</button>
+            </div>
+        </div>
+
+
+        <!-- Contenedor con scroll horizontal -->
+        <div class="tabla-scroll-container">
+            <table id="tabla-articulos">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>INGRESO</th>
+                        <th>NOMENCLATURA</th>
+                        <th>ESTADO</th>
+                        <th>TIPO</th>
+                        <th>UBICACION</th>
+                        <th>MARCA</th>
+                        <th>SERIE</th>
+                        <th>MODELO</th>
+
+                        <th>CORREO</th>
+                        <th>NOMBRE</th>
+                        <th>DEPARTAMENTO</th>
+                        <th>PUESTO</th>
+                        <th>OBSERVACIONES</th>
+                        <th>COSTO</th>
+                        <th>PROVEEDOR</th>
+                        <th>FECHA COMPRA</th>
+                        <th>ID FACTURA</th>
+                        <th>ARRENDAMIENTO</th>
+                        <th>RESPONSIVA</th>
+                        <th>IMG</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Los registros se llenarán aquí dinámicamente con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- Modal para ingresar artículo -->
+    <div class="modal" id="modal-ingresar">
+        <div class="modal-content">
+            <span class="cerrar" id="cerrar-ingresar">&times;</span>
+            <h2>Ingresar Artículo</h2>
+            <form id="form-ingresar">
+                <label for="fecha-registro">Ingreso:</label>
+                <input type="date" id="fecha-registro" name="fecha-registro" readonly required>
+
+                <label for="nomenclatura">Nomenclatura:</label>
+                <input type="text" id="nomenclatura" name="nomenclatura" required>
+
+                <label for="estado">Estado:</label>
+                <select id="estado" name="estado" required>
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                    <option value="OBSOLETO">OBSOLETO</option>
+                    <option value="EXTRAVIO">EXTRAVIO</option>
+                </select>
+
+                <label for="tipo">Tipo:</label>
+                <input type="text" id="tipo" name="tipo" value="MONITOR" readonly required>
+
+                <label for="ubicacion">Ubicación:</label>
+                <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required>
+
+                <label for="marca">Marca:</label>
+                <select id="marca" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="DELL">DELL</option>
+                    <option value="LG">LG</option>
+                    <option value="SAMSUNG">SAMSUNG</option>
+                    <option value="ASUS">ASUS</option>
+                    <option value="ACER">ACER</option>
+                    <option value="BENQ">BENQ</option>
+                    <option value="HP">HP</option>
+                    <option value="MSI">MSI</option>
+                    <option value="PHILIPS">PHILIPS</option>
+                    <option value="VIEWSONIC">VIEWSONIC</option>
+                    <option value="AOC">AOC</option>
+                    <option value="LENOVO">LENOVO</option>
+                    <option value="GIGABYTE">GIGABYTE</option>
+                    <option value="HUAWEI">HUAWEI</option>
+                    <option value="SONY">SONY</option>
+                    <option value="XIAOMI">XIAOMI</option>
+                    <option value="SCEPTRE">SCEPTRE</option>
+                    <option value="VIOTEK">VIOTEK</option>
+                    <option value="EIZO">EIZO</option>
+                    <option value="RAZER">RAZER</option>
+                    <option value="IBM">IBM</option>
+                    <option value="AOC">AOC</option>
+                    <option value="THINKVISION">THINKVISION</option>
+                    <option value="QIAN">QIAN</option>
+                    <option value="SYLUS">SYLUS</option>
+                    <option value="3NSTAR">3NSTAR</option>
+
+                    <option value="ZOWIE">ZOWIE (BenQ)</option>
+                    <option value="REDRAGON">REDRAGON</option>
+                    <option value="COOLERMASTER">COOLERMASTER</option>
+                    <option value="PIXIO">PIXIO</option>
+                    <option value="INNOCN">INNOCN</option>
+                    <option value="KTC">KTC</option>
+                    <option value="YEYIAN">YEYIAN</option>
+                    <option value="MONOPRICE">MONOPRICE</option>
+                    <option value="AGON">AGON (AOC)</option>
+                    <option value="NZXT">NZXT</option>
+                    <option value="NIXEUS">NIXEUS</option>
+                    <option value="AORUS">AORUS (Gigabyte)</option>
+                    <option value="Iiyama">Iiyama</option>
+                    <option value="OVERPOWERED">OVERPOWERED</option>
+                    <option value="ELEMENT">ELEMENT</option>
+                </select>
+
+                <label for="serie">Serie:</label>
+                <input type="text" id="serie" name="serie" required>
+
+                <label for="modelo">Modelo:</label>
+                <input type="text" id="modelo" name="modelo" required>
+
+                <label for="correo">Correo:</label>
+                <input type="email" id="correo" name="correo" required>
+
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+
+                <label for="departamento">Departamento:</label>
+                <input type="text" id="departamento" name="departamento" required>
+
+                <label for="puesto">Puesto:</label>
+                <input type="text" id="puesto" name="puesto" required>
+
+                <label for="observaciones">Observaciones:</label>
+                <textarea id="observaciones" name="observaciones" required></textarea>
+
+                <label for="costo">Costo:</label>
+                <input type="number" id="costo" name="costo" required>
+
+                <label for="proveedor">Proveedor:</label>
+                <input type="text" id="proveedor" name="proveedor" required>
+
+                <label for="fecha-compra">Fecha de Compra:</label>
+                <input type="date" id="fecha-compra" name="fecha-compra" required>
+
+                <label for="id-factura">ID Factura:</label>
+                <input type="text" id="id-factura" name="id-factura" required>
+
+                <label for="arrendamiento">Arrendamiento:</label>
+                <select id="arrendamiento" name="arrendamiento" required>
+                    <option value="">¿ESTÁ ARRENDADO?</option>
+                    <option value="SI">SI</option>
+                    <option value="NO">NO</option>
+                </select>
+
+                <button type="submit">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Modal para modificar artículo -->
+    <div class="modal" id="modal-modificar">
+        <div class="modal-content">
+            <span class="cerrar" id="cerrar-modificar">&times;</span>
+            <h2>Modificar Artículo</h2>
+            <form id="form-modificar">
+
+                <input type="hidden" id="id-modificar" name="id">
+
+                <label for="fecha-registro-modificar">Fecha de Registro:</label>
+                <input type="date" id="fecha-registro-modificar" name="fecha-registro" required readonly>
+
+                <label for="nomenclatura-modificar">Nomenclatura:</label>
+                <input type="text" id="nomenclatura-modificar" name="nomenclatura" required>
+
+                <label for="estado-modificar">Estado:</label>
+                <select id="estado-modificar" name="estado" required>
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                    <option value="OBSOLETO">OBSOLETO</option>
+                    <option value="EXTRAVIO">EXTRAVIO</option>
+                </select>
+
+                <label for="tipo-modificar">Tipo:</label>
+                <input type="text" id="tipo-modificar" name="tipo" value="MONITOR" readonly required>
+
+                <label for="ubicacion-modificar">Ubicación:</label>
+                <input type="text" id="ubicacion-modificar" name="ubicacion" required readonly value="@gusuario.Sucursal">
+
+                <label for="marca-modificar">Marca:</label>
+                <select id="marca-modificar" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="DELL">DELL</option>
+                    <option value="LG">LG</option>
+                    <option value="SAMSUNG">SAMSUNG</option>
+                    <option value="ASUS">ASUS</option>
+                    <option value="ACER">ACER</option>
+                    <option value="BENQ">BENQ</option>
+                    <option value="HP">HP</option>
+                    <option value="MSI">MSI</option>
+                    <option value="PHILIPS">PHILIPS</option>
+                    <option value="VIEWSONIC">VIEWSONIC</option>
+                    <option value="AOC">AOC</option>
+                    <option value="LENOVO">LENOVO</option>
+                    <option value="GIGABYTE">GIGABYTE</option>
+                    <option value="HUAWEI">HUAWEI</option>
+                    <option value="SONY">SONY</option>
+                    <option value="XIAOMI">XIAOMI</option>
+                    <option value="SCEPTRE">SCEPTRE</option>
+                    <option value="VIOTEK">VIOTEK</option>
+                    <option value="EIZO">EIZO</option>
+                    <option value="RAZER">RAZER</option>
+                    <option value="IBM">IBM</option>
+                    <option value="AOC">AOC</option>
+                    <option value="THINKVISION">THINKVISION</option>
+                    <option value="QIAN">QIAN</option>
+                    <option value="SYLUS">SYLUS</option>
+                    <option value="3NSTAR">3NSTAR</option>
+
+                    <option value="ZOWIE">ZOWIE (BenQ)</option>
+                    <option value="REDRAGON">REDRAGON</option>
+                    <option value="COOLERMASTER">COOLERMASTER</option>
+                    <option value="PIXIO">PIXIO</option>
+                    <option value="INNOCN">INNOCN</option>
+                    <option value="KTC">KTC</option>
+                    <option value="YEYIAN">YEYIAN</option>
+                    <option value="MONOPRICE">MONOPRICE</option>
+                    <option value="AGON">AGON (AOC)</option>
+                    <option value="NZXT">NZXT</option>
+                    <option value="NIXEUS">NIXEUS</option>
+                    <option value="AORUS">AORUS (Gigabyte)</option>
+                    <option value="Iiyama">Iiyama</option>
+                    <option value="OVERPOWERED">OVERPOWERED</option>
+                    <option value="ELEMENT">ELEMENT</option>
+                </select>
+
+                <label for="serie-modificar">Serie:</label>
+                <input type="text" id="serie-modificar" name="serie" required>
+
+                <label for="modelo-modificar">Modelo:</label>
+                <input type="text" id="modelo-modificar" name="modelo" required>
+
+                <label for="correo-modificar">Correo:</label>
+                <input type="email" id="correo-modificar" name="correo" required>
+
+                <label for="nombre-modificar">Nombre:</label>
+                <input type="text" id="nombre-modificar" name="nombre" required>
+
+                <label for="departamento-modificar">Departamento:</label>
+                <input type="text" id="departamento-modificar" name="departamento" required>
+
+                <label for="puesto-modificar">Puesto:</label>
+                <input type="text" id="puesto-modificar" name="puesto" required>
+
+                <label for="observaciones-modificar">Observaciones:</label>
+                <textarea id="observaciones-modificar" name="observaciones" required></textarea>
+
+                <label for="costo-modificar">Costo:</label>
+                <input type="number" id="costo-modificar" name="costo" required>
+
+                <label for="proveedor-modificar">Proveedor:</label>
+                <input type="text" id="proveedor-modificar" name="proveedor" required>
+
+                <label for="fecha-compra-modificar">Fecha de Compra:</label>
+                <input type="date" id="fecha-compra-modificar" name="fecha-compra" required>
+
+                <label for="id-factura-modificar">ID Factura:</label>
+                <input type="text" id="id-factura-modificar" name="id-factura" required>
+
+                <label for="arrendamiento-modificar">Arrendamiento:</label>
+                <select id="arrendamiento-modificar" name="arrendamiento" required>
+                    <option value="">¿ESTÁ ARRENDADO?</option>
+                    <option value="SI">SI</option>
+                    <option value="NO">NO</option>
+                </select>
+
+                <button type="submit">Guardar Cambios</button>
+
+            </form>
+        </div>
+    </div>
+
+
+
+
+    <!-- Botones -->
+    <input type="file" id="input-pdf" accept="application/pdf" style="display: none;" />
+    <input type="file" id="input-img" accept="image/*" style="display: none;" />
+
+
+
+    <script src="~/JS/script_inventARTICULO.js"></script>
+    <script>
+        const permisosUsuario = {
+            sucursal: "@gusuario.Sucursal",  // Usamos Razor para insertar el valor dinámico
+            tipo: 'MONITOR'
+        };
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const fechaInput = document.getElementById("fecha-registro");
+
+            // Obtener la fecha actual en CDMX (UTC-6) y ajustarla
+            const today = new Date();
+            const offset = today.getTimezoneOffset() / 60; // Obtener la diferencia de zona horaria en horas
+            today.setHours(today.getHours() - offset); // Ajustar la hora según la zona horaria
+
+            // Convertir la fecha ajustada al formato YYYY-MM-DD
+            const formattedDate = today.toISOString().split('T')[0];
+            fechaInput.value = formattedDate;
+        });
+
+    </script>
+
+
+</body>
+</html>

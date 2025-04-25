@@ -319,6 +319,16 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         </div>
     </div>
 
+    <!-- Modal Inventario -->
+    <div id="inventarioModal" class="modal">
+        <div class="modal-content">
+            <span class="close5">&times;</span>
+            <h2>Inventario</h2>
+            <button id="localInventarioBtn">Inventario</button>
+            <button id="adminInventarioBtn">Administrador</button>
+        </div>
+    </div>
+
     <!-- Modal para ingresar el token -->
     <div id="modalToken" class="modal" style="display: none;">
         <div class="modal-content">
@@ -510,22 +520,44 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
     });
 
     // INVENTARIO
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         var puntualidadCard = document.querySelector('.previous--card');
+        var modal = document.getElementById('inventarioModal');
+        var spanCerrar = modal.querySelector('.close');
+        var localInventarioBtn = document.getElementById('localInventarioBtn');
+        var adminInventarioBtn = document.getElementById('adminInventarioBtn');
 
         puntualidadCard.addEventListener('click', function () {
             var nombre = "@(gusuario.NumEmpleado)";
             var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
 
-            if (nombre == '4012') {
-                //window.location.href = '@Url.Action("InventAdmin", "Acceso")';
-                //window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+            var usuariosEspeciales = ['4012', '2334', '3988', '4025', '2895'];
 
-                window.location.href = '@Url.Action("MenInvt", "Inventario")';
-            } else if (Acceso === 'ACCESO'){
-                window.location.href = '@Url.Action("InventarioSistemas", "Acceso")';
+            if (Acceso === 'ACCESO') {
+                if (usuariosEspeciales.includes(nombre)) {
+                    // Muestra el modal
+                    modal.classList.add('show');   // Asegúrate de agregar la clase 'show' para abrir el modal
+
+                } else {
+                    // Redirige a vista general de inventario
+                    window.location.href = '@Url.Action("MenInvt", "Inventario")';
+                }
             }
         });
+
+        // Botón "Inventario"
+        localInventarioBtn.addEventListener('click', function () {
+            window.location.href = '@Url.Action("MenInvt", "Inventario")';
+        });
+
+        // Botón "Administrador"
+        adminInventarioBtn.addEventListener('click', function () {
+            window.location.href = '@Url.Action("InventAdmin", "Acceso")';
+        });
+
+        
+
+        
     });
 
     // MODAL RESERVACIONES
@@ -614,7 +646,9 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
             var nmp = "@(gusuario.NumEmpleado)";
 
-            if (Acceso === 'ACCESO' && nmp == '4012') {
+            var empleadosConAcceso = ['4012', '2334', '3988'];
+
+            if (Acceso === 'ACCESO' && empleadosConAcceso.includes(nmp)) {
                 window.location.href = '@Url.Action("BitacoraAdmin", "Acceso")';
             } else {
                 window.location.href = '@Url.Action("Bitacora", "Acceso")';
@@ -664,21 +698,23 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
 
-    // Cerrar todos los modales al hacer clic fuera de ellos
-    window.onclick = function(event) {
-        var modals = [document.getElementById('vacacionesModal'),
-            document.getElementById('vacacionesModal2'),
+        
+
+        window.onclick = function (event) {
+            var modals = [document.getElementById('vacacionesModal'),
+            document.getElementById('inventarioModal'),
             document.getElementById('vacacionesModal3')];
 
-            modals.forEach(function(modal) {
-            if (event.target === modal) {
-                modal.classList.remove('show'); // Usar classList para quitar la clase show
-            }
-        });
-    };
+            modals.forEach(function (modal) {
+                if (event.target === modal) {
+                    modal.classList.remove('show'); // Eliminar la clase 'show' para ocultar el modal
+                }
+            });
+        };
 
 
 
+       
 
 
 

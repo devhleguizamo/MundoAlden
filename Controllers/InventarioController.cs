@@ -18,8 +18,10 @@ using System.Windows.Media.Media3D;
 using System.Web;
 using System.Data;
 using System.Linq;
+using System.Web.Caching;
 
-using VACASIS_ALDEN.Models;
+using Dapper;
+
 
 namespace VACASIS_ALDEN.Controllers
 {
@@ -99,6 +101,11 @@ namespace VACASIS_ALDEN.Controllers
         }
 
         public ActionResult invent_WALKIE_TALKIE()
+        {
+            return View();
+        }
+
+        public ActionResult invent_CAMARA()
         {
             return View();
         }
@@ -375,7 +382,7 @@ namespace VACASIS_ALDEN.Controllers
                         INSERT INTO InventarioF (
                             FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
                             MARCA, SERIE, MODELO, RAM, DISCO_DURO,
-                            PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MOUSE, TECLADO, MONITOR1,
+                            PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1,
                             NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA,
                             T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS,
                             CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO,
@@ -384,7 +391,7 @@ namespace VACASIS_ALDEN.Controllers
                         VALUES (
                             @FechaRegistro, @Nomenclatura, @Estado, @Tipo, @Ubicacion,
                             @Marca, @Serie, @Modelo, @RAM, @DISCO_DURO,
-                            @PROCESADOR, @VELPROC, @MARCA_IMPRE, @NS_IMPRE, @MOUSE, @TECLADO, @MONITOR1,
+                            @PROCESADOR, @VELPROC, @MARCA_IMPRE, @NS_IMPRE, @MDL_IMPRE, @MOUSE, @TECLADO, @MONITOR1,
                             @NS_MONITOR1, @MONITOR2, @NS_MONITOR2, @MAC_WIFI, @MAC_ETHERNET, @T_MARCA,
                             @T_SERIE, @EXTENSION, @IP, @TipoIP, @SOFTWARE, @LICENCIA, @OFFICE, @ANTIVIRUS,
                             @CrowStrike, @DMS, @CORREO, @NOMBRE, @USUARIO, @DEPARTAMENTO, @PUESTO,
@@ -407,6 +414,7 @@ namespace VACASIS_ALDEN.Controllers
                         cmd.Parameters.AddWithValue("@VELPROC", datos.VELPROC ?? "");
                         cmd.Parameters.AddWithValue("@MARCA_IMPRE", datos.MARCA_IMPRE ?? "");
                         cmd.Parameters.AddWithValue("@NS_IMPRE", datos.NS_IMPRE ?? "");
+                        cmd.Parameters.AddWithValue("@MDL_IMPRE", datos.MDL_IMPRE ?? "");
                         cmd.Parameters.AddWithValue("@MOUSE", datos.MOUSE ?? "");
                         cmd.Parameters.AddWithValue("@TECLADO", datos.TECLADO ?? "");
                         cmd.Parameters.AddWithValue("@MONITOR1", datos.MONITOR1 ?? "");
@@ -518,6 +526,7 @@ namespace VACASIS_ALDEN.Controllers
                             VELPROC = @VELPROC,
                             MARCA_IMPRE = @MARCA_IMPRE,
                             NS_IMPRE = @NS_IMPRE,
+                            MDL_IMPRE = @MDL_IMPRE,
                             MOUSE = @MOUSE,
                             TECLADO = @TECLADO,
                             MONITOR1 = @MONITOR1,
@@ -567,6 +576,7 @@ namespace VACASIS_ALDEN.Controllers
                         command.Parameters.AddWithValue("@VELPROC", datos.VELPROC ?? "");
                         command.Parameters.AddWithValue("@MARCA_IMPRE", datos.MARCA_IMPRE ?? "");
                         command.Parameters.AddWithValue("@NS_IMPRE", datos.NS_IMPRE ?? "");
+                        command.Parameters.AddWithValue("@MDL_IMPRE", datos.MDL_IMPRE ?? "");
                         command.Parameters.AddWithValue("@MOUSE", datos.MOUSE ?? "");
                         command.Parameters.AddWithValue("@TECLADO", datos.TECLADO ?? "");
                         command.Parameters.AddWithValue("@MONITOR1", datos.MONITOR1 ?? "");
@@ -651,6 +661,29 @@ namespace VACASIS_ALDEN.Controllers
             return Json(new { success = false, message = "No se subió ningún archivo PDF" });
         }
 
+        [HttpGet]
+        public ActionResult VerPDF(int id)
+        {
+            byte[] pdfData;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = "SELECT PDFContenido FROM InventarioF WHERE ID = @ID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ID", id);
+                conn.Open();
+                var result = cmd.ExecuteScalar();
+
+                if (result == null || result == DBNull.Value)
+                    return Content("PDF no disponible");
+
+                pdfData = (byte[])result;
+            }
+
+            return File(pdfData, "application/pdf");
+        }
+
+
         [HttpPost]
         public ActionResult SubirImagen(int id)
         {
@@ -679,6 +712,36 @@ namespace VACASIS_ALDEN.Controllers
             return Json(new { success = false, message = "No se subió ninguna imagen" });
         }
 
+        [HttpGet]
+        public ActionResult VerImagen(int id)
+        {
+            byte[] imgData;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = "SELECT ImagenContenido FROM InventarioF WHERE ID = @ID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ID", id);
+                conn.Open();
+                var result = cmd.ExecuteScalar();
+
+                if (result == null || result == DBNull.Value)
+                    return Content("Imagen no disponible");
+
+                imgData = (byte[])result;
+            }
+
+            // Tipo de imagen genérico, puedes especificar si sabes el tipo real (image/png, image/jpeg, etc.)
+            return File(imgData, "image/jpeg");
+        }
+
+
+
+
+
+
+
+
 
 
 
@@ -703,8 +766,53 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                string query = @"SELECT * FROM InventarioF 
-                         WHERE UBICACION = @Sucursal AND SERIE = @Serie";
+                string query = @"
+            SELECT * FROM InventarioF 
+            WHERE UBICACION = @Sucursal AND (
+                ID LIKE '%' + @Serie + '%' OR
+                NOMENCLATURA LIKE '%' + @Serie + '%' OR
+                ESTADO LIKE '%' + @Serie + '%' OR
+                TIPO LIKE '%' + @Serie + '%' OR
+                MARCA LIKE '%' + @Serie + '%' OR
+                SERIE LIKE '%' + @Serie + '%' OR
+                MODELO LIKE '%' + @Serie + '%' OR
+                RAM LIKE '%' + @Serie + '%' OR
+                DISCO_DURO LIKE '%' + @Serie + '%' OR
+                PROCESADOR LIKE '%' + @Serie + '%' OR
+                VELPROC LIKE '%' + @Serie + '%' OR
+                MARCA_IMPRE LIKE '%' + @Serie + '%' OR
+                NS_IMPRE LIKE '%' + @Serie + '%' OR
+                MDL_IMPRE LIKE '%' + @Serie + '%' OR
+                MOUSE LIKE '%' + @Serie + '%' OR
+                TECLADO LIKE '%' + @Serie + '%' OR
+                MONITOR1 LIKE '%' + @Serie + '%' OR
+                NS_MONITOR1 LIKE '%' + @Serie + '%' OR
+                MONITOR2 LIKE '%' + @Serie + '%' OR
+                NS_MONITOR2 LIKE '%' + @Serie + '%' OR
+                MAC_WIFI LIKE '%' + @Serie + '%' OR
+                MAC_ETHERNET LIKE '%' + @Serie + '%' OR
+                T_MARCA LIKE '%' + @Serie + '%' OR
+                T_SERIE LIKE '%' + @Serie + '%' OR
+                EXTENSION LIKE '%' + @Serie + '%' OR
+                IP LIKE '%' + @Serie + '%' OR
+                TipoIP LIKE '%' + @Serie + '%' OR
+                SOFTWARE LIKE '%' + @Serie + '%' OR
+                LICENCIA LIKE '%' + @Serie + '%' OR
+                OFFICE LIKE '%' + @Serie + '%' OR
+                ANTIVIRUS LIKE '%' + @Serie + '%' OR
+                CrowdStrike LIKE '%' + @Serie + '%' OR
+                DMS LIKE '%' + @Serie + '%' OR
+                CORREO LIKE '%' + @Serie + '%' OR
+                NOMBRE LIKE '%' + @Serie + '%' OR
+                USUARIO LIKE '%' + @Serie + '%' OR
+                DEPARTAMENTO LIKE '%' + @Serie + '%' OR
+                PUESTO LIKE '%' + @Serie + '%' OR
+                OBSERVACIONES LIKE '%' + @Serie + '%' OR
+                COSTO LIKE '%' + @Serie + '%' OR
+                PROVEEDOR LIKE '%' + @Serie + '%' OR
+                NumFactura LIKE '%' + @Serie + '%' OR
+                ARRENDAMIENTO LIKE '%' + @Serie + '%'
+            )";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -793,6 +901,385 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpGet]
+        public JsonResult FiltrarInventario(string agencia, string articulo, string id)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                var query = "SELECT * FROM InventarioF WHERE 1=1";
+
+                if (!string.IsNullOrEmpty(agencia))
+                    query += " AND UBICACION = @agencia";
+                if (!string.IsNullOrEmpty(articulo))
+                    query += " AND TIPO = @articulo";
+                if (!string.IsNullOrEmpty(id))
+                    query += " AND SERIE = @id";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    if (!string.IsNullOrEmpty(agencia))
+                        command.Parameters.AddWithValue("@agencia", agencia);
+                    if (!string.IsNullOrEmpty(articulo))
+                        command.Parameters.AddWithValue("@articulo", articulo);
+                    if (!string.IsNullOrEmpty(id))
+                        command.Parameters.AddWithValue("@id", id);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        var resultados = new List<object>();
+
+                        while (reader.Read())
+                        {
+                            resultados.Add(new
+                            {
+                                ID = reader["ID"],
+                                FechaRegistro = Convert.ToDateTime(reader["FechaRegistro"]).ToString("yyyy-MM-dd"),
+                                NOMENCLATURA = reader["NOMENCLATURA"]?.ToString(),
+                                ESTADO = reader["ESTADO"]?.ToString(),
+                                TIPO = reader["TIPO"]?.ToString(),
+                                UBICACION = reader["UBICACION"]?.ToString(),
+                                MARCA = reader["MARCA"]?.ToString(),
+                                SERIE = reader["SERIE"]?.ToString(),
+                                MODELO = reader["MODELO"]?.ToString(),
+                                RAM = reader["RAM"]?.ToString(),
+                                DISCO_DURO = reader["DISCO_DURO"]?.ToString(),
+                                PROCESADOR = reader["PROCESADOR"]?.ToString(),
+                                VELPROC = reader["VELPROC"]?.ToString(),
+                                MARCA_IMPRE = reader["MARCA_IMPRE"]?.ToString(),
+                                NS_IMPRE = reader["NS_IMPRE"]?.ToString(),
+                                MDL_IMPRE = reader["MDL_IMPRE"]?.ToString(),
+                                MOUSE = reader["MOUSE"]?.ToString(),
+                                TECLADO = reader["TECLADO"]?.ToString(),
+                                MONITOR1 = reader["MONITOR1"]?.ToString(),
+                                NS_MONITOR1 = reader["NS_MONITOR1"]?.ToString(),
+                                MONITOR2 = reader["MONITOR2"]?.ToString(),
+                                NS_MONITOR2 = reader["NS_MONITOR2"]?.ToString(),
+                                MAC_WIFI = reader["MAC_WIFI"]?.ToString(),
+                                MAC_ETHERNET = reader["MAC_ETHERNET"]?.ToString(),
+                                T_MARCA = reader["T_MARCA"]?.ToString(),
+                                T_SERIE = reader["T_SERIE"]?.ToString(),
+                                EXTENSION = reader["EXTENSION"]?.ToString(),
+                                IP = reader["IP"]?.ToString(),
+                                TipoIP = reader["TipoIP"]?.ToString(),
+                                SOFTWARE = reader["SOFTWARE"]?.ToString(),
+                                LICENCIA = reader["LICENCIA"]?.ToString(),
+                                OFFICE = reader["OFFICE"]?.ToString(),
+                                ANTIVIRUS = reader["ANTIVIRUS"]?.ToString(),
+                                CrowdStrike = reader["CrowdStrike"]?.ToString(),
+                                DMS = reader["DMS"]?.ToString(),
+                                CORREO = reader["CORREO"]?.ToString(),
+                                NOMBRE = reader["NOMBRE"]?.ToString(),
+                                USUARIO = reader["USUARIO"]?.ToString(),
+                                DEPARTAMENTO = reader["DEPARTAMENTO"]?.ToString(),
+                                PUESTO = reader["PUESTO"]?.ToString(),
+                                OBSERVACIONES = reader["OBSERVACIONES"]?.ToString(),
+                                COSTO = reader["COSTO"]?.ToString(),
+                                PROVEEDOR = reader["PROVEEDOR"]?.ToString(),
+                                FechaCompra = reader["FechaCompra"] == DBNull.Value ? "" : Convert.ToDateTime(reader["FechaCompra"]).ToString("yyyy-MM-dd"),
+                                NumFactura = reader["NumFactura"]?.ToString(),
+                                ARRENDAMIENTO = reader["ARRENDAMIENTO"]?.ToString(),
+                                TienePDF = reader["PDFContenido"] != DBNull.Value,
+                                TieneImagen = reader["ImagenContenido"] != DBNull.Value
+
+                            });
+                        }
+
+                        return Json(resultados, JsonRequestBehavior.AllowGet);
+                    }
+                }
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult EliminarRegistro(int id)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = "DELETE FROM InventarioF WHERE ID = @ID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@ID", id);  // Asegúrate de que el parámetro coincida con el nombre
+                    conn.Open();
+                    int rowsAffected = cmd.ExecuteNonQuery();
+
+                    if (rowsAffected > 0)
+                    {
+                        return Json(new { success = true });
+                    }
+                    else
+                    {
+                        return Json(new { success = false, message = "No se encontró el registro." });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error al eliminar: " + ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public ActionResult ObtenerRegistro(int id)
+        {
+            string connectionString = _connectionString;
+            Articulo articulo = null;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string query = "SELECT ID, FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION, MARCA, SERIE, MODELO, RAM, DISCO_DURO, " +
+                               "PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, " +
+                               "MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, " +
+                               "SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, " +
+                               "PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, PDFContenido, ImagenContenido " +
+                               "FROM InventarioF WHERE ID = @ID";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@ID", id);
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            articulo = new Articulo
+                            {
+                                ID = reader["ID"].ToString(),
+                                FechaRegistro = reader["FechaRegistro"] != DBNull.Value
+                                    ? Convert.ToDateTime(reader["FechaRegistro"]).ToString("dd/MM/yyyy")
+                                    : string.Empty,
+                                NOMENCLATURA = reader["NOMENCLATURA"].ToString(),
+                                ESTADO = reader["ESTADO"].ToString(),
+                                TIPO = reader["TIPO"].ToString(),
+                                UBICACION = reader["UBICACION"].ToString(),
+                                MARCA = reader["MARCA"].ToString(),
+                                SERIE = reader["SERIE"].ToString(),
+                                MODELO = reader["MODELO"].ToString(),
+                                RAM = reader["RAM"].ToString(),
+                                DISCO_DURO = reader["DISCO_DURO"].ToString(),
+                                PROCESADOR = reader["PROCESADOR"].ToString(),
+                                VELPROC = reader["VELPROC"].ToString(),
+                                MARCA_IMPRE = reader["MARCA_IMPRE"].ToString(),
+                                NS_IMPRE = reader["NS_IMPRE"].ToString(),
+                                MDL_IMPRE = reader["MDL_IMPRE"].ToString(),
+                                MOUSE = reader["MOUSE"].ToString(),
+                                TECLADO = reader["TECLADO"].ToString(),
+                                MONITOR1 = reader["MONITOR1"].ToString(),
+                                NS_MONITOR1 = reader["NS_MONITOR1"].ToString(),
+                                MONITOR2 = reader["MONITOR2"].ToString(),
+                                NS_MONITOR2 = reader["NS_MONITOR2"].ToString(),
+                                MAC_WIFI = reader["MAC_WIFI"].ToString(),
+                                MAC_ETHERNET = reader["MAC_ETHERNET"].ToString(),
+                                T_MARCA = reader["T_MARCA"].ToString(),
+                                T_SERIE = reader["T_SERIE"].ToString(),
+                                EXTENSION = reader["EXTENSION"].ToString(),
+                                IP = reader["IP"].ToString(),
+                                TipoIP = reader["TipoIP"].ToString(),
+                                SOFTWARE = reader["SOFTWARE"].ToString(),
+                                LICENCIA = reader["LICENCIA"].ToString(),
+                                OFFICE = reader["OFFICE"].ToString(),
+                                ANTIVIRUS = reader["ANTIVIRUS"].ToString(),
+                                CrowdStrike = reader["CrowdStrike"].ToString(),
+                                DMS = reader["DMS"].ToString(),
+                                CORREO = reader["CORREO"].ToString(),
+                                NOMBRE = reader["NOMBRE"].ToString(),
+                                USUARIO = reader["USUARIO"].ToString(),
+                                DEPARTAMENTO = reader["DEPARTAMENTO"].ToString(),
+                                PUESTO = reader["PUESTO"].ToString(),
+                                OBSERVACIONES = reader["OBSERVACIONES"].ToString(),
+                                COSTO = reader["COSTO"].ToString(),
+                                PROVEEDOR = reader["PROVEEDOR"].ToString(),
+                                FechaCompra = reader["FechaCompra"] != DBNull.Value
+                                    ? Convert.ToDateTime(reader["FechaCompra"]).ToString("dd/MM/yyyy")
+                                    : string.Empty,
+                                NumFactura = reader["NumFactura"].ToString(),
+                                ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
+                                TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
+                                TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"])
+                            };
+                        }
+                    }
+                }
+            }
+
+            if (articulo == null)
+            {
+                return HttpNotFound(); // Devuelve un 404 si no se encuentra el registro
+            }
+
+            return Json(articulo, JsonRequestBehavior.AllowGet); // Devuelve el artículo en formato JSON
+        }
+
+
+
+
+
+        [HttpGet]
+        public ActionResult ExportarExcel(string agencia, string articulo, string id)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                var query = @"
+            SELECT ID, FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION, MARCA, SERIE, MODELO, RAM, DISCO_DURO, 
+                   PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, 
+                   MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, 
+                   LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO, 
+                   OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO
+            FROM InventarioF
+            WHERE 1 = 1";
+
+                if (!string.IsNullOrEmpty(agencia))
+                    query += " AND UBICACION = @agencia";
+                if (!string.IsNullOrEmpty(articulo))
+                    query += " AND TIPO = @articulo";
+                if (!string.IsNullOrEmpty(id))
+                    query += " AND ID = @id";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    if (!string.IsNullOrEmpty(agencia))
+                        command.Parameters.AddWithValue("@agencia", agencia);
+                    if (!string.IsNullOrEmpty(articulo))
+                        command.Parameters.AddWithValue("@articulo", articulo);
+                    if (!string.IsNullOrEmpty(id))
+                        command.Parameters.AddWithValue("@id", id);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+                        using (var package = new ExcelPackage())
+                        {
+                            var worksheet = package.Workbook.Worksheets.Add("Inventario");
+
+                            string[] headers = {
+                        "ID", "INGRESO", "NOMENCLATURA", "ESTADO", "TIPO", "UBICACION", "MARCA", "SERIE", "MODELO", "RAM",
+                        "ALMACENAMIENTO", "PROCESADOR", "VEL.PROCESADOR", "MARCA IMPRE", "NS IMPRE", "MDL IMPRE", "MOUSE", "TECLADO",
+                        "MONITOR1", "NS MONITOR1", "MONITOR2", "NS MONITOR2", "MAC WIFI", "MAC ETHERNET", "TEL MARCA", "TEL SERIE",
+                        "EXTENSION", "IP", "Tipo IP", "SOFTWARE", "LICENCIA", "OFFICE", "ANTIVIRUS", "CrowdStrike", "DMS", "CORREO",
+                        "NOMBRE", "USUARIO", "DEPARTAMENTO", "PUESTO", "OBSERVACIONES", "COSTO", "PROVEEDOR", "FECHA COMPRA", "ID FACTURA", "ARRENDAMIENTO"
+                    };
+
+                            for (int i = 0; i < headers.Length; i++)
+                            {
+                                worksheet.Cells[1, i + 1].Value = headers[i];
+                            }
+
+                            int row = 2;
+                            while (reader.Read())
+                            {
+                                worksheet.Cells[row, 1].Value = reader["ID"]?.ToString();
+                                worksheet.Cells[row, 2].Value = reader["FechaRegistro"] == DBNull.Value ? "" : Convert.ToDateTime(reader["FechaRegistro"]).ToString("yyyy-MM-dd");
+                                worksheet.Cells[row, 3].Value = reader["NOMENCLATURA"]?.ToString();
+                                worksheet.Cells[row, 4].Value = reader["ESTADO"]?.ToString();
+                                worksheet.Cells[row, 5].Value = reader["TIPO"]?.ToString();
+                                worksheet.Cells[row, 6].Value = reader["UBICACION"]?.ToString();
+                                worksheet.Cells[row, 7].Value = reader["MARCA"]?.ToString();
+                                worksheet.Cells[row, 8].Value = reader["SERIE"]?.ToString();
+                                worksheet.Cells[row, 9].Value = reader["MODELO"]?.ToString();
+                                worksheet.Cells[row, 10].Value = reader["RAM"]?.ToString();
+                                worksheet.Cells[row, 11].Value = reader["DISCO_DURO"]?.ToString();
+                                worksheet.Cells[row, 12].Value = reader["PROCESADOR"]?.ToString();
+                                worksheet.Cells[row, 13].Value = reader["VELPROC"]?.ToString();
+                                worksheet.Cells[row, 14].Value = reader["MARCA_IMPRE"]?.ToString();
+                                worksheet.Cells[row, 15].Value = reader["NS_IMPRE"]?.ToString();
+                                worksheet.Cells[row, 16].Value = reader["MDL_IMPRE"]?.ToString();
+                                worksheet.Cells[row, 17].Value = reader["MOUSE"]?.ToString();
+                                worksheet.Cells[row, 18].Value = reader["TECLADO"]?.ToString();
+                                worksheet.Cells[row, 19].Value = reader["MONITOR1"]?.ToString();
+                                worksheet.Cells[row, 20].Value = reader["NS_MONITOR1"]?.ToString();
+                                worksheet.Cells[row, 21].Value = reader["MONITOR2"]?.ToString();
+                                worksheet.Cells[row, 22].Value = reader["NS_MONITOR2"]?.ToString();
+                                worksheet.Cells[row, 23].Value = reader["MAC_WIFI"]?.ToString();
+                                worksheet.Cells[row, 24].Value = reader["MAC_ETHERNET"]?.ToString();
+                                worksheet.Cells[row, 25].Value = reader["T_MARCA"]?.ToString();
+                                worksheet.Cells[row, 26].Value = reader["T_SERIE"]?.ToString();
+                                worksheet.Cells[row, 27].Value = reader["EXTENSION"]?.ToString();
+                                worksheet.Cells[row, 28].Value = reader["IP"]?.ToString();
+                                worksheet.Cells[row, 29].Value = reader["TipoIP"]?.ToString();
+                                worksheet.Cells[row, 30].Value = reader["SOFTWARE"]?.ToString();
+                                worksheet.Cells[row, 31].Value = reader["LICENCIA"]?.ToString();
+                                worksheet.Cells[row, 32].Value = reader["OFFICE"]?.ToString();
+                                worksheet.Cells[row, 33].Value = reader["ANTIVIRUS"]?.ToString();
+                                worksheet.Cells[row, 34].Value = reader["CrowdStrike"]?.ToString();
+                                worksheet.Cells[row, 35].Value = reader["DMS"]?.ToString();
+                                worksheet.Cells[row, 36].Value = reader["CORREO"]?.ToString();
+                                worksheet.Cells[row, 37].Value = reader["NOMBRE"]?.ToString();
+                                worksheet.Cells[row, 38].Value = reader["USUARIO"]?.ToString();
+                                worksheet.Cells[row, 39].Value = reader["DEPARTAMENTO"]?.ToString();
+                                worksheet.Cells[row, 40].Value = reader["PUESTO"]?.ToString();
+                                worksheet.Cells[row, 41].Value = reader["OBSERVACIONES"]?.ToString();
+                                worksheet.Cells[row, 42].Value = reader["COSTO"]?.ToString();
+                                worksheet.Cells[row, 43].Value = reader["PROVEEDOR"]?.ToString();
+                                worksheet.Cells[row, 44].Value = reader["FechaCompra"] == DBNull.Value ? "" : Convert.ToDateTime(reader["FechaCompra"]).ToString("yyyy-MM-dd");
+                                worksheet.Cells[row, 45].Value = reader["NumFactura"]?.ToString();
+                                worksheet.Cells[row, 46].Value = reader["ARRENDAMIENTO"]?.ToString();
+
+                                row++;
+                            }
+
+                            worksheet.Cells.AutoFitColumns();
+
+                            var stream = new MemoryStream(package.GetAsByteArray());
+                            return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "InventarioFiltrado.xlsx");
+                        }
+                    }
+                }
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -803,3 +1290,29 @@ namespace VACASIS_ALDEN.Controllers
 
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

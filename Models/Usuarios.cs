@@ -8,6 +8,7 @@ namespace VACASIS_ALDEN.Models
     public class Usuarios
     {
         public string NumEmpleado { get; set; }
+        public string Agencias { get; set; }
         public string Nombre { get; set; }
         public string Id_Empresa { get; set; }
         public string Correo { get; set; }
@@ -39,6 +40,7 @@ namespace VACASIS_ALDEN.Models
         public string Accs_RConsj { get; set; }
         public string Accs_DGK { get; set; }
         public string Accs_PLP { get; set; }
+        public string Tipo { get; set; }
 
 
         public string Accs_ReAdm { get; set; }
@@ -80,6 +82,8 @@ namespace VACASIS_ALDEN.Models
         public List<string> nombres_asistencia { get; set; }
         public List<string> nombres_lista { get; set; }
         public List<string> nombres_salas { get; set; }
+        public List<string> Sucursaless { get; set; } // Cambié de string a List<string>
+
 
 
         public List<Tabla_VacacionesJefe> Tabla_VacacionesJefe { get; set; }

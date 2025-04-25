@@ -56,5 +56,11 @@ namespace VACASIS_ALDEN.Models
         public bool TienePDF { get; set; }
         public bool TieneImagen { get; set; }
 
+
+
+        public string URL_PDF { get; set; }
+        public string URL_IMAGEN { get; set; }
+
+
     }
 }
