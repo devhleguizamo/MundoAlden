@@ -48,6 +48,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td>
                     <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'LAPTOP') {
                     columnas = `
@@ -95,7 +97,8 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
                     `;
                 } else if (articulo.TIPO === 'IMPRESORA') {
                     columnas = `
@@ -120,6 +123,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'PC') {
                     columnas = `
@@ -168,6 +173,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'MONITOR') {
                     columnas = `
@@ -190,6 +197,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'TABLET') {
                     columnas = `
@@ -216,6 +225,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'PANTALLA') {
                     columnas = `
@@ -238,6 +249,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'TELEFONO') {
                     columnas = `
@@ -261,6 +274,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'MULTIFUNCIONAL') {
                     columnas = `
@@ -285,6 +300,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'ETIQUETADORA') {
                     columnas = `
@@ -307,6 +324,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'CONSOLA_JUEGOS') {
                     columnas = `
@@ -331,6 +350,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'WALKIE_TALKIE') {
                     columnas = `
@@ -353,6 +374,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'CAMARA') {
                     columnas = `
@@ -375,6 +398,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'DVR') {
                     columnas = `
@@ -397,6 +422,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'BOCINA') {
                     columnas = `
@@ -419,6 +446,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else if (articulo.TIPO === 'DIADEMAS') {
                     columnas = `
@@ -441,6 +470,8 @@ function cargarRegistros() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                     <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ACTIVOF}</td>
+
                     `;
                 } else {
                     columnas = `
@@ -713,6 +744,7 @@ document.addEventListener("DOMContentLoaded", function () {
         data.FechaCompra = document.getElementById('fecha-compra').value;
         data.NumFactura = document.getElementById('id-factura').value;
         data.ARRENDAMIENTO = document.getElementById('arrendamiento').value;
+        data.ACTIVOF = document.getElementById('activofijo').value;
 
         fetch('/Inventario/IngresarArticulo', {
             method: 'POST',
@@ -915,6 +947,8 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[19]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[20]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[21]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[22]?.textContent.trim());
+
 
             break;
 
@@ -957,6 +991,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[42]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[43]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[44]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[45]?.textContent.trim());
             
             break;
 
@@ -975,6 +1010,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[18]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[19]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[20]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[21]?.textContent.trim());
 
             break;
 
@@ -1017,6 +1053,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[42]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[43]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[44]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[45]?.textContent.trim());
 
             break;
 
@@ -1032,6 +1069,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1052,6 +1090,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[20]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[21]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[22]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[23]?.textContent.trim());
 
             break;
 
@@ -1067,6 +1106,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1085,6 +1125,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[17]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[18]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[19]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[20]?.textContent.trim());
 
             break;
 
@@ -1103,6 +1144,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[18]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[19]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[20]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[21]?.textContent.trim());
 
             break;
 
@@ -1118,6 +1160,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1136,6 +1179,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[18]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[19]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[20]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[21]?.textContent.trim());
 
             break;
 
@@ -1151,6 +1195,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1166,6 +1211,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1181,6 +1227,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1196,6 +1243,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1211,6 +1259,7 @@ function cargarDatosEnModal(fila) {
             setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
             setValor('id-factura-modificar', celdas[17]?.textContent.trim());
             setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
 
             break;
 
@@ -1464,6 +1513,7 @@ formModificar.addEventListener("submit", function (e) {
     data.FechaCompra = document.getElementById('fecha-compra-modificar').value || "";
     data.NumFactura = document.getElementById('id-factura-modificar').value || "";
     data.ARRENDAMIENTO = document.getElementById('arrendamiento-modificar').value || "";
+    data.ACTIVOF = document.getElementById('activofijo-modificar').value || "";
 
     // Enviar datos al servidor
     fetch('/Inventario/ActualizarArticulo', {
@@ -1566,6 +1616,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td >
                 <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "LAPTOP") {
                 columnas += `
@@ -1608,6 +1659,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
+
             `;
             } else if (articulo.TIPO === "IMPRESORA") {
                 columnas += `
@@ -1626,6 +1679,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "PC") {
                 columnas += `
@@ -1668,6 +1722,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "MONITOR") {
                 columnas += `
@@ -1684,6 +1739,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "TABLET") {
                 columnas += `
@@ -1704,6 +1760,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "PANTALLA") {
                 columnas += `
@@ -1720,6 +1777,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "TELEFONO") {
                 columnas += `
@@ -1737,6 +1795,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "MULTIFUNCIONAL") {
                 columnas += `
@@ -1755,6 +1814,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "ETIQUETADORA") {
                 columnas += `
@@ -1771,6 +1831,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "CONSOLA_JUEGOS") {
                 columnas += `
@@ -1789,6 +1850,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "WALKIE_TALKIE") {
                 columnas += `
@@ -1805,6 +1867,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "CAMARA") {
                 columnas += `
@@ -1821,6 +1884,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "DVR") {
                 columnas += `
@@ -1837,6 +1901,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "BOCINA") {
                 columnas += `
@@ -1853,6 +1918,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "DIADEMAS") {
                 columnas += `
@@ -1869,6 +1935,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
                 <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ACTIVOF}</td>
             `;
             }
 

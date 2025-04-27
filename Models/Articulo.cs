@@ -53,6 +53,7 @@ namespace VACASIS_ALDEN.Models
         public string FechaCompra { get; set; }
         public string NumFactura { get; set; }
         public string ARRENDAMIENTO { get; set; }
+        public string ACTIVOF { get; set; }
         public bool TienePDF { get; set; }
         public bool TieneImagen { get; set; }
 

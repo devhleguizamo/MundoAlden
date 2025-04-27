@@ -179,7 +179,8 @@
                         <th>PROVEEDOR</th>
                         <th>FECHA COMPRA</th>
                         <th>ID FACTURA</th>
-                        <th>ARRENDAMIENTO</th>
+                        <th>ESTADO DE COMPRA</th>
+                        <th>ACTIVO FIJO</th>
                         <th>RESPONSIVA</th>
                         <th>IMG</th>
                     </tr>
@@ -419,12 +420,17 @@
                 <label for="id-factura">ID Factura:</label>
                 <input type="text" id="id-factura" name="id-factura" required>
 
-                <label for="arrendamiento">Arrendamiento:</label>
+                <label for="arrendamiento">Estado de compra:</label>
                 <select id="arrendamiento" name="arrendamiento" required>
-                    <option value="">¿ESTÁ ARRENDADO?</option>
-                    <option value="SI">SI</option>
-                    <option value="NO">NO</option>
+                    <option value="">¿COMO SE ADQUIRIO?</option>
+                    <option value="COMBO">COMBO</option>
+                    <option value="CONTAADO">CONTADO</option>
                 </select>
+
+                <label>
+                    <input type="checkbox" name="activofijo" id="activofijo">
+                    Activo Fijo
+                </label>
 
                 <button type="submit">Guardar</button>
 
@@ -644,12 +650,17 @@
                 <label for="id-factura-modificar">ID Factura:</label>
                 <input type="text" id="id-factura-modificar" name="id-factura" required>
 
-                <label for="arrendamiento-modificar">Arrendamiento:</label>
+                <label for="arrendamiento-modificar">Estado de compra:</label>
                 <select id="arrendamiento-modificar" name="arrendamiento" required>
-                    <option value="">¿ESTÁ ARRENDADO?</option>
-                    <option value="SI">SI</option>
-                    <option value="NO">NO</option>
+                    <option value="">¿COMO SE ADQUIRIO?</option>
+                    <option value="COMBO">COMBO</option>
+                    <option value="CONTADO">CONTADO</option>
                 </select>
+
+                <label>
+                    <input type="checkbox" name="activofijo-modificar" id="activofijo-modificar">
+                    Activofijo
+                </label>
 
                 <button type="submit">Guardar Cambios</button>
 

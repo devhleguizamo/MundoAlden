@@ -232,7 +232,7 @@
                         <th>PROVEEDOR</th>
                         <th>FECHA COMPRA</th>
                         <th>ID FACTURA</th>
-                        <th>ARRENDAMIENTO</th>
+                        <th>ESTADO DE COMPRA</th>
                         <th>RESPONSIVA</th>
                         <th>IMG</th>
                     </tr>
@@ -345,11 +345,11 @@
                 <label for="id-factura">ID Factura:</label>
                 <input type="text" id="id-factura" name="id-factura" required>
 
-                <label for="arrendamiento">Arrendamiento:</label>
+                <label for="arrendamiento">Estado de compra:</label>
                 <select id="arrendamiento" name="arrendamiento" required>
-                    <option value="">¿ESTÁ ARRENDADO?</option>
-                    <option value="SI">SI</option>
-                    <option value="NO">NO</option>
+                    <option value="">¿COMO SE ADQUIRIO?</option>
+                    <option value="COMBO">COMBO</option>
+                    <option value="CONTAADO">CONTADO</option>
                 </select>
 
                 <button type="submit">Guardar</button>
@@ -478,11 +478,11 @@
                 <input type="text" id="id-factura-modificar" name="id-factura" required>
 
                 <!-- Campo Arrendamiento -->
-                <label for="arrendamiento-modificar">Arrendamiento:</label>
+                <label for="arrendamiento-modificar">Estado de compra:</label>
                 <select id="arrendamiento-modificar" name="arrendamiento" required>
-                    <option value="">¿ESTÁ ARRENDADO?</option>
-                    <option value="SI">SI</option>
-                    <option value="NO">NO</option>
+                    <option value="">¿COMO SE ADQUIRIO?</option>
+                    <option value="COMBO">COMBO</option>
+                    <option value="CONTADO">CONTADO</option>
                 </select>
 
                 <button type="submit">Actualizar</button>
