@@ -82,6 +82,75 @@
                 }
             }
         }
+
+        //////////////////////////////////////// AGENCIAS /////////////////////////////////////////////////////////////
+
+
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaAgencias = "SELECT Multicorp FROM TI_AGENCIA WHERE Nombre = @Nombre";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaAgencias, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Nombre", gusuario.Nombre);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Agencias = reader["Multicorp"].ToString();
+                    }
+                }
+            }
+
+        }
+
+
+        //////////////////////////////////////// SELECT - SUCURSALES /////////////////////////////////////////////////////////////
+
+        List<string> sucursales = new List<string>();
+
+        string consultaSucursales = "SELECT * FROM TI_AGENCIA WHERE Nombre = @Nombre";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            connection.Open();
+
+            using (SqlCommand command = new SqlCommand(consultaSucursales, connection))
+            {
+                command.Parameters.AddWithValue("@Nombre", gusuario.Nombre);
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            string columna = reader.GetName(i);
+                            string valor = reader[i]?.ToString();
+
+                            // Si el valor es "si", agregamos la sucursal a la lista
+                            if (valor == "si")
+                            {
+                                sucursales.Add(columna);
+                            }
+                        }
+
+                        gusuario.Sucursaless = sucursales; // Guardamos las sucursales donde el valor es "si"
+                    }
+                }
+            }
+        }
+
     }
 }
 
@@ -110,14 +179,18 @@
         <div class="box">
             <!-- Filtro -->
             <div class="filtro">
-                <label for="serial">Buscar por Serial:</label>
-                <select id="serial" name="serial">
-                    <option value="">-- Selecciona un serial --</option>
-                    @foreach (var serie in gusuario.Seriales)
+
+                <label for="serial">Buscar por Dato:</label>
+                <input type="text" id="serial" name="serial" placeholder="Ingresa tu dato" />
+
+                <select id="sucursales" name="sucursales" style="display: none;">
+                    <option value="">-- Selecciona una sucursal --</option>
+                    @foreach (var sucursal in gusuario.Sucursaless)
                     {
-                        <option value="@serie">@serie</option>
+                        <option value="@sucursal">@sucursal</option>
                     }
                 </select>
+
                 <button id="btn-filtrar">Filtrar</button>
             </div>
 
@@ -144,7 +217,7 @@
                         <th>MARCA</th>
                         <th>SERIE</th>
                         <th>MODELO</th>
-                        
+
                         <th>CORREO</th>
                         <th>NOMBRE</th>
                         <th>DEPARTAMENTO</th>
@@ -155,6 +228,7 @@
                         <th>FECHA COMPRA</th>
                         <th>ID FACTURA</th>
                         <th>ESTADO DE COMPRA</th>
+                        <th>ACTIVO FIJO</th>
                         <th>RESPONSIVA</th>
                         <th>IMG</th>
                     </tr>
@@ -265,6 +339,11 @@
                     <option value="CONTAADO">CONTADO</option>
                 </select>
 
+                <label>
+                    <input type="checkbox" name="activofijo" id="activofijo">
+                    Activo Fijo
+                </label>
+
                 <button type="submit">Guardar</button>
             </form>
         </div>
@@ -372,6 +451,11 @@
                     <option value="CONTADO">CONTADO</option>
                 </select>
 
+                <label>
+                    <input type="checkbox" name="activofijo-modificar" id="activofijo-modificar">
+                    Activofijo
+                </label>
+
                 <button type="submit">Guardar Cambios</button>
 
             </form>
@@ -406,6 +490,17 @@
             const formattedDate = today.toISOString().split('T')[0];
             fechaInput.value = formattedDate;
         });
+
+        var agencias = "@(gusuario.Agencias)"; // Esto debería pasar el valor de Razor a JavaScript
+
+        // Verifica el valor de 'agencias' en la consola para asegurarte de que sea correcto
+        console.log("Valor de Agencias: '" + agencias + "'");
+
+        if (agencias.trim().toLowerCase() === 'si') {
+            document.getElementById('sucursales').style.display = 'block';
+        } else {
+            document.getElementById('sucursales').style.display = 'none';
+        }
 
     </script>
 

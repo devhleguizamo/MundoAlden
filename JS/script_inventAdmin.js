@@ -68,6 +68,7 @@ function buscarfecha() {
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td>
                     <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
                     
                     <!-- Icono PDF -->
                     <td>
@@ -263,6 +264,7 @@ function modificarRegistro(id) {
             $('#fecha-compra-modificar').val(formatFechaInput(data.FechaCompra));
             $('#id-factura-modificar').val(data.NumFactura);
             $('#arrendamiento-modificar').val(data.ARRENDAMIENTO);
+            $('#activofijo-modificar').val(data.ACTIVOF);
 
             // Mostrar el modal
             $('#modal-modificar').css('display', 'flex');
@@ -334,7 +336,9 @@ $(document).ready(function () {
             PROVEEDOR: $('#proveedor-modificar').val(),
             FechaCompra: $('#fecha-compra-modificar').val(),
             NumFactura: $('#id-factura-modificar').val(),
-            ARRENDAMIENTO: $('#arrendamiento-modificar').val()
+            ARRENDAMIENTO: $('#arrendamiento-modificar').val(),
+            ACTIVOF: $('#activofijo-modificar').is(':checked') ? "Si" : "No"
+
         };
 
         $.ajax({

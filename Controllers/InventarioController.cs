@@ -255,8 +255,8 @@ namespace VACASIS_ALDEN.Controllers
                 string query = "SELECT ID, FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION, MARCA, SERIE, MODELO, RAM, DISCO_DURO, PROCESADOR, VELPROC, " +
                                "MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, " +
                                "T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, " +
-                               "USUARIO, DEPARTAMENTO, PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, ACTIVOF, " +
-                               "PDFContenido, ImagenContenido " +
+                               "USUARIO, DEPARTAMENTO, PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, " +
+                               "ACTIVOF, PDFContenido, ImagenContenido " +
                                "FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = @Tipo ORDER BY ID DESC";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
@@ -380,7 +380,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Insertar si todo está bien
                     string queryInsert = @"
-                        INSERT INTO InventarioFF (
+                        INSERT INTO InventarioF (
                             FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
                             MARCA, SERIE, MODELO, RAM, DISCO_DURO,
                             PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1,
@@ -479,7 +479,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Verificar si la nomenclatura ya existe en otro registro
                     string queryVerificaNomenclatura = @"
-                        SELECT COUNT(*) FROM InventarioFF 
+                        SELECT COUNT(*) FROM InventarioF 
                         WHERE NOMENCLATURA = @NOMENCLATURA AND ID <> @ID";
                     using (SqlCommand cmd = new SqlCommand(queryVerificaNomenclatura, connection))
                     {
@@ -494,7 +494,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Verificar si la serie ya existe en otro registro
                     string queryVerificaSerie = @"
-                        SELECT COUNT(*) FROM InventarioFF 
+                        SELECT COUNT(*) FROM InventarioF 
                         WHERE SERIE = @SERIE AND ID <> @ID";
                     using (SqlCommand cmd = new SqlCommand(queryVerificaSerie, connection))
                     {
@@ -508,7 +508,7 @@ namespace VACASIS_ALDEN.Controllers
                     }
 
                     // Si pasa las validaciones, entonces se hace el UPDATE
-                    string query = @"UPDATE InventarioFF
+                    string query = @"UPDATE InventarioF
                         SET 
                             TIPO = @TIPO,
                             FechaRegistro = @FechaRegistro,
@@ -651,7 +651,7 @@ namespace VACASIS_ALDEN.Controllers
 
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "UPDATE InventarioFF SET PDFContenido = @PDF WHERE ID = @ID";
+                    string query = "UPDATE InventarioF SET PDFContenido = @PDF WHERE ID = @ID";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@PDF", pdfData);
                     cmd.Parameters.AddWithValue("@ID", id);
@@ -672,7 +672,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string query = "SELECT PDFContenido FROM InventarioFF WHERE ID = @ID";
+                string query = "SELECT PDFContenido FROM InventarioF WHERE ID = @ID";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@ID", id);
                 conn.Open();
@@ -702,7 +702,7 @@ namespace VACASIS_ALDEN.Controllers
 
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "UPDATE InventarioFF SET ImagenContenido = @IMG WHERE ID = @ID";
+                    string query = "UPDATE InventarioF SET ImagenContenido = @IMG WHERE ID = @ID";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@IMG", imgData);
                     cmd.Parameters.AddWithValue("@ID", id);
@@ -723,7 +723,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string query = "SELECT ImagenContenido FROM InventarioFF WHERE ID = @ID";
+                string query = "SELECT ImagenContenido FROM InventarioF WHERE ID = @ID";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@ID", id);
                 conn.Open();
@@ -771,54 +771,54 @@ namespace VACASIS_ALDEN.Controllers
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 string query = @"
-            SELECT * FROM InventarioFF 
-            WHERE UBICACION = @Sucursal AND (
-                ID LIKE '%' + @Serie + '%' OR
-                NOMENCLATURA LIKE '%' + @Serie + '%' OR
-                ESTADO LIKE '%' + @Serie + '%' OR
-                TIPO LIKE '%' + @Serie + '%' OR
-                MARCA LIKE '%' + @Serie + '%' OR
-                SERIE LIKE '%' + @Serie + '%' OR
-                MODELO LIKE '%' + @Serie + '%' OR
-                RAM LIKE '%' + @Serie + '%' OR
-                DISCO_DURO LIKE '%' + @Serie + '%' OR
-                PROCESADOR LIKE '%' + @Serie + '%' OR
-                VELPROC LIKE '%' + @Serie + '%' OR
-                MARCA_IMPRE LIKE '%' + @Serie + '%' OR
-                NS_IMPRE LIKE '%' + @Serie + '%' OR
-                MDL_IMPRE LIKE '%' + @Serie + '%' OR
-                MOUSE LIKE '%' + @Serie + '%' OR
-                TECLADO LIKE '%' + @Serie + '%' OR
-                MONITOR1 LIKE '%' + @Serie + '%' OR
-                NS_MONITOR1 LIKE '%' + @Serie + '%' OR
-                MONITOR2 LIKE '%' + @Serie + '%' OR
-                NS_MONITOR2 LIKE '%' + @Serie + '%' OR
-                MAC_WIFI LIKE '%' + @Serie + '%' OR
-                MAC_ETHERNET LIKE '%' + @Serie + '%' OR
-                T_MARCA LIKE '%' + @Serie + '%' OR
-                T_SERIE LIKE '%' + @Serie + '%' OR
-                EXTENSION LIKE '%' + @Serie + '%' OR
-                IP LIKE '%' + @Serie + '%' OR
-                TipoIP LIKE '%' + @Serie + '%' OR
-                SOFTWARE LIKE '%' + @Serie + '%' OR
-                LICENCIA LIKE '%' + @Serie + '%' OR
-                OFFICE LIKE '%' + @Serie + '%' OR
-                ANTIVIRUS LIKE '%' + @Serie + '%' OR
-                CrowdStrike LIKE '%' + @Serie + '%' OR
-                DMS LIKE '%' + @Serie + '%' OR
-                CORREO LIKE '%' + @Serie + '%' OR
-                NOMBRE LIKE '%' + @Serie + '%' OR
-                USUARIO LIKE '%' + @Serie + '%' OR
-                DEPARTAMENTO LIKE '%' + @Serie + '%' OR
-                PUESTO LIKE '%' + @Serie + '%' OR
-                OBSERVACIONES LIKE '%' + @Serie + '%' OR
-                COSTO LIKE '%' + @Serie + '%' OR
-                PROVEEDOR LIKE '%' + @Serie + '%' OR
-                NumFactura LIKE '%' + @Serie + '%' OR
-                ARRENDAMIENTO LIKE '%' + @Serie + '%' OR
-                ACTIVOF LIKE '%' + @Serie + '%'
+                    SELECT * FROM InventarioF 
+                    WHERE UBICACION = @Sucursal AND (
+                        ID LIKE '%' + @Serie + '%' OR
+                        NOMENCLATURA LIKE '%' + @Serie + '%' OR
+                        ESTADO LIKE '%' + @Serie + '%' OR
+                        TIPO LIKE '%' + @Serie + '%' OR
+                        MARCA LIKE '%' + @Serie + '%' OR
+                        SERIE LIKE '%' + @Serie + '%' OR
+                        MODELO LIKE '%' + @Serie + '%' OR
+                        RAM LIKE '%' + @Serie + '%' OR
+                        DISCO_DURO LIKE '%' + @Serie + '%' OR
+                        PROCESADOR LIKE '%' + @Serie + '%' OR
+                        VELPROC LIKE '%' + @Serie + '%' OR
+                        MARCA_IMPRE LIKE '%' + @Serie + '%' OR
+                        NS_IMPRE LIKE '%' + @Serie + '%' OR
+                        MDL_IMPRE LIKE '%' + @Serie + '%' OR
+                        MOUSE LIKE '%' + @Serie + '%' OR
+                        TECLADO LIKE '%' + @Serie + '%' OR
+                        MONITOR1 LIKE '%' + @Serie + '%' OR
+                        NS_MONITOR1 LIKE '%' + @Serie + '%' OR
+                        MONITOR2 LIKE '%' + @Serie + '%' OR
+                        NS_MONITOR2 LIKE '%' + @Serie + '%' OR
+                        MAC_WIFI LIKE '%' + @Serie + '%' OR
+                        MAC_ETHERNET LIKE '%' + @Serie + '%' OR
+                        T_MARCA LIKE '%' + @Serie + '%' OR
+                        T_SERIE LIKE '%' + @Serie + '%' OR
+                        EXTENSION LIKE '%' + @Serie + '%' OR
+                        IP LIKE '%' + @Serie + '%' OR
+                        TipoIP LIKE '%' + @Serie + '%' OR
+                        SOFTWARE LIKE '%' + @Serie + '%' OR
+                        LICENCIA LIKE '%' + @Serie + '%' OR
+                        OFFICE LIKE '%' + @Serie + '%' OR
+                        ANTIVIRUS LIKE '%' + @Serie + '%' OR
+                        CrowdStrike LIKE '%' + @Serie + '%' OR
+                        DMS LIKE '%' + @Serie + '%' OR
+                        CORREO LIKE '%' + @Serie + '%' OR
+                        NOMBRE LIKE '%' + @Serie + '%' OR
+                        USUARIO LIKE '%' + @Serie + '%' OR
+                        DEPARTAMENTO LIKE '%' + @Serie + '%' OR
+                        PUESTO LIKE '%' + @Serie + '%' OR
+                        OBSERVACIONES LIKE '%' + @Serie + '%' OR
+                        COSTO LIKE '%' + @Serie + '%' OR
+                        PROVEEDOR LIKE '%' + @Serie + '%' OR
+                        NumFactura LIKE '%' + @Serie + '%' OR
+                        ARRENDAMIENTO LIKE '%' + @Serie + '%' OR
+                        ACTIVOF LIKE '%' + @Serie + '%'
 
-            )";
+                    )";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -915,7 +915,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 connection.Open();
 
-                var query = "SELECT * FROM InventarioFF WHERE 1=1";
+                var query = "SELECT * FROM InventarioF WHERE 1=1";
 
                 if (!string.IsNullOrEmpty(agencia))
                     query += " AND UBICACION = @agencia";
@@ -1019,7 +1019,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "DELETE FROM InventarioFF WHERE ID = @ID";
+                    string query = "DELETE FROM InventarioF WHERE ID = @ID";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@ID", id);  // Asegúrate de que el parámetro coincida con el nombre
                     conn.Open();
@@ -1069,8 +1069,8 @@ namespace VACASIS_ALDEN.Controllers
                                "PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, " +
                                "MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, " +
                                "SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, " +
-                               "PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, PDFContenido, ImagenContenido, " +
-                               "ACTIVOF FROM InventarioFF WHERE ID = @ID";
+                               "PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, ACTIVOF, PDFContenido, ImagenContenido, " +
+                               "ACTIVOF FROM InventarioF WHERE ID = @ID";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -1133,6 +1133,7 @@ namespace VACASIS_ALDEN.Controllers
                                     : string.Empty,
                                 NumFactura = reader["NumFactura"].ToString(),
                                 ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
+                                ACTIVOF = reader["ACTIVOF"].ToString(),
                                 TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
                                 TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"])
                             };
@@ -1165,7 +1166,7 @@ namespace VACASIS_ALDEN.Controllers
                            PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, 
                            MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, 
                            LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO, 
-                           OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, ACTIVOFF
+                           OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, ACTIVOF
                     FROM InventarioF
                     WHERE 1 = 1";
 
@@ -1256,7 +1257,7 @@ namespace VACASIS_ALDEN.Controllers
                                 worksheet.Cells[row, 44].Value = reader["FechaCompra"] == DBNull.Value ? "" : Convert.ToDateTime(reader["FechaCompra"]).ToString("yyyy-MM-dd");
                                 worksheet.Cells[row, 45].Value = reader["NumFactura"]?.ToString();
                                 worksheet.Cells[row, 46].Value = reader["ARRENDAMIENTO"]?.ToString();
-                                worksheet.Cells[row, 46].Value = reader["ACTIVOF"]?.ToString();
+                                worksheet.Cells[row, 47].Value = reader["ACTIVOF"]?.ToString();
 
                                 row++;
                             }
@@ -1264,7 +1265,7 @@ namespace VACASIS_ALDEN.Controllers
                             worksheet.Cells.AutoFitColumns();
 
                             var stream = new MemoryStream(package.GetAsByteArray());
-                            return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "InventarioFiltrado.xlsx");
+                            return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "InventarioExcel.xlsx");
                         }
                     }
                 }

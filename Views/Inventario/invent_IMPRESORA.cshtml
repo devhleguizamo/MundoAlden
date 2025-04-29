@@ -82,6 +82,73 @@
                 }
             }
         }
+
+        //////////////////////////////////////// AGENCIAS /////////////////////////////////////////////////////////////
+
+
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaAgencias = "SELECT Multicorp FROM TI_AGENCIA WHERE Nombre = @Nombre";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaAgencias, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Nombre", gusuario.Nombre);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Agencias = reader["Multicorp"].ToString();
+                    }
+                }
+            }
+
+        }
+
+        //////////////////////////////////////// SELECT - SUCURSALES /////////////////////////////////////////////////////////////
+
+        List<string> sucursales = new List<string>();
+
+        string consultaSucursales = "SELECT * FROM TI_AGENCIA WHERE Nombre = @Nombre";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            connection.Open();
+
+            using (SqlCommand command = new SqlCommand(consultaSucursales, connection))
+            {
+                command.Parameters.AddWithValue("@Nombre", gusuario.Nombre);
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            string columna = reader.GetName(i);
+                            string valor = reader[i]?.ToString();
+
+                            // Si el valor es "si", agregamos la sucursal a la lista
+                            if (valor == "si")
+                            {
+                                sucursales.Add(columna);
+                            }
+                        }
+
+                        gusuario.Sucursaless = sucursales; // Guardamos las sucursales donde el valor es "si"
+                    }
+                }
+            }
+        }
     }
 }
 

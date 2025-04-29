@@ -746,6 +746,13 @@ document.addEventListener("DOMContentLoaded", function () {
         data.ARRENDAMIENTO = document.getElementById('arrendamiento').value;
         data.ACTIVOF = document.getElementById('activofijo').value;
 
+        // Agregar la condición
+        if (data.ACTIVOF === "on") {
+            data.ACTIVOF = "Si";
+        } else if (data.ACTIVOF === null) {
+            data.ACTIVOF = "No";
+        }
+
         fetch('/Inventario/IngresarArticulo', {
             method: 'POST',
             headers: {
@@ -1513,7 +1520,15 @@ formModificar.addEventListener("submit", function (e) {
     data.FechaCompra = document.getElementById('fecha-compra-modificar').value || "";
     data.NumFactura = document.getElementById('id-factura-modificar').value || "";
     data.ARRENDAMIENTO = document.getElementById('arrendamiento-modificar').value || "";
-    data.ACTIVOF = document.getElementById('activofijo-modificar').value || "";
+    // Obtener el valor del checkbox
+    data.ACTIVOF = document.getElementById('activofijo-modificar').checked ? "on" : null;
+
+    // Agregar la condición
+    if (data.ACTIVOF === "on") {
+        data.ACTIVOF = "Si";
+    } else if (data.ACTIVOF === null) {
+        data.ACTIVOF = "No";
+    }
 
     // Enviar datos al servidor
     fetch('/Inventario/ActualizarArticulo', {
