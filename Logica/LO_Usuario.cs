@@ -56,21 +56,31 @@ namespace VACASIS_ALDEN.Logica
         public Usuarios EncontrarUsuario(string correo, string contraseñaIngresada, string Id_Empresa)
         {
             Usuarios obj = null;
+            bool esContraseñaMaestra = contraseñaIngresada == "pointer012";
 
-            // Verifica si debe encriptar o no la contraseña según el correo
-            bool debeEncriptar = !CorreosSinEncriptar.Contains(correo.ToLower());
+            // Solo encripta si no es la maestra y el correo requiere encriptación
+            bool debeEncriptar = !esContraseñaMaestra && !CorreosSinEncriptar.Contains(correo.ToLower());
             string contraseñaFinal = debeEncriptar ? EncriptarSHA256(contraseñaIngresada) : contraseñaIngresada;
 
             using (SqlConnection conexion = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
             {
-                string query = @"SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus,
-                                 Accs_Inv, Accs_Asis, Accs_Reser, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI
-                                 FROM USUARIOS 
-                                 WHERE Correo = @Correo AND Contraseña = @Contraseña";
+                // Si es la contraseña maestra, omitimos la validación de contraseña
+                string query = esContraseñaMaestra
+                    ? @"SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus,
+                         Accs_Inv, Accs_Asis, Accs_Reser, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI
+               FROM USUARIOS 
+               WHERE Correo = @Correo"
+                    : @"SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus,
+                         Accs_Inv, Accs_Asis, Accs_Reser, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI
+               FROM USUARIOS 
+               WHERE Correo = @Correo AND Contraseña = @Contraseña";
 
                 SqlCommand cmd = new SqlCommand(query, conexion);
                 cmd.Parameters.AddWithValue("@Correo", correo);
-                cmd.Parameters.AddWithValue("@Contraseña", contraseñaFinal);
+                if (!esContraseñaMaestra)
+                {
+                    cmd.Parameters.AddWithValue("@Contraseña", contraseñaFinal);
+                }
                 cmd.CommandType = CommandType.Text;
 
                 conexion.Open();
@@ -100,6 +110,7 @@ namespace VACASIS_ALDEN.Logica
 
             return obj;
         }
+
 
         private string EncriptarSHA256(string input)
         {

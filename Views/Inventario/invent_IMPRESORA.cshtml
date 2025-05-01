@@ -177,14 +177,18 @@
         <div class="box">
             <!-- Filtro -->
             <div class="filtro">
-                <label for="serial">Buscar por Serial:</label>
-                <select id="serial" name="serial">
-                    <option value="">-- Selecciona un serial --</option>
-                    @foreach (var serie in gusuario.Seriales)
+
+                <label for="serial">Buscar por Dato:</label>
+                <input type="text" id="serial" name="serial" placeholder="Ingresa tu dato" />
+
+                <select id="sucursales" name="sucursales" style="display: none;">
+                    <option value="">-- Selecciona una sucursal --</option>
+                    @foreach (var sucursal in gusuario.Sucursaless)
                     {
-                        <option value="@serie">@serie</option>
+                        <option value="@sucursal">@sucursal</option>
                     }
                 </select>
+
                 <button id="btn-filtrar">Filtrar</button>
             </div>
 
@@ -322,6 +326,11 @@
                     <option value="CONTAADO">CONTADO</option>
                 </select>
 
+                <label>
+                    <input type="checkbox" name="activofijo" id="activofijo">
+                    Activo Fijo
+                </label>
+
                 <button type="submit">Guardar</button>
 
             </form>
@@ -419,6 +428,11 @@
                     <option value="CONTADO">CONTADO</option>
                 </select>
 
+                <label>
+                    <input type="checkbox" name="activofijo-modificar" id="activofijo-modificar">
+                    Activofijo
+                </label>
+
                 <button type="submit">Guardar Cambios</button>
 
             </form>
@@ -453,6 +467,17 @@
             const formattedDate = today.toISOString().split('T')[0];
             fechaInput.value = formattedDate;
         });
+
+        var agencias = "@(gusuario.Agencias)"; // Esto debería pasar el valor de Razor a JavaScript
+
+        // Verifica el valor de 'agencias' en la consola para asegurarte de que sea correcto
+        console.log("Valor de Agencias: '" + agencias + "'");
+
+        if (agencias.trim().toLowerCase() === 'si') {
+            document.getElementById('sucursales').style.display = 'block';
+        } else {
+            document.getElementById('sucursales').style.display = 'none';
+        }
 
     </script>
 

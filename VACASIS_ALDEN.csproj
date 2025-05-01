@@ -586,6 +586,19 @@
     <Content Include="Views\Inventario\invent_DVR.cshtml" />
     <Content Include="Views\Inventario\invent_BOCINA.cshtml" />
     <Content Include="Views\Inventario\invent_DIADEMAS.cshtml" />
+    <Content Include="Views\Inventario\invent_ROUTER.cshtml" />
+    <Content Include="Views\Inventario\invent_ANTENA_TV.cshtml" />
+    <Content Include="Views\Inventario\invent_SERVIDOR.cshtml" />
+    <Content Include="Views\Inventario\invent_NASS.cshtml" />
+    <Content Include="Views\Inventario\invent_ACCESS_POINT.cshtml" />
+    <Content Include="Views\Inventario\invent_CHECADOR.cshtml" />
+    <Content Include="Views\Inventario\invent_VCI.cshtml" />
+    <Content Include="Views\Inventario\invent_CONMUTADOR.cshtml" />
+    <Content Include="Views\Inventario\invent_MODEM.cshtml" />
+    <Content Include="Views\Inventario\invent_NO_BREAK.cshtml" />
+    <Content Include="Views\Inventario\invent_FORTINET.cshtml" />
+    <Content Include="Views\Inventario\invent_UPS.cshtml" />
+    <Content Include="Views\Inventario\invent_REPLICADOR_PUERTOS.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

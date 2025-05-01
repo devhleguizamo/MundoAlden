@@ -24,7 +24,7 @@ function cargarRegistros() {
                 tr.dataset.id = articulo.ID;
 
                 let columnas = '';
-                if (articulo.TIPO === 'CELULAR') {
+                if (articulo.TIPO === 'CELULAR' || articulo.TIPO === 'CELULAR ') {
                     columnas = `
                     <td>${articulo.ID}</td>
                     <td>${articulo.FechaRegistro}</td>
@@ -172,7 +172,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -196,7 +196,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -224,7 +224,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -248,7 +248,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -273,7 +273,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -299,7 +299,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -323,7 +323,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -349,7 +349,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -373,7 +373,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -397,7 +397,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -421,7 +421,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -445,7 +445,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -469,7 +469,334 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'ROUTER') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.IP}</td>
+                    <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+                    `;
+                } else if (articulo.TIPO === 'SERVIDOR') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.RAM}</td>
+                    <td>${articulo.DISCO_DURO}</td> <!-- Usando DISCO_DURO como almacenamiento -->
+                    <td>${articulo.PROCESADOR}</td>
+                    <td>${articulo.VELPROC}</td> <!-- Usando VELPROC para velocidad del procesador -->
+
+                    <td>${articulo.IP}</td>
+                    <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                    <td>${articulo.SOFTWARE}</td>
+
+                    <td>${articulo.ANTIVIRUS}</td>
+                    <td>${articulo.CrowdStrike}</td>
+                    <td>${articulo.DMS}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+                    `;
+                } else if (articulo.TIPO === 'NASS') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.IP}</td>
+                    <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+                    `;
+                } else if (articulo.TIPO === 'ACCESS_POINT') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.IP}</td>
+                    <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'ANTENA_TV') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'CHECADOR') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'VCI') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'CONMUTADOR') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'MODEM') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'NO BREAK') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'FORTINET') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'UPS') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
+                } else if (articulo.TIPO === 'REPLICADOR_PUERTOS') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -729,6 +1056,101 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (tipo === 'DIADEMAS') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'ROUTER') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+            data.IP = document.getElementById('ip').value;
+            data.TipoIP = document.getElementById('tipo_ip').value;
+        }
+
+        if (tipo === 'SERVIDOR') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+            data.RAM = document.getElementById('ram').value;
+            data.DISCO_DURO = document.getElementById('almacenamiento').value;
+            data.PROCESADOR = document.getElementById('procesador').value;
+            data.VELPROC = document.getElementById('vel_procesador').value;
+            data.IP = document.getElementById('ip').value;
+            data.TipoIP = document.getElementById('tipo_ip').value;
+            data.SOFTWARE = document.getElementById('software').value;
+            data.ANTIVIRUS = document.getElementById('antivirus').value;
+            data.CrowdStrike = document.getElementById('crowdstrike').value;
+            data.DMS = document.getElementById('dms').value;
+        }
+
+        if (tipo === 'NASS') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+            data.IP = document.getElementById('ip').value;
+            data.TipoIP = document.getElementById('tipo_ip').value;
+        }
+
+        if (tipo === 'ACCESS_POINT') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+            data.IP = document.getElementById('ip').value;
+            data.TipoIP = document.getElementById('tipo_ip').value;
+            
+        }
+
+        if (tipo === 'ANTENA_TV') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'CHECADOR') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'VCI') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'CONMUTADOR') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'MODEM') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'NO BREAK') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'FORTINET') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'UPS') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+        }
+
+        if (tipo === 'REPLICADOR_PUERTOS') {
             data.MARCA = document.getElementById('marca').value;
             data.SERIE = document.getElementById('serie').value;
             data.MODELO = document.getElementById('modelo').value;
@@ -1270,6 +1692,237 @@ function cargarDatosEnModal(fila) {
 
             break;
 
+        case 'ROUTER':
+            setValor('ip-modificar', celdas[9]?.textContent.trim());
+            setValor('tipo_ip-modificar', celdas[10]?.textContent.trim());
+            
+
+            // Resto de campos comunes
+            setValor('correo-modificar', celdas[11]?.textContent.trim());
+            setValor('nombre-modificar', celdas[12]?.textContent.trim());
+            setValor('departamento-modificar', celdas[13]?.textContent.trim());
+            setValor('puesto-modificar', celdas[14]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[15]?.textContent.trim());
+            setValor('costo-modificar', celdas[16]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[17]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[18]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[19]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[20]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[21]?.textContent.trim());
+
+            break;
+
+        case 'SERVIDOR':
+            setValor('ram-modificar', celdas[9]?.textContent.trim());
+            setValor('almacenamiento-modificar', celdas[10]?.textContent.trim());
+            setValor('procesador-modificar', celdas[11]?.textContent.trim());
+            setValor('vel_procesador-modificar', celdas[12]?.textContent.trim());
+            setValor('ip-modificar', celdas[13]?.textContent.trim());
+            setValor('tipo_ip-modificar', celdas[14]?.textContent.trim());
+            setValor('software-modificar', celdas[15]?.textContent.trim());
+            setValor('antivirus-modificar', celdas[16]?.textContent.trim());
+            setValor('crowdstrike-modificar', celdas[17]?.textContent.trim());
+            setValor('dms-modificar', celdas[18]?.textContent.trim());
+
+            // Resto de campos comunes
+            setValor('correo-modificar', celdas[19]?.textContent.trim());
+            setValor('nombre-modificar', celdas[20]?.textContent.trim());
+            setValor('departamento-modificar', celdas[21]?.textContent.trim());
+            setValor('puesto-modificar', celdas[22]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[23]?.textContent.trim());
+            setValor('costo-modificar', celdas[24]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[25]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[26]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[27]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[28]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[29]?.textContent.trim());
+
+            break;
+
+
+        case 'NASS':
+            setValor('ip-modificar', celdas[9]?.textContent.trim());
+            setValor('tipo_ip-modificar', celdas[10]?.textContent.trim());
+
+            // Resto de campos comunes
+            setValor('correo-modificar', celdas[11]?.textContent.trim());
+            setValor('nombre-modificar', celdas[12]?.textContent.trim());
+            setValor('departamento-modificar', celdas[13]?.textContent.trim());
+            setValor('puesto-modificar', celdas[14]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[15]?.textContent.trim());
+            setValor('costo-modificar', celdas[16]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[17]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[18]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[19]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[20]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[21]?.textContent.trim());
+
+            break;
+
+        case 'ACCESS_POINT':
+            setValor('ip-modificar', celdas[9]?.textContent.trim());
+            setValor('tipo_ip-modificar', celdas[10]?.textContent.trim());
+            
+            // Resto de campos comunes
+            setValor('correo-modificar', celdas[11]?.textContent.trim());
+            setValor('nombre-modificar', celdas[12]?.textContent.trim());
+            setValor('departamento-modificar', celdas[13]?.textContent.trim());
+            setValor('puesto-modificar', celdas[14]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[15]?.textContent.trim());
+            setValor('costo-modificar', celdas[16]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[17]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[18]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[19]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[20]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[21]?.textContent.trim());
+
+            break;
+
+        case 'ANTENA_TV':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'CHECADOR':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'VCI':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'CONMUTADOR':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'MODEM':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'NO BREAK':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'FORTINET':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'UPS':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+        case 'REPLICADOR_PUERTOS':
+
+            setValor('correo-modificar', celdas[9]?.textContent.trim());
+            setValor('nombre-modificar', celdas[10]?.textContent.trim());
+            setValor('departamento-modificar', celdas[11]?.textContent.trim());
+            setValor('puesto-modificar', celdas[12]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[13]?.textContent.trim());
+            setValor('costo-modificar', celdas[14]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[15]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[16]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[17]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[18]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[19]?.textContent.trim());
+
+            break;
+
+
 
 
     }
@@ -1506,6 +2159,113 @@ formModificar.addEventListener("submit", function (e) {
         data.MODELO = document.getElementById('modelo-modificar').value || "";
 
     }
+
+    if (tipo === "ROUTER") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+        data.IP = document.getElementById('ip-modificar').value || "";
+        data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
+        
+    }
+
+    if (tipo === "SERVIDOR") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+        data.RAM = document.getElementById('ram-modificar').value || "";
+        data.DISCO_DURO = document.getElementById('almacenamiento-modificar').value || "";
+        data.PROCESADOR = document.getElementById('procesador-modificar').value || "";
+        data.VELPROC = document.getElementById('vel_procesador-modificar').value || "";
+        data.IP = document.getElementById('ip-modificar').value || "";
+        data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
+        data.SOFTWARE = document.getElementById('software-modificar').value || "";
+        data.ANTIVIRUS = document.getElementById('antivirus-modificar').value || "";
+        data.CrowdStrike = document.getElementById('crowdstrike-modificar').value || "";
+        data.DMS = document.getElementById('dms-modificar').value || "";
+
+    }
+
+    if (tipo === "NASS") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+        data.IP = document.getElementById('ip-modificar').value || "";
+        data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
+        
+    }
+
+    if (tipo === "ACCESS_POINT") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+        data.IP = document.getElementById('ip-modificar').value || "";
+        data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
+        
+    }
+
+    if (tipo === "ANTENA_TV") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "CHECADOR") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "VCI") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "CONMUTADOR") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "MODEM") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "NO BREAK") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "FORTINET") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "UPS") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "REPLICADOR_PUERTOS") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
     
 
     // Campos opcionales por tipo
@@ -1520,7 +2280,6 @@ formModificar.addEventListener("submit", function (e) {
     data.FechaCompra = document.getElementById('fecha-compra-modificar').value || "";
     data.NumFactura = document.getElementById('id-factura-modificar').value || "";
     data.ARRENDAMIENTO = document.getElementById('arrendamiento-modificar').value || "";
-    // Obtener el valor del checkbox
     data.ACTIVOF = document.getElementById('activofijo-modificar').checked ? "on" : null;
 
     // Agregar la condición
@@ -1613,7 +2372,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <td>${articulo.UBICACION}</td>
         `;
 
-            if (articulo.TIPO === "CELULAR") {
+            if (articulo.TIPO === "CELULAR" || articulo.TIPO === "CELULAR ") {
                 columnas += `
                 <td>${articulo.MARCA}</td>
                 <td>${articulo.SERIE}</td>
@@ -1673,7 +2432,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
 
             `;
@@ -1693,7 +2452,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "PC") {
@@ -1736,7 +2495,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "MONITOR") {
@@ -1753,7 +2512,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "TABLET") {
@@ -1774,7 +2533,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "PANTALLA") {
@@ -1809,7 +2568,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "MULTIFUNCIONAL") {
@@ -1828,7 +2587,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "ETIQUETADORA") {
@@ -1845,7 +2604,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "CONSOLA_JUEGOS") {
@@ -1864,7 +2623,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "WALKIE_TALKIE") {
@@ -1881,7 +2640,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "CAMARA") {
@@ -1898,7 +2657,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "DVR") {
@@ -1915,7 +2674,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "BOCINA") {
@@ -1932,7 +2691,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "DIADEMAS") {
@@ -1949,7 +2708,251 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "ROUTER") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.IP}</td>
+                <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+
+            `;
+            } else if (articulo.TIPO === "SERVIDOR") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.RAM}</td>
+                <td>${articulo.DISCO_DURO}</td> <!-- Usando DISCO_DURO como almacenamiento -->
+                <td>${articulo.PROCESADOR}</td>
+                <td>${articulo.VELPROC}</td> <!-- Usando VELPROC para velocidad del procesador -->
+                <td>${articulo.IP}</td>
+                <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                <td>${articulo.SOFTWARE}</td>
+                <td>${articulo.ANTIVIRUS}</td>
+                <td>${articulo.CrowdStrike}</td>
+                <td>${articulo.DMS}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+
+            `;
+            } else if (articulo.TIPO === "NASS") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.IP}</td>
+                <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                <td>${articulo.ANTIVIRUS}</td>
+                <td>${articulo.CrowdStrike}</td>
+                <td>${articulo.DMS}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+
+            `;
+            } else if (articulo.TIPO === "ACCESS_POINT") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.IP}</td>
+                <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+
+            `;
+            } else if (articulo.TIPO === "ANTENA_TV") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "CHECADOR") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "VCI") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "CONMUTADOR") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "MODEM") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "NO BREAK") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "FORTINET") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "UPS") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "REPLICADOR_PUERTOS") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             }
