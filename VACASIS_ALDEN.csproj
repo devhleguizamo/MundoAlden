@@ -599,6 +599,17 @@
     <Content Include="Views\Inventario\invent_FORTINET.cshtml" />
     <Content Include="Views\Inventario\invent_UPS.cshtml" />
     <Content Include="Views\Inventario\invent_REPLICADOR_PUERTOS.cshtml" />
+    <Content Include="Views\Inventario\invent_HUB.cshtml" />
+    <Content Include="Views\Inventario\invent_DISCO_DURO.cshtml" />
+    <Content Include="Views\Inventario\invent_NC.cshtml" />
+    <Content Include="Views\Inventario\invent_MULTIPLEXOR.cshtml" />
+    <Content Include="Views\Inventario\invent_VIDEO_WALL.cshtml" />
+    <Content Include="Views\Inventario\invent_SWITCH.cshtml" />
+    <Content Include="Views\Inventario\invent_NUC.cshtml" />
+    <Content Include="Views\Inventario\invent_INTERCOMUNICADOR.cshtml" />
+    <Content Include="Views\Inventario\invent_PATCH_PANEL.cshtml" />
+    <Content Include="Views\Inventario\invent_PROYECTOR.cshtml" />
+    <Content Include="Views\Inventario\invent_TRANSMISOR_RE.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

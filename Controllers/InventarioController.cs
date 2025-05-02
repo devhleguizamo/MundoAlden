@@ -239,6 +239,11 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+        public ActionResult invent_NUC()
+        {
+            return View();
+        }
+        
 
 
 
@@ -257,7 +262,7 @@ namespace VACASIS_ALDEN.Controllers
                                "T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, " +
                                "USUARIO, DEPARTAMENTO, PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, " +
                                "ACTIVOF, PDFContenido, ImagenContenido " +
-                               "FROM InventarioFF WHERE UBICACION = @Sucursal AND TIPO = @Tipo ORDER BY ID DESC";
+                               "FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = @Tipo ORDER BY ID DESC";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -353,7 +358,7 @@ namespace VACASIS_ALDEN.Controllers
                     conn.Open();
 
                     // Validar si ya existe por NOMENCLATURA
-                    string queryValidarNomenclatura = "SELECT COUNT(*) FROM InventarioFF WHERE NOMENCLATURA = @Nomenclatura";
+                    string queryValidarNomenclatura = "SELECT COUNT(*) FROM InventarioF WHERE NOMENCLATURA = @Nomenclatura";
                     using (SqlCommand cmdValidar = new SqlCommand(queryValidarNomenclatura, conn))
                     {
                         cmdValidar.Parameters.AddWithValue("@Nomenclatura", datos.NOMENCLATURA ?? "");
@@ -366,7 +371,7 @@ namespace VACASIS_ALDEN.Controllers
                     }
 
                     // Validar si ya existe por SERIE
-                    string queryValidarSerie = "SELECT COUNT(*) FROM InventarioFF WHERE SERIE = @Serie";
+                    string queryValidarSerie = "SELECT COUNT(*) FROM InventarioF WHERE SERIE = @Serie";
                     using (SqlCommand cmdValidar = new SqlCommand(queryValidarSerie, conn))
                     {
                         cmdValidar.Parameters.AddWithValue("@Serie", datos.SERIE ?? "");
@@ -380,7 +385,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Insertar si todo está bien
                     string queryInsert = @"
-                        INSERT INTO InventarioFF (
+                        INSERT INTO InventarioF (
                             FechaRegistro, NOMENCLATURA, ESTADO, TIPO, UBICACION,
                             MARCA, SERIE, MODELO, RAM, DISCO_DURO,
                             PROCESADOR, VELPROC, MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1,
@@ -479,7 +484,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Verificar si la nomenclatura ya existe en otro registro
                     string queryVerificaNomenclatura = @"
-                        SELECT COUNT(*) FROM InventarioFF 
+                        SELECT COUNT(*) FROM InventarioF 
                         WHERE NOMENCLATURA = @NOMENCLATURA AND ID <> @ID";
                     using (SqlCommand cmd = new SqlCommand(queryVerificaNomenclatura, connection))
                     {
@@ -494,7 +499,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Verificar si la serie ya existe en otro registro
                     string queryVerificaSerie = @"
-                        SELECT COUNT(*) FROM InventarioFF 
+                        SELECT COUNT(*) FROM InventarioF 
                         WHERE SERIE = @SERIE AND ID <> @ID";
                     using (SqlCommand cmd = new SqlCommand(queryVerificaSerie, connection))
                     {
@@ -508,7 +513,7 @@ namespace VACASIS_ALDEN.Controllers
                     }
 
                     // Si pasa las validaciones, entonces se hace el UPDATE
-                    string query = @"UPDATE InventarioFF
+                    string query = @"UPDATE InventarioF
                         SET 
                             TIPO = @TIPO,
                             FechaRegistro = @FechaRegistro,
@@ -651,7 +656,7 @@ namespace VACASIS_ALDEN.Controllers
 
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "UPDATE InventarioFF SET PDFContenido = @PDF WHERE ID = @ID";
+                    string query = "UPDATE InventarioF SET PDFContenido = @PDF WHERE ID = @ID";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@PDF", pdfData);
                     cmd.Parameters.AddWithValue("@ID", id);
@@ -672,7 +677,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string query = "SELECT PDFContenido FROM InventarioFF WHERE ID = @ID";
+                string query = "SELECT PDFContenido FROM InventarioF WHERE ID = @ID";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@ID", id);
                 conn.Open();
@@ -702,7 +707,7 @@ namespace VACASIS_ALDEN.Controllers
 
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "UPDATE InventarioFF SET ImagenContenido = @IMG WHERE ID = @ID";
+                    string query = "UPDATE InventarioF SET ImagenContenido = @IMG WHERE ID = @ID";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@IMG", imgData);
                     cmd.Parameters.AddWithValue("@ID", id);
@@ -723,7 +728,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string query = "SELECT ImagenContenido FROM InventarioFF WHERE ID = @ID";
+                string query = "SELECT ImagenContenido FROM InventarioF WHERE ID = @ID";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@ID", id);
                 conn.Open();
@@ -771,7 +776,7 @@ namespace VACASIS_ALDEN.Controllers
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 string query = @"
-                    SELECT * FROM InventarioFF 
+                    SELECT * FROM InventarioF 
                     WHERE UBICACION = @Sucursal AND (
                         ID LIKE '%' + @Serie + '%' OR
                         NOMENCLATURA LIKE '%' + @Serie + '%' OR
@@ -915,7 +920,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 connection.Open();
 
-                var query = "SELECT * FROM InventarioFF WHERE 1=1";
+                var query = "SELECT * FROM InventarioF WHERE 1=1";
 
                 if (!string.IsNullOrEmpty(agencia))
                     query += " AND UBICACION = @agencia";
@@ -1019,7 +1024,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "DELETE FROM InventarioFF WHERE ID = @ID";
+                    string query = "DELETE FROM InventarioF WHERE ID = @ID";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@ID", id);  // Asegúrate de que el parámetro coincida con el nombre
                     conn.Open();
@@ -1070,7 +1075,7 @@ namespace VACASIS_ALDEN.Controllers
                                "MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, " +
                                "SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, " +
                                "PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, ACTIVOF, PDFContenido, ImagenContenido, " +
-                               "ACTIVOF FROM InventarioFF WHERE ID = @ID";
+                               "ACTIVOF FROM InventarioF WHERE ID = @ID";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -1167,7 +1172,7 @@ namespace VACASIS_ALDEN.Controllers
                            MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, 
                            LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, PUESTO, 
                            OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, ACTIVOF
-                    FROM InventarioFF
+                    FROM InventarioF
                     WHERE 1 = 1";
 
                 if (!string.IsNullOrEmpty(agencia))
