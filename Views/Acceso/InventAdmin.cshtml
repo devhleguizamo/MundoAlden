@@ -12,8 +12,8 @@
 
     if (gusuario != null)
     {
-        string filtro = "SELECT DISTINCT UBICACION FROM InventarioF";
-        string filtroTipo = "SELECT DISTINCT TIPO FROM InventarioF";
+        string filtro = "SELECT DISTINCT UBICACION FROM InventarioF ORDER BY UBICACION";
+        string filtroTipo = "SELECT DISTINCT TIPO FROM InventarioF ORDER BY TIPO";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {

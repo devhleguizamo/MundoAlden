@@ -51,38 +51,7 @@
         }
 
 
-        //////////////////////////////////////// SERIALES /////////////////////////////////////////////////////////////
-
-        List<string> numSerie = new List<string>();
-
-        if (gusuario != null)
-        {
-            string query = "SELECT DISTINCT SERIE FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = 'LAPTOP' ORDER BY SERIE ASC";
-
-            using (SqlConnection connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    // ✅ Agregar el parámetro de sucursal
-                    command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
-
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            string serie = reader["SERIE"].ToString();
-                            numSerie.Add(serie);
-                        }
-                    }
-
-                    // Asignar al modelo
-                    gusuario.Seriales = numSerie;
-                }
-            }
-        }
-
+        
         //////////////////////////////////////// AGENCIAS /////////////////////////////////////////////////////////////
 
 
@@ -291,7 +260,19 @@
                 <input type="text" id="tipo" name="tipo" value="LAPTOP" readonly required>
 
                 <label for="ubicacion">Ubicación:</label>
-                <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required>
+                @if (gusuario.Sucursaless != null && gusuario.Sucursaless.Count > 1)
+                {
+                    <select id="ubicacion" name="ubicacion" required>
+                        @foreach (var sucursal in gusuario.Sucursaless)
+                        {
+                            <option value="@sucursal">@sucursal</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required />
+                }
 
                 <label for="marca">Marca:</label>
                 <select id="marca" name="marca" required>
