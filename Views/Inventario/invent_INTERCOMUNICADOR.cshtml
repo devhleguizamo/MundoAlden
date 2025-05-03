@@ -264,8 +264,24 @@
                 <label for="tipo">Tipo:</label>
                 <input type="text" id="tipo" name="tipo" value="INTERCOMUNICADOR" readonly required>
 
-                <label for="ubicacion">Ubicación:</label>
+                <!-- <label for="ubicacion">Ubicación:</label>
                 <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required>
+                -->
+
+                <label for="ubicacion">Ubicación:</label>
+                @if (gusuario.Sucursaless != null && gusuario.Sucursaless.Count > 1)
+                {
+                    <select id="ubicacion" name="ubicacion" required>
+                        @foreach (var sucursal in gusuario.Sucursaless)
+                        {
+                            <option value="@sucursal">@sucursal</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required />
+                }
 
                 <label for="marca">Marca:</label>
                 <select id="marca" name="marca" required>
@@ -291,7 +307,7 @@
                 <label for="modelo">Modelo:</label>
                 <input type="text" id="modelo" name="modelo" required>
 
-                
+
                 <label for="correo">Correo:</label>
                 <input type="email" id="correo" name="correo" required>
 
