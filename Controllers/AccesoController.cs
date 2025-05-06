@@ -41,34 +41,91 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
-        public ActionResult Login(string NumEmpleado, string Contraseña, string Id_Empresa)
+        public ActionResult Login(string NumEmpleado, string Contraseña)
         {
             LO_Usuario logicaUsuario = new LO_Usuario();
-            Usuarios usuario = logicaUsuario.EncontrarUsuario(NumEmpleado, Contraseña, Id_Empresa);
+            Usuarios usuario = logicaUsuario.EncontrarUsuario(NumEmpleado, Contraseña);
 
             if (usuario != null && !string.IsNullOrEmpty(usuario.NumEmpleado))
             {
-                if (usuario.Estatus == "ACTIVO")
+                if (usuario.Estatus == "Baja")
                 {
-                    if (usuario.Contraseña == "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4")
-                    {
-                        return RedirectToAction("XPassword", "Acceso");
-                    }
-
-                    return RedirectToAction("Menu", "Acceso");
-                }
-                else
-                {
-                    ViewBag.ErrorMessage = "ACCESO DENEGADO - SIN PERMISO PARA INGRESAR.";
+                    ViewBag.ErrorMessage = "El usuario ha sido dado de BAJA.";
+                    ViewBag.ErrorIcon = "info";
                     return View("Login");
                 }
+
+                // Lista de correos sin encriptar
+                var correosSinEncriptar = new List<string>
+                {
+                    "abraham_campos@alden.mx",
+                    "acervantesr@kiasatelite.mx",
+                    "acr@alden.mx",
+                    "agandara@alden.mx",
+                    "alabastida@mazdachurubusco.mx",
+                    "caln@alden.mx",
+                    "cln@alden.mx",
+                    "cgarfias@hyundaipedregal.mx",
+                    "ealvear@mazdaacapulco.mx",
+                    "emarcial@alden.mx",
+                    "evillegas@alden.mx",
+                    "ghernandez@alden.mx",
+                    "ghuerta@alden.mx",
+                    "gmoran@mazdaacapulco.mx",
+                    "hmedina@mazdapuebla.mx",
+                    "jbravo@jalbra.mx",
+                    "jdeleon@lexuspolanco.mx",
+                    "jlopezv@alden.mx",
+                    "lrivera@alden.mx",
+                    "mario@mazdachurubusco.mx",
+                    "mgh@alden.mx",
+                    "mortegap1@isuzuvallejo.mx",
+                    "ohernandezj@mazdaserdan.mx",
+                    "ouribe@mazdalosfuertes.mx",
+                    "raguilarh@alden.mx",
+                    "rarredondo@aldyxa.mx",
+                    "rclopez@mazdaserdan.mx",
+                    "rhernandeze@alden.mx",
+                    "rlojero@toyotasatelite.mx",
+                    "rmargain@alden.mx",
+                    "roberto_carro@alden.mx",
+                    "rrodriguezr@alden.mx",
+                    "rsoledad@alden.mx",
+                    "ssantiago@mazdaoaxaca.mx",
+                    "wendy_martinez@alden.mx"
+                };
+
+                bool esCorreoSinEncriptar = correosSinEncriptar.Contains(usuario.Correo.ToLower());
+
+                // Si el usuario tiene contraseña por defecto y NO es de los correos sin encriptar, lo mandamos a cambiarla
+                if (usuario.Contraseña == "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4" && !esCorreoSinEncriptar)
+                {
+                    return RedirectToAction("XPassword", "Acceso");
+                }
+
+                // En caso contrario, directo al menú
+                return RedirectToAction("Menu", "Acceso");
             }
             else
             {
-                ViewBag.ErrorMessage = "Usuario, Password o Empresa incorrectos. Por favor, intente nuevamente.";
+                bool correoExiste = logicaUsuario.CorreoExiste(NumEmpleado);
+                if (correoExiste)
+                {
+                    ViewBag.ErrorMessage = "Password incorrecto.";
+                    ViewBag.ErrorIcon = "warning";
+                }
+                else
+                {
+                    ViewBag.ErrorMessage = "El correo ingresado no existe en sistema.";
+                    ViewBag.ErrorIcon = "error";
+                }
+
                 return View("Login");
             }
         }
+
+
+
 
 
 

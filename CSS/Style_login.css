@@ -119,6 +119,25 @@ body {
         text-align:center;
     }
 
+.input-grande {
+    background-color: #eee;
+    border: none;
+    margin: 8px 0;
+    padding: 10px 40px; /* mismo padding izquierdo y derecho */
+    font-size: 13px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 400px;
+    outline: none;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+
+
+
+
+
 
 .form-container {
     position: absolute;

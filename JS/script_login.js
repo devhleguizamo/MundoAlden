@@ -90,6 +90,16 @@ function generarTokenAleatorio() {
 	return token;
 }
 
+const togglePassword = document.getElementById("togglePassword");
+const passwordInput = document.getElementById("passwordInput");
+
+togglePassword.addEventListener('click', function () {
+	const isPassword = passwordInput.type === 'password';
+	passwordInput.type = isPassword ? 'text' : 'password';
+	this.classList.toggle('fa-eye');
+	this.classList.toggle('fa-eye-slash');
+});
+
 const container = document.getElementById('container');
 const registerBtn = document.getElementById('register');
 const loginBtn = document.getElementById('login');
