@@ -266,6 +266,7 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AccesoController.cs" />
+    <Compile Include="Controllers\AdmController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
     <Compile Include="Global.asax.cs">
@@ -354,6 +355,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="CSS\AdmUser.css" />
     <Content Include="CSS\InventAdmin.css" />
     <Content Include="CSS\style.css" />
     <Content Include="CSS\Style_Alden_Consejo.css" />
@@ -366,6 +368,7 @@
     <Content Include="CSS\Style_Bitacora.css" />
     <Content Include="CSS\Style_Bitacora_Admin.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
+    <Content Include="CSS\Style_futbol.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
     <Content Include="CSS\Style_inventARTICULO.css" />
     <Content Include="CSS\Style_login.css" />
@@ -385,6 +388,15 @@
     <Content Include="IMAGENES\365 white.png" />
     <Content Include="IMAGENES\administracion.png" />
     <Content Include="IMAGENES\administracion_blanco.png" />
+    <Content Include="IMAGENES\bvdf_black.png" />
+    <Content Include="IMAGENES\bvdf_white.png" />
+    <Content Include="IMAGENES\bvd_black.png" />
+    <Content Include="IMAGENES\bvd_white.png" />
+    <Content Include="IMAGENES\carrete\alden41.jpeg" />
+    <Content Include="IMAGENES\carrete\basesfut.png" />
+    <Content Include="IMAGENES\carrete\beneficios.png" />
+    <Content Include="IMAGENES\carrete\cumple años.png" />
+    <Content Include="IMAGENES\carrete\tablero.png" />
     <Content Include="IMAGENES\ciudad.jpg" />
     <Content Include="IMAGENES\ciudad2.jpg" />
     <Content Include="IMAGENES\ciudad3.jpg" />
@@ -422,6 +434,22 @@
     <Content Include="IMAGENES\Listas_Negras_white.png" />
     <Content Include="IMAGENES\LOGO MUNDO.png" />
     <Content Include="IMAGENES\logoAmda.bmp" />
+    <Content Include="IMAGENES\logos\Audi-azul.png" />
+    <Content Include="IMAGENES\logos\Baic-azul.png" />
+    <Content Include="IMAGENES\logos\Changan-azul.png" />
+    <Content Include="IMAGENES\logos\Chirey-azul.png" />
+    <Content Include="IMAGENES\logos\DFSK-azul.png" />
+    <Content Include="IMAGENES\logos\GAC-azul.png" />
+    <Content Include="IMAGENES\logos\Honda-azul.png" />
+    <Content Include="IMAGENES\logos\Hyundai-azul.png" />
+    <Content Include="IMAGENES\logos\Isuzu-azul.png" />
+    <Content Include="IMAGENES\logos\JMC-azul.png" />
+    <Content Include="IMAGENES\logos\Kia-azul.png" />
+    <Content Include="IMAGENES\logos\Lexus-azul.png" />
+    <Content Include="IMAGENES\logos\logo.png" />
+    <Content Include="IMAGENES\logos\Mazda-azul.png" />
+    <Content Include="IMAGENES\logos\Toyota-azul.png" />
+    <Content Include="IMAGENES\logos\VW-azul.png" />
     <Content Include="IMAGENES\manejando.jpg" />
     <Content Include="IMAGENES\mundo.png" />
     <Content Include="IMAGENES\patch_panel.png" />
@@ -433,6 +461,8 @@
     <Content Include="IMAGENES\proyector.png" />
     <Content Include="IMAGENES\pruebaa.jpg" />
     <Content Include="IMAGENES\puntual.jpg" />
+    <Content Include="IMAGENES\pvd_black.png" />
+    <Content Include="IMAGENES\pvd_white.png" />
     <Content Include="IMAGENES\Rconsejo_blanco.png" />
     <Content Include="IMAGENES\Rconsejo_negro.png" />
     <Content Include="IMAGENES\Rcxc_blanco.png" />
@@ -465,10 +495,12 @@
     <Content Include="IMAGENES\videowall.png" />
     <Content Include="IMAGENES\walkie-talkies.png" />
     <Content Include="JS\acciones.js" />
+    <Content Include="JS\AdmUser.js" />
     <Content Include="JS\CitasAldenAdmin.js" />
     <Content Include="JS\CitasAldenEmpleado.js" />
     <Content Include="JS\controlAsistencia.js" />
     <Content Include="JS\fiscal.js" />
+    <Content Include="JS\futbol.js" />
     <Content Include="JS\inventario.js" />
     <Content Include="JS\consejo.js" />
     <Content Include="JS\Menu.js" />
@@ -483,6 +515,7 @@
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_inventARTICULO.js" />
     <Content Include="JS\script_login.js" />
+    <Content Include="JS\script_menuBF.js" />
     <Content Include="JS\script_menuBI.js" />
     <Content Include="JS\script_MenuInvt.js" />
     <Content Include="JS\script_menuPLD.js" />
@@ -610,6 +643,9 @@
     <Content Include="Views\Inventario\invent_PATCH_PANEL.cshtml" />
     <Content Include="Views\Inventario\invent_PROYECTOR.cshtml" />
     <Content Include="Views\Inventario\invent_TRANSMISOR_RE.cshtml" />
+    <Content Include="Views\Adm\AdmUser.cshtml" />
+    <Content Include="Views\Acceso\MenuBovedadF.cshtml" />
+    <Content Include="Views\Acceso\Futbol.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

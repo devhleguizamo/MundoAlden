@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -46,7 +46,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el ID de rol del usuario
-        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaIdRol = "SELECT IdRol FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -76,10 +76,17 @@
 
     if (gusuario != null)
     {
+        /*
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
         string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI," +
                     "Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT, " +
-                    "Accs_RConsj, Accs_DGK, Accs_PLP FROM USUARIOS WHERE Correo = @Correo";
+                    "Accs_RConsj, Accs_DGK, Accs_PLP FROM USUARIOS3 WHERE Correo = @Correo";
+        */
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI," +
+            "Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT, " +
+            "Accs_RConsj, Accs_DGK, Accs_PLP, Accs_AdmUser, Accs_CDF, Accs_FUT FROM USUARIOS3 WHERE Correo = @Correo";
+
+
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -113,7 +120,9 @@
                         gusuario.Accs_RConsj = reader["Accs_RConsj"].ToString();
                         gusuario.Accs_DGK = reader["Accs_DGK"].ToString();
                         gusuario.Accs_PLP = reader["Accs_PLP"].ToString();
-
+                        gusuario.Accs_AdmUser = reader["Accs_AdmUser"].ToString();
+                        gusuario.Accs_CDF = reader["Accs_CDF"].ToString();
+                        gusuario.Accs_FUT = reader["Accs_FUT"].ToString();
 
                     }
                 }
@@ -247,7 +256,7 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                 </div>
                 <div class="card next7--card" data-acceso="Accs_BP">
                     <div class="card-body">
-                        <h2>BÓVEDA PROVEEDORES</h2>
+                        <h2>BÓVEDA FISCAL</h2>
                         <p>Documentación de proveedores.</p>
                     </div>
                 </div>
@@ -281,6 +290,25 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
                         <p></p>
                     </div>
                 </div>
+                <div class="card next13--card" data-acceso="Accs_AdmUser">
+                    <div class="card-body">
+                        <h2>ADMINISTRADOR USUARIOS3</h2>
+                        <p>Alta / Modificacion / Accesos</p>
+                    </div>
+                </div>
+                <div class="card next14--card" data-acceso="Accs_CDF">
+                    <div class="card-body">
+                        <h2>CONSULTA DATOS FISCALES</h2>
+                        <p></p>
+                    </div>
+                </div>
+                <div class="card next15--card" data-acceso="Accs_FUT">
+                    <div class="card-body">
+                        <h2>COPA ALDEN</h2>
+                        <p>Torneo de futbol</p>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -353,6 +381,22 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         </div>
     </div>
 
+    <!-- Modal CARRETE -->
+    
+    <div id="modalCarrete" class="modal carrete-modal">
+        <div class="carrete-overlay">
+            <button class="carrete-close" id="closeCarrete">&times;</button>
+            <div class="carrete-container">
+                <div class="carrete-slide active"><img src="~/IMAGENES/carrete/alden41.jpeg" alt="Imagen 1" /></div>
+                <div class="carrete-slide"><img src="~/IMAGENES/carrete/tablero.png" alt="Imagen2" /></div>
+                <div class="carrete-slide"><img src="~/IMAGENES/carrete/basesfut.png" alt="Imagen3" /></div>
+                <div class="carrete-slide"><img src="~/IMAGENES/carrete/beneficios.png" alt="Imagen4" /></div>
+            </div>
+        </div>
+    </div>
+
+
+
 
 
 
@@ -379,7 +423,10 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             Accs_BT: "@gusuario.Accs_BT",
             Accs_RConsj: "@gusuario.Accs_RConsj",
             Accs_DGK: "@gusuario.Accs_DGK",
-            Accs_PLP: "@gusuario.Accs_PLP"
+            Accs_PLP: "@gusuario.Accs_PLP",
+            Accs_AdmUser: "@gusuario.Accs_AdmUser",
+            Accs_CDF: "@gusuario.Accs_CDF",
+            Accs_FUT: "@gusuario.Accs_FUT"
 
         };
 
@@ -555,9 +602,9 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
             window.location.href = '@Url.Action("InventAdmin", "Acceso")';
         });
 
-        
 
-        
+
+
     });
 
     // MODAL RESERVACIONES
@@ -582,6 +629,9 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         });
 
     });
+
+
+
 
 
     // MODAL ALDEN FISCAL
@@ -689,6 +739,55 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
 
+    // MODAL ALDEN FISCAL
+    document.addEventListener('DOMContentLoaded', function() {
+
+        var AdmCard = document.querySelector('.next13--card');
+        var user = "@gusuario.Nombre";
+
+        AdmCard.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_AdmUser : "")";
+
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("AdmUser", "Adm")';
+            }
+        });
+
+    });
+
+
+    // MENU BOVEDA FISCAL
+    document.addEventListener('DOMContentLoaded', function() {
+
+        var bovedafiscal = document.querySelector('.next7--card');
+        var user = "@gusuario.Nombre";
+
+        bovedafiscal.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_BP : "")";
+
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("MenuBovedadF", "Acceso")';
+            }
+        });
+
+    });
+
+
+    // MENU BOVEDA FISCAL
+    document.addEventListener('DOMContentLoaded', function() {
+
+        var fut = document.querySelector('.next15--card');
+        var user = "@gusuario.Nombre";
+
+        fut.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_FUT : "")";
+
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("Futbol", "Acceso")';
+            }
+        });
+
+    });
 
 
 
@@ -698,7 +797,10 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
 
-        
+
+
+
+
 
         window.onclick = function (event) {
             var modals = [document.getElementById('vacacionesModal'),
@@ -714,7 +816,7 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
 
 
 
-       
+
 
 
 

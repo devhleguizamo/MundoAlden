@@ -14,6 +14,7 @@ namespace VACASIS_ALDEN.Models
         public string Correo { get; set; }
         public string Contraseña { get; set; }
         public Rol IdRol { get; set; }
+        public string Rol { get; set; }
         public string Puesto { get; set; }
         public string gusuario { get; set; }
         public string grol { get; set; }
@@ -40,6 +41,10 @@ namespace VACASIS_ALDEN.Models
         public string Accs_RConsj { get; set; }
         public string Accs_DGK { get; set; }
         public string Accs_PLP { get; set; }
+        public string Accs_AdmUser { get; set; }
+        public string Accs_CDF { get; set; }
+        public string Accs_FUT { get; set; }
+
         public string Tipo { get; set; }
 
 
@@ -76,6 +81,11 @@ namespace VACASIS_ALDEN.Models
         public string Accs_LIC { get; set; }
         public string Accs_DG { get; set; }
         public string Accs_PPS { get; set; }
+
+        public string Accs_PRV { get; set; }
+        public string Accs_BVD { get; set; }
+        public string Accs_BVF { get; set; }
+
 
 
         public List<string> Sucursales { get; set; }

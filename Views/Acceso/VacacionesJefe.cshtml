@@ -12,9 +12,9 @@
 
     if (gusuario != null)
     {
-        string consultaNombre = "SELECT Nombre, Puesto, IdJefe, Nombre_Jefe FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto, IdJefe, Nombre_Jefe FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
         string tabla = "SELECT ID, Nombre, FechaInicio, FechaTermino, Dias, StatusV FROM SoliVacaciones WHERE Nombre_Jefe = @Nombre";
-        string query = "SELECT Nombre FROM USUARIOS";
+        string query = "SELECT Nombre FROM USUARIOS3";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {

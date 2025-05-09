@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -56,7 +56,7 @@
 
     if (gusuario != null)
     {
-        string query = "SELECT Nombre FROM USUARIOS ORDER BY Nombre";
+        string query = "SELECT Nombre FROM USUARIOS3 ORDER BY Nombre";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
@@ -85,7 +85,7 @@
 
     if (gusuario != null)
     {
-        string query = "SELECT DISTINCT Sucursal FROM USUARIOS";
+        string query = "SELECT DISTINCT Sucursal FROM USUARIOS3";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {

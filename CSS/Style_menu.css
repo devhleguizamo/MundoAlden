@@ -49,31 +49,41 @@ body {
     width: 100%;
     display: flex;
     align-items: center;
-    margin: 2.5%;
+    margin: 1%;
 }
 
 .logo {
     width: 15%;
-    height: 50%;
+    height: 40%;
 }
 
-/* Contenedor con desplazamiento si es necesario */
 .container {
     width: 100%;
+    height: 100%;
     max-width: 1200px;
     padding: 20px;
-    overflow: hidden; /* Evita desbordamiento */
+    max-height: 80vh;
+    overflow-y: scroll; /* scroll funcional */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
-/* Grid adaptable */
+    .container::-webkit-scrollbar {
+        display: none; /* Chrome, Safari y Opera */
+    }
+
+
+/* Caja que contiene las tarjetas */
 .caja {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Se ajusta automáticamente */
+    display: flex;
+    flex-wrap: wrap; /* Hace que las tarjetas se ajusten al tamaño de la pantalla */
     gap: 10px;
     justify-content: center;
+    overflow: visible; /* Permite que las tarjetas sobrepasen el contenedor cuando se hace hover */
+    padding: 10px;
 }
 
-/* Tarjetas con animaciones */
+/* Tarjetas */
 .card {
     border-radius: 20px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
@@ -87,23 +97,47 @@ body {
     padding: 15px;
     min-height: 100px;
     background: #FFFFFF;
+    flex: 1 1 200px; /* Se adapta automáticamente */
+    max-width: 250px; /* Limita el ancho máximo de cada tarjeta */
 }
 
-    /* Efecto hover y active */
+    /* Efecto hover */
     .card:hover {
         transform: translateY(-8px) scale(1.05);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         background-color: #023E5C;
         border: 3px solid white;
+        z-index: 10; /* Asegura que la tarjeta se muestre por encima de otras */
+        color: white;
     }
 
-        .card:hover h2 {
-            color: white;
-        }
+    /* Efecto hover */
+    .card:hover p{
+        color: white;
+    }
 
-        .card:hover p {
-            color: lightgray;
-        }
+    /* Efecto active */
+    .card:active {
+        transform: scale(0.95);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background-color: #001f2d;
+    }
+
+    /* Ajustar tamaño de texto según espacio disponible */
+    .card-body h2 {
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+
+    }
+
+    .card-body p {
+        font-size: 0.9rem;
+        color: white;
+    }
+
+
+
+
 
     .card:active {
         transform: scale(0.95);
@@ -392,3 +426,89 @@ body {
 }
 
 
+
+
+
+
+
+
+
+/* CARRETE */
+
+.modal.carrete-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.7));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.carrete-overlay {
+    width: 95%;
+    max-width: 1000px;
+    height: 90%;
+    max-height: 90%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.carrete-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s ease-in-out;
+}
+
+.carrete-slide {
+    min-width: 100%;
+    height: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+    .carrete-slide.active {
+        display: flex;
+    }
+
+    .carrete-slide img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 12px;
+    }
+
+/* Botón de cerrar (X) */
+.carrete-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 32px;
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+}
+
+    .carrete-close:hover {
+        color: #ccc;
+    }
+
+/* Responsivo extra para pantallas pequeñas */
+@media (max-width: 768px) {
+    .carrete-close {
+        font-size: 28px;
+        top: 8px;
+        right: 10px;
+    }
+}

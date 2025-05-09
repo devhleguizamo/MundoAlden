@@ -1,0 +1,290 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    display: flex;
+    height: 100vh;
+    background-color: #f4f4f4;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background-color: #1f2937;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    position: fixed;
+    height: 100%;
+}
+
+    .sidebar h2 {
+        font-size: 22px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+.nav-link {
+    color: #d1d5db;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: block;
+}
+
+    .nav-link:hover,
+    .nav-link.active {
+        background-color: #374151;
+        color: white;
+    }
+
+/* Main content */
+.main-content {
+    margin-left: 250px;
+    padding: 40px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.section {
+    display: none;
+}
+
+    .section.active {
+        display: block;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+h2 {
+    color: #111827;
+    margin-bottom: 20px;
+}
+
+
+#crear {
+    max-width: 95%;
+    margin: 0 auto;
+    background: white;
+    padding: 20px 25px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.1);
+    border-radius: 8px;
+}
+
+h2 {
+    margin-bottom: 20px;
+    font-weight: 700;
+    color: #222;
+    text-align: center;
+}
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+/* Contenedor relativo para el input y el asterisco */
+.input-container {
+    position: relative;
+    flex: 1 1 180px; /* base width with flexibility */
+}
+
+/* Estilo para los inputs y selects */
+input, select {
+    width: 100%;
+    padding: 10px 30px 10px 10px; /* padding-right para el asterisco */
+    font-size: .8em;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+    input:focus, select:focus {
+        border-color: #0066cc;
+        outline: none;
+    }
+
+/* Asterisco rojo dentro del input, a la derecha */
+.input-container.required::after {
+    content: "*";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: red;
+    font-weight: bold;
+    font-size: 18px;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Botón alineado al final y ocupando toda la fila */
+button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 10px;
+    border-radius: 6px;
+    font-size: .9em;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    flex: 1 1 100%;
+    max-width: 150px;
+    justify-self: flex-end;
+}
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    form {
+        justify-content: center;
+    }
+
+    .input-container {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+
+    button {
+        max-width: 100%;
+    }
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+}
+
+.access-list label {
+    display: block;
+    margin: 6px 0;
+}
+
+.badge-verde {
+    background-color: #10b981;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.badge-rojo {
+    background-color: red;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.actions button {
+    margin-right: 5px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+
+
+
+
+
+
+
+/* Fondo oscuro semi-transparente */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* Contenedor del contenido del modal */
+.modal-contenido {
+    background-color: #fff;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 400px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+    /* Títulos y etiquetas */
+    .modal-contenido h2 {
+        margin-top: 0;
+        font-size: 1.5em;
+        text-align: center;
+    }
+
+    .modal-contenido label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    /* Inputs */
+    .modal-contenido input[type="text"],
+    .modal-contenido input[type="email"],
+    .modal-contenido select {
+        width: 100%;
+        padding: 8px;
+        margin-top: 4px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    /* Botones */
+    .modal-contenido button {
+        margin-top: 15px;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        .modal-contenido button[type="submit"] {
+            background-color: #28a745;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .modal-contenido button[type="button"] {
+            background-color: #dc3545;
+            color: white;
+        }

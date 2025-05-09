@@ -24,11 +24,11 @@ namespace VACASIS_ALDEN.Logica
                 string query = esContraseñaMaestra
                     ? @"SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus,
                      Accs_Inv, Accs_Asis, Accs_Reser, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI
-                   FROM USUARIOS
+                   FROM USUARIOS3
                    WHERE Correo = @Correo"
                     : @"SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus,
                      Accs_Inv, Accs_Asis, Accs_Reser, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI
-                   FROM USUARIOS 
+                   FROM USUARIOS3 
                    WHERE Correo = @Correo AND Contraseña = @Contraseña";
 
                 SqlCommand cmd = new SqlCommand(query, conexion);
@@ -72,7 +72,7 @@ namespace VACASIS_ALDEN.Logica
         {
             using (SqlConnection conexion = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
             {
-                string query = "SELECT COUNT(*) FROM USUARIOS WHERE Correo = @Correo";
+                string query = "SELECT COUNT(*) FROM USUARIOS3 WHERE Correo = @Correo";
                 SqlCommand cmd = new SqlCommand(query, conexion);
                 cmd.Parameters.AddWithValue("@Correo", correo);
                 conexion.Open();

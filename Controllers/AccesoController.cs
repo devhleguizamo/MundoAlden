@@ -92,7 +92,8 @@ namespace VACASIS_ALDEN.Controllers
                     "rrodriguezr@alden.mx",
                     "rsoledad@alden.mx",
                     "ssantiago@mazdaoaxaca.mx",
-                    "wendy_martinez@alden.mx"
+                    "wendy_martinez@alden.mx",
+                    "jap@mazdapuebla.mx"
                 };
 
                 bool esCorreoSinEncriptar = correosSinEncriptar.Contains(usuario.Correo.ToLower());
@@ -168,7 +169,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connection.Open();
                     // Consulta SQL actualizada para buscar por correo en lugar de por ID
-                    string query = "UPDATE USUARIOS SET Contraseña = @Contrasena WHERE Correo = @Correo";
+                    string query = "UPDATE USUARIOS3 SET Contraseña = @Contrasena WHERE Correo = @Correo";
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
@@ -339,6 +340,16 @@ namespace VACASIS_ALDEN.Controllers
         public ActionResult MenInvt()
         {
             return View("Inventario/MenInvt");
+        }
+
+        public ActionResult MenuBovedadF()
+        {
+            return View();
+        }
+
+        public ActionResult Futbol()
+        {
+            return View();
         }
 
 
@@ -2224,7 +2235,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                //string sql = @"SELECT U.Nombre FROM USUARIOS U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE E.Sucursal = @Sucursal ORDER BY U.Nombre";
+                //string sql = @"SELECT U.Nombre FROM USUARIOS3 U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE E.Sucursal = @Sucursal ORDER BY U.Nombre";
                 string sql = @"SELECT DISTINCT NOMBRE FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal ORDER BY NOMBRE";
 
                 using (SqlCommand command = new SqlCommand(sql, connection))
@@ -8705,7 +8716,7 @@ namespace VACASIS_ALDEN.Controllers
             try
             {
                 // Generar el string de actualización de token
-                string query = "UPDATE USUARIOS SET Token = @Token WHERE Correo = @Correo";
+                string query = "UPDATE USUARIOS3 SET Token = @Token WHERE Correo = @Correo";
 
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
@@ -8744,7 +8755,7 @@ namespace VACASIS_ALDEN.Controllers
                 string nuevaContraseña = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
 
                 // Generar el string de actualización de la contraseña
-                string query = "UPDATE USUARIOS SET Contraseña = @Contraseña WHERE Correo = @Correo";
+                string query = "UPDATE USUARIOS3 SET Contraseña = @Contraseña WHERE Correo = @Correo";
 
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
@@ -9050,7 +9061,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                string consulta = "SELECT DISTINCT Sucursal FROM USUARIOS";
+                string consulta = "SELECT DISTINCT Sucursal FROM USUARIOS3";
 
                 using (SqlCommand command = new SqlCommand(consulta, connection))
                 {

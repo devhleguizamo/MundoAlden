@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -50,7 +50,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el ID de rol del usuario
-        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaIdRol = "SELECT IdRol FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -81,7 +81,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -129,7 +129,7 @@
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
         string consulta_accesos = @"SELECT Accs_RCM, Accs_RCD, Accs_ERI, Accs_ERH, Accs_AVG, Accs_GP, Accs_CxCDA, Accs_CxCC, 
                                      Accs_CxPDA, Accs_CxPC, Accs_RM, Accs_IDA, Accs_IDF, Accs_NMA, Accs_PAI, Accs_II, Accs_IPA,
-                                        Accs_LIC, Accs_DG, Accs_PPS FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+                                        Accs_LIC, Accs_DG, Accs_PPS FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))

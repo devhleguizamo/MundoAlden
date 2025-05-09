@@ -1,0 +1,179 @@
+﻿
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Gestión - Mundo Alden</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/CSS/AdmUser.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Mundo Alden</h2>
+        <a href="#" class="nav-link" onclick="mostrarSeccion('usuarios')">👥 Usuarios</a>
+        <a href="#" class="nav-link active" onclick="mostrarSeccion('crear')">➕ Crear Usuario</a>
+        <a href="#" class="nav-link" onclick="mostrarSeccion('accesos')">🔐 Asignar Accesos</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+
+
+        <!-- Sección Crear Usuario -->
+        <div id="crear" class="section active">
+            <h2>Crear Nuevo Usuario</h2>
+            <form id="formCrearUsuario">
+                <div class="input-container required">
+                    <input type="text" id="numEmpleado" name="NumEmpleado" placeholder="Num empleado" required>
+                </div>
+                <div class="input-container required">
+                    <input type="text" id="nombre" name="Nombre" placeholder="Nombre completo" required>
+                </div>
+                <div class="input-container required">
+                    <input type="text" id="empresa" name="Empresa" placeholder="Empresa" required>
+                </div>
+                <div class="input-container required">
+                    <input type="text" id="sucursal" name="Sucursal" placeholder="Sucursal" required>
+                </div>
+                <div class="input-container required">
+                    <input type="email" id="correo" name="Correo" placeholder="Correo electrónico" required>
+                </div>
+                <div class="input-container required">
+                    <select id="rol" name="Rol" required>
+                        <option value="">Seleccione un rol</option>
+                        <option value="1">Empleado</option>
+                    </select>
+                </div>
+                <div class="input-container required">
+                    <input type="text" id="puesto" name="Puesto" placeholder="Puesto" required>
+                </div>
+                <div class="input-container">
+                    <input type="text" id="nss" name="NSS" placeholder="NSS">
+                </div>
+                <div class="input-container">
+                    <input type="text" id="curp" name="CURP" placeholder="CURP">
+                </div>
+                <div class="input-container">
+                    <input type="text" id="idJefe" name="IdJefe" placeholder="ID Jefe">
+                </div>
+                <div class="input-container">
+                    <input type="text" id="nombreJefe" name="NombreJefe" placeholder="Nombre Jefe">
+                </div>
+                <button type="submit">Crear Usuario</button>
+            </form>
+        </div>
+
+        <!-- Sección Listado de Usuarios -->
+        <div id="usuarios" class="section">
+            <h2>Usuarios Registrados</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!--Se llena dinamicamente-->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sección Asignar Accesos -->
+        <div id="accesos" class="section">
+            <h2>Asignar Accesos</h2>
+            <form>
+                <select>
+                    <option value="">Seleccione un usuario</option>
+                    <option value="1">juan.perez</option>
+                    <option value="2">maria.gomez</option>
+                </select>
+
+                <div class="access-list">
+                    <label><input type="checkbox" checked> Módulo de Inventario</label>
+                    <label><input type="checkbox"> Vacaciones</label>
+                    <label><input type="checkbox" checked> Control de Asistencia</label>
+                    <label><input type="checkbox"> Configuración</label>
+                </div>
+
+                <button type="submit">Guardar Accesos</button>
+            </form>
+        </div>
+
+
+
+
+
+
+
+
+
+        <div id="modalEditarUsuario" class="modal" style="display: none;">
+            <div class="modal-contenido">
+                <h2>Editar Usuario</h2>
+                <form id="formEditarUsuario">
+                    <input type="hidden" id="usuarioOriginal" name="usuarioOriginal" />
+
+                    <label>Número de Empleado:</label>
+                    <input type="text" id="editarNumEmpleado" name="NumEmpleado" required /><br />
+
+                    <label>Nombre:</label>
+                    <input type="text" id="editarNombre" name="Nombre" required /><br />
+
+                    <label>Empresa:</label>
+                    <input type="text" id="editarEmpresa" name="Empresa" /><br />
+
+                    <label>Sucursal:</label>
+                    <input type="text" id="editarSucursal" name="Sucursal" /><br />
+
+                    <label>Correo:</label>
+                    <input type="email" id="editarCorreo" name="Correo" required /><br />
+
+                    <label>Rol:</label>
+                    <input type="text" id="editarRol" name="Rol" /><br />
+
+                    <label>Puesto:</label>
+                    <input type="text" id="editarPuesto" name="Puesto" required /><br />
+
+                    <label>NSS:</label>
+                    <input type="text" id="editarNSS" name="NSS" /><br />
+
+                    <label>CURP:</label>
+                    <input type="text" id="editarCURP" name="CURP" /><br />
+
+                    <label>ID Jefe:</label>
+                    <input type="text" id="editarIdJefe" name="IdJefe" /><br />
+
+                    <label>Nombre Jefe:</label>
+                    <input type="text" id="editarNombreJefe" name="Nombre_Jefe" /><br />
+
+                    <label>Estatus:</label>
+                    <select id="editarEstatus" name="Estatus">
+                        <option value="ACTIVO">ACTIVO</option>
+                        <option value="BAJA">BAJA</option>
+                    </select><br />
+
+                    <button type="submit">Guardar Cambios</button>
+                    <button type="button" onclick="cerrarModalEditar()">Cancelar</button>
+                </form>
+            </div>
+        </div>
+
+
+
+
+    </div>
+
+        <script src="~/JS/AdmUser.js"></script>
+</body>
+</html>
+
