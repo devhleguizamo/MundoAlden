@@ -357,6 +357,7 @@
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="CSS\AdmUser.css" />
     <Content Include="CSS\InventAdmin.css" />
+    <Content Include="CSS\lanzamiento.css" />
     <Content Include="CSS\style.css" />
     <Content Include="CSS\Style_Alden_Consejo.css" />
     <Content Include="CSS\Style_Alden_Fiscal.css" />
@@ -395,7 +396,6 @@
     <Content Include="IMAGENES\carrete\alden41.jpeg" />
     <Content Include="IMAGENES\carrete\basesfut.png" />
     <Content Include="IMAGENES\carrete\beneficios.png" />
-    <Content Include="IMAGENES\carrete\cumple años.png" />
     <Content Include="IMAGENES\carrete\tablero.png" />
     <Content Include="IMAGENES\ciudad.jpg" />
     <Content Include="IMAGENES\ciudad2.jpg" />
@@ -430,10 +430,14 @@
     <Content Include="IMAGENES\Inventario.png" />
     <Content Include="IMAGENES\ipad.png" />
     <Content Include="IMAGENES\junta.jpg" />
+    <Content Include="IMAGENES\lanzamiento\AldenLogoBlanco.png" />
+    <Content Include="IMAGENES\lanzamiento\fondo.mp4" />
+    <Content Include="IMAGENES\lanzamiento\logoperfil3.jpeg" />
     <Content Include="IMAGENES\Listas_Negras_black.png" />
     <Content Include="IMAGENES\Listas_Negras_white.png" />
     <Content Include="IMAGENES\LOGO MUNDO.png" />
     <Content Include="IMAGENES\logoAmda.bmp" />
+    <Content Include="IMAGENES\logos\Alden.png" />
     <Content Include="IMAGENES\logos\Audi-azul.png" />
     <Content Include="IMAGENES\logos\Baic-azul.png" />
     <Content Include="IMAGENES\logos\Changan-azul.png" />
@@ -443,7 +447,6 @@
     <Content Include="IMAGENES\logos\Honda-azul.png" />
     <Content Include="IMAGENES\logos\Hyundai-azul.png" />
     <Content Include="IMAGENES\logos\Isuzu-azul.png" />
-    <Content Include="IMAGENES\logos\JMC-azul.png" />
     <Content Include="IMAGENES\logos\Kia-azul.png" />
     <Content Include="IMAGENES\logos\Lexus-azul.png" />
     <Content Include="IMAGENES\logos\logo.png" />
@@ -503,6 +506,7 @@
     <Content Include="JS\futbol.js" />
     <Content Include="JS\inventario.js" />
     <Content Include="JS\consejo.js" />
+    <Content Include="JS\lanzamiento.js" />
     <Content Include="JS\Menu.js" />
     <Content Include="JS\plan_piso.js" />
     <Content Include="JS\script_asistenciaCORPO.js" />
@@ -646,6 +650,8 @@
     <Content Include="Views\Adm\AdmUser.cshtml" />
     <Content Include="Views\Acceso\MenuBovedadF.cshtml" />
     <Content Include="Views\Acceso\Futbol.cshtml" />
+    <Content Include="Views\Inventario\invent_ESCANER.cshtml" />
+    <Content Include="Views\Acceso\lanzamiento.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

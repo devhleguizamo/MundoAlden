@@ -98,7 +98,7 @@ namespace VACASIS_ALDEN.Controllers
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT Nombre, Correo, Puesto, Estatus FROM USUARIOS3";
+                string query = "SELECT NumEmpleado, Nombre, Correo, Puesto, Estatus FROM USUARIOS3 ORDER BY Nombre";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -106,6 +106,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     usuarios.Add(new Usuarios
                     {
+                        NumEmpleado = reader["NumEmpleado"].ToString(),
                         Nombre = reader["Nombre"].ToString(),
                         Correo = reader["Correo"].ToString(),
                         Puesto = reader["Puesto"].ToString(),
@@ -136,7 +137,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "SELECT * FROM USUARIOS3 WHERE Correo = @Correo";
+                    string query = "SELECT * FROM USUARIOS3 WHERE Correo = @Correo ORDER BY Nombre";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Correo", Correo);
@@ -175,6 +176,225 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult ActualizarUsuario(Usuarios usuario)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = @"
+                    UPDATE USUARIOS3
+                    SET 
+                        NumEmpleado = @NumEmpleado,
+                        Nombre = @Nombre,
+                        Empresa = @Empresa,
+                        Sucursal = @Sucursal,
+                        Correo = @Correo,
+                        IdRol = @Rol,
+                        Puesto = @Puesto,
+                        NSS = @NSS,
+                        CURP = @CURP,
+                        IdJefe = @IdJefe,
+                        Nombre_Jefe = @Nombre_Jefe,
+                        Estatus = @Estatus
+                    WHERE Correo = @NombreOriginal";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@NumEmpleado", usuario.NumEmpleado ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Nombre", usuario.Nombre ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Empresa", usuario.Empresa ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Sucursal", usuario.Sucursal ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Correo", usuario.Correo ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Rol", usuario.Rol ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Puesto", usuario.Puesto ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@NSS", usuario.NSS ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@CURP", usuario.CURP ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@IdJefe", usuario.IdJefe ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Nombre_Jefe", usuario.Nombre_Jefe ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Estatus", usuario.Estatus ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@NombreOriginal", usuario.CorreoE);
+
+                    conn.Open();
+                    int filasAfectadas = cmd.ExecuteNonQuery();
+
+                    if (filasAfectadas > 0)
+                    {
+                        return Json(new { success = true });
+                    }
+                    else
+                    {
+                        return Json(new { success = false, message = "No se encontró el usuario para actualizar." });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+
+        [HttpPost]
+        public JsonResult DarDeBajaUsuario(Usuarios usuario)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = @"
+                        UPDATE USUARIOS3
+                        SET Estatus = 'Baja'
+                        WHERE Correo = @Correo";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@Correo", usuario.Correo);
+
+                    conn.Open();
+                    int filasAfectadas = cmd.ExecuteNonQuery();
+
+                    if (filasAfectadas > 0)
+                    {
+                        return Json(new { success = true });
+                    }
+                    else
+                    {
+                        return Json(new { success = false, message = "No se encontró el usuario para dar de baja." });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult FiltrarUsuarios(Usuarios filtro)
+        {
+            List<Usuarios> usuarios = new List<Usuarios>();
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                // Armamos el query dinámico con WHERE según los filtros recibidos
+                string query = @"SELECT NumEmpleado, Nombre, Correo, Puesto, Estatus 
+                         FROM USUARIOS3 
+                         WHERE 1=1";
+
+                if (!string.IsNullOrEmpty(filtro.Nombre))
+                    query += " AND Nombre LIKE @Nombre";
+
+                if (!string.IsNullOrEmpty(filtro.Correo))
+                    query += " AND Correo LIKE @Correo";
+
+                if (!string.IsNullOrEmpty(filtro.Estatus))
+                    query += " AND Estatus = @Estatus";
+
+                query += " ORDER BY Nombre";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+
+                if (!string.IsNullOrEmpty(filtro.Nombre))
+                    cmd.Parameters.AddWithValue("@Nombre", "%" + filtro.Nombre + "%");
+
+                if (!string.IsNullOrEmpty(filtro.Correo))
+                    cmd.Parameters.AddWithValue("@Correo", "%" + filtro.Correo + "%");
+
+                if (!string.IsNullOrEmpty(filtro.Estatus))
+                    cmd.Parameters.AddWithValue("@Estatus", filtro.Estatus);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    usuarios.Add(new Usuarios
+                    {
+                        NumEmpleado = reader["NumEmpleado"].ToString(),
+                        Nombre = reader["Nombre"].ToString(),
+                        Correo = reader["Correo"].ToString(),
+                        Puesto = reader["Puesto"].ToString(),
+                        Estatus = reader["Estatus"].ToString(),
+                    });
+                }
+            }
+
+            return Json(usuarios, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerAccesosUsuario(string correo)
+        {
+            var accesos = new Dictionary<string, bool>();
+
+            var accesosConACCESO = new HashSet<string>
+            {
+                "Accs_Inv", "Accs_Asis", "Accs_Vaca", "Accs_Reser", "Accs_Fis", "Accs_BI", "Accs_Tickets", "Accs_PLD", "Accs_BP", "Accs_PP",
+                "Accs_BT", "Accs_DGK", "Accs_PLP", "Accs_RConsj", "Accs_AdmUser", "Accs_CDF"
+            };
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                string query = "SELECT * FROM USUARIOS3 WHERE CORREO = @Correo";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Correo", correo);
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            string columnName = reader.GetName(i);
+
+                            if (columnName.StartsWith("Accs_"))
+                            {
+                                var valor = reader[columnName]?.ToString();
+                                if (accesosConACCESO.Contains(columnName))
+                                    accesos[columnName] = (valor == "ACCESO");
+                                else
+                                    accesos[columnName] = (valor == "78E73102");
+                            }
+                        }
+                    }
+                }
+            }
+
+            return Json(accesos, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
 
 
 

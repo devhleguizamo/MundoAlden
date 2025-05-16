@@ -69,12 +69,26 @@
             </form>
         </div>
 
+
+
         <!-- Sección Listado de Usuarios -->
         <div id="usuarios" class="section">
             <h2>Usuarios Registrados</h2>
+            <!-- Filtros -->
+            <div id="filtrosUsuarios">
+                <input type="text" id="filtroNombre" placeholder="Buscar por Nombre">
+                <input type="text" id="filtroCorreo" placeholder="Buscar por Correo">
+                <select id="filtroEstatus">
+                    <option value="">Todos</option>
+                    <option value="ACTIVO">Activo</option>
+                    <option value="Baja">BAJA</option>
+                </select>
+                <button onclick="filtrarUsuarios()">Filtrar</button>
+            </div>
             <table>
                 <thead>
                     <tr>
+                        <th>N.Empleado</th>
                         <th>Usuario</th>
                         <th>Email</th>
                         <th>Rol</th>
@@ -82,32 +96,44 @@
                         <th>Acciones</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="tbodyUsuarios">
                     <!--Se llena dinamicamente-->
                 </tbody>
             </table>
         </div>
 
+
+
+
         <!-- Sección Asignar Accesos -->
         <div id="accesos" class="section">
             <h2>Asignar Accesos</h2>
-            <form>
-                <select>
-                    <option value="">Seleccione un usuario</option>
-                    <option value="1">juan.perez</option>
-                    <option value="2">maria.gomez</option>
-                </select>
-
-                <div class="access-list">
-                    <label><input type="checkbox" checked> Módulo de Inventario</label>
-                    <label><input type="checkbox"> Vacaciones</label>
-                    <label><input type="checkbox" checked> Control de Asistencia</label>
-                    <label><input type="checkbox"> Configuración</label>
+            <div class="accesos-container">
+                <!-- Lista de usuarios -->
+                <div class="usuarios-lista">
+                    <h3>Usuarios</h3>
+                    <ul id="listaUsuarios">
+                        <!-- Se llena dinámicamente -->
+                    </ul>
                 </div>
 
-                <button type="submit">Guardar Accesos</button>
-            </form>
+                <!-- Panel de accesos (más adelante dinámico) -->
+                <div class="access-panel">
+                    <h3>Accesos del usuario</h3>
+                    <h4 id="usuarioSeleccionado">Seleccione un usuario</h4> <!-- Agregado -->
+                    <form id="form-accesos">
+                        <div id="accesos-checkboxes"></div>
+                        <button type="submit">Guardar Accesos</button>
+                    </form>
+                </div>
+
+
+            </div>
         </div>
+
+
+
+
 
 
 
@@ -124,7 +150,7 @@
                     <input type="hidden" id="usuarioOriginal" name="usuarioOriginal" />
 
                     <label>Número de Empleado:</label>
-                    <input type="text" id="editarNumEmpleado" name="NumEmpleado" required /><br />
+                    <input type="text" id="editarNumEmpleado" name="NumEmpleado" required readonly /><br />
 
                     <label>Nombre:</label>
                     <input type="text" id="editarNombre" name="Nombre" required /><br />
@@ -159,7 +185,7 @@
                     <label>Estatus:</label>
                     <select id="editarEstatus" name="Estatus">
                         <option value="ACTIVO">ACTIVO</option>
-                        <option value="BAJA">BAJA</option>
+                        <option value="Baja">BAJA</option>
                     </select><br />
 
                     <button type="submit">Guardar Cambios</button>

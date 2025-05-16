@@ -1115,19 +1115,69 @@ function cargarRegistros() {
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
+                } else if (articulo.TIPO === 'ESCANER') {
+                    columnas = `
+                    <td>${articulo.ID}</td>
+                    <td>${articulo.FechaRegistro}</td> <!-- Asumiendo que esta columna corresponde a "INGRESO" -->
+                    <td>${articulo.NOMENCLATURA}</td>
+                    <td>${articulo.ESTADO}</td>
+                    <td>${articulo.TIPO}</td>
+                    <td>${articulo.UBICACION}</td>
+                    <td>${articulo.MARCA}</td>
+                    <td>${articulo.SERIE}</td>
+                    <td>${articulo.MODELO}</td>
+                    <td>${articulo.IP}</td>
+                    <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
+                    <td>${articulo.CORREO}</td>
+                    <td>${articulo.NOMBRE}</td>
+                    <td>${articulo.DEPARTAMENTO}</td>
+                    <td>${articulo.PUESTO}</td>
+                    <td>${articulo.OBSERVACIONES}</td>
+                    <td>${articulo.COSTO}</td>
+                    <td>${articulo.PROVEEDOR}</td>
+                    <td>${articulo.FechaCompra}</td>
+                    <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                    <td>${articulo.ARRENDAMIENTO}</td>
+                    <td>${articulo.ACTIVOF}</td>
+
+                    `;
                 } else {
                     columnas = `
                     <td>${articulo.NOMENCLATURA}</td>
                     `;
                 }
 
+                // Botón PDF
                 const btnPDF = articulo.TienePDF
-                    ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF"><img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/></a>`
-                    : `<button class="btn-subir-pdf" data-id="${articulo.ID}" title="Subir PDF" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/></button>`;
+                    ? `
+                    <a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
+                        <img src="https://img.icons8.com/color/48/export-pdf.png" alt="Ver PDF" width="40"/>
+                    </a>
+                    <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF">
+                        <img src="https://img.icons8.com/color/48/edit-file.png" alt="Actualizar PDF" width="40"/>
+                    </button>
+                `
+                    : `
+                    <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Subir PDF">
+                        <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/>
+                    </button>
+                `;
 
+                // Botón Imagen
                 const btnImagen = articulo.TieneImagen
-                    ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen"><img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/></a>`
-                    : `<button class="btn-subir-img" data-id="${articulo.ID}" title="Subir Imagen" style="background:none;border:none;cursor:pointer;"><img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/></button>`;
+                                ? `
+                    <a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
+                        <img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Ver Imagen" width="40"/>
+                    </a>
+                    <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Actualizar Imagen">
+                        <img src="https://img.icons8.com/fluency/48/edit-image.png" alt="Actualizar Imagen" width="40"/>
+                    </button>
+                `
+                    : `
+                    <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Subir Imagen">
+                        <img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/>
+                    </button>
+                `;
 
                 tr.innerHTML = `
                     ${columnas}
@@ -1592,6 +1642,15 @@ document.addEventListener("DOMContentLoaded", function () {
             data.MODELO = document.getElementById('modelo').value;
         }
 
+        if (tipo === 'ESCANER') {
+            data.MARCA = document.getElementById('marca').value;
+            data.SERIE = document.getElementById('serie').value;
+            data.MODELO = document.getElementById('modelo').value;
+            data.IP = document.getElementById('ip').value;
+            data.TipoIP = document.getElementById('tipo_ip').value;
+
+        }
+
         data.CORREO = document.getElementById('correo').value;
         data.NOMBRE = document.getElementById('nombre').value;
         data.DEPARTAMENTO = document.getElementById('departamento').value;
@@ -1647,26 +1706,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 // ***********************************************
-// *     Sección: Funcion Botones PDF e IMG      *
+// *     Sección: Botones PDF e IMG (unificado)  *
 // ***********************************************
+
 document.addEventListener('click', function (e) {
-    // SUBIR PDF
-    if (e.target.closest('.btn-subir-pdf')) {
-        const id = e.target.closest('.btn-subir-pdf').dataset.id;
+    // SUBIR o ACTUALIZAR PDF (mismo botón, distinta clase)
+    if (e.target.closest('.btn-subir-pdf') || e.target.closest('.btn-actualizar-pdf')) {
+        const btn = e.target.closest('.btn-subir-pdf') || e.target.closest('.btn-actualizar-pdf');
+        const id = btn.dataset.id;
         const inputPDF = document.getElementById('input-pdf');
         inputPDF.dataset.id = id;
         inputPDF.click();
     }
 
-    // SUBIR IMAGEN
-    if (e.target.closest('.btn-subir-img')) {
-        const id = e.target.closest('.btn-subir-img').dataset.id;
+    // SUBIR o ACTUALIZAR IMAGEN (mismo botón, distinta clase)
+    if (e.target.closest('.btn-subir-img') || e.target.closest('.btn-actualizar-img')) {
+        const btn = e.target.closest('.btn-subir-img') || e.target.closest('.btn-actualizar-img');
+        const id = btn.dataset.id;
         const inputIMG = document.getElementById('input-img');
         inputIMG.dataset.id = id;
         inputIMG.click();
     }
 });
 
+// Evento cambio input PDF
 document.getElementById('input-pdf').addEventListener('change', function () {
     const file = this.files[0];
     const id = this.dataset.id;
@@ -1685,12 +1748,13 @@ document.getElementById('input-pdf').addEventListener('change', function () {
             })
             .then(data => {
                 alert('PDF subido correctamente');
-                cargarRegistros(); // refresca la tabla
+                cargarRegistros();
             })
             .catch(err => alert(err.message));
     }
 });
 
+// Evento cambio input Imagen
 document.getElementById('input-img').addEventListener('change', function () {
     const file = this.files[0];
     const id = this.dataset.id;
@@ -1709,12 +1773,11 @@ document.getElementById('input-img').addEventListener('change', function () {
             })
             .then(data => {
                 alert('Imagen subida correctamente');
-                cargarRegistros(); // refresca la tabla
+                cargarRegistros();
             })
             .catch(err => alert(err.message));
     }
 });
-
 
 
 
@@ -2590,6 +2653,25 @@ function cargarDatosEnModal(fila) {
 
             break;
 
+        case 'ESCANER':
+            setValor('ip-modificar', celdas[9]?.textContent.trim());
+            setValor('tipo_ip-modificar', celdas[10]?.textContent.trim());
+
+            // Resto de campos comunes
+            setValor('correo-modificar', celdas[11]?.textContent.trim());
+            setValor('nombre-modificar', celdas[12]?.textContent.trim());
+            setValor('departamento-modificar', celdas[13]?.textContent.trim());
+            setValor('puesto-modificar', celdas[14]?.textContent.trim());
+            setValor('observaciones-modificar', celdas[15]?.textContent.trim());
+            setValor('costo-modificar', celdas[16]?.textContent.trim());
+            setValor('proveedor-modificar', celdas[17]?.textContent.trim());
+            setValor('fecha-compra-modificar', formatearFecha(celdas[18]?.textContent.trim()));
+            setValor('id-factura-modificar', celdas[19]?.textContent.trim());
+            setValor('arrendamiento-modificar', celdas[20]?.textContent.trim());
+            setValor('activofijo-modificar', celdas[21]?.textContent.trim());
+
+            break;
+
 
 
 
@@ -3062,6 +3144,15 @@ formModificar.addEventListener("submit", function (e) {
         data.MARCA = document.getElementById('marca-modificar').value || "";
         data.SERIE = document.getElementById('serie-modificar').value || "";
         data.MODELO = document.getElementById('modelo-modificar').value || "";
+
+    }
+
+    if (tipo === "ESCANER") {
+        data.MARCA = document.getElementById('marca-modificar').value || "";
+        data.SERIE = document.getElementById('serie-modificar').value || "";
+        data.MODELO = document.getElementById('modelo-modificar').value || "";
+        data.IP = document.getElementById('ip-modificar').value || "";
+        data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
 
     }
     
@@ -3984,6 +4075,25 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.MARCA}</td>
                 <td>${articulo.SERIE}</td>
                 <td>${articulo.MODELO}</td>
+                <td>${articulo.CORREO}</td>
+                <td>${articulo.NOMBRE}</td>
+                <td>${articulo.DEPARTAMENTO}</td>
+                <td>${articulo.PUESTO}</td>
+                <td>${articulo.OBSERVACIONES}</td>
+                <td>${articulo.COSTO}</td>
+                <td>${articulo.PROVEEDOR}</td>
+                <td>${articulo.FechaCompra}</td>
+                <td>${articulo.NumFactura}</td> <!-- ID de factura -->
+                <td>${articulo.ARRENDAMIENTO}</td>
+                <td>${articulo.ACTIVOF}</td>
+            `;
+            } else if (articulo.TIPO === "ESCANER") {
+                columnas += `
+                <td>${articulo.MARCA}</td>
+                <td>${articulo.SERIE}</td>
+                <td>${articulo.MODELO}</td>
+                <td>${articulo.IP}</td>
+                <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
                 <td>${articulo.CORREO}</td>
                 <td>${articulo.NOMBRE}</td>
                 <td>${articulo.DEPARTAMENTO}</td>

@@ -352,6 +352,11 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult lanzamiento()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         public JsonResult fiscal(string empresa, int ejercicio, int periodo, string reporte)
@@ -790,6 +795,24 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
+
+        [HttpGet]
+        public JsonResult GetCarreteImages()
+        {
+            try
+            {
+                string ruta = Server.MapPath("~/IMAGENES/carrete/");
+                var archivos = Directory.GetFiles(ruta)
+                    .Select(f => Url.Content("~/IMAGENES/carrete/" + Path.GetFileName(f)))
+                    .ToList();
+
+                return Json(archivos, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
 
@@ -2267,6 +2290,99 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
+
+
+
+        [HttpPost]
+        public JsonResult RegistrarSolicitud(Usuarios solicitud)
+        {
+            bool insertUsuarios3 = false;
+            bool insertLanzamiento = false;
+            bool yaRegistrado = false;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+
+                    using (SqlTransaction transaction = conn.BeginTransaction())
+                    {
+                        // 1. Validar si ya existe en Lanzamiento
+                        string queryLanzamiento = "SELECT COUNT(*) FROM Lanzamiento WHERE Correo = @Correo";
+                        using (SqlCommand cmdCheckLanzamiento = new SqlCommand(queryLanzamiento, conn, transaction))
+                        {
+                            cmdCheckLanzamiento.Parameters.AddWithValue("@Correo", solicitud.Correo);
+                            int countLanzamiento = (int)cmdCheckLanzamiento.ExecuteScalar();
+                            if (countLanzamiento > 0)
+                            {
+                                yaRegistrado = true;
+                            }
+                        }
+
+                        if (yaRegistrado)
+                        {
+                            transaction.Rollback(); // No hacemos nada si ya está registrado
+                            return Json(new { exito = false, mensaje = "⚠️ Este usuario ya se ha registrado con ese correo." });
+                        }
+
+                        // 2. Validar si ya existe en USUARIOS3
+                        string queryUsuarios3 = "SELECT COUNT(*) FROM USUARIOS3 WHERE Correo = @Correo";
+                        using (SqlCommand cmdCheckUsuarios3 = new SqlCommand(queryUsuarios3, conn, transaction))
+                        {
+                            cmdCheckUsuarios3.Parameters.AddWithValue("@Correo", solicitud.Correo);
+                            int countUsuarios3 = (int)cmdCheckUsuarios3.ExecuteScalar();
+                            if (countUsuarios3 == 0)
+                            {
+                                // Insertar en USUARIOS3
+                                string queryInsertUsuarios3 = @"INSERT INTO USUARIOS3 (NumEmpleado, Nombre, Sucursal, Correo, Contraseña, Token, Puesto, Estatus)
+                        VALUES (@NumEmpleado, @Nombre, @Sucursal, @Correo, @Contraseña, @Token, @Puesto, @Estado)";
+
+                                using (SqlCommand cmdInsertUsuarios3 = new SqlCommand(queryInsertUsuarios3, conn, transaction))
+                                {
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@NumEmpleado", solicitud.NumEmpleado);
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@Nombre", solicitud.Nombre);
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@Sucursal", solicitud.Sucursal);
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@Correo", solicitud.Correo);
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@Contraseña", "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4");
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@Token", "NINGUNO");
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@Puesto", solicitud.Puesto);
+                                    cmdInsertUsuarios3.Parameters.AddWithValue("@Estado", "ACTIVO");
+
+                                    int rowsAffected1 = cmdInsertUsuarios3.ExecuteNonQuery();
+                                    insertUsuarios3 = rowsAffected1 > 0;
+                                }
+                            }
+                        }
+
+                        // 3. Insertar siempre en Lanzamiento
+                        string queryInsertLanzamiento = @"INSERT INTO Lanzamiento (NumEmpleado, Nombre, Sucursal, Correo, Puesto)
+                VALUES (@NumEmpleado, @Nombre, @Sucursal, @Correo, @Puesto)";
+
+                        using (SqlCommand cmdInsertLanzamiento = new SqlCommand(queryInsertLanzamiento, conn, transaction))
+                        {
+                            cmdInsertLanzamiento.Parameters.AddWithValue("@NumEmpleado", solicitud.NumEmpleado);
+                            cmdInsertLanzamiento.Parameters.AddWithValue("@Nombre", solicitud.Nombre);
+                            cmdInsertLanzamiento.Parameters.AddWithValue("@Sucursal", solicitud.Sucursal);
+                            cmdInsertLanzamiento.Parameters.AddWithValue("@Correo", solicitud.Correo);
+                            cmdInsertLanzamiento.Parameters.AddWithValue("@Puesto", solicitud.Puesto);
+
+                            int rowsAffected2 = cmdInsertLanzamiento.ExecuteNonQuery();
+                            insertLanzamiento = rowsAffected2 > 0;
+                        }
+
+                        transaction.Commit();
+                    }
+                }
+
+                return Json(new { exito = true, insertUsuarios3, insertLanzamiento });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { exito = false, mensaje = ex.Message });
+            }
+        }
 
 
 
@@ -8976,6 +9092,9 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
+
+
         [HttpPost]
         public ActionResult FiltrarBitacora(string empresa, string mes)
         {
@@ -9118,6 +9237,14 @@ namespace VACASIS_ALDEN.Controllers
             return Json(registros, JsonRequestBehavior.AllowGet);
         }
     }
+
+
+
+
+
+
+
+
 
     // Clase para representar los registros de la bitácora
     public class RegistroBitacora

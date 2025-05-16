@@ -381,19 +381,22 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         </div>
     </div>
 
-    <!-- Modal CARRETE -->
-    
+
+    <!-- Modal CARRETE Mejorado -->
     <div id="modalCarrete" class="modal carrete-modal">
         <div class="carrete-overlay">
             <button class="carrete-close" id="closeCarrete">&times;</button>
-            <div class="carrete-container">
-                <div class="carrete-slide active"><img src="~/IMAGENES/carrete/alden41.jpeg" alt="Imagen 1" /></div>
-                <div class="carrete-slide"><img src="~/IMAGENES/carrete/tablero.png" alt="Imagen2" /></div>
-                <div class="carrete-slide"><img src="~/IMAGENES/carrete/basesfut.png" alt="Imagen3" /></div>
-                <div class="carrete-slide"><img src="~/IMAGENES/carrete/beneficios.png" alt="Imagen4" /></div>
+            <button class="carrete-nav prev" id="prevSlide">&#10094;</button>
+            <button class="carrete-nav next" id="nextSlide">&#10095;</button>
+            <div class="carrete-container" id="carreteContainer">
+                <!-- Aquí JS agregará las imágenes -->
             </div>
+            <div class="carrete-indicators" id="carreteIndicators"></div>
         </div>
     </div>
+
+
+
 
 
 

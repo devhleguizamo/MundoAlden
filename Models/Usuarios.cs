@@ -12,6 +12,7 @@ namespace VACASIS_ALDEN.Models
         public string Nombre { get; set; }
         public string Id_Empresa { get; set; }
         public string Correo { get; set; }
+        public string CorreoE { get; set; }
         public string Contraseña { get; set; }
         public Rol IdRol { get; set; }
         public string Rol { get; set; }

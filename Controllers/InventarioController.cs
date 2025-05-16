@@ -243,7 +243,12 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
-        
+
+        public ActionResult invent_ESCANER()
+        {
+            return View();
+        }
+
 
 
 

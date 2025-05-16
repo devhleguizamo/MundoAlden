@@ -123,17 +123,85 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
+
+
+
 /* CARRETE */
 document.addEventListener("DOMContentLoaded", function () {
-    const slides = document.querySelectorAll(".carrete-slide");
     const modal = document.getElementById("modalCarrete");
+    const container = document.getElementById("carreteContainer");
     const closeBtn = document.getElementById("closeCarrete");
+    const nextBtn = document.getElementById("nextSlide");
+    const prevBtn = document.getElementById("prevSlide");
+    const indicatorsContainer = document.getElementById("carreteIndicators");
+
+    let slides = [];
     let currentIndex = 0;
+    let interval;
+
+    function fetchImages() {
+        fetch('/Acceso/GetCarreteImages')
+            .then(response => {
+                if (!response.ok) throw new Error("Error HTTP: " + response.status);
+                return response.json();
+            })
+            .then(images => {
+                console.log(images); // Debe mostrar el arreglo de rutas completas
+
+                if (!images.length) {
+                    container.innerHTML = "<p style='color:white;'>No hay imágenes disponibles.</p>";
+                    return;
+                }
+
+                container.innerHTML = "";
+                images.forEach((imgSrc, index) => {
+                    const slide = document.createElement("div");
+                    slide.classList.add("carrete-slide");
+                    if (index === 0) slide.classList.add("active");
+
+                    const img = document.createElement("img");
+                    img.src = imgSrc;
+                    img.alt = "Imagen " + (index + 1);
+
+                    slide.appendChild(img);
+                    container.appendChild(slide);
+                });
+
+                slides = document.querySelectorAll(".carrete-slide");
+                createIndicators();
+                showSlide(currentIndex);
+                startSlider();
+            })
+            .catch(error => {
+                console.error("Error al cargar imágenes:", error);
+                container.innerHTML = "<p style='color:white;'>Error al cargar imágenes.</p>";
+            });
+    }
+
+    function createIndicators() {
+        indicatorsContainer.innerHTML = "";
+        slides.forEach((_, i) => {
+            const dot = document.createElement("span");
+            dot.addEventListener("click", () => {
+                currentIndex = i;
+                showSlide(currentIndex);
+                restartSlider();
+            });
+            indicatorsContainer.appendChild(dot);
+        });
+    }
+
+    function updateIndicators() {
+        indicatorsContainer.querySelectorAll("span").forEach((dot, i) => {
+            dot.classList.toggle("active", i === currentIndex);
+        });
+    }
 
     function showSlide(index) {
         slides.forEach((slide, i) => {
             slide.classList.toggle("active", i === index);
         });
+        updateIndicators();
     }
 
     function nextSlide() {
@@ -141,20 +209,57 @@ document.addEventListener("DOMContentLoaded", function () {
         showSlide(currentIndex);
     }
 
-    showSlide(currentIndex);
-    const interval = setInterval(nextSlide, 5000); // cada 3s
+    function prevSlideFunc() {
+        currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+        showSlide(currentIndex);
+    }
 
-    // Cerrar con botón X
-    closeBtn.addEventListener("click", () => {
-        modal.style.display = "none";
+    function startSlider() {
+        interval = setInterval(nextSlide, 8000);
+    }
+
+    function stopSlider() {
         clearInterval(interval);
+    }
+
+    function restartSlider() {
+        stopSlider();
+        startSlider();
+    }
+
+    nextBtn.addEventListener("click", () => {
+        nextSlide();
+        restartSlider();
     });
 
-    // Cerrar haciendo clic fuera del contenido
-    window.addEventListener("click", (e) => {
-        if (e.target === modal) {
-            modal.style.display = "none";
-            clearInterval(interval);
+    prevBtn.addEventListener("click", () => {
+        prevSlideFunc();
+        restartSlider();
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    window.addEventListener("keydown", (e) => {
+        if (modal.classList.contains("hidden")) return;
+        if (e.key === "Escape") closeModal();
+        if (e.key === "ArrowRight") {
+            nextSlide();
+            restartSlider();
+        }
+        if (e.key === "ArrowLeft") {
+            prevSlideFunc();
+            restartSlider();
         }
     });
+
+    function closeModal() {
+        modal.classList.add("hidden");
+        stopSlider();
+    }
+
+    fetchImages();
 });

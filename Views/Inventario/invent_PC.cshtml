@@ -347,9 +347,11 @@
                     <option value="">SELECCIONA RAM</option>
                     <option value="2GB RAM">2GB RAM</option>
                     <option value="4GB RAM">4GB RAM</option>
+                    <option value="6GB RAM">6GB RAM</option>
                     <option value="8GB RAM">8GB RAM</option>
                     <option value="12GB RAM">12GB RAM</option>
                     <option value="16GB RAM">16GB RAM</option>
+                    <option value="24GB RAM">24GB RAM</option>
                     <option value="32GB RAM">32GB RAM</option>
                 </select>
 
@@ -453,7 +455,6 @@
                 <label for="software">Software:</label>
                 <select id="software" name="software" required>
                     <option value="">SELECCIONA SISTEMA OPERATIVO</option>
-                    <option value="">SELECCIONA SISTEMA OPERATIVO</option>
                     <optgroup label="Windows">
                         <option value="windows 7 home premium">Windows 7 Home Premium</option>
                         <option value="windows 7 professional">Windows 7 Professional</option>
@@ -465,6 +466,7 @@
                         <option value="windows 10 home">Windows 10 Home</option>
                         <option value="windows 10 pro">Windows 10 Pro</option>
                         <option value="windows 11">Windows 11</option>
+                        <option value="windows 11 Pro">Windows 11 Pro</option>
                     </optgroup>
                     <optgroup label="Mac">
                         <option value="macos big sur">macOS Big Sur</option>
@@ -503,6 +505,8 @@
                     <option value="INTELISIS">INTELISIS</option>
                     <option value="GDS">GDS</option>
                     <option value="INTELISIS / GDS">INTELISIS / GDS</option>
+                    <option value="NINGUNO">NINGUNO</option>
+
                 </select>
 
                 <label for="correo">Correo:</label>
@@ -628,12 +632,24 @@
                 <label for="almacenamiento-modificar">Almacenamiento:</label>
                 <select id="almacenamiento-modificar" name="almacenamiento" required>
                     <option value="">SELECCIONA EL ALMACENAMIENTO</option>
-                    <option value="32GB">32GB</option>
-                    <option value="64GB">64GB</option>
-                    <option value="128GB">128GB</option>
-                    <option value="256GB">256GB</option>
-                    <option value="512GB">512GB</option>
-                    <option value="1TB">1TB</option>
+
+                    <!-- Capacidades de HDD -->
+                    <option value="160GB HDD">160GB HDD</option>
+                    <option value="250GB HDD">250GB HDD</option>
+                    <option value="320GB HDD">320GB HDD</option>
+                    <option value="500GB HDD">500GB HDD</option>
+                    <option value="1TB HDD">1TB HDD</option>
+                    <option value="2TB HDD">2TB HDD</option>
+                    <option value="4TB HDD">4TB HDD</option>
+                    <option value="8TB HDD">8TB HDD</option>
+
+                    <!-- Capacidades de SSD -->
+                    <option value="128GB SSD">128GB SSD</option>
+                    <option value="256GB SSD">256GB SSD</option>
+                    <option value="512GB SSD">512GB SSD</option>
+                    <option value="1TB SSD">1TB SSD</option>
+                    <option value="2TB SSD">2TB SSD</option>
+                    <option value="4TB SSD">4TB SSD</option>
                 </select>
 
                 <label for="procesador-modificar">Procesador:</label>
@@ -706,32 +722,29 @@
                 <select id="software-modificar" name="software" required>
                     <option value="">SELECCIONA SISTEMA OPERATIVO</option>
                     <optgroup label="Windows">
-                        <option value="WINDOWS 7 HOME PREMIUM">Windows 7 Home Premium</option>
-                        <option value="WINDOWS 7 PROFESSIONAL">Windows 7 Professional</option>
-                        <option value="WINDOWS 7 ULTIMATE">Windows 7 Ultimate</option>
-                        <option value="WINDOWS 8">Windows 8</option>
-                        <option value="WINDOWS 8 PRO">Windows 8 Pro</option>
-                        <option value="WINDOWS 8.1">Windows 8.1</option>
-                        <option value="WINDOWS 8.1 PRO">Windows 8.1 Pro</option>
-                        <option value="WINDOWS 10 HOME">Windows 10 Home</option>
-                        <option value="WINDOWS 10 PRO">Windows 10 Pro</option>
-                        <option value="WINDOWS 11 PRO">Windows 11 Pro</option>
+                        <option value="windows 7 home premium">Windows 7 Home Premium</option>
+                        <option value="windows 7 professional">Windows 7 Professional</option>
+                        <option value="windows 7 ultimate">Windows 7 Ultimate</option>
+                        <option value="windows 8">Windows 8</option>
+                        <option value="windows 8 pro">Windows 8 Pro</option>
+                        <option value="windows 8.1">Windows 8.1</option>
+                        <option value="windows 8.1 pro">Windows 8.1 Pro</option>
+                        <option value="windows 10 home">Windows 10 Home</option>
+                        <option value="windows 10 pro">Windows 10 Pro</option>
+                        <option value="windows 11">Windows 11</option>
+                        <option value="windows 11 Pro">Windows 11 Pro</option>
                     </optgroup>
                     <optgroup label="Mac">
-                        <option value="MACOS SONOMA">macOS Sonoma (14)</option>
-                        <option value="MACOS VENTURA">macOS Ventura (13)</option>
-                        <option value="MACOS MONTEREY">macOS Monterey (12)</option>
-                        <option value="MACOS BIG SUR">macOS Big Sur (11)</option>
-                        <option value="MACOS CATALINA">macOS Catalina (10.15)</option>
-                        <option value="MACOS SEQUOIA">macOS Sequoia</option>
+                        <option value="macos big sur">macOS Big Sur</option>
+                        <option value="macos monterey">macOS Monterey</option>
+                        <option value="macos ventura">macOS Ventura</option>
                     </optgroup>
                     <optgroup label="Linux">
-                        <option value="UBUNTU">Ubuntu</option>
-                        <option value="DEBIAN">Debian</option>
-                        <option value="FEDORA">Fedora</option>
-                        <option value="ARCH LINUX">Arch Linux</option>
-                        <option value="LINUX MINT">Linux Mint</option>
-                        <option value="CENTOS">CentOS</option>
+                        <option value="ubuntu">Ubuntu</option>
+                        <option value="debian">Debian</option>
+                        <option value="fedora">Fedora</option>
+                        <option value="arch linux">Arch Linux</option>
+                        <option value="linux mint">Linux Mint</option>
                     </optgroup>
                 </select>
 
@@ -758,6 +771,7 @@
                     <option value="INTELISIS">INTELISIS</option>
                     <option value="GDS">GDS</option>
                     <option value="INTELISIS / GDS">INTELISIS / GDS</option>
+                    <option value="NINGUNO">NINGUNO</option>
                 </select>
 
                 <label for="correo-modificar">Correo:</label>
