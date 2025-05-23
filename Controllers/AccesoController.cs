@@ -32,6 +32,13 @@ namespace VACASIS_ALDEN.Controllers
         private static readonly string _connectionString2_Prueba = @"Data Source=20.122.118.113,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
 
 
+        [HttpGet]
+        public ActionResult KeepAlive()
+        {
+            // Esto no hace nada más que responder OK para mantener la sesión viva
+            return new HttpStatusCodeResult(200);
+        }
+
 
         public ActionResult Login()
         {
@@ -129,6 +136,41 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpGet]
+        public JsonResult ObtenerArticulosPorAgencia(string agencia)
+        {
+            try
+            {
+                using (var conexion = new SqlConnection(_connectionString))
+                {
+                    conexion.Open();
+                    var query = @"SELECT DISTINCT TIPO 
+                          FROM InventarioF WHERE UBICACION = @Agencia";
+                    var comando = new SqlCommand(query, conexion);
+                    comando.Parameters.AddWithValue("@Agencia", agencia);
+
+                    var articulos = new List<string>();
+                    using (var lector = comando.ExecuteReader())
+                    {
+                        while (lector.Read())
+                        {
+                            articulos.Add(lector["TIPO"].ToString());
+                        }
+                    }
+
+                    return Json(articulos, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = true, mensaje = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
 
 
 
@@ -169,7 +211,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connection.Open();
                     // Consulta SQL actualizada para buscar por correo en lugar de por ID
-                    string query = "UPDATE USUARIOS3 SET Contraseña = @Contrasena WHERE Correo = @Correo";
+                    string query = "UPDATE USUARIOS SET Contraseña = @Contrasena WHERE Correo = @Correo";
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
@@ -792,6 +834,69 @@ namespace VACASIS_ALDEN.Controllers
             }
 
             return Json(resultados);
+        }
+
+
+        public JsonResult ObtenerPosiciones()
+        {
+            var lista = new List<dynamic>();
+
+            using (SqlConnection con = new SqlConnection(_connectionString))
+            {
+                con.Open();
+                string query = "SELECT NOMBRE, PJ, PG, PE, PP, GF, GC FROM Futbol";
+                SqlCommand cmd = new SqlCommand(query, con);
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    string nombre = reader["NOMBRE"].ToString();
+                    int pj = int.Parse(reader["PJ"].ToString());
+                    int pg = int.Parse(reader["PG"].ToString());
+                    int pe = int.Parse(reader["PE"].ToString());
+                    int pp = int.Parse(reader["PP"].ToString());
+                    int gf = int.Parse(reader["GF"].ToString());
+                    int gc = int.Parse(reader["GC"].ToString());
+                    int dg = gf - gc;
+                    int pts = (pg * 3) + pe;
+
+                    lista.Add(new
+                    {
+                        NOMBRE = nombre,
+                        PJ = pj,
+                        PG = pg,
+                        PE = pe,
+                        PP = pp,
+                        GF = gf,
+                        GC = gc,
+                        DG = dg,
+                        PTS = pts
+                    });
+                }
+
+                reader.Close();
+            }
+
+            // Ordenar la lista
+            var posiciones = lista
+                .OrderByDescending(x => x.PTS)
+                .ThenByDescending(x => x.DG)
+                .ThenByDescending(x => x.GF)
+                .Select((x, i) => new
+                {
+                    Pos = i + 1,
+                    x.NOMBRE,
+                    x.PJ,
+                    x.PG,
+                    x.PE,
+                    x.PP,
+                    x.GF,
+                    x.GC,
+                    x.DG,
+                    x.PTS
+                }).ToList();
+
+            return Json(posiciones, JsonRequestBehavior.AllowGet);
         }
 
 
@@ -2258,7 +2363,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                //string sql = @"SELECT U.Nombre FROM USUARIOS3 U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE E.Sucursal = @Sucursal ORDER BY U.Nombre";
+                //string sql = @"SELECT U.Nombre FROM USUARIOS U INNER JOIN Empresas E ON U.Id_Empresa = E.Id_Empresa WHERE E.Sucursal = @Sucursal ORDER BY U.Nombre";
                 string sql = @"SELECT DISTINCT NOMBRE FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal ORDER BY NOMBRE";
 
                 using (SqlCommand command = new SqlCommand(sql, connection))
@@ -2324,20 +2429,20 @@ namespace VACASIS_ALDEN.Controllers
                         if (yaRegistrado)
                         {
                             transaction.Rollback(); // No hacemos nada si ya está registrado
-                            return Json(new { exito = false, mensaje = "⚠️ Este usuario ya se ha registrado con ese correo." });
+                            return Json(new { exito = false, mensaje = "Este correo ya se ha registrado." });
                         }
 
-                        // 2. Validar si ya existe en USUARIOS3
-                        string queryUsuarios3 = "SELECT COUNT(*) FROM USUARIOS3 WHERE Correo = @Correo";
+                        // 2. Validar si ya existe en USUARIOS
+                        string queryUsuarios3 = "SELECT COUNT(*) FROM USUARIOS WHERE Correo = @Correo";
                         using (SqlCommand cmdCheckUsuarios3 = new SqlCommand(queryUsuarios3, conn, transaction))
                         {
                             cmdCheckUsuarios3.Parameters.AddWithValue("@Correo", solicitud.Correo);
                             int countUsuarios3 = (int)cmdCheckUsuarios3.ExecuteScalar();
                             if (countUsuarios3 == 0)
                             {
-                                // Insertar en USUARIOS3
-                                string queryInsertUsuarios3 = @"INSERT INTO USUARIOS3 (NumEmpleado, Nombre, Sucursal, Correo, Contraseña, Token, Puesto, Estatus)
-                        VALUES (@NumEmpleado, @Nombre, @Sucursal, @Correo, @Contraseña, @Token, @Puesto, @Estado)";
+                                // Insertar en USUARIOS
+                                string queryInsertUsuarios3 = @"INSERT INTO USUARIOS (NumEmpleado, Nombre, Sucursal, Correo, Contraseña, Token, Puesto, Estatus)
+                                VALUES (@NumEmpleado, @Nombre, @Sucursal, @Correo, @Contraseña, @Token, @Puesto, @Estado)";
 
                                 using (SqlCommand cmdInsertUsuarios3 = new SqlCommand(queryInsertUsuarios3, conn, transaction))
                                 {
@@ -2358,7 +2463,7 @@ namespace VACASIS_ALDEN.Controllers
 
                         // 3. Insertar siempre en Lanzamiento
                         string queryInsertLanzamiento = @"INSERT INTO Lanzamiento (NumEmpleado, Nombre, Sucursal, Correo, Puesto)
-                VALUES (@NumEmpleado, @Nombre, @Sucursal, @Correo, @Puesto)";
+                                VALUES (@NumEmpleado, @Nombre, @Sucursal, @Correo, @Puesto)";
 
                         using (SqlCommand cmdInsertLanzamiento = new SqlCommand(queryInsertLanzamiento, conn, transaction))
                         {
@@ -8478,7 +8583,7 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
-        
+
         [HttpGet]
         public JsonResult ObtenerRegistroPorId(string id)
         {
@@ -8499,40 +8604,51 @@ namespace VACASIS_ALDEN.Controllers
                             {
                                 var registro = new
                                 {
-                                    Nomenclatura = reader["Nomenclatura"]?.ToString(),
-                                    Estado = reader["E_Estado"]?.ToString(),
-                                    Tipo = reader["E_Tipo"]?.ToString(),
-                                    Agencia = reader["Agencia"]?.ToString(),
-                                    Marca = reader["E_Marca"]?.ToString(),
-                                    Serie = reader["E_Serie"]?.ToString(),
-                                    Modelo = reader["E_Modelo"]?.ToString(),
-                                    Memoria = reader["E_EDD"]?.ToString(),
-                                    RAM = reader["E_Memoria"]?.ToString(),
-                                    Procesador = reader["E_Proc"]?.ToString(),
-                                    VelocidadProcesador = reader["E_VelProc"]?.ToString(),
-                                    Impresora = reader["E_Impresora"]?.ToString(),
-                                    ModeloImpresora = reader["E_Modelo_Impresora"]?.ToString(),
-                                    Extension = reader["T_Extencion"]?.ToString(),
-                                    MarcaTelefono = reader["T_Marca"]?.ToString(),
-                                    IP = reader["E_IP"]?.ToString(),
-                                    TipoIP = reader["E_TIPO_IP"]?.ToString(),
-                                    SistemaOperativo = reader["SW_SO"]?.ToString(),
-                                    Office = reader["SW_Office"]?.ToString(),
-                                    DMS = reader["SW_DMS"]?.ToString(),
-                                    Antivirus = reader["SW_AntiV"]?.ToString(),
-                                    Correo = reader["U_Correo"]?.ToString(),
-                                    Nombre = reader["U_Nombre"]?.ToString(),
-                                    Usuario = reader["U_Usuario"]?.ToString(),
-                                    Departamento = reader["Departamento"]?.ToString(),
-                                    Puesto = reader["Puesto"]?.ToString(),
-                                    Observaciones = reader["Observaciones"]?.ToString(),
-                                    Proveedor = reader["Proveedor"]?.ToString(),
+                                    ID = reader["ID"]?.ToString(),
+                                    FechaRegistro = reader["FechaRegistro"]?.ToString(),
+                                    NOMENCLATURA = reader["NOMENCLATURA"]?.ToString(),
+                                    ESTADO = reader["ESTADO"]?.ToString(),
+                                    TIPO = reader["TIPO"]?.ToString(),
+                                    UBICACION = reader["UBICACION"]?.ToString(),
+                                    MARCA = reader["MARCA"]?.ToString(),
+                                    SERIE = reader["SERIE"]?.ToString(),
+                                    MODELO = reader["MODELO"]?.ToString(),
+                                    RAM = reader["RAM"]?.ToString(),
+                                    DISCO_DURO = reader["DISCO_DURO"]?.ToString(),
+                                    PROCESADOR = reader["PROCESADOR"]?.ToString(),
+                                    VELPROC = reader["VELPROC"]?.ToString(),
+                                    IP = reader["IP"]?.ToString(),
+                                    TipoIP = reader["TipoIP"]?.ToString(),
+                                    MARCA_IMPRE = reader["MARCA_IMPRE"]?.ToString(),
+                                    NS_IMPRE = reader["NS_IMPRE"]?.ToString(),
+                                    MDL_IMPRE = reader["MDL_IMPRE"]?.ToString(),
+                                    MOUSE = reader["MOUSE"]?.ToString(),
+                                    TECLADO = reader["TECLADO"]?.ToString(),
+                                    MONITOR1 = reader["MONITOR1"]?.ToString(),
+                                    NS_MONITOR1 = reader["NS_MONITOR1"]?.ToString(),
+                                    MONITOR2 = reader["MONITOR2"]?.ToString(),
+                                    NS_MONITOR2 = reader["NS_MONITOR2"]?.ToString(),
+                                    MAC_WIFI = reader["MAC_WIFI"]?.ToString(),
+                                    MAC_ETHERNET = reader["MAC_ETHERNET"]?.ToString(),
+                                    T_MARCA = reader["T_Marca"]?.ToString(),
+                                    T_SERIE = reader["T_Serie"]?.ToString(),
+                                    EXTENSION = reader["EXTENSION"]?.ToString(),
+                                    SOFTWARE = reader["SOFTWARE"]?.ToString(),
+                                    OFFICE = reader["OFFICE"]?.ToString(),
+                                    ANTIVIRUS = reader["ANTIVIRUS"]?.ToString(),
+                                    CrowdStrike = reader["CrowdStrike"]?.ToString(),
+                                    CORREO = reader["CORREO"]?.ToString(),
+                                    NOMBRE = reader["NOMBRE"]?.ToString(),
+                                    USUARIO = reader["USUARIO"]?.ToString(),
+                                    DEPARTAMENTO = reader["DEPARTAMENTO"]?.ToString(),
+                                    PUESTO = reader["PUESTO"]?.ToString(),
+                                    OBSERVACIONES = reader["OBSERVACIONES"]?.ToString(),
+                                    COSTO = reader["COSTO"]?.ToString(),
+                                    PROVEEDOR = reader["PROVEEDOR"]?.ToString(),
                                     FechaCompra = reader["FechaCompra"]?.ToString(),
                                     NumFactura = reader["NumFactura"]?.ToString(),
-                                    Costo = reader["Costo"]?.ToString()
-
-
-
+                                    ARRENDAMIENTO = reader["ARRENDAMIENTO"]?.ToString(),
+                                    ACTIVOF = reader["ACTIVOF"]?.ToString()
                                 };
 
                                 return Json(registro, JsonRequestBehavior.AllowGet);
@@ -8548,6 +8664,7 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { success = false, message = "Error al obtener el registro: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
 
 
@@ -8832,7 +8949,7 @@ namespace VACASIS_ALDEN.Controllers
             try
             {
                 // Generar el string de actualización de token
-                string query = "UPDATE USUARIOS3 SET Token = @Token WHERE Correo = @Correo";
+                string query = "UPDATE USUARIOS SET Token = @Token WHERE Correo = @Correo";
 
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
@@ -8871,7 +8988,7 @@ namespace VACASIS_ALDEN.Controllers
                 string nuevaContraseña = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
 
                 // Generar el string de actualización de la contraseña
-                string query = "UPDATE USUARIOS3 SET Contraseña = @Contraseña WHERE Correo = @Correo";
+                string query = "UPDATE USUARIOS SET Contraseña = @Contraseña WHERE Correo = @Correo";
 
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
@@ -9180,7 +9297,7 @@ namespace VACASIS_ALDEN.Controllers
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                string consulta = "SELECT DISTINCT Sucursal FROM USUARIOS3";
+                string consulta = "SELECT DISTINCT Sucursal FROM USUARIOS";
 
                 using (SqlCommand command = new SqlCommand(consulta, connection))
                 {

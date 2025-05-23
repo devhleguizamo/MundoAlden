@@ -41,7 +41,6 @@ body {
 
 
 
-
 footer {
     color: #fff;
     display: flex;
@@ -90,23 +89,35 @@ footer {
     color: #00aaff;
     background-color: transparent;
     border: 2px solid #00aaff;
+    padding: 6px 12px;
+    border-radius: 5px;
 }
 
-footer nav:last-child {
+#btnEntrar {
     background-color: #00aaff;
     color: #222;
-    padding: 10px 20px;
+    padding: 8px 18px;
     border-radius: 5px;
     cursor: pointer;
     font-weight: bold;
     transition: background-color 0.3s, transform 0.3s;
     text-align: center;
     min-width: 90px;
+    border: none;
 }
 
-    footer nav:last-child:hover {
+    /* Hover cuando está habilitado */
+    #btnEntrar:hover:not(:disabled) {
         background-color: #00d69a;
         transform: scale(1.05);
+    }
+
+    /* Estilo cuando está deshabilitado */
+    #btnEntrar:disabled {
+        background-color: #666;
+        color: #aaa;
+        cursor: not-allowed;
+        transform: none;
     }
 
 
@@ -123,7 +134,7 @@ footer nav:last-child {
     display: flex;
     flex-wrap: wrap;
     max-width: 90%;
-    margin: 40px auto;
+    margin: 30px auto;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
@@ -203,6 +214,7 @@ footer nav:last-child {
     display: flex;
     width: 100%;
     flex-direction: column;
+    justify-content: left;
 }
 
     .asis p {
@@ -211,22 +223,61 @@ footer nav:last-child {
         font-weight: bold;
     }
 
-    .asis nav {
+/* Diseño para el nav que actúa como botón */
+#contactarAnfitrion {
+    background-color: #00aaff;
+    color: black;
+    padding: 10px 24px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: fit-content;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: none;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+    #contactarAnfitrion:hover {
+        background-color: #0078d4;
+        transform: scale(1.05);
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+    }
+
+/* Menú de opciones */
+#opcionesCorreo {
+    display: none;
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+    /* Botones de Outlook y Gmail */
+    #opcionesCorreo button {
         background-color: #00aaff;
-        color: #111;
-        padding: 8px 20px;
-        border-radius: 20px;
+        color: #fff;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 25px;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.3s ease;
-        width: auto;
-        text-align: center;
+        font-size: 14px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
 
-        .asis nav:hover {
+        #opcionesCorreo button:hover {
             background-color: #00d69a;
             transform: scale(1.05);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
         }
+
+
+
+
 
 /* DETALLES AREA */
 .detalles {

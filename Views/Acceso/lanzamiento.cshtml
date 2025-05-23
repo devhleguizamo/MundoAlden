@@ -8,8 +8,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Event Alden</title>
+    <title>Eventos Alden</title>
     <link rel="stylesheet" href="~/CSS/lanzamiento.css">
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
 </head>
 <body>
 
@@ -27,10 +28,12 @@
                 <nav id="contador"></nav>
             </div>
             <div class="btnn">
-                <nav>ENTRAR</nav>
+                <button id="btnEntrar" disabled>ENTRAR</button>
             </div>
         </div>
     </footer>
+
+
 
     <div class="container">
         <div class="staff">
@@ -49,10 +52,17 @@
                 <div class="userIcn"><img class="iconUsr" src="https://img.icons8.com/external-flat-icons-inmotus-design/67/external-face-intellectual-robots-flat-icons-inmotus-design-3.png" alt="">Eduardo Villegas C.</div>
 
             </div>
-            <div class="asis">
-                <p>50 Asistentes</p>
-                <nav>Contactar al anfitrion</nav>
+
+
+            <!-- NAV que dispara el menú -->
+            <nav class="asis" id="contactarAnfitrion">Contactar al anfitrión</nav>
+
+            <!-- Menú de opciones -->
+            <div id="opcionesCorreo" style="display:none; margin-top:10px;">
+                <button onclick="enviarCorreo('outlook')" style="margin-right:10px;">Outlook</button>
+                <button onclick="enviarCorreo('gmail')">Gmail</button>
             </div>
+
 
             <div class="calendar-buttons">
                 <a href="#" onclick="agregarOutlookCalendar()" class="calendar-btn btn-outlook me-2">
@@ -232,6 +242,47 @@
 
 
     <script src="~/JS/lanzamiento.js"></script>
+    <script>
+        
+        const correos = ["kmartinez@alden.mx"];
+        const asunto = "Consulta sobre el lanzamiento de Mundo Alden.";
+        const cuerpo = "Hola,\n\nTengo algunas preguntas respecto al contenido. Me podrian apoyar con eso?\n\nGracias.";
+
+        // Mostrar opciones
+        document.getElementById("contactarAnfitrion").addEventListener("click", function () {
+            document.getElementById("opcionesCorreo").style.display = "block";
+        });
+
+        function enviarCorreo(tipo) {
+            const to = correos.join(",");
+            const subject = encodeURIComponent(asunto);
+            const body = encodeURIComponent(cuerpo);
+
+            if (tipo === "outlook") {
+                window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+            } else if (tipo === "gmail") {
+                const gmailURL = `https://mail.google.com/mail/?view=cm&to=${to}&su=${subject}&body=${body}`;
+                window.open(gmailURL, "_blank");
+            }
+        }
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+
+    </script>
+
 
 </body>
 </html>

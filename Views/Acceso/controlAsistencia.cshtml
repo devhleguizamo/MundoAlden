@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS3 WHERE Correo = @Correo";
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
 
         string tabla = "SELECT TOP 30 NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE NUM_EMPLEADO = @NumEmpleado  ORDER BY FECHA DESC";
 
@@ -276,6 +276,21 @@
             });
         }
 
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+        
         
 
 

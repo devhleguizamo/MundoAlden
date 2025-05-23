@@ -56,6 +56,9 @@ namespace VACASIS_ALDEN.Models
         public string ACTIVOF { get; set; }
         public bool TienePDF { get; set; }
         public bool TieneImagen { get; set; }
+        public bool TienePDFactura { get; set; }
+        public bool IP_TEL { get; set; }
+
 
 
 

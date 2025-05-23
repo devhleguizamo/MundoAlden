@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS3 WHERE Correo = @Correo";
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -227,6 +227,7 @@
                         <th>ID FACTURA</th>
                         <th>ESTADO DE COMPRA</th>
                         <th>ACTIVO FIJO</th>
+                        <th>FACTURA</th>
                         <th>RESPONSIVA</th>
                         <th>IMG</th>
                     </tr>
@@ -461,9 +462,10 @@
 
 
 
-    <!-- Botones -->
+    <!-- Botones ocultos -->
     <input type="file" id="input-pdf" accept="application/pdf" style="display: none;" />
     <input type="file" id="input-img" accept="image/*" style="display: none;" />
+    <input type="file" id="input-pdf-factura" accept="application/pdf" style="display: none;" /> <!-- NUEVO -->
 
 
 
@@ -497,6 +499,24 @@
         } else {
             document.getElementById('sucursales').style.display = 'none';
         }
+
+
+
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
 
     </script>
 

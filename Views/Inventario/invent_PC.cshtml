@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS3 WHERE Correo = @Correo";
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -187,7 +187,7 @@
                     <option value="">-- Selecciona una sucursal --</option>
                     @foreach (var sucursal in gusuario.Sucursaless)
                     {
-                        <option value="@sucursal">@sucursal</option>
+                    <option value="@sucursal">@sucursal</option>
                     }
                 </select>
 
@@ -221,6 +221,8 @@
                         <th>ALMACENAMIENTO</th>
                         <th>PROCESADOR</th>
                         <th>VEL.PROCESADOR</th>
+                        <th>IP</th>
+                        <th>Tipo IP</th>
                         <th>MARCA IMPRE</th>
                         <th>NS IMPRE</th>
                         <th>MDL IMPRE</th>
@@ -235,8 +237,6 @@
                         <th>TEL MARCA</th>
                         <th>TEL SERIE</th>
                         <th>EXTENSION</th>
-                        <th>IP</th>
-                        <th>Tipo IP</th>
                         <th>SOFTWARE</th>
                         <th>LICENCIA</th>
                         <th>OFFICE</th>
@@ -254,6 +254,7 @@
                         <th>ID FACTURA</th>
                         <th>ESTADO DE COMPRA</th>
                         <th>ACTIVO FIJO</th>
+                        <th>FACTURA</th>
                         <th>RESPONSIVA</th>
                         <th>IMG</th>
                     </tr>
@@ -296,16 +297,16 @@
                 <label for="ubicacion">Ubicación:</label>
                 @if (gusuario.Sucursaless != null && gusuario.Sucursaless.Count > 1)
                 {
-                    <select id="ubicacion" name="ubicacion" required>
-                        @foreach (var sucursal in gusuario.Sucursaless)
+                <select id="ubicacion" name="ubicacion" required>
+                    @foreach (var sucursal in gusuario.Sucursaless)
                         {
-                            <option value="@sucursal">@sucursal</option>
+                    <option value="@sucursal">@sucursal</option>
                         }
-                    </select>
+                </select>
                 }
                 else
                 {
-                    <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required />
+                <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required />
                 }
 
                 <label for="marca">Marca:</label>
@@ -384,16 +385,20 @@
                 <label for="vel_procesador">Vel. Procesador:</label>
                 <select id="vel_procesador" name="vel_procesador" required>
                     <option value="">SELECCIONA VELOCIDAD</option>
+                    <option value="1.3GHz">1.3 GHz</option>
                     <option value="1.6GHz">1.6 GHz</option>
+                    <option value="1.7GHz">1.7 GHz</option>
                     <option value="2.0GHz">2.0 GHz</option>
                     <option value="2.4GHz">2.4 GHz</option>
                     <option value="2.5GHz">2.5 GHz</option>
                     <option value="2.8GHz">2.8 GHz</option>
                     <option value="3.0GHz">3.0 GHz</option>
                     <option value="3.2GHz">3.2 GHz</option>
+                    <option value="3.3GHz">3.3 GHz</option>
                     <option value="3.5GHz">3.5 GHz</option>
                     <option value="3.8GHz">3.8 GHz</option>
                     <option value="4.0GHz">4.0 GHz</option>
+                    <option value="4.6GHz">4.6 GHz</option>
 
                     <!-- Velocidades para procesadores de alto rendimiento -->
 
@@ -491,6 +496,7 @@
                     <option value="OFFICE 365">Office 365</option>
                     <option value="WPS OFFICE">WPS Office</option>
                     <option value="LIBRE OFFICE">Libre Office</option>
+                    <option value="NINGUNO">Ninguno</option>
                 </select>
 
                 <label for="antivirus">Antivirus:</label>
@@ -622,9 +628,11 @@
                     <option value="">SELECCIONA RAM</option>
                     <option value="2GB RAM">2GB RAM</option>
                     <option value="4GB RAM">4GB RAM</option>
+                    <option value="6GB RAM">6GB RAM</option>
                     <option value="8GB RAM">8GB RAM</option>
                     <option value="12GB RAM">12GB RAM</option>
                     <option value="16GB RAM">16GB RAM</option>
+                    <option value="24GB RAM">24GB RAM</option>
                     <option value="32GB RAM">32GB RAM</option>
                 </select>
 
@@ -658,16 +666,20 @@
                 <label for="vel_procesador-modificar">Vel. Procesador:</label>
                 <select id="vel_procesador-modificar" name="vel_procesador" required>
                     <option value="">SELECCIONA VELOCIDAD</option>
+                    <option value="1.3GHz">1.3 GHz</option>
                     <option value="1.6GHz">1.6 GHz</option>
+                    <option value="1.7GHz">1.7 GHz</option>
                     <option value="2.0GHz">2.0 GHz</option>
                     <option value="2.4GHz">2.4 GHz</option>
                     <option value="2.5GHz">2.5 GHz</option>
                     <option value="2.8GHz">2.8 GHz</option>
                     <option value="3.0GHz">3.0 GHz</option>
                     <option value="3.2GHz">3.2 GHz</option>
+                    <option value="3.3GHz">3.3 GHz</option>
                     <option value="3.5GHz">3.5 GHz</option>
                     <option value="3.8GHz">3.8 GHz</option>
                     <option value="4.0GHz">4.0 GHz</option>
+                    <option value="4.6GHz">4.6 GHz</option>
                 </select>
 
                 <label for="marca_impre-modificar">Marca Impresora:</label>
@@ -757,6 +769,7 @@
                     <option value="OFFICE 365">Office 365</option>
                     <option value="WPS OFFICE">WPS Office</option>
                     <option value="LIBRE OFFICE">Libre Office</option>
+                    <option value="NINGUNO">Ninguno</option>
                 </select>
 
                 <label for="antivirus-modificar">Antivirus:</label>
@@ -822,9 +835,10 @@
 
 
 
-    <!-- Botones -->
+    <!-- Botones ocultos -->
     <input type="file" id="input-pdf" accept="application/pdf" style="display: none;" />
     <input type="file" id="input-img" accept="image/*" style="display: none;" />
+    <input type="file" id="input-pdf-factura" accept="application/pdf" style="display: none;" /> <!-- NUEVO -->
 
 
 
@@ -858,6 +872,23 @@
         } else {
             document.getElementById('sucursales').style.display = 'none';
         }
+
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+
 
     </script>
 

@@ -305,6 +305,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 return gusuarioIPA === '78E73102';
             case 'LIC':
                 return gusuarioLIC === '78E73102';
+            case 'LTC':
+                return gusuarioLTC === '78E73102';
+            case 'PLNN':
+                return gusuarioPLNN === '78E73102';
             default:
                 return false;
         }

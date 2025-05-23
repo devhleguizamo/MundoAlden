@@ -27,6 +27,12 @@ namespace VACASIS_ALDEN.Controllers
 {
     public class InventarioController : Controller
     {
+        [HttpGet]
+        public ActionResult KeepAlive()
+        {
+            // Esto no hace nada más que responder OK para mantener la sesión viva
+            return new HttpStatusCodeResult(200);
+        }
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
@@ -266,7 +272,7 @@ namespace VACASIS_ALDEN.Controllers
                                "MARCA_IMPRE, NS_IMPRE, MDL_IMPRE, MOUSE, TECLADO, MONITOR1, NS_MONITOR1, MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, " +
                                "T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, " +
                                "USUARIO, DEPARTAMENTO, PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, " +
-                               "ACTIVOF, PDFContenido, ImagenContenido " +
+                               "ACTIVOF, PDFContenido, ImagenContenido, PDFactura, IP_TEL " +
                                "FROM InventarioF WHERE UBICACION = @Sucursal AND TIPO = @Tipo ORDER BY ID DESC";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
@@ -333,7 +339,9 @@ namespace VACASIS_ALDEN.Controllers
                                 ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
                                 ACTIVOF = reader["ACTIVOF"].ToString(),
                                 TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
-                                TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"])
+                                TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"]),
+                                TienePDFactura = !Convert.IsDBNull(reader["PDFactura"]),
+                                IP_TEL = !Convert.IsDBNull(reader["IP_TEL"]),
                             };
                             articulos.Add(articulo);
                         }
@@ -756,6 +764,63 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public ActionResult SubirPDFFactura(int id)
+        {
+            var file = Request.Files["pdfFacturaFile"];
+            if (file != null && file.ContentLength > 0)
+            {
+                byte[] pdfData;
+                using (var binaryReader = new BinaryReader(file.InputStream))
+                {
+                    pdfData = binaryReader.ReadBytes(file.ContentLength);
+                }
+
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    string query = "UPDATE InventarioF SET PDFactura = @PDF WHERE ID = @ID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PDF", pdfData);
+                    cmd.Parameters.AddWithValue("@ID", id);
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+
+                return Json(new { success = true });
+            }
+
+            return Json(new { success = false, message = "No se subió ningún archivo PDF" });
+        }
+
+        [HttpGet]
+        public ActionResult VerPDFFactura(int id)
+        {
+            byte[] pdfData;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                string query = "SELECT PDFactura FROM InventarioF WHERE ID = @ID";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ID", id);
+                conn.Open();
+                var result = cmd.ExecuteScalar();
+
+                if (result == null || result == DBNull.Value)
+                    return Content("PDF no disponible");
+
+                pdfData = (byte[])result;
+            }
+
+            return File(pdfData, "application/pdf");
+        }
+
+
+
+
+
+
+
+
 
 
 
@@ -773,7 +838,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpGet]
-        public ActionResult FiltrarPorSerieSucursal(string sucursal, string serie)
+        public ActionResult FiltrarPorSerieSucursal(string sucursal, string serie, string tipo)
         {
             string connectionString = _connectionString;
             List<Articulo> articulos = new List<Articulo>();
@@ -782,11 +847,10 @@ namespace VACASIS_ALDEN.Controllers
             {
                 string query = @"
                     SELECT * FROM InventarioF 
-                    WHERE UBICACION = @Sucursal AND (
+                    WHERE UBICACION = @Sucursal AND TIPO = @Tipo OR (
                         ID LIKE '%' + @Serie + '%' OR
                         NOMENCLATURA LIKE '%' + @Serie + '%' OR
                         ESTADO LIKE '%' + @Serie + '%' OR
-                        TIPO LIKE '%' + @Serie + '%' OR
                         MARCA LIKE '%' + @Serie + '%' OR
                         SERIE LIKE '%' + @Serie + '%' OR
                         MODELO LIKE '%' + @Serie + '%' OR
@@ -834,6 +898,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     command.Parameters.AddWithValue("@Sucursal", sucursal);
                     command.Parameters.AddWithValue("@Serie", serie);
+                    command.Parameters.AddWithValue("@Tipo", tipo);
                     connection.Open();
 
                     using (SqlDataReader reader = command.ExecuteReader())
@@ -893,6 +958,7 @@ namespace VACASIS_ALDEN.Controllers
                                 NumFactura = reader["NumFactura"].ToString(),
                                 ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
                                 ACTIVOF = reader["ACTIVOF"].ToString(),
+                                TienePDFactura = !Convert.IsDBNull(reader["PDFactura"]),
                                 TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
                                 TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"])
                             };
@@ -977,6 +1043,7 @@ namespace VACASIS_ALDEN.Controllers
                                 MAC_ETHERNET = reader["MAC_ETHERNET"]?.ToString(),
                                 T_MARCA = reader["T_MARCA"]?.ToString(),
                                 T_SERIE = reader["T_SERIE"]?.ToString(),
+                                IP_TEL = reader["IP_TEL"]?.ToString(),
                                 EXTENSION = reader["EXTENSION"]?.ToString(),
                                 IP = reader["IP"]?.ToString(),
                                 TipoIP = reader["TipoIP"]?.ToString(),
@@ -999,6 +1066,7 @@ namespace VACASIS_ALDEN.Controllers
                                 ARRENDAMIENTO = reader["ARRENDAMIENTO"]?.ToString(),
                                 ACTIVOF = reader["ACTIVOF"]?.ToString(),
                                 TienePDF = reader["PDFContenido"] != DBNull.Value,
+                                TienePDFFactura = reader["PDFactura"] != DBNull.Value,
                                 TieneImagen = reader["ImagenContenido"] != DBNull.Value
 
                             });
@@ -1080,7 +1148,7 @@ namespace VACASIS_ALDEN.Controllers
                                "MONITOR2, NS_MONITOR2, MAC_WIFI, MAC_ETHERNET, T_MARCA, T_SERIE, EXTENSION, IP, TipoIP, " +
                                "SOFTWARE, LICENCIA, OFFICE, ANTIVIRUS, CrowdStrike, DMS, CORREO, NOMBRE, USUARIO, DEPARTAMENTO, " +
                                "PUESTO, OBSERVACIONES, COSTO, PROVEEDOR, FechaCompra, NumFactura, ARRENDAMIENTO, ACTIVOF, PDFContenido, ImagenContenido, " +
-                               "ACTIVOF FROM InventarioF WHERE ID = @ID";
+                               "ACTIVOF, IP_TEL FROM InventarioF WHERE ID = @ID";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -1145,7 +1213,9 @@ namespace VACASIS_ALDEN.Controllers
                                 ARRENDAMIENTO = reader["ARRENDAMIENTO"].ToString(),
                                 ACTIVOF = reader["ACTIVOF"].ToString(),
                                 TienePDF = !Convert.IsDBNull(reader["PDFContenido"]),
-                                TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"])
+                                TieneImagen = !Convert.IsDBNull(reader["ImagenContenido"]),
+                                IP_TEL = !Convert.IsDBNull(reader["IP_TEL"]),
+
                             };
                         }
                     }

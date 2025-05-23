@@ -10,8 +10,7 @@ body {
 
 .container {
     display: flex;
-    flex-wrap: wrap;
-    min-height: 100vh;
+    height: 100vh; /* Ocupar altura completa de la ventana */
 }
 
 /* Tabla de posiciones */
@@ -19,38 +18,50 @@ body {
     flex: 1 1 300px;
     max-width: 100%;
     background: #ffffff;
-    padding: 0px;
+    padding: 0;
     overflow-y: auto;
+    height: 100vh; /* Altura fija para permitir scroll interno */
     border-right: 1px solid #ddd;
 }
+
+.equipo {
+    display: flex;
+    flex-direction: row;
+    justify-content:left;
+    align-items: center;
+    gap: 10px;
+}
+
+    .equipo p {
+        font-size: 13px;
+        color: #000000;
+    }
 
 .logoAlden {
     display: flex;
     justify-content: center;
     align-items: center;
-
+    flex-direction:column;
+    padding-top: 50px;
 }
 
 .logoAlden img {
     width: 50%;
     height: auto;
-    margin: 0 auto;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 20px;
+    margin-top: 50px;
 }
 
 th, td {
-    padding: 10px;d
+    padding: 5px;
     text-align: center;
     border-bottom: 1px solid #ddd;
     font-size: 14px;
 }
-
-
 
 th {
     background-color: #104A4F;
@@ -60,30 +71,25 @@ th {
 }
 
 .flag-icon {
-
     width: 40px;
     height: auto;
-
 }
 
-/* Bracket */
 .bracket {
     flex: 2 1 600px;
     background: #e8f0fe;
     padding: 20px;
-    overflow-x: auto;
-    background-image: 
-    linear-gradient(90deg, rgba(2, 62, 92, 0.8) 0%, rgba(47, 114, 143, 0.8) 50%, rgba(2, 62, 92, 0.8) 100%),
-    url('https://i.pinimg.com/736x/1d/d2/af/1dd2af18260b3df1f2d5fe8423195164.jpg');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    
+    overflow-y: auto; /* Scroll interno */
+    height: 100vh; /* Altura fija */
+    background-image: linear-gradient(90deg, rgba(2, 62, 92, 0.8) 0%, rgba(47, 114, 143, 0.8) 50%, rgba(2, 62, 92, 0.8) 100%), url('https://i.pinimg.com/736x/1d/d2/af/1dd2af18260b3df1f2d5fe8423195164.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 .logoi {
-    width: auto;
-    height: 10%;
+    width: 25%;
+    height: 100px;
 }
 
 .logoAlden {
@@ -119,7 +125,7 @@ th {
 .round-title {
     text-align: center;
     font-weight: bold;
-    font-size: 22px;
+    font-size: 18px;
     margin-bottom: 10px;
     color: white;
 }

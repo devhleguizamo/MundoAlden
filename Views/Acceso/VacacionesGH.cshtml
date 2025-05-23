@@ -13,8 +13,8 @@
     if (gusuario != null)
     {
         string listado = "SELECT NumEmpleado, Nombre, FechaInicio, FechaTermino, Dias, StatusV, COMENTARIOS, FoNomina FROM SoliVacaciones WHERE Sucursal = @Sucursal";
-        string nombre = "SELECT Nombre, Puesto FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
-        string query = "SELECT Nombre FROM USUARIOS3";
+        string nombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string query = "SELECT Nombre FROM USUARIOS";
 
 
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -291,7 +291,24 @@
             });
         }
 
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+
     </script>
+
 
 </body>
 </html>

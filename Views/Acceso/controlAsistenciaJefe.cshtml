@@ -14,7 +14,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS3 WHERE Correo = @Correo";
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
         string tabla = "SELECT ID, NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS, JUSTIFICACION, COMENTARIOS FROM AsistenciaInfo WHERE JEFE = @Nombre_Jefe";
 
         // Crear una conexión a la base de datos

@@ -39,29 +39,7 @@
             }
         }
 
-        using (SqlConnection connection = new SqlConnection(connectionString))
-        {
-            try
-            {
-                connection.Open();
-
-                using (SqlCommand command = new SqlCommand(filtroTipo, connection))
-                {
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            string tipo = reader["TIPO"].ToString();
-                            agenciaTipoResultados2.Add((tipo));
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error: " + ex.Message);
-            }
-        }
+        
     }
 }
 
@@ -144,9 +122,11 @@
                         <input type="text" id="id" name="id" placeholder="Digita Serial">
                     </div>
 
+                    <!--
                     <div class="caja">
                         <button class="btn_soli" type="button" onclick="buscarfecha()">Buscar</button>
                     </div>
+                    -->
 
                     <div class="caja">
                         <button type="reset" class="btn btn-primary" onclick="abrirModalIngreso()">Limpiar</button>
@@ -154,7 +134,7 @@
 
                     </div>
 
-                    
+
                 </form>
             </div>
 
@@ -164,6 +144,7 @@
 
         <div class="tabla">
             <table>
+                <!-- El colgroup será generado por JS -->
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -179,6 +160,8 @@
                         <th>ALMACENAMIENTO</th>
                         <th>PROCESADOR</th>
                         <th>VEL.PROCESADOR</th>
+                        <th>IP</th>
+                        <th>Tipo IP</th>
                         <th>MARCA IMPRE</th>
                         <th>NS IMPRE</th>
                         <th>MDL IMPRE</th>
@@ -192,15 +175,12 @@
                         <th>MAC ETHERNET</th>
                         <th>TEL MARCA</th>
                         <th>TEL SERIE</th>
+                        <th>IP TEL</th>
                         <th>EXTENSION</th>
-                        <th>IP</th>
-                        <th>Tipo IP</th>
                         <th>SOFTWARE</th>
-                        <th>LICENCIA</th>
                         <th>OFFICE</th>
                         <th>ANTIVIRUS</th>
                         <th>CrowdStrike</th>
-                        <th>DMS</th>
                         <th>CORREO</th>
                         <th>NOMBRE</th>
                         <th>USUARIO</th>
@@ -213,6 +193,7 @@
                         <th>ID FACTURA</th>
                         <th>ARRENDAMIENTO</th>
                         <th>ACTIVO FIJO</th>
+                        <th>FACTURA</th>
                         <th>RESPONSIVA</th>
                         <th>IMG</th>
                         <th>MODIFICAR</th>
@@ -220,10 +201,10 @@
                     </tr>
                 </thead>
                 <tbody id="tabla-cuerpo">
-                    <!-- Los resultados se generarán dinámicamente -->
                 </tbody>
             </table>
         </div>
+
 
 
 
@@ -393,7 +374,68 @@
     <!-- jQuery, Popper.js y Bootstrap JS -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    
+
     <script src="~/JS/script_inventAdmin.js"></script>
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const tabla = document.querySelector(".tabla table");
+            const headers = tabla.querySelectorAll("thead th");
+            let ordenAscendente = true;
+
+            headers.forEach((th, indice) => {
+                th.style.cursor = "pointer";
+                th.addEventListener("click", () => {
+                    ordenarTablaPorColumna(tabla, indice, ordenAscendente);
+                    ordenAscendente = !ordenAscendente;
+                });
+            });
+
+            function ordenarTablaPorColumna(tabla, indiceColumna, ascendente) {
+                const cuerpo = tabla.tBodies[0];
+                const filas = Array.from(cuerpo.querySelectorAll("tr"));
+
+                filas.sort((a, b) => {
+                    const celdaA = a.children[indiceColumna].innerText.trim();
+                    const celdaB = b.children[indiceColumna].innerText.trim();
+
+                    const esNumero = !isNaN(celdaA) && !isNaN(celdaB);
+                    if (esNumero) {
+                        return ascendente ? celdaA - celdaB : celdaB - celdaA;
+                    } else {
+                        return ascendente
+                            ? celdaA.localeCompare(celdaB)
+                            : celdaB.localeCompare(celdaA);
+                    }
+                });
+
+                // Limpiar y volver a agregar filas ordenadas
+                cuerpo.innerHTML = "";
+                filas.forEach(fila => cuerpo.appendChild(fila));
+            }
+        });
+
+
+        
+
+
+
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+    </script>
+    <script src="~/JS/resize-columns.js"></script>
 </body>
 </html>

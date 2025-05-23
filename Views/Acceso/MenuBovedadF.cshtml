@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -50,7 +50,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el ID de rol del usuario
-        string consultaIdRol = "SELECT IdRol FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -81,7 +81,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_PRV, Accs_BVD, Accs_BVF FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consulta_accesos = "SELECT Accs_PRV, Accs_BVD, Accs_BVF FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -227,6 +227,23 @@ s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.
         var gusuarioAccs_BVF = "@(gusuario != null ? gusuario.Accs_BVF : "")";
         var gusuarioAccs_PRV = "@(gusuario != null ? gusuario.Accs_PRV : "")";
         var gusuarioAccs_BVD = "@(gusuario != null ? gusuario.Accs_BVD : "")";
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+
+        
     </script>
 
 

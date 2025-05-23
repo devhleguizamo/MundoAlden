@@ -33,6 +33,13 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        [HttpGet]
+        public ActionResult KeepAlive()
+        {
+            // Esto no hace nada más que responder OK para mantener la sesión viva
+            return new HttpStatusCodeResult(200);
+        }
+
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
@@ -44,7 +51,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
                     string query = @"
-                        INSERT INTO USUARIOS3
+                        INSERT INTO USUARIOS
                         (NumEmpleado, Nombre, Empresa, Sucursal, Correo, Contraseña, Token, IdRol, Puesto, NSS, CURP, IdJefe, Nombre_Jefe, Estatus)
                         VALUES 
                         (@NumEmpleado, @Nombre, @Empresa, @Sucursal, @Correo, @Contraseña, @Token, @Rol, @Puesto, @NSS, @CURP, @IdJefe, @NombreJefe, @Estatus)";
@@ -72,7 +79,7 @@ namespace VACASIS_ALDEN.Controllers
                     Console.WriteLine("Filas afectadas: " + rowsAffected);
 
                     // Validar cuántos registros hay después del insert
-                    SqlCommand checkCmd = new SqlCommand("SELECT COUNT(*) FROM USUARIOS3", conn);
+                    SqlCommand checkCmd = new SqlCommand("SELECT COUNT(*) FROM USUARIOS", conn);
                     int total = (int)checkCmd.ExecuteScalar();
                     Console.WriteLine("Total usuarios después del insert: " + total);
                 }
@@ -98,7 +105,7 @@ namespace VACASIS_ALDEN.Controllers
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT NumEmpleado, Nombre, Correo, Puesto, Estatus FROM USUARIOS3 ORDER BY Nombre";
+                string query = "SELECT NumEmpleado, Nombre, Correo, Puesto, Estatus FROM USUARIOS ORDER BY Nombre";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -137,7 +144,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = "SELECT * FROM USUARIOS3 WHERE Correo = @Correo ORDER BY Nombre";
+                    string query = "SELECT * FROM USUARIOS WHERE Correo = @Correo ORDER BY Nombre";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Correo", Correo);
@@ -192,7 +199,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
                     string query = @"
-                    UPDATE USUARIOS3
+                    UPDATE USUARIOS
                     SET 
                         NumEmpleado = @NumEmpleado,
                         Nombre = @Nombre,
@@ -252,7 +259,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
                     string query = @"
-                        UPDATE USUARIOS3
+                        UPDATE USUARIOS
                         SET Estatus = 'Baja'
                         WHERE Correo = @Correo";
 
@@ -296,7 +303,7 @@ namespace VACASIS_ALDEN.Controllers
 
                 // Armamos el query dinámico con WHERE según los filtros recibidos
                 string query = @"SELECT NumEmpleado, Nombre, Correo, Puesto, Estatus 
-                         FROM USUARIOS3 
+                         FROM USUARIOS 
                          WHERE 1=1";
 
                 if (!string.IsNullOrEmpty(filtro.Nombre))
@@ -363,7 +370,7 @@ namespace VACASIS_ALDEN.Controllers
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT * FROM USUARIOS3 WHERE CORREO = @Correo";
+                string query = "SELECT * FROM USUARIOS WHERE CORREO = @Correo";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@Correo", correo);
 

@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -50,7 +50,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el ID de rol del usuario
-        string consultaIdRol = "SELECT IdRol FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -81,7 +81,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
-        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -93,7 +93,7 @@
             using (SqlCommand command = new SqlCommand(consulta_accesos, connection))
             {
                 // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
-                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
 
                 // Ejecuta la consulta y obtiene los resultados
                 using (SqlDataReader reader = command.ExecuteReader())
@@ -129,7 +129,7 @@
         // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
         string consulta_accesos = @"SELECT Accs_RCM, Accs_RCD, Accs_ERI, Accs_ERH, Accs_AVG, Accs_GP, Accs_CxCDA, Accs_CxCC, 
                                      Accs_CxPDA, Accs_CxPC, Accs_RM, Accs_IDA, Accs_IDF, Accs_NMA, Accs_PAI, Accs_II, Accs_IPA,
-                                        Accs_LIC, Accs_DG, Accs_PPS FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+                                        Accs_LIC, Accs_DG, Accs_PPS, Accs_LTC, Accs_PLNN FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -169,7 +169,8 @@
                         gusuario.Accs_LIC = reader["Accs_LIC"].ToString();
                         gusuario.Accs_DG = reader["Accs_DG"].ToString();
                         gusuario.Accs_PPS = reader["Accs_PPS"].ToString();
-
+                        gusuario.Accs_LTC = reader["Accs_LTC"].ToString();
+                        gusuario.Accs_PLNN = reader["Accs_PLNN"].ToString();
 
                     }
                 }
@@ -400,34 +401,45 @@
     <div id="sistemas" class="modal">
         <div class="modal-content">
             <span class="spanTI">&times;</span>
-            <div class="button-group">
-                <h2>INCIDENCIAS</h2>
-                <button id="PAI">
-                    <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
-                    Portal Amigo Intelisis
-                </button>
-                <button id="II">
-                    <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
-                    Incidencias Intelisis
-                </button>
-                <button id="IPA">
-                    <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
-                    Incidencias Portal ALDEN
-                </button>
-                <button id="LIC">
-                    <img src="~/IMAGENES/365 negro.png" data-hover="/IMAGENES/365 white.png" alt="combo-chart" width="30" height="30">
-                    Licencias Office
-                </button>
+            <div class="modal-buttons-container">
+                <div class="button-group">
+                    <h2>INCIDENCIAS</h2>
+                    <button id="PAI">
+                        <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
+                        Portal Amigo Intelisis
+                    </button>
+                    <button id="II">
+                        <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
+                        Incidencias Intelisis
+                    </button>
+                    <button id="IPA">
+                        <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
+                        Incidencias Portal ALDEN
+                    </button>
+                </div>
+                <div class="button-group">
+                    <h2>ADMINISTRACIÓN</h2>
+                    <button id="LTC">
+                        <img src="~/IMAGENES/telcel_negro.png" data-hover="/IMAGENES/telcel_white.png" alt="combo-chart" width="80" height="30">
+                        Lineas Telefonicas
+                    </button>
+                    <button id="LIC">
+                        <img src="~/IMAGENES/365 negro.png" data-hover="/IMAGENES/365 white.png" alt="combo-chart" width="30" height="30">
+                        Licencias Office
+                    </button>
+                </div>
+                <div class="button-group">
+                    <h2>DESARROLLOS</h2>
+                    <button id="PLNN">
+                        <img src="~/IMAGENES/planner_negro.png" data-hover="/IMAGENES/planner_white.png" alt="combo-chart" width="30" height="30">
+                        Planner
+                    </button>
+                </div>
+
             </div>
+
         </div>
-
-
     </div>
-
-
-
-
-
 
 
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
@@ -460,6 +472,8 @@
         var gusuarioLIC = "@(gusuario != null ? gusuario.Accs_LIC : "")";
         var gusuarioDG = "@(gusuario != null ? gusuario.Accs_DG : "")";
         var gusuarioPPS = "@(gusuario != null ? gusuario.Accs_PPS : "")";
+        var gusuarioLTC = "@(gusuario != null ? gusuario.Accs_LTC : "")";
+        var gusuarioPLNN = "@(gusuario != null ? gusuario.Accs_PLNN : "")";
 
 
         var gusuarioCxCC = "@(gusuario != null ? gusuario.Accs_CxCC : "")";
@@ -470,12 +484,26 @@
             if (gusuarioCxCC === "78E73102") {
                 btnCxCC.style.display = "block";
             } else {
-                btnCxCC.style.display = "none";            }
+                btnCxCC.style.display = "none";
+            }
         });
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+        
     </script>
-
-
-
 
 </body>
 </html>

@@ -79,6 +79,7 @@ function cargarRegistros() {
                     <td>${articulo.MAC_ETHERNET}</td>
                     <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                     <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                    <td>${articulo.IP_TEL}</td>
                     <td>${articulo.EXTENSION}</td>
                     <td>${articulo.IP}</td>
                     <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -122,7 +123,7 @@ function cargarRegistros() {
                     <td>${articulo.PROVEEDOR}</td>
                     <td>${articulo.FechaCompra}</td>
                     <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                    <td>${articulo.ARRENDAMIENTO}</td
+                    <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
 
                     `;
@@ -154,6 +155,7 @@ function cargarRegistros() {
                     <td>${articulo.MAC_ETHERNET}</td>
                     <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                     <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                    <td>${articulo.IP_TEL}</td>
                     <td>${articulo.EXTENSION}</td>
                     <td>${articulo.IP}</td>
                     <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -877,6 +879,7 @@ function cargarRegistros() {
                     <td>${articulo.MAC_ETHERNET}</td>
                     <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                     <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                    <td>${articulo.IP_TEL}</td>
                     <td>${articulo.EXTENSION}</td>
                     <td>${articulo.IP}</td>
                     <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -998,6 +1001,7 @@ function cargarRegistros() {
                     <td>${articulo.MAC_ETHERNET}</td>
                     <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                     <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                    <td>${articulo.IP_TEL}</td>
                     <td>${articulo.EXTENSION}</td>
                     <td>${articulo.IP}</td>
                     <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -1147,6 +1151,23 @@ function cargarRegistros() {
                     `;
                 }
 
+                // Botón PDF Factura
+                const btnPDFactura = articulo.TienePDFactura
+                    ? `
+                    <a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank" title="Ver PDF Factura">
+                        <img src="https://img.icons8.com/color/48/export-pdf.png" alt="Ver PDF Factura" width="40"/>
+                    </a>
+                    <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF Factura">
+                        <img src="https://img.icons8.com/color/48/edit-file.png" alt="Actualizar PDF Factura" width="40"/>
+                    </button>
+                `
+                    : `
+                    <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Subir PDF Factura">
+                        <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF Factura" width="40"/>
+                    </button>
+                `;
+
+
                 // Botón PDF
                 const btnPDF = articulo.TienePDF
                     ? `
@@ -1181,6 +1202,7 @@ function cargarRegistros() {
 
                 tr.innerHTML = `
                     ${columnas}
+                    <td>${btnPDFactura}</td>
                     <td>${btnPDF}</td>
                     <td>${btnImagen}</td>
                 `;
@@ -1286,6 +1308,7 @@ document.addEventListener("DOMContentLoaded", function () {
             data.MAC_ETHERNET = document.getElementById('mac_ethernet').value;
             data.T_MARCA = document.getElementById('tel_marca').value;
             data.T_SERIE = document.getElementById('tel_serie').value;
+            data.IP_TEL = document.getElementById('ip_tel').value;
             data.EXTENSION = document.getElementById('extension').value;
             data.IP = document.getElementById('ip').value;
             data.TipoIP = document.getElementById('tipo_ip').value;
@@ -1331,6 +1354,7 @@ document.addEventListener("DOMContentLoaded", function () {
             data.MAC_ETHERNET = document.getElementById('mac_ethernet').value;
             data.T_MARCA = document.getElementById('tel_marca').value;
             data.T_SERIE = document.getElementById('tel_serie').value;
+            data.IP_TEL = document.getElementById('ip_tel').value;
             data.EXTENSION = document.getElementById('extension').value;
             data.IP = document.getElementById('ip').value;
             data.TipoIP = document.getElementById('tipo_ip').value;
@@ -1555,6 +1579,7 @@ document.addEventListener("DOMContentLoaded", function () {
             data.MAC_ETHERNET = document.getElementById('mac_ethernet').value;
             data.T_MARCA = document.getElementById('tel_marca').value;
             data.T_SERIE = document.getElementById('tel_serie').value;
+            data.IP_TEL = document.getElementById('ip_tel').value;
             data.EXTENSION = document.getElementById('extension').value;
             data.IP = document.getElementById('ip').value;
             data.TipoIP = document.getElementById('tipo_ip').value;
@@ -1606,6 +1631,7 @@ document.addEventListener("DOMContentLoaded", function () {
             data.MAC_ETHERNET = document.getElementById('mac_ethernet').value;
             data.T_MARCA = document.getElementById('tel_marca').value;
             data.T_SERIE = document.getElementById('tel_serie').value;
+            data.IP_TEL = document.getElementById('ip_tel').value;
             data.EXTENSION = document.getElementById('extension').value;
             data.IP = document.getElementById('ip').value;
             data.TipoIP = document.getElementById('tipo_ip').value;
@@ -1727,6 +1753,16 @@ document.addEventListener('click', function (e) {
         inputIMG.dataset.id = id;
         inputIMG.click();
     }
+
+
+    // SUBIR o ACTUALIZAR PDF FACTURA
+    if (e.target.closest('.btn-subir-pdf-factura') || e.target.closest('.btn-actualizar-pdf-factura')) {
+        const btn = e.target.closest('.btn-subir-pdf-factura') || e.target.closest('.btn-actualizar-pdf-factura');
+        const id = btn.dataset.id;
+        const inputPDFFactura = document.getElementById('input-pdf-factura');
+        inputPDFFactura.dataset.id = id;
+        inputPDFFactura.click();
+    }
 });
 
 // Evento cambio input PDF
@@ -1773,6 +1809,32 @@ document.getElementById('input-img').addEventListener('change', function () {
             })
             .then(data => {
                 alert('Imagen subida correctamente');
+                cargarRegistros();
+            })
+            .catch(err => alert(err.message));
+    }
+});
+
+
+// Evento cambio input PDF Factura
+document.getElementById('input-pdf-factura').addEventListener('change', function () {
+    const file = this.files[0];
+    const id = this.dataset.id;
+    if (file) {
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('pdfFacturaFile', file);
+
+        fetch('/Inventario/SubirPDFFactura', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => {
+                if (!response.ok) throw new Error('Error al subir PDF Factura');
+                return response.json();
+            })
+            .then(data => {
+                alert('PDF Factura subido correctamente');
                 cargarRegistros();
             })
             .catch(err => alert(err.message));
@@ -2764,6 +2826,7 @@ formModificar.addEventListener("submit", function (e) {
         data.MAC_ETHERNET = document.getElementById('mac_ethernet-modificar').value || "";
         data.T_MARCA = document.getElementById('tel_marca-modificar').value || "";
         data.T_SERIE = document.getElementById('tel_serie-modificar').value || "";
+        data.IP_TEL = document.getElementById('ip_tel-modificar').value || "";
         data.EXTENSION = document.getElementById('extension-modificar').value || "";
         data.IP = document.getElementById('ip-modificar').value || "";
         data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
@@ -2806,6 +2869,7 @@ formModificar.addEventListener("submit", function (e) {
         data.MAC_ETHERNET = document.getElementById('mac_ethernet-modificar').value || "";
         data.T_MARCA = document.getElementById('tel_marca-modificar').value || "";
         data.T_SERIE = document.getElementById('tel_serie-modificar').value || "";
+        data.IP_TEL = document.getElementById('ip_tel-modificar').value || "";
         data.EXTENSION = document.getElementById('extension-modificar').value || "";
         data.IP = document.getElementById('ip-modificar').value || "";
         data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
@@ -3053,6 +3117,7 @@ formModificar.addEventListener("submit", function (e) {
         data.MAC_ETHERNET = document.getElementById('mac_ethernet-modificar').value || "";
         data.T_MARCA = document.getElementById('tel_marca-modificar').value || "";
         data.T_SERIE = document.getElementById('tel_serie-modificar').value || "";
+        data.IP_TEL = document.getElementById('ip_tel-modificar').value || "";
         data.EXTENSION = document.getElementById('extension-modificar').value || "";
         data.IP = document.getElementById('ip-modificar').value || "";
         data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
@@ -3107,7 +3172,9 @@ formModificar.addEventListener("submit", function (e) {
         data.MAC_ETHERNET = document.getElementById('mac_ethernet-modificar').value || "";
         data.T_MARCA = document.getElementById('tel_marca-modificar').value || "";
         data.T_SERIE = document.getElementById('tel_serie-modificar').value || "";
+        data.IP_TEL = document.getElementById('ip_tel-modificar').value || "";
         data.EXTENSION = document.getElementById('extension-modificar').value || "";
+        data.IP_TEL = document.getElementById('ip_tel-modificar').value || "";
         data.IP = document.getElementById('ip-modificar').value || "";
         data.TipoIP = document.getElementById('tipo_ip-modificar').value || "";
         data.SOFTWARE = document.getElementById('software-modificar').value || "";
@@ -3216,20 +3283,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
     btnFiltrar.addEventListener("click", function () {
         let serie = document.getElementById("serial").value.trim();
-
         const selectSucursal = document.getElementById("sucursales");
         let sucursal = permisosUsuario.sucursal; // Valor por defecto
+        let tipo = permisosUsuario.tipo; // Nueva variable tipo
 
+        // Si el select de sucursales existe, no está oculto y tiene un valor
         if (selectSucursal && selectSucursal.style.display !== "none" && selectSucursal.value) {
             sucursal = selectSucursal.value;
         }
 
-        // Si no hay valor en el input, usar el tipo como serie
+        // Si no se ingresó serie, usar "SIN VALOR"
         if (!serie) {
-            serie = permisosUsuario.tipo;
+            serie = "SIN-VALOR";
         }
 
-        fetch(`/Inventario/FiltrarPorSerieSucursal?sucursal=${encodeURIComponent(sucursal)}&serie=${encodeURIComponent(serie)}`)
+        // Llamada al servidor con los tres parámetros
+        fetch(`/Inventario/FiltrarPorSerieSucursal?sucursal=${encodeURIComponent(sucursal)}&serie=${encodeURIComponent(serie)}&tipo=${encodeURIComponent(tipo)}`)
             .then(response => {
                 if (!response.ok) throw new Error("Error al obtener los datos.");
                 return response.json();
@@ -3242,6 +3311,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 alert("Ocurrió un error al filtrar los datos.");
             });
     });
+
 
 
     function llenarTablaArticulos(articulos) {
@@ -3303,6 +3373,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.MAC_ETHERNET}</td>
                 <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                 <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                <td>${articulo.IP_TEL}</td>
                 <td>${articulo.EXTENSION}</td>
                 <td>${articulo.IP}</td>
                 <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -3366,6 +3437,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.MAC_ETHERNET}</td>
                 <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                 <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                <td>${articulo.IP_TEL}</td>
                 <td>${articulo.EXTENSION}</td>
                 <td>${articulo.IP}</td>
                 <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -3439,7 +3511,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.PROVEEDOR}</td>
                 <td>${articulo.FechaCompra}</td>
                 <td>${articulo.NumFactura}</td> <!-- ID de factura -->
-                <td>${articulo.ARRENDAMIENTO}</td
+                <td>${articulo.ARRENDAMIENTO}</td>
                 <td>${articulo.ACTIVOF}</td>
             `;
             } else if (articulo.TIPO === "TELEFONO") {
@@ -3902,6 +3974,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.MAC_ETHERNET}</td>
                 <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                 <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                <td>${articulo.IP_TEL}</td>
                 <td>${articulo.EXTENSION}</td>
                 <td>${articulo.IP}</td>
                 <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -3997,6 +4070,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td>${articulo.MAC_ETHERNET}</td>
                 <td>${articulo.T_MARCA}</td> <!-- Marca del teléfono -->
                 <td>${articulo.T_SERIE}</td> <!-- Serie del teléfono -->
+                <td>${articulo.IP_TEL}</td>
                 <td>${articulo.EXTENSION}</td>
                 <td>${articulo.IP}</td>
                 <td>${articulo.TipoIP}</td> <!-- Tipo de IP -->
@@ -4108,28 +4182,65 @@ document.addEventListener("DOMContentLoaded", function () {
             `;
             }
 
-            const btnPDF = articulo.TienePDF
-                ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
-                <img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/>
-               </a>`
-                        : `<button class="btn-subir-pdf" data-id="${articulo.ID}" title="Subir PDF" style="background:none;border:none;cursor:pointer;">
-                <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/>
-               </button>`;
+            // 3. Botón PDF Factura
+            const btnPDFactura = articulo.TienePDFactura
+                ? `
+                            <a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank" title="Ver PDF Factura">
+                                <img src="https://img.icons8.com/color/48/export-pdf.png" alt="Ver PDF Factura" width="40"/>
+                            </a>
+                            <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF Factura" style="background:none;border:none;cursor:pointer;">
+                                <img src="https://img.icons8.com/color/48/edit-file.png" alt="Actualizar PDF Factura" width="40"/>
+                            </button>
+                            `
+                : `
+                            <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Subir PDF Factura" style="background:none;border:none;cursor:pointer;">
+                                <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF Factura" width="40"/>
+                            </button>
+                        `;
 
-                    const btnImagen = articulo.TieneImagen
-                        ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
-                <img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/>
-               </a>`
-                        : `<button class="btn-subir-img" data-id="${articulo.ID}" title="Subir Imagen" style="background:none;border:none;cursor:pointer;">
-                <img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/>
-               </button>`;
+            // 1. Botón PDF Artículo
+            const btnPDF = articulo.TienePDF
+                ? `
+                    <a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
+                        <img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF cargado" width="40"/>
+                    </a>
+                    <button class="btn-subir-pdf btn-actualizar-pdf" data-id="${articulo.ID}" title="Actualizar PDF" style="background:none;border:none;cursor:pointer;">
+                        <img src="https://img.icons8.com/color/48/edit-file.png" alt="Actualizar PDF" width="40"/>
+                    </button>
+                    `
+                                : `
+                    <button class="btn-subir-pdf" data-id="${articulo.ID}" title="Subir PDF" style="background:none;border:none;cursor:pointer;">
+                        <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF" width="40"/>
+                    </button>
+                `;
+            // 2. Botón Imagen
+            const btnImagen = articulo.TieneImagen
+                        ? `
+                            <a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
+                                <img src="https://img.icons8.com/fluency/48/image--v1.png" alt="Imagen cargada" width="40"/>
+                            </a>
+                            <button class="btn-subir-img btn-actualizar-img" data-id="${articulo.ID}" title="Actualizar Imagen" style="background:none;border:none;cursor:pointer;">
+                                <img src="https://img.icons8.com/color/48/edit-image.png" alt="Actualizar Imagen" width="40"/>
+                            </button>
+                            `
+                                        : `
+                            <button class="btn-subir-img" data-id="${articulo.ID}" title="Subir Imagen" style="background:none;border:none;cursor:pointer;">
+                                <img src="https://img.icons8.com/fluency/48/upload--v16.png" alt="Subir Imagen" width="40"/>
+                            </button>
+                        `;
+
+                    
+
 
 
             fila.innerHTML = `
-            ${columnas}
-            <td>${btnPDF}</td>
-            <td>${btnImagen}</td>
-        `;
+                ${columnas}
+
+                <td>${btnPDFactura}</td>
+                <td>${btnPDF}</td>
+                <td>${btnImagen}</td>
+            `;
+
             tbody.appendChild(fila);
         });
     }

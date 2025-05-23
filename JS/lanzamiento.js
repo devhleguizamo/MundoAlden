@@ -1,18 +1,28 @@
-﻿// CUENTAN REGRESIVA (9 de junio a las 00:00:00)
-const tiempoObjetivo = new Date('2025-06-09T00:00:00').getTime();
+﻿// CUENTA REGRESIVA (9 de junio a las 09:00 AM)
+const tiempoObjetivo = new Date('2025-06-09T09:00:00').getTime();
 const contador = document.getElementById("contador");
+const btnEntrar = document.getElementById("btnEntrar");
+
 const intervalo = setInterval(() => {
     const ahora = new Date().getTime();
     const diferencia = tiempoObjetivo - ahora;
+
     if (diferencia <= 0) {
         clearInterval(intervalo);
-        contador.innerHTML = "¡Llegó el 9 de junio!";
+        contador.textContent = "¡Listo, Comenzamos!";
+        btnEntrar.disabled = false;
+
+        // Acción al hacer clic: redireccionar
+        btnEntrar.addEventListener("click", () => {
+            window.location.href = "https://web.alden.mx/";
+        });
     } else {
         const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
         const horas = Math.floor((diferencia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
         const segundos = Math.floor((diferencia % (1000 * 60)) / 1000);
-        contador.innerHTML = `${dias}d ${horas}h ${minutos}m ${segundos}s`;
+
+        contador.textContent = `${dias}d ${horas}h ${minutos}m ${segundos}s`;
     }
 }, 1000);
 
@@ -110,7 +120,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     let mensajeHTML = `
                         <div style="padding: 20px; background-color: #d4edda; color: #155724; border-radius: 10px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
                             <h2 style="margin: 0;">✅ Registro Completo</h2>
-                            ${data.usuarios3 && data.lanzamiento ? '' : '<small style="display: block; margin-top: 5px; color: #6c757d;">(1/2)</small>'}
+                            ${data.insertUsuarios3 && data.insertLanzamiento ? '<small style="display: block; margin-top: 5px; color: #6c757d;">(2/2)</small>' : '<small style="display: block; margin-top: 5px; color: #6c757d;">(1/2)</small>'}
                         </div>
                     `;
                     mensaje.innerHTML = mensajeHTML;
@@ -126,9 +136,21 @@ document.addEventListener('DOMContentLoaded', function () {
                         document.getElementById('puestoUsuario').value = '';
                     }, 3000);
                 } else {
-                    alert('Ocurrió un error: ' + data.mensaje);
+                    let mensajeHTML = `
+                        <div style="padding: 20px; background-color: #d1ecf1; color: black; border-radius: 10px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                            <h2 style="margin: 0;">ℹ️ Aviso</h2>
+                            <p style="margin-top: 10px;">${data.mensaje}</p>
+                        </div>
+                    `;
+                    mensaje.innerHTML = mensajeHTML;
+                    mensaje.style.display = 'block';
+
+                    setTimeout(() => {
+                        mensaje.style.display = 'none';
+                    }, 4000);
                 }
             })
+
     });
 
     window.addEventListener('click', (e) => {
@@ -137,4 +159,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+
+
+
+
+
 

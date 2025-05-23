@@ -14,9 +14,9 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
         string tabla = "SELECT Concepto, Fecha, Suman, Restan, Vigencia FROM HVacaciones WHERE NumEmpleado = @NumEmpleado";
-        string saldo = "SELECT TOP 1 HV.Saldo FROM HVacaciones HV INNER JOIN USUARIOS3 U ON HV.NumEmpleado = U.NumEmpleado WHERE HV.NumEmpleado = @NumEmpleado ORDER BY HV.IdVacacion DESC;";
+        string saldo = "SELECT TOP 1 HV.Saldo FROM HVacaciones HV INNER JOIN USUARIOS U ON HV.NumEmpleado = U.NumEmpleado WHERE HV.NumEmpleado = @NumEmpleado ORDER BY HV.IdVacacion DESC;";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -296,6 +296,22 @@
 
     </div>
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <script>
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+    </script>
 
 </body>
 </html>

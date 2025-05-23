@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Sucursal, Puesto, Correo FROM USUARIOS3 WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Sucursal, Puesto, Correo FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
 
         // Crear una conexión a la base de datos
@@ -263,6 +263,21 @@
     <div id="datosUsuario" data-sucursal="@gusuario.Sucursal" style="display: none;"></div>
 
     <script src="~/JS/CitasAldenAdmin.js"></script>
-
+    <script>
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+    </script>
 </body>
 </html>

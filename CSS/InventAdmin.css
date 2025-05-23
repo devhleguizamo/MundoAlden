@@ -10,7 +10,6 @@
 }
 
 
-
 * {
     margin: 0;
     padding: 0;
@@ -245,10 +244,11 @@ body {
 
 
 
-
 /* Table Container */
 .tabla {
     width: 100%;
+    max-height: 500px; /* Altura máxima con scroll */
+    overflow-y: auto;
     overflow-x: auto;
     margin: 10px 0;
     background: #f8f9fa;
@@ -262,19 +262,47 @@ body {
         text-align: center;
         font-size: 14px;
         color: #495057;
+        white-space: nowrap;
     }
+
+    .tabla table {
+        table-layout: auto; /* para que las columnas puedan cambiar de tamaño */
+    }
+
 
     /* Table Header */
     .tabla thead {
         background: #002c42;
         color: #fff;
         text-transform: uppercase;
+        position: sticky;
+        top: 0;
+        z-index: 2;
     }
 
         .tabla thead th {
             padding: 10px;
             font-size: 12px;
+            background: #002c42; /* Repetir color para sticky */
         }
+
+        /* Contenedor del encabezado para posicionar el handle */
+        .tabla thead th {
+            position: relative;
+            user-select: none; /* Evitar selección de texto mientras se arrastra */
+        }
+
+            /* Handle para redimensionar: un pequeño div al borde derecho */
+            .tabla thead th .resize-handle {
+                position: absolute;
+                right: 0;
+                top: 0;
+                width: 5px;
+                height: 100%;
+                cursor: col-resize;
+                user-select: none;
+            }
+
 
     /* Table Body Rows */
     .tabla tbody tr {
@@ -290,7 +318,9 @@ body {
         padding: 10px;
         border-bottom: 1px solid #e4e4e4;
         font-size: 13px;
+        white-space: normal; /* permite que el texto haga salto de línea si es necesario */
     }
+
 
         /* Status Styling */
         .tabla tbody td p {
@@ -310,13 +340,6 @@ body {
             .tabla tbody td p[color="#d82404"] {
                 color: #d82404; /* Red for "RETARDO" */
             }
-
-/* Responsive Scroll */
-.tabla {
-    overflow-x: auto;
-}
-
-
 
 
 

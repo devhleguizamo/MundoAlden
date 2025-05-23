@@ -6,6 +6,9 @@ function buscarfecha() {
     const articulo = document.getElementById('articulo').value;
     const id = document.getElementById('id').value;
 
+    // Si todos están vacíos, no buscar
+    if (!agencia && !articulo && !id) return;
+
     // Construir la URL con los parámetros
     const url = `/Inventario/FiltrarInventario?agencia=${agencia}&articulo=${articulo}&id=${id}`;
 
@@ -35,6 +38,8 @@ function buscarfecha() {
                     <td>${articulo.DISCO_DURO}</td>
                     <td>${articulo.PROCESADOR}</td>
                     <td>${articulo.VELPROC}</td>
+                    <td>${articulo.IP}</td>
+                    <td>${articulo.TipoIP}</td>
                     <td>${articulo.MARCA_IMPRE}</td>
                     <td>${articulo.NS_IMPRE}</td>
                     <td>${articulo.MDL_IMPRE}</td>
@@ -48,15 +53,12 @@ function buscarfecha() {
                     <td>${articulo.MAC_ETHERNET}</td>
                     <td>${articulo.T_MARCA}</td>
                     <td>${articulo.T_SERIE}</td>
+                    <td>${articulo.IP_TEL}</td>
                     <td>${articulo.EXTENSION}</td>
-                    <td>${articulo.IP}</td>
-                    <td>${articulo.TipoIP}</td>
                     <td>${articulo.SOFTWARE}</td>
-                    <td>${articulo.LICENCIA}</td>
                     <td>${articulo.OFFICE}</td>
                     <td>${articulo.ANTIVIRUS}</td>
                     <td>${articulo.CrowdStrike}</td>
-                    <td>${articulo.DMS}</td>
                     <td>${articulo.CORREO}</td>
                     <td>${articulo.NOMBRE}</td>
                     <td>${articulo.USUARIO}</td>
@@ -70,6 +72,18 @@ function buscarfecha() {
                     <td>${articulo.ARRENDAMIENTO}</td>
                     <td>${articulo.ACTIVOF}</td>
                     
+                    <!-- Icono PDF Factura -->
+                    <td>
+                        ${articulo.TienePDFFactura
+                                            ? `<a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank" title="Ver PDF Factura">
+                                <img src="https://img.icons8.com/color/48/export-pdf.png" alt="PDF Factura cargado" width="40"/>
+                           </a>`
+                                            : `<label title="Subir PDF Factura" style="cursor:pointer;">
+                                <img src="https://img.icons8.com/color/48/new-by-copy.png" alt="Subir PDF Factura" width="40"/>
+                                <input type="file" accept="application/pdf" style="display:none" onchange="subirPDFFactura(${articulo.ID}, this)" />
+                           </label>`}
+                    </td>
+
                     <!-- Icono PDF -->
                     <td>
                         ${articulo.TienePDF
@@ -120,6 +134,58 @@ function buscarfecha() {
         });
 }
 
+// Ejecutar búsqueda automáticamente al seleccionar agencia o tipo, o escribir ID
+document.addEventListener('DOMContentLoaded', function () {
+    const agenciaSelect = document.getElementById('agencia');
+    const articuloSelect = document.getElementById('articulo');
+    const idInput = document.getElementById('id');
+
+    agenciaSelect.addEventListener('change', buscarfecha);
+    articuloSelect.addEventListener('change', buscarfecha);
+
+    // Buscar cuando el usuario termine de escribir (esperamos 500ms para evitar spam)
+    let timeout = null;
+    idInput.addEventListener('input', function () {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+            buscarfecha();
+        }, 500);
+    });
+});
+
+
+
+// BUSCADPOR DE ARTICULOS POR AGENCIA
+document.addEventListener("DOMContentLoaded", function () {
+    const agenciaSelect = document.getElementById("agencia");
+    const articuloSelect = document.getElementById("articulo");
+
+    agenciaSelect.addEventListener("change", function () {
+        const agencia = this.value;
+
+        if (agencia !== "") {
+            fetch(`/Acceso/ObtenerArticulosPorAgencia?agencia=${encodeURIComponent(agencia)}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Respuesta del servidor:", data); // <-- Agrega esto
+
+                    articuloSelect.innerHTML = '<option value="">Selecciona un tipo</option>';
+
+                    data.forEach(articulo => { // aquí ocurre el error
+                        const option = document.createElement("option");
+                        option.value = articulo;
+                        option.textContent = articulo;
+                        articuloSelect.appendChild(option);
+                    });
+                })
+                .catch(error => console.error("Error al obtener artículos:", error));
+
+        } else {
+            articuloSelect.innerHTML = '<option value="">Selecciona un tipo</option>';
+        }
+    });
+});
+
 
 
 
@@ -166,6 +232,29 @@ function subirImagen(id, input) {
         }
     });
 }
+
+function subirPDFFactura(id, input) {
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append("pdfFacturaFile", file);
+
+    $.ajax({
+        url: '/Inventario/SubirPDFFactura?id=' + id,
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+            if (response.success) {
+                alert("PDF de factura subido correctamente.");
+                buscarfecha(); // O recargar la tabla si así lo manejas
+            } else {
+                alert(response.message);
+            }
+        }
+    });
+}
+
 
 
 
@@ -231,6 +320,8 @@ function modificarRegistro(id) {
             $('#almacenamiento-modificar').val(data.DISCO_DURO);
             $('#procesador-modificar').val(data.PROCESADOR);
             $('#vel_procesador-modificar').val(data.VELPROC);
+            $('#ip-modificar').val(data.IP);
+            $('#tipo_ip-modificar').val(data.TipoIP);
             $('#marca_impre-modificar').val(data.MARCA_IMPRE);
             $('#ns_impre-modificar').val(data.NS_IMPRE);
             $('#mdl_impre-modificar').val(data.MDL_IMPRE);
@@ -244,15 +335,12 @@ function modificarRegistro(id) {
             $('#mac_ethernet-modificar').val(data.MAC_ETHERNET);
             $('#tel_marca-modificar').val(data.T_MARCA);
             $('#tel_serie-modificar').val(data.T_SERIE);
+            $('#ip_tel-modificar').val(data.IP_TEL);
             $('#extension-modificar').val(data.EXTENSION);
-            $('#ip-modificar').val(data.IP);
-            $('#tipo_ip-modificar').val(data.TipoIP);
             $('#software-modificar').val(data.SOFTWARE);
-            $('#licencia-modificar').val(data.LICENCIA);
             $('#office-modificar').val(data.OFFICE);
             $('#antivirus-modificar').val(data.ANTIVIRUS);
             $('#crowdstrike-modificar').val(data.CrowdStrike);
-            $('#dms-modificar').val(data.DMS);
             $('#correo-modificar').val(data.CORREO);
             $('#nombre-modificar').val(data.NOMBRE);
             $('#usuario-modificar').val(data.USUARIO);
@@ -304,6 +392,8 @@ $(document).ready(function () {
             DISCO_DURO: $('#almacenamiento-modificar').val(),
             PROCESADOR: $('#procesador-modificar').val(),
             VELPROC: $('#vel_procesador-modificar').val(),
+            IP: $('#ip-modificar').val(),
+            TipoIP: $('#tipo_ip-modificar').val(),
             MARCA_IMPRE: $('#marca_impre-modificar').val(),
             NS_IMPRE: $('#ns_impre-modificar').val(),
             MDL_IMPRE: $('#mdl_impre-modificar').val(),
@@ -317,15 +407,12 @@ $(document).ready(function () {
             MAC_ETHERNET: $('#mac_ethernet-modificar').val(),
             T_MARCA: $('#tel_marca-modificar').val(),
             T_SERIE: $('#tel_serie-modificar').val(),
+            IP_TEL: $('#ip_tel-modificar').val(),
             EXTENSION: $('#extension-modificar').val(),
-            IP: $('#ip-modificar').val(),
-            TipoIP: $('#tipo_ip-modificar').val(),
             SOFTWARE: $('#software-modificar').val(),
-            LICENCIA: $('#licencia-modificar').val(),
             OFFICE: $('#office-modificar').val(),
             ANTIVIRUS: $('#antivirus-modificar').val(),
             CrowdStrike: $('#crowdstrike-modificar').val(),
-            DMS: $('#dms-modificar').val(),
             CORREO: $('#correo-modificar').val(),
             NOMBRE: $('#nombre-modificar').val(),
             USUARIO: $('#usuario-modificar').val(),

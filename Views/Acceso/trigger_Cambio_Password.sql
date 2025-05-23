@@ -12,7 +12,7 @@ IF OBJECT_ID('dbo.trg_Cambio_Password', 'TR') IS NOT NULL
 GO
 
 CREATE TRIGGER [dbo].[trg_Cambio_Password]
-ON [dbo].[USUARIOS3]
+ON [dbo].[USUARIOS]
 AFTER UPDATE
 AS
 BEGIN

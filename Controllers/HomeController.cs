@@ -8,6 +8,12 @@ namespace VACASIS_ALDEN.Controllers
 {
     public class HomeController : Controller
     {
+        [HttpGet]
+        public ActionResult KeepAlive()
+        {
+            // Esto no hace nada más que responder OK para mantener la sesión viva
+            return new HttpStatusCodeResult(200);
+        }
         public ActionResult Index()
         {
             return View();
