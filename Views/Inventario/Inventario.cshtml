@@ -1,0 +1,757 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+
+    Layout = null;
+    string tipoProducto = ViewBag.TipoProducto as string;
+    string titulo = $"Inventario de {tipoProducto}";
+    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.NSS = reader["NSS"].ToString();
+                        gusuario.CURP = reader["CURP"].ToString();
+                        gusuario.IdJefe = reader["IdJefe"].ToString();
+                        gusuario.Nombre_Jefe = reader["Nombre_Jefe"].ToString();
+                        gusuario.Id_Empresa = reader["Id_Empresa"].ToString();
+                        gusuario.Empresa = reader["Empresa"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
+                    }
+                }
+            }
+
+        }
+
+
+
+        //////////////////////////////////////// AGENCIAS /////////////////////////////////////////////////////////////
+
+
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaAgencias = "SELECT Multicorp FROM TI_AGENCIA WHERE Nombre = @Nombre";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaAgencias, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Nombre", gusuario.Nombre);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Agencias = reader["Multicorp"].ToString();
+                    }
+                }
+            }
+
+        }
+
+
+        //////////////////////////////////////// SELECT - SUCURSALES /////////////////////////////////////////////////////////////
+
+        List<string> sucursales = new List<string>();
+
+        string consultaSucursales = "SELECT * FROM TI_AGENCIA WHERE Nombre = @Nombre";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            connection.Open();
+
+            using (SqlCommand command = new SqlCommand(consultaSucursales, connection))
+            {
+                command.Parameters.AddWithValue("@Nombre", gusuario.Nombre);
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            string columna = reader.GetName(i);
+                            string valor = reader[i]?.ToString();
+
+                            // Si el valor es "si", agregamos la sucursal a la lista
+                            if (valor == "si")
+                            {
+                                sucursales.Add(columna);
+                            }
+                        }
+
+                        gusuario.Sucursaless = sucursales; // Guardamos las sucursales donde el valor es "si"
+                    }
+                }
+            }
+        }
+
+
+    }
+}
+
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario</title>
+    <link rel="stylesheet" href="~/CSS/Style_inventARTICULO.css" />
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+</head>
+<body>
+
+    <section class="articulo-container">
+
+        <div class="header">
+            <div class="logo" onclick="location.href='@Url.Action("MenInvt", "Inventario")'">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+        </div>
+
+        <div class="box">
+            <!-- Filtro -->
+            <div class="filtro">
+
+                <label for="serial">Buscar por Dato:</label>
+                <input type="text" id="serial" name="serial" placeholder="Ingresa tu dato" />
+
+                <select id="sucursales" name="sucursales" style="display: none;">
+                    <option value="">-- Selecciona una sucursal --</option>
+                    @foreach (var sucursal in gusuario.Sucursaless)
+                    {
+                        <option value="@sucursal">@sucursal</option>
+                    }
+                </select>
+
+                <button id="btn-filtrar">Filtrar</button>
+            </div>
+
+
+            <!-- Botones "Ingresar" y "Modificar" -->
+            <div class="botones-accion">
+                <button id="btn-ingresar">Ingresar</button>
+                <button id="btn-modificar" disabled>Modificar</button>
+            </div>
+        </div>
+
+
+        <!-- Contenedor con scroll horizontal -->
+        <div class="tabla-scroll-container">
+            <table id="tabla-articulos">
+                <thead>
+                    <tr id="tabla-encabezados">
+                        <!-- Los encabezados se llenarán aquí dinámicamente con JavaScript -->
+                    </tr>
+                </thead>
+                <tbody id="tabla-cuerpo">
+                    <!-- Los registros se llenarán aquí dinámicamente con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- Modal para ingresar artículo -->
+    <div class="modal" id="modal-ingresar">
+        <div class="modal-content">
+            <span class="cerrar" id="cerrar-ingresar">&times;</span>
+            <h2>Ingresar Artículo</h2>
+            <form id="form-ingresar">
+                <label for="fecha-registro">Ingreso:</label>
+                <input type="date" id="fecha-registro" name="fecha-registro" readonly required>
+
+                <label for="nomenclatura">Nomenclatura:</label>
+                <input type="text" id="nomenclatura" name="nomenclatura" required>
+
+                <label for="estado">Estado:</label>
+                <select id="estado" name="estado" required>
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                    <option value="OBSOLETO">OBSOLETO</option>
+                    <option value="EXTRAVIO">EXTRAVIO</option>
+                </select>
+
+                <label for="tipo">Tipo:</label>
+                <input type="text" id="tipo" name="tipo" value="LAPTOP" readonly required>
+
+                <label for="ubicacion">Ubicación:</label>
+                @if (gusuario.Sucursaless != null && gusuario.Sucursaless.Count > 1)
+                {
+                    <select id="ubicacion" name="ubicacion" required>
+                        @foreach (var sucursal in gusuario.Sucursaless)
+                        {
+                            <option value="@sucursal">@sucursal</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required />
+                }
+
+                <label for="marca">Marca:</label>
+                <select id="marca" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="APPLE">APPLE (MacBook)</option>
+                    <option value="DELL">DELL</option>
+                    <option value="HP">HP</option>
+                    <option value="LENOVO">LENOVO</option>
+                    <option value="ASUS">ASUS</option>
+                    <option value="ACER">ACER</option>
+                    <option value="RAZER">RAZER</option>
+                    <option value="SAMSUNG">SAMSUNG</option>
+                    <option value="HUAWEI">HUAWEI</option>
+                    <option value="TOSHIBA">TOSHIBA</option>
+                    <option value="PANASONIC">PANASONIC</option>
+                </select>
+
+                <label for="serie">Serie:</label>
+                <input type="text" id="serie" name="serie" required>
+
+                <label for="modelo">Modelo:</label>
+                <input type="text" id="modelo" name="modelo" required>
+
+                <label for="ram">RAM:</label>
+                <select id="ram" name="ram" required>
+                    <option value="">SELECCIONA RAM</option>
+                    <option value="4GB">4GB</option>
+                    <option value="8GB">8GB</option>
+                    <option value="6GB">6GB</option>
+                    <option value="12GB">12GB</option>
+                    <option value="16GB">16GB</option>
+                    <option value="24GB">24GB</option>
+                    <option value="32GB">32GB</option>
+                    <option value="64GB">64GB</option>
+                </select>
+
+                <label for="almacenamiento">Almacenamiento:</label>
+                <select id="almacenamiento" name="almacenamiento" required>
+                    <option value="">SELECCIONA LA MEMORIA</option>
+                    <!-- Capacidades de HDD -->
+                    <option value="160GB HDD">160GB HDD</option>
+                    <option value="250GB HDD">250GB HDD</option>
+                    <option value="320GB HDD">320GB HDD</option>
+                    <option value="500GB HDD">500GB HDD</option>
+                    <option value="1TB HDD">1TB HDD</option>
+                    <option value="2TB HDD">2TB HDD</option>
+
+                    <!-- Capacidades de SSD -->
+                    <option value="128GB SSD">128GB SSD</option>
+                    <option value="256GB SSD">256GB SSD</option>
+                    <option value="512GB SSD">512GB SSD</option>
+                    <option value="1TB SSD">1TB SSD</option>
+                    <option value="2TB SSD">2TB SSD</option>
+                </select>
+
+                <label for="procesador">Procesador:</label>
+                <input type="text" id="procesador" name="procesador" required>
+
+                <label for="vel_procesador">Vel. Procesador:</label>
+                <select id="vel_procesador" name="vel_procesador" required>
+                    <option value="">SELECCIONA VELOCIDAD</option>
+                    <option value="1.3GHz">1.3 GHz</option>
+                    <option value="1.6GHz">1.6 GHz</option>
+                    <option value="1.7GHz">1.7 GHz</option>
+                    <option value="2.0GHz">2.0 GHz</option>
+                    <option value="2.4GHz">2.4 GHz</option>
+                    <option value="2.5GHz">2.5 GHz</option>
+                    <option value="2.8GHz">2.8 GHz</option>
+                    <option value="3.0GHz">3.0 GHz</option>
+                    <option value="3.2GHz">3.2 GHz</option>
+                    <option value="3.3GHz">3.3 GHz</option>
+                    <option value="3.5GHz">3.5 GHz</option>
+                    <option value="3.8GHz">3.8 GHz</option>
+                    <option value="4.0GHz">4.0 GHz</option>
+                    <option value="4.6GHz">4.6 GHz</option>
+
+                </select>
+
+                <label for="marca_impre">Marca Impresora:</label>
+                <input type="text" id="marca_impre" name="marca_impre" required>
+
+                <label for="ns_impre">NS Impresora:</label>
+                <input type="text" id="ns_impre" name="ns_impre" required>
+
+                <label for="mdl_impre">Modelo Impresora:</label>
+                <input type="text" id="mdl_impre" name="mdl_impre" required>
+
+                <label for="mouse">Mouse:</label>
+                <input type="text" id="mouse" name="mouse" required>
+
+                <label for="teclado">Teclado:</label>
+                <input type="text" id="teclado" name="teclado" required>
+
+                <label for="monitor1">Monitor 1:</label>
+                <input type="text" id="monitor1" name="monitor1" required>
+
+                <label for="ns_monitor1">NS Monitor 1:</label>
+                <input type="text" id="ns_monitor1" name="ns_monitor1" required>
+
+                <label for="monitor2">Monitor 2:</label>
+                <input type="text" id="monitor2" name="monitor2" required>
+
+                <label for="ns_monitor2">NS Monitor 2:</label>
+                <input type="text" id="ns_monitor2" name="ns_monitor2" required>
+
+                <label for="mac_wifi">MAC WiFi:</label>
+                <input type="text" id="mac_wifi" name="mac_wifi" required>
+
+                <label for="mac_ethernet">MAC Ethernet:</label>
+                <input type="text" id="mac_ethernet" name="mac_ethernet" required>
+
+                <label for="tel_marca">Tel. Marca:</label>
+                <input type="text" id="tel_marca" name="tel_marca" required>
+
+                <label for="tel_serie">Tel. Serie:</label>
+                <input type="text" id="tel_serie" name="tel_serie" required>
+
+                <label for="extension">Extensión:</label>
+                <input type="text" id="extension" name="extension" required>
+
+                <label for="ip">IP:</label>
+                <input type="text" id="ip" name="ip" required>
+
+                <label for="tipo_ip">Tipo IP:</label>
+                <input type="text" id="tipo_ip" name="tipo_ip" required>
+
+                <label for="software">Software:</label>
+                <select id="software" name="software" required>
+                    <option value="">SELECCIONA SISTEMA OPERATIVO</option>
+
+                    <optgroup label="Windows">
+                        <option value="WINDOWS 7 HOME PREMIUM">Windows 7 Home Premium</option>
+                        <option value="WINDOWS 7 PROFESSIONAL">Windows 7 Professional</option>
+                        <option value="WINDOWS 7 ULTIMATE">Windows 7 Ultimate</option>
+                        <option value="WINDOWS 8">Windows 8</option>
+                        <option value="WINDOWS 8 PRO">Windows 8 Pro</option>
+                        <option value="WINDOWS 8.1">Windows 8.1</option>
+                        <option value="WINDOWS 8.1 PRO">Windows 8.1 Pro</option>
+                        <option value="WINDOWS 10 HOME">Windows 10 Home</option>
+                        <option value="WINDOWS 10 PRO">Windows 10 Pro</option>
+                        <option value="WINDOWS 11 PRO">Windows 11 Pro</option>
+                    </optgroup>
+
+                    <optgroup label="Mac">
+                        <option value="MACOS SONOMA">macOS Sonoma (14)</option>
+                        <option value="MACOS VENTURA">macOS Ventura (13)</option>
+                        <option value="MACOS MONTEREY">macOS Monterey (12)</option>
+                        <option value="MACOS BIG SUR">macOS Big Sur (11)</option>
+                        <option value="MACOS CATALINA">macOS Catalina (10.15)</option>
+                        <option value="MACOS SEQUOIA">macOS Sequoia</option>
+                    </optgroup>
+
+                    <optgroup label="Linux">
+                        <option value="UBUNTU">Ubuntu</option>
+                        <option value="DEBIAN">Debian</option>
+                        <option value="FEDORA">Fedora</option>
+                        <option value="ARCH LINUX">Arch Linux</option>
+                        <option value="LINUX MINT">Linux Mint</option>
+                        <option value="CENTOS">CentOS</option>
+                    </optgroup>
+                </select>
+
+                <label for="licencia">Licencia:</label>
+                <input type="text" id="licencia" name="licencia" required>
+
+                <label for="office">Office:</label>
+                <select id="office" name="office" required>
+                    <option value="">SELECCIONA OFFICE</option>
+                    <option value="OFFICE 365">Office 365</option>
+                    <option value="WPS OFFICE">WPS Office</option>
+                    <option value="LIBRE OFFICE">Libre Office</option>
+                    <option value="NINGUNO">Ninguno</option>
+                </select>
+
+                <label for="antivirus">Antivirus:</label>
+                <input type="text" id="antivirus" name="antivirus" required>
+
+                <label for="crowdstrike">CrowdStrike:</label>
+                <input type="text" id="crowdstrike" name="crowdstrike" required>
+
+                <label for="dms">DMS:</label>
+                <input type="text" id="dms" name="dms" required>
+
+                <label for="correo">Correo:</label>
+                <input type="email" id="correo" name="correo" required>
+
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+
+                <label for="departamento">Departamento:</label>
+                <input type="text" id="departamento" name="departamento" required>
+
+                <label for="puesto">Puesto:</label>
+                <input type="text" id="puesto" name="puesto" required>
+
+                <label for="observaciones">Observaciones:</label>
+                <textarea id="observaciones" name="observaciones" required></textarea>
+
+                <label for="costo">Costo:</label>
+                <input type="number" id="costo" name="costo" required>
+
+                <label for="proveedor">Proveedor:</label>
+                <input type="text" id="proveedor" name="proveedor" required>
+
+                <label for="fecha-compra">Fecha de Compra:</label>
+                <input type="date" id="fecha-compra" name="fecha-compra" required>
+
+                <label for="id-factura">ID Factura:</label>
+                <input type="text" id="id-factura" name="id-factura" required>
+
+                <label for="arrendamiento">Estado de compra:</label>
+                <select id="arrendamiento" name="arrendamiento" required>
+                    <option value="">¿COMO SE ADQUIRIO?</option>
+                    <option value="COMBO">COMBO</option>
+                    <option value="CONTADO">CONTADO</option>
+                </select>
+
+                <label>
+                    <input type="checkbox" name="activofijo" id="activofijo">
+                    Activo Fijo
+                </label>
+
+                <button type="submit">Guardar</button>
+
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Modal para modificar artículo -->
+    <div class="modal" id="modal-modificar">
+        <div class="modal-content">
+            <span class="cerrar" id="cerrar-modificar">&times;</span>
+            <h2>Modificar Artículo</h2>
+            <form id="form-modificar">
+
+                <input type="hidden" id="id-modificar" name="id">
+
+                <label for="fecha-registro-modificar">Fecha de Registro:</label>
+                <input type="date" id="fecha-registro-modificar" name="fecha-registro" required readonly>
+
+                <label for="nomenclatura-modificar">Nomenclatura:</label>
+                <input type="text" id="nomenclatura-modificar" name="nomenclatura" required>
+
+                <label for="estado-modificar">Estado:</label>
+                <select id="estado-modificar" name="estado" required>
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                    <option value="OBSOLETO">OBSOLETO</option>
+                    <option value="EXTRAVIO">EXTRAVIO</option>
+                </select>
+
+                <label for="tipo-modificar">Tipo:</label>
+                <input type="text" id="tipo-modificar" name="tipo" value="LAPTOP" readonly required>
+
+                <label for="ubicacion-modificar">Ubicación:</label>
+                <input type="text" id="ubicacion-modificar" name="ubicacion" required readonly value="@gusuario.Sucursal">
+
+                <label for="marca-modificar">Marca:</label>
+                <select id="marca-modificar" name="marca" required>
+                    <option value="">SELECCIONA TU MARCA</option>
+                    <option value="APPLE">APPLE (MacBook)</option>
+                    <option value="DELL">DELL</option>
+                    <option value="HP">HP</option>
+                    <option value="LENOVO">LENOVO</option>
+                    <option value="ASUS">ASUS</option>
+                    <option value="ACER">ACER</option>
+                    <option value="RAZER">RAZER</option>
+                    <option value="SAMSUNG">SAMSUNG</option>
+                    <option value="HUAWEI">HUAWEI</option>
+                    <option value="TOSHIBA">TOSHIBA</option>
+                    <option value="PANASONIC">PANASONIC</option>
+                </select>
+
+                <label for="serie-modificar">Serie:</label>
+                <input type="text" id="serie-modificar" name="serie" required>
+
+                <label for="modelo-modificar">Modelo:</label>
+                <input type="text" id="modelo-modificar" name="modelo" required>
+
+                <label for="ram-modificar">RAM:</label>
+                <select id="ram-modificar" name="ram" required>
+                    <option value="">SELECCIONA RAM</option>
+                    <option value="4GB">4GB</option>
+                    <option value="8GB">8GB</option>
+                    <option value="6GB">6GB</option>
+                    <option value="12GB">12GB</option>
+                    <option value="16GB">16GB</option>
+                    <option value="24GB">24GB</option>
+                    <option value="32GB">32GB</option>
+                    <option value="64GB">64GB</option>
+                </select>
+
+                <label for="almacenamiento-modificar">Almacenamiento:</label>
+                <input type="text" id="almacenamiento-modificar" name="almacenamiento" required>
+
+                <label for="procesador-modificar">Procesador:</label>
+                <input type="text" id="procesador-modificar" name="procesador" required>
+
+                <label for="vel_procesador-modificar">Vel. Procesador:</label>
+                <select id="vel_procesador-modificar" name="vel_procesador" required>
+                    <option value="">SELECCIONA VELOCIDAD</option>
+                    <option value="1.3GHz">1.3 GHz</option>
+                    <option value="1.6GHz">1.6 GHz</option>
+                    <option value="1.7GHz">1.7 GHz</option>
+                    <option value="2.0GHz">2.0 GHz</option>
+                    <option value="2.4GHz">2.4 GHz</option>
+                    <option value="2.5GHz">2.5 GHz</option>
+                    <option value="2.8GHz">2.8 GHz</option>
+                    <option value="3.0GHz">3.0 GHz</option>
+                    <option value="3.2GHz">3.2 GHz</option>
+                    <option value="3.3GHz">3.3 GHz</option>
+                    <option value="3.5GHz">3.5 GHz</option>
+                    <option value="3.8GHz">3.8 GHz</option>
+                    <option value="4.0GHz">4.0 GHz</option>
+                    <option value="4.6GHz">4.6 GHz</option>
+                </select>
+
+                <label for="marca_impre-modificar">Marca Impresora:</label>
+                <input type="text" id="marca_impre-modificar" name="marca_impre" required>
+
+                <label for="ns_impre-modificar">NS Impresora:</label>
+                <input type="text" id="ns_impre-modificar" name="ns_impre" required>
+
+                <label for="mdl_impre-modificar">Modelo Impresora:</label>
+                <input type="text" id="mdl_impre-modificar" name="mdl_impre" required>
+
+                <label for="mouse-modificar">Mouse:</label>
+                <input type="text" id="mouse-modificar" name="mouse" required>
+
+                <label for="teclado-modificar">Teclado:</label>
+                <input type="text" id="teclado-modificar" name="teclado" required>
+
+                <label for="monitor1-modificar">Monitor 1:</label>
+                <input type="text" id="monitor1-modificar" name="monitor1" required>
+
+                <label for="ns_monitor1-modificar">NS Monitor 1:</label>
+                <input type="text" id="ns_monitor1-modificar" name="ns_monitor1" required>
+
+                <label for="monitor2-modificar">Monitor 2:</label>
+                <input type="text" id="monitor2-modificar" name="monitor2" required>
+
+                <label for="ns_monitor2-modificar">NS Monitor 2:</label>
+                <input type="text" id="ns_monitor2-modificar" name="ns_monitor2" required>
+
+                <label for="mac_wifi-modificar">MAC WiFi:</label>
+                <input type="text" id="mac_wifi-modificar" name="mac_wifi" required>
+
+                <label for="mac_ethernet-modificar">MAC Ethernet:</label>
+                <input type="text" id="mac_ethernet-modificar" name="mac_ethernet" required>
+
+                <label for="tel_marca-modificar">Tel. Marca:</label>
+                <input type="text" id="tel_marca-modificar" name="tel_marca" required>
+
+                <label for="tel_serie-modificar">Tel. Serie:</label>
+                <input type="text" id="tel_serie-modificar" name="tel_serie" required>
+
+                <label for="extension-modificar">Extensión:</label>
+                <input type="text" id="extension-modificar" name="extension" required>
+
+                <label for="ip-modificar">IP:</label>
+                <input type="text" id="ip-modificar" name="ip" required>
+
+                <label for="tipo_ip-modificar">Tipo IP:</label>
+                <input type="text" id="tipo_ip-modificar" name="tipo_ip" required>
+
+                <label for="software-modificar">Software:</label>
+                <select id="software-modificar" name="software" required>
+                    <option value="">SELECCIONA SISTEMA OPERATIVO</option>
+                    <optgroup label="Windows">
+                        <option value="WINDOWS 7 HOME PREMIUM">Windows 7 Home Premium</option>
+                        <option value="WINDOWS 7 PROFESSIONAL">Windows 7 Professional</option>
+                        <option value="WINDOWS 7 ULTIMATE">Windows 7 Ultimate</option>
+                        <option value="WINDOWS 8">Windows 8</option>
+                        <option value="WINDOWS 8 PRO">Windows 8 Pro</option>
+                        <option value="WINDOWS 8.1">Windows 8.1</option>
+                        <option value="WINDOWS 8.1 PRO">Windows 8.1 Pro</option>
+                        <option value="WINDOWS 10 HOME">Windows 10 Home</option>
+                        <option value="WINDOWS 10 PRO">Windows 10 Pro</option>
+                        <option value="WINDOWS 11 PRO">Windows 11 Pro</option>
+                    </optgroup>
+                    <optgroup label="Mac">
+                        <option value="MACOS SONOMA">macOS Sonoma (14)</option>
+                        <option value="MACOS VENTURA">macOS Ventura (13)</option>
+                        <option value="MACOS MONTEREY">macOS Monterey (12)</option>
+                        <option value="MACOS BIG SUR">macOS Big Sur (11)</option>
+                        <option value="MACOS CATALINA">macOS Catalina (10.15)</option>
+                        <option value="MACOS SEQUOIA">macOS Sequoia</option>
+                    </optgroup>
+                    <optgroup label="Linux">
+                        <option value="UBUNTU">Ubuntu</option>
+                        <option value="DEBIAN">Debian</option>
+                        <option value="FEDORA">Fedora</option>
+                        <option value="ARCH LINUX">Arch Linux</option>
+                        <option value="LINUX MINT">Linux Mint</option>
+                        <option value="CENTOS">CentOS</option>
+                    </optgroup>
+                </select>
+
+                <label for="licencia-modificar">Licencia:</label>
+                <input type="text" id="licencia-modificar" name="licencia" required>
+
+                <label for="office-modificar">Office:</label>
+                <select id="office-modificar" name="office" required>
+                    <option value="">SELECCIONA OFFICE</option>
+                    <option value="OFFICE 365">Office 365</option>
+                    <option value="WPS OFFICE">WPS Office</option>
+                    <option value="LIBRE OFFICE">Libre Office</option>
+                    <option value="NINGUNO">Ninguno</option>
+                </select>
+
+                <label for="antivirus-modificar">Antivirus:</label>
+                <input type="text" id="antivirus-modificar" name="antivirus" required>
+
+                <label for="crowdstrike-modificar">CrowdStrike:</label>
+                <input type="text" id="crowdstrike-modificar" name="crowdstrike" required>
+
+                <label for="dms-modificar">DMS:</label>
+                <input type="text" id="dms-modificar" name="dms" required>
+
+                <label for="correo-modificar">Correo:</label>
+                <input type="email" id="correo-modificar" name="correo" required>
+
+                <label for="nombre-modificar">Nombre:</label>
+                <input type="text" id="nombre-modificar" name="nombre" required>
+
+                <label for="departamento-modificar">Departamento:</label>
+                <input type="text" id="departamento-modificar" name="departamento" required>
+
+                <label for="puesto-modificar">Puesto:</label>
+                <input type="text" id="puesto-modificar" name="puesto" required>
+
+                <label for="observaciones-modificar">Observaciones:</label>
+                <textarea id="observaciones-modificar" name="observaciones" required></textarea>
+
+                <label for="costo-modificar">Costo:</label>
+                <input type="number" id="costo-modificar" name="costo" required>
+
+                <label for="proveedor-modificar">Proveedor:</label>
+                <input type="text" id="proveedor-modificar" name="proveedor" required>
+
+                <label for="fecha-compra-modificar">Fecha de Compra:</label>
+                <input type="date" id="fecha-compra-modificar" name="fecha-compra" required>
+
+                <label for="id-factura-modificar">ID Factura:</label>
+                <input type="text" id="id-factura-modificar" name="id-factura" required>
+
+                <label for="arrendamiento-modificar">Estado de compra:</label>
+                <select id="arrendamiento-modificar" name="arrendamiento" required>
+                    <option value="">¿COMO SE ADQUIRIO?</option>
+                    <option value="COMBO">COMBO</option>
+                    <option value="CONTADO">CONTADO</option>
+                </select>
+
+                <label>
+                    <input type="checkbox" name="activofijo-modificar" id="activofijo-modificar">
+                    Activofijo
+                </label>
+
+                <button type="submit">Guardar Cambios</button>
+
+            </form>
+        </div>
+    </div>
+
+
+
+
+    <!-- Botones ocultos -->
+    <input type="file" id="input-pdf" accept="application/pdf" style="display: none;" />
+    <input type="file" id="input-img" accept="image/*" style="display: none;" />
+    <input type="file" id="input-pdf-factura" accept="application/pdf" style="display: none;" /> <!-- NUEVO -->
+
+
+
+    <script src="~/JS/VistaInventario.js"></script>
+    <script>
+
+        const tipoProducto = '@tipoProducto';
+        const ubicacion = '@gusuario.Sucursal';
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const fechaInput = document.getElementById("fecha-registro");
+
+            // Obtener la fecha actual en CDMX (UTC-6) y ajustarla
+            const today = new Date();
+            const offset = today.getTimezoneOffset() / 60; // Obtener la diferencia de zona horaria en horas
+            today.setHours(today.getHours() - offset); // Ajustar la hora según la zona horaria
+
+            // Convertir la fecha ajustada al formato YYYY-MM-DD
+            const formattedDate = today.toISOString().split('T')[0];
+            fechaInput.value = formattedDate;
+        });
+
+        var agencias = "@(gusuario.Agencias)"; // Esto debería pasar el valor de Razor a JavaScript
+
+        // Verifica el valor de 'agencias' en la consola para asegurarte de que sea correcto
+        console.log("Valor de Agencias: '" + agencias + "'");
+
+        if (agencias.trim().toLowerCase() === 'si') {
+            document.getElementById('sucursales').style.display = 'block';
+        } else {
+            document.getElementById('sucursales').style.display = 'none';
+        }
+
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 3 * 60 * 1000); // Cada 5 minutos
+
+    </script>
+
+
+</body>
+</html>

@@ -528,6 +528,7 @@
     <Content Include="JS\consejo.js" />
     <Content Include="JS\lanzamiento.js" />
     <Content Include="JS\Menu.js" />
+    <Content Include="JS\NewInventario.js" />
     <Content Include="JS\plan_piso.js" />
     <Content Include="JS\resize-columns.js" />
     <Content Include="JS\script_asistenciaCORPO.js" />
@@ -547,6 +548,7 @@
     <Content Include="JS\script_vacaciones.js" />
     <Content Include="JS\VacacionesGH.js" />
     <Content Include="JS\VacacionesJefe.js" />
+    <Content Include="JS\VistaInventario.js" />
     <Content Include="JS\XPassword.js" />
     <Content Include="RFC\Albra Angelopolis.PNG" />
     <Content Include="RFC\Albra Oaxaca.PNG" />
@@ -673,6 +675,7 @@
     <Content Include="Views\Acceso\Futbol.cshtml" />
     <Content Include="Views\Inventario\invent_ESCANER.cshtml" />
     <Content Include="Views\Acceso\lanzamiento.cshtml" />
+    <Content Include="Views\Inventario\Inventario.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

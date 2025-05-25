@@ -20,7 +20,9 @@ using System.Data;
 using System.Linq;
 using System.Web.Caching;
 
+
 using Dapper;
+using System.Web.UI.WebControls;
 
 
 namespace VACASIS_ALDEN.Controllers
@@ -253,6 +255,160 @@ namespace VACASIS_ALDEN.Controllers
         public ActionResult invent_ESCANER()
         {
             return View();
+        }
+
+        public ActionResult Inventario(string tipo)
+        {
+            if (string.IsNullOrEmpty(tipo))
+            {
+                return RedirectToAction("Error"); // Manejo de error si no hay tipo
+            }
+
+            // Pasa el tipo de producto a la vista
+            ViewBag.TipoProducto = tipo.ToUpper(); // Ej: "NUC", "ESCANER", etc.
+            return View("Inventario"); // Nombre de tu vista genérica
+        }
+
+
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerArticulosPorTipo(string tipo, string ubicacion)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(_connectionString))
+                {
+                    string query = $"SELECT * FROM dbo.{tipo} WHERE UBICACION = @Ubicacion";
+                    SqlCommand cmd = new SqlCommand(query, con);
+                    cmd.Parameters.AddWithValue("@Ubicacion", ubicacion);
+                    con.Open();
+
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    var articulos = new List<Dictionary<string, object>>();
+
+                    // Leer los datos base de la tabla por tipo
+                    while (reader.Read())
+                    {
+                        var fila = new Dictionary<string, object>();
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            var nombreColumna = reader.GetName(i);
+                            var valor = reader.GetValue(i);
+
+                            if (valor is DateTime fecha)
+                                fila[nombreColumna] = fecha.ToString("yyyy-MM-dd");
+                            else
+                                fila[nombreColumna] = valor;
+                        }
+
+                        articulos.Add(fila);
+                    }
+
+                    reader.Close(); // ¡Importante! Cierra el lector antes de ejecutar otra consulta
+
+                    // Agregar contenido adicional desde InventarioF
+                    foreach (var fila in articulos)
+                    {
+                        if (fila.ContainsKey("ID"))
+                        {
+                            int id = Convert.ToInt32(fila["ID"]);
+                            var infoExtra = ObtenerContenidoInventarioF(id, con);
+                            fila["TienePDFactura"] = infoExtra.TienePDFactura;
+                            fila["TienePDF"] = infoExtra.TienePDF;
+                            fila["TieneImagen"] = infoExtra.TieneImagen;
+                        }
+                    }
+
+                    return Json(articulos, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = true, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        private (bool TienePDFactura, bool TienePDF, bool TieneImagen) ObtenerContenidoInventarioF(int id, SqlConnection con)
+        {
+            var query = "SELECT PDFactura, PDFContenido, ImagenContenido FROM InventarioF WHERE ID = @ID";
+            using (var cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@ID", id);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        bool tieneFactura = !(reader["PDFactura"] is DBNull);
+                        bool tienePDF = !(reader["PDFContenido"] is DBNull);
+                        bool tieneImagen = !(reader["ImagenContenido"] is DBNull);
+                        return (tieneFactura, tienePDF, tieneImagen);
+                    }
+                }
+            }
+
+            return (false, false, false);
+        }
+
+
+
+        private bool EsVistaValida(string nombreVista)
+        {
+            using (SqlConnection con = new SqlConnection(_connectionString))
+            {
+                string query = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME = @nombreVista";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@nombreVista", nombreVista);
+                con.Open();
+
+                int count = (int)cmd.ExecuteScalar();
+                return count > 0;
+            }
+        }
+
+        
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerMenu(string UBI)
+        {
+            List<Articulo> menuItems = new List<Articulo>();
+
+
+            using (SqlConnection connection = new SqlConnection(_connectionString)) { 
+                
+                
+
+                string query = "SELECT ID, TIPO, ICON, REFERENCIA FROM MENU WHERE UBICACION = @UBI";
+                SqlCommand command = new SqlCommand(query, connection);
+
+                command.Parameters.AddWithValue("@UBI", UBI);
+
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    menuItems.Add(new Articulo
+                    {
+                        TIPO = reader["TIPO"].ToString(),
+                        ICON = reader["ICON"].ToString(),
+                        REFERENCIA = reader["REFERENCIA"].ToString()
+                    });
+                }
+
+            }
+            return Json(menuItems, JsonRequestBehavior.AllowGet);
         }
 
 

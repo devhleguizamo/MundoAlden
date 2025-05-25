@@ -93,8 +93,9 @@ html, body {
     }
 
     .boton-opcion span {
-        font-size: 14px;
+        font-size: 11px;
         color: black;
+        font-weight: bold;
     }
 
     .boton-opcion:hover {
@@ -134,8 +135,9 @@ html, body {
     }
 
     .menu-btn span {
-        font-size: 14px;
+        font-size: 11px;
         color: black;
+        font-weight: bold;
     }
 
     .menu-btn:hover {
@@ -217,6 +219,9 @@ html, body {
             background-color: #B2DFDB;
             transform: translateY(-3px);
         }
+
+
+
 
 /* Responsive */
 @media (max-width: 600px) {

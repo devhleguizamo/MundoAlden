@@ -66,5 +66,10 @@ namespace VACASIS_ALDEN.Models
         public string URL_IMAGEN { get; set; }
 
 
+
+        public string ICON { get; set; }
+        public string REFERENCIA { get; set; }
+
+
     }
 }
