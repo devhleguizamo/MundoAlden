@@ -358,26 +358,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        private bool EsVistaValida(string nombreVista)
-        {
-            using (SqlConnection con = new SqlConnection(_connectionString))
-            {
-                string query = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME = @nombreVista";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@nombreVista", nombreVista);
-                con.Open();
-
-                int count = (int)cmd.ExecuteScalar();
-                return count > 0;
-            }
-        }
-
-        
-
-
-
-
-
 
         [HttpGet]
         public JsonResult ObtenerMenu(string UBI)
