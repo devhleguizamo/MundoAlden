@@ -176,7 +176,6 @@ body {
         font-size: 11px;
     }
 
-    
 
 
 
@@ -189,7 +188,7 @@ body {
 
 
 .modal {
-    display: none; /* Oculto por defecto */
+    display: none;
     position: fixed;
     z-index: 3;
     left: 0;
@@ -203,23 +202,92 @@ body {
 
 .modal-content {
     background-color: #fff;
-    padding: 20px;
-    border-radius: 8px;
-    width: 30%;
-    max-height: 95vh;
+    padding: 30px;
+    border-radius: 12px;
+    width: 35%;
+    color: #333;
+    max-height: 90vh;
     overflow-y: auto;
     box-sizing: border-box;
-    /* Posicionar el modal en el centro de la pantalla */
     position: absolute;
-    top: 50%; /* Coloca el modal a la mitad desde la parte superior */
-    left: 50%; /* Coloca el modal a la mitad desde la parte izquierda */
-    transform: translate(-50%, -50%); /* Mueve el modal para que esté centrado */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
-    /* Estilo del scroll invisible */
+    /* Scroll oculto */
     .modal-content::-webkit-scrollbar {
-        display: none; /* Chrome/Safari/Edge */
+        display: none;
     }
+
+/* Cerrar */
+.cerrar {
+    float: right;
+    font-size: 24px;
+    font-weight: bold;
+    color: #888;
+    cursor: pointer;
+}
+
+    .cerrar:hover {
+        color: #000;
+    }
+
+/* Formulario */
+form#form-ingresar {
+    display: flex;
+    flex-direction: column;
+}
+
+    /* Labels */
+    form#form-ingresar label {
+        margin-top: 15px;
+        font-weight: 600;
+        color: #444;
+    }
+
+    /* Inputs y selects */
+    form#form-ingresar input,
+    form#form-ingresar select,
+    form#form-ingresar textarea {
+        margin-top: 5px;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Botón guardar */
+    form#form-ingresar button[type="submit"] {
+        margin-top: 25px;
+        background-color: #198754; /* Verde Bootstrap */
+        color: white;
+        border: none;
+        padding: 12px;
+        font-size: 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+        form#form-ingresar button[type="submit"]:hover {
+            background-color: #157347;
+        }
+
+/* Separación entre bloques dinámicos */
+#campos-antes-ubicacion,
+#campos-despues-ubicacion {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+
 
 /* Opcional, para evitar el scroll horizontal */
 body {

@@ -19,6 +19,7 @@ using System.Web;
 using System.Data;
 using System.Linq;
 using System.Web.Caching;
+using Newtonsoft.Json;
 
 
 using Dapper;
@@ -36,7 +37,7 @@ namespace VACASIS_ALDEN.Controllers
             return new HttpStatusCodeResult(200);
         }
 
-        private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+        private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n; MultipleActiveResultSets=True;";
 
         public ActionResult MenInvt()
         {
@@ -1495,6 +1496,216 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
+        [HttpGet]
+        public JsonResult ObtenerCamposPorTipo(string tipoProducto)
+        {
+            var listaCampos = new List<object>();
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                // Obtener Id del tipo de artículo
+                int tipoArticuloId = 0;
+                using (SqlCommand cmd = new SqlCommand("SELECT Id FROM TiposArticulo WHERE Nombre = @Nombre", conn))
+                {
+                    cmd.Parameters.AddWithValue("@Nombre", tipoProducto);
+                    var result = cmd.ExecuteScalar();
+
+                    if (result == null)
+                        return Json(new { success = false, message = "Tipo no encontrado" }, JsonRequestBehavior.AllowGet);
+
+                    tipoArticuloId = (int)result;
+                }
+
+                // Obtener campos por tipo
+                using (SqlCommand cmd = new SqlCommand("SELECT * FROM CamposPorTipo WHERE TipoArticuloId = @TipoId ORDER BY Orden", conn))
+                {
+                    cmd.Parameters.AddWithValue("@TipoId", tipoArticuloId);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int campoId = (int)reader["Id"];
+                            var opciones = new List<object>();
+
+                            // Obtener propiedades básicas del campo
+                            string nombreCampo = reader["NombreCampo"].ToString();
+                            string etiqueta = reader["Etiqueta"].ToString();
+                            string tipoControl = reader["TipoControl"].ToString();
+                            string tipoDato = reader["TipoDato"] != DBNull.Value ? reader["TipoDato"].ToString() : null;
+                            bool obligatorio = (bool)reader["Obligatorio"];
+                            bool readOnly = (bool)reader["ReadOnly"];
+                            string valorDefault = reader["ValorDefault"] != DBNull.Value ? reader["ValorDefault"].ToString() : null;
+                            string tablaMatriz = reader["TablaMatriz"] != DBNull.Value ? reader["TablaMatriz"].ToString() : null;
+
+                            // Si el control es de tipo select, obtener las opciones
+                            if (tipoControl == "select")
+                            {
+                                using (SqlCommand cmdOpc = new SqlCommand("SELECT Valor, Texto FROM OpcionesSelect WHERE CampoId = @CampoId ORDER BY Orden", conn))
+                                {
+                                    cmdOpc.Parameters.AddWithValue("@CampoId", campoId);
+                                    using (SqlDataReader optReader = cmdOpc.ExecuteReader())
+                                    {
+                                        while (optReader.Read())
+                                        {
+                                            opciones.Add(new
+                                            {
+                                                Valor = optReader["Valor"].ToString(),
+                                                Texto = optReader["Texto"].ToString()
+                                            });
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Agregar el campo a la lista
+                            listaCampos.Add(new
+                            {
+                                NombreCampo = nombreCampo,
+                                Etiqueta = etiqueta,
+                                TipoControl = tipoControl,
+                                TipoDato = tipoDato,
+                                Obligatorio = obligatorio,
+                                ReadOnly = readOnly,
+                                ValorDefault = valorDefault,
+                                TablaMatriz = tablaMatriz,
+                                Opciones = opciones.Count > 0 ? opciones : null
+                            });
+                        }
+                    }
+                }
+            }
+
+            return Json(new { success = true, campos = listaCampos }, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        public List<Articulo> ObtenerCamposConTablaMatriz()
+        {
+            var campos = new List<Articulo>();
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+                var command = new SqlCommand("SELECT NombreCampo, TablaMatriz, Obligatorio, ReadOnly, TipoDato FROM CamposPorTipo WHERE Tipo = 1", connection);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        campos.Add(new Articulo
+                        {
+                            NombreCampo = reader["NombreCampo"].ToString(),
+                            TablaMatriz = reader["TablaMatriz"].ToString(),
+                            Obligatorio = Convert.ToBoolean(reader["Obligatorio"]),
+                            ReadOnly = Convert.ToBoolean(reader["ReadOnly"]),
+                            TipoDato = reader["TipoDato"].ToString()
+                        });
+                    }
+                }
+            }
+
+            return campos;
+        }
+
+
+
+        [HttpPost]
+        public ActionResult InsertarInventario(FormCollection form)
+        {
+            string tipoArticuloNombre = form["tipo"];
+            int tipoArticuloId = 0;
+
+            var campos = new List<Articulo>();
+            string ubicacionValor = form["ubicacion"];
+
+            using (var conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                // 1. Obtener el ID desde la tabla TiposArticulo
+                var cmdTipo = new SqlCommand("SELECT Id FROM TiposArticulo WHERE Nombre = @nombre", conn);
+                cmdTipo.Parameters.AddWithValue("@nombre", tipoArticuloNombre);
+                var result = cmdTipo.ExecuteScalar();
+
+                if (result == null)
+                {
+                    return new HttpStatusCodeResult(400, "Tipo de artículo no válido");
+                }
+
+                tipoArticuloId = Convert.ToInt32(result);
+
+                // 2. Obtener los campos relacionados a ese TipoArticuloId
+                var cmdCampos = new SqlCommand("SELECT NombreCampo, TablaMatriz FROM CamposPorTipo WHERE TipoArticuloId = @tipoId", conn);
+                cmdCampos.Parameters.AddWithValue("@tipoId", tipoArticuloId);
+
+                using (var reader = cmdCampos.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        campos.Add(new Articulo
+                        {
+                            NombreCampo = reader["NombreCampo"].ToString(),
+                            TablaMatriz = reader["TablaMatriz"].ToString()
+                        });
+                    }
+                }
+
+                // 3. Preparar columnas y valores dinámicos para INSERT
+                var columnas = new List<string>();
+                var valores = new List<string>();
+                var parametros = new List<SqlParameter>();
+
+                foreach (var campo in campos)
+                {
+                    string valorFormulario = form[campo.NombreCampo];
+                    if (!string.IsNullOrEmpty(valorFormulario))
+                    {
+                        columnas.Add(campo.TablaMatriz);
+                        valores.Add($"@{campo.TablaMatriz}");
+                        parametros.Add(new SqlParameter($"@{campo.TablaMatriz}", valorFormulario));
+                    }
+                }
+
+                // ➕ Agregar columna fija "Ubicacion"
+                if (!string.IsNullOrEmpty(ubicacionValor))
+                {
+                    columnas.Add("Ubicacion");
+                    valores.Add("@Ubicacion");
+                    parametros.Add(new SqlParameter("@Ubicacion", ubicacionValor));
+                }
+
+                // 4. Armar el SQL de inserción
+                if (columnas.Count == 0)
+                {
+                    return new HttpStatusCodeResult(400, "No se proporcionaron datos para insertar.");
+                }
+
+                string sqlInsert = $"INSERT INTO InventarioF ({string.Join(",", columnas)}) VALUES ({string.Join(",", valores)})";
+
+                var cmdInsert = new SqlCommand(sqlInsert, conn);
+                cmdInsert.Parameters.AddRange(parametros.ToArray());
+
+                cmdInsert.ExecuteNonQuery();
+            }
+
+            return Json(new { mensaje = "Artículo insertado correctamente" });
+        }
 
 
 

@@ -71,5 +71,14 @@ namespace VACASIS_ALDEN.Models
         public string REFERENCIA { get; set; }
 
 
+
+
+        public string NombreCampo { get; set; }
+        public string TablaMatriz { get; set; }
+        public bool Obligatorio { get; set; }
+        public bool ReadOnly { get; set; }
+        public string TipoDato { get; set; }
+
+
     }
 }

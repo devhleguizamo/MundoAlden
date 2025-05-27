@@ -149,6 +149,7 @@
         </div>
 
         <div class="box">
+
             <!-- Filtro -->
             <div class="filtro">
 
@@ -172,6 +173,7 @@
                 <button id="btn-ingresar">Ingresar</button>
                 <button id="btn-modificar" disabled>Modificar</button>
             </div>
+
         </div>
 
 
@@ -197,23 +199,12 @@
             <span class="cerrar" id="cerrar-ingresar">&times;</span>
             <h2>Ingresar Artículo</h2>
             <form id="form-ingresar">
-                <label for="fecha-registro">Ingreso:</label>
-                <input type="date" id="fecha-registro" name="fecha-registro" readonly required>
 
-                <label for="nomenclatura">Nomenclatura:</label>
-                <input type="text" id="nomenclatura" name="nomenclatura" required>
+                <!-- Campos del formulario -->
+                <!-- Campos dinámicos que deben ir ANTES del campo ubicación -->
+                <div id="campos-antes-ubicacion"></div>
 
-                <label for="estado">Estado:</label>
-                <select id="estado" name="estado" required>
-                    <option value="ACTIVO">ACTIVO</option>
-                    <option value="INACTIVO">INACTIVO</option>
-                    <option value="OBSOLETO">OBSOLETO</option>
-                    <option value="EXTRAVIO">EXTRAVIO</option>
-                </select>
-
-                <label for="tipo">Tipo:</label>
-                <input type="text" id="tipo" name="tipo" value="LAPTOP" readonly required>
-
+                <!-- Campo fijo de ubicación -->
                 <label for="ubicacion">Ubicación:</label>
                 @if (gusuario.Sucursaless != null && gusuario.Sucursaless.Count > 1)
                 {
@@ -229,232 +220,15 @@
                     <input type="text" id="ubicacion" name="ubicacion" value="@gusuario.Sucursal" readonly required />
                 }
 
-                <label for="marca">Marca:</label>
-                <select id="marca" name="marca" required>
-                    <option value="">SELECCIONA TU MARCA</option>
-                    <option value="APPLE">APPLE (MacBook)</option>
-                    <option value="DELL">DELL</option>
-                    <option value="HP">HP</option>
-                    <option value="LENOVO">LENOVO</option>
-                    <option value="ASUS">ASUS</option>
-                    <option value="ACER">ACER</option>
-                    <option value="RAZER">RAZER</option>
-                    <option value="SAMSUNG">SAMSUNG</option>
-                    <option value="HUAWEI">HUAWEI</option>
-                    <option value="TOSHIBA">TOSHIBA</option>
-                    <option value="PANASONIC">PANASONIC</option>
-                </select>
+                <!-- Campos dinámicos que deben ir DESPUÉS del campo ubicación -->
+                <div id="campos-despues-ubicacion"></div>
 
-                <label for="serie">Serie:</label>
-                <input type="text" id="serie" name="serie" required>
-
-                <label for="modelo">Modelo:</label>
-                <input type="text" id="modelo" name="modelo" required>
-
-                <label for="ram">RAM:</label>
-                <select id="ram" name="ram" required>
-                    <option value="">SELECCIONA RAM</option>
-                    <option value="4GB">4GB</option>
-                    <option value="8GB">8GB</option>
-                    <option value="6GB">6GB</option>
-                    <option value="12GB">12GB</option>
-                    <option value="16GB">16GB</option>
-                    <option value="24GB">24GB</option>
-                    <option value="32GB">32GB</option>
-                    <option value="64GB">64GB</option>
-                </select>
-
-                <label for="almacenamiento">Almacenamiento:</label>
-                <select id="almacenamiento" name="almacenamiento" required>
-                    <option value="">SELECCIONA LA MEMORIA</option>
-                    <!-- Capacidades de HDD -->
-                    <option value="160GB HDD">160GB HDD</option>
-                    <option value="250GB HDD">250GB HDD</option>
-                    <option value="320GB HDD">320GB HDD</option>
-                    <option value="500GB HDD">500GB HDD</option>
-                    <option value="1TB HDD">1TB HDD</option>
-                    <option value="2TB HDD">2TB HDD</option>
-
-                    <!-- Capacidades de SSD -->
-                    <option value="128GB SSD">128GB SSD</option>
-                    <option value="256GB SSD">256GB SSD</option>
-                    <option value="512GB SSD">512GB SSD</option>
-                    <option value="1TB SSD">1TB SSD</option>
-                    <option value="2TB SSD">2TB SSD</option>
-                </select>
-
-                <label for="procesador">Procesador:</label>
-                <input type="text" id="procesador" name="procesador" required>
-
-                <label for="vel_procesador">Vel. Procesador:</label>
-                <select id="vel_procesador" name="vel_procesador" required>
-                    <option value="">SELECCIONA VELOCIDAD</option>
-                    <option value="1.3GHz">1.3 GHz</option>
-                    <option value="1.6GHz">1.6 GHz</option>
-                    <option value="1.7GHz">1.7 GHz</option>
-                    <option value="2.0GHz">2.0 GHz</option>
-                    <option value="2.4GHz">2.4 GHz</option>
-                    <option value="2.5GHz">2.5 GHz</option>
-                    <option value="2.8GHz">2.8 GHz</option>
-                    <option value="3.0GHz">3.0 GHz</option>
-                    <option value="3.2GHz">3.2 GHz</option>
-                    <option value="3.3GHz">3.3 GHz</option>
-                    <option value="3.5GHz">3.5 GHz</option>
-                    <option value="3.8GHz">3.8 GHz</option>
-                    <option value="4.0GHz">4.0 GHz</option>
-                    <option value="4.6GHz">4.6 GHz</option>
-
-                </select>
-
-                <label for="marca_impre">Marca Impresora:</label>
-                <input type="text" id="marca_impre" name="marca_impre" required>
-
-                <label for="ns_impre">NS Impresora:</label>
-                <input type="text" id="ns_impre" name="ns_impre" required>
-
-                <label for="mdl_impre">Modelo Impresora:</label>
-                <input type="text" id="mdl_impre" name="mdl_impre" required>
-
-                <label for="mouse">Mouse:</label>
-                <input type="text" id="mouse" name="mouse" required>
-
-                <label for="teclado">Teclado:</label>
-                <input type="text" id="teclado" name="teclado" required>
-
-                <label for="monitor1">Monitor 1:</label>
-                <input type="text" id="monitor1" name="monitor1" required>
-
-                <label for="ns_monitor1">NS Monitor 1:</label>
-                <input type="text" id="ns_monitor1" name="ns_monitor1" required>
-
-                <label for="monitor2">Monitor 2:</label>
-                <input type="text" id="monitor2" name="monitor2" required>
-
-                <label for="ns_monitor2">NS Monitor 2:</label>
-                <input type="text" id="ns_monitor2" name="ns_monitor2" required>
-
-                <label for="mac_wifi">MAC WiFi:</label>
-                <input type="text" id="mac_wifi" name="mac_wifi" required>
-
-                <label for="mac_ethernet">MAC Ethernet:</label>
-                <input type="text" id="mac_ethernet" name="mac_ethernet" required>
-
-                <label for="tel_marca">Tel. Marca:</label>
-                <input type="text" id="tel_marca" name="tel_marca" required>
-
-                <label for="tel_serie">Tel. Serie:</label>
-                <input type="text" id="tel_serie" name="tel_serie" required>
-
-                <label for="extension">Extensión:</label>
-                <input type="text" id="extension" name="extension" required>
-
-                <label for="ip">IP:</label>
-                <input type="text" id="ip" name="ip" required>
-
-                <label for="tipo_ip">Tipo IP:</label>
-                <input type="text" id="tipo_ip" name="tipo_ip" required>
-
-                <label for="software">Software:</label>
-                <select id="software" name="software" required>
-                    <option value="">SELECCIONA SISTEMA OPERATIVO</option>
-
-                    <optgroup label="Windows">
-                        <option value="WINDOWS 7 HOME PREMIUM">Windows 7 Home Premium</option>
-                        <option value="WINDOWS 7 PROFESSIONAL">Windows 7 Professional</option>
-                        <option value="WINDOWS 7 ULTIMATE">Windows 7 Ultimate</option>
-                        <option value="WINDOWS 8">Windows 8</option>
-                        <option value="WINDOWS 8 PRO">Windows 8 Pro</option>
-                        <option value="WINDOWS 8.1">Windows 8.1</option>
-                        <option value="WINDOWS 8.1 PRO">Windows 8.1 Pro</option>
-                        <option value="WINDOWS 10 HOME">Windows 10 Home</option>
-                        <option value="WINDOWS 10 PRO">Windows 10 Pro</option>
-                        <option value="WINDOWS 11 PRO">Windows 11 Pro</option>
-                    </optgroup>
-
-                    <optgroup label="Mac">
-                        <option value="MACOS SONOMA">macOS Sonoma (14)</option>
-                        <option value="MACOS VENTURA">macOS Ventura (13)</option>
-                        <option value="MACOS MONTEREY">macOS Monterey (12)</option>
-                        <option value="MACOS BIG SUR">macOS Big Sur (11)</option>
-                        <option value="MACOS CATALINA">macOS Catalina (10.15)</option>
-                        <option value="MACOS SEQUOIA">macOS Sequoia</option>
-                    </optgroup>
-
-                    <optgroup label="Linux">
-                        <option value="UBUNTU">Ubuntu</option>
-                        <option value="DEBIAN">Debian</option>
-                        <option value="FEDORA">Fedora</option>
-                        <option value="ARCH LINUX">Arch Linux</option>
-                        <option value="LINUX MINT">Linux Mint</option>
-                        <option value="CENTOS">CentOS</option>
-                    </optgroup>
-                </select>
-
-                <label for="licencia">Licencia:</label>
-                <input type="text" id="licencia" name="licencia" required>
-
-                <label for="office">Office:</label>
-                <select id="office" name="office" required>
-                    <option value="">SELECCIONA OFFICE</option>
-                    <option value="OFFICE 365">Office 365</option>
-                    <option value="WPS OFFICE">WPS Office</option>
-                    <option value="LIBRE OFFICE">Libre Office</option>
-                    <option value="NINGUNO">Ninguno</option>
-                </select>
-
-                <label for="antivirus">Antivirus:</label>
-                <input type="text" id="antivirus" name="antivirus" required>
-
-                <label for="crowdstrike">CrowdStrike:</label>
-                <input type="text" id="crowdstrike" name="crowdstrike" required>
-
-                <label for="dms">DMS:</label>
-                <input type="text" id="dms" name="dms" required>
-
-                <label for="correo">Correo:</label>
-                <input type="email" id="correo" name="correo" required>
-
-                <label for="nombre">Nombre:</label>
-                <input type="text" id="nombre" name="nombre" required>
-
-                <label for="departamento">Departamento:</label>
-                <input type="text" id="departamento" name="departamento" required>
-
-                <label for="puesto">Puesto:</label>
-                <input type="text" id="puesto" name="puesto" required>
-
-                <label for="observaciones">Observaciones:</label>
-                <textarea id="observaciones" name="observaciones" required></textarea>
-
-                <label for="costo">Costo:</label>
-                <input type="number" id="costo" name="costo" required>
-
-                <label for="proveedor">Proveedor:</label>
-                <input type="text" id="proveedor" name="proveedor" required>
-
-                <label for="fecha-compra">Fecha de Compra:</label>
-                <input type="date" id="fecha-compra" name="fecha-compra" required>
-
-                <label for="id-factura">ID Factura:</label>
-                <input type="text" id="id-factura" name="id-factura" required>
-
-                <label for="arrendamiento">Estado de compra:</label>
-                <select id="arrendamiento" name="arrendamiento" required>
-                    <option value="">¿COMO SE ADQUIRIO?</option>
-                    <option value="COMBO">COMBO</option>
-                    <option value="CONTADO">CONTADO</option>
-                </select>
-
-                <label>
-                    <input type="checkbox" name="activofijo" id="activofijo">
-                    Activo Fijo
-                </label>
-
-                <button type="submit">Guardar</button>
+                <button type="submit" id="btn-guardar-ingreso">Guardar</button>
 
             </form>
         </div>
     </div>
+
 
 
     <!-- Modal para modificar artículo -->
@@ -708,7 +482,7 @@
     <input type="file" id="input-pdf-factura" accept="application/pdf" style="display: none;" /> <!-- NUEVO -->
 
 
-
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="~/JS/VistaInventario.js"></script>
     <script>
 
@@ -716,18 +490,18 @@
         const ubicacion = '@gusuario.Sucursal';
 
 
-        document.addEventListener("DOMContentLoaded", function () {
-            const fechaInput = document.getElementById("fecha-registro");
-
-            // Obtener la fecha actual en CDMX (UTC-6) y ajustarla
-            const today = new Date();
-            const offset = today.getTimezoneOffset() / 60; // Obtener la diferencia de zona horaria en horas
-            today.setHours(today.getHours() - offset); // Ajustar la hora según la zona horaria
-
-            // Convertir la fecha ajustada al formato YYYY-MM-DD
-            const formattedDate = today.toISOString().split('T')[0];
-            fechaInput.value = formattedDate;
-        });
+        //document.addEventListener("DOMContentLoaded", function () {
+        //    const fechaInput = document.getElementById("fecha-registro");
+        //
+        //    // Obtener la fecha actual en CDMX (UTC-6) y ajustarla
+        //    const today = new Date();
+        //    const offset = today.getTimezoneOffset() / 60; // Obtener la diferencia de zona horaria en horas
+        //    today.setHours(today.getHours() - offset); // Ajustar la hora según la zona horaria
+        //
+        //    // Convertir la fecha ajustada al formato YYYY-MM-DD
+        //    const formattedDate = today.toISOString().split('T')[0];
+        //    fechaInput.value = formattedDate;
+        //});
 
         var agencias = "@(gusuario.Agencias)"; // Esto debería pasar el valor de Razor a JavaScript
 
