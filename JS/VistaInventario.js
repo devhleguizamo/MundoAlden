@@ -1,5 +1,9 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+﻿// ***************************************************
+// *      Cargar informacion de vista en tabña       *
+// ***************************************************
+document.addEventListener('DOMContentLoaded', () => {
     cargarRegistros();
+    
 });
 
 
@@ -39,7 +43,7 @@ function renderTabla(articulos) {
         return;
     }
 
-    const claves = Object.keys(articulos[0]).filter(key => !['TienePDFactura', 'TienePDF', 'TieneImagen', 'ID'].includes(key));
+    const claves = Object.keys(articulos[0]).filter(key => !['TienePDFactura', 'TienePDF', 'TieneImagen'].includes(key));
 
     tablaEncabezados.innerHTML = claves.map(clave => `<th>${clave}</th>`).join('') +
         '<th>FACTURA</th>' +
@@ -211,9 +215,13 @@ $(document).ready(function () {
     }
 });
 
-function generarCamposDinamicos(campos) {
-    const antesUbicacion = document.getElementById("campos-antes-ubicacion");
-    const despuesUbicacion = document.getElementById("campos-despues-ubicacion");
+function generarCamposDinamicos(campos, modo = "ingresar") {
+    const antesUbicacion = document.getElementById(
+        modo === "editar" ? "editar-campos-antes-ubicacion" : "campos-antes-ubicacion"
+    );
+    const despuesUbicacion = document.getElementById(
+        modo === "editar" ? "editar-campos-despues-ubicacion" : "campos-despues-ubicacion"
+    );
     antesUbicacion.innerHTML = "";
     despuesUbicacion.innerHTML = "";
 
@@ -221,15 +229,12 @@ function generarCamposDinamicos(campos) {
         const grupo = document.createElement("div");
         grupo.classList.add("campo-dinamico");
 
-        // Etiqueta
         const label = document.createElement("label");
         label.setAttribute("for", campo.NombreCampo);
         label.textContent = campo.Etiqueta + (campo.Obligatorio ? " *" : "");
         grupo.appendChild(label);
 
-        // Control
         let control;
-
         switch (campo.TipoControl) {
             case "input":
                 control = document.createElement("input");
@@ -265,14 +270,12 @@ function generarCamposDinamicos(campos) {
         control.id = campo.NombreCampo;
         control.name = campo.NombreCampo;
 
-        // Si el campo es "fecha-registro", asignar la fecha actual como valor fijo
+        // Valor por defecto
         if (campo.NombreCampo === "fecha-registro") {
             const hoy = new Date();
-            const formattedDate = hoy.toISOString().split("T")[0];
-            control.value = formattedDate;
-            control.readOnly = true; // Opcional: si quieres que no se pueda modificar
+            control.value = hoy.toISOString().split("T")[0];
+            control.readOnly = true;
         }
-
 
         if (campo.Obligatorio) control.required = true;
         if (campo.ReadOnly) control.readOnly = true;
@@ -280,8 +283,7 @@ function generarCamposDinamicos(campos) {
 
         grupo.appendChild(control);
 
-        // Puedes modificar esta lógica para colocar campos según su Grupo, Orden, etc.
-        // Por ahora, separamos por índice: los primeros 2 van antes de ubicación, el resto después
+        // Decide si va antes o después de ubicación
         if (index < 2) {
             antesUbicacion.appendChild(grupo);
         } else {
@@ -296,12 +298,15 @@ function generarCamposDinamicos(campos) {
 
 
 
-
+// *****************************************
+// *      Lógica para Ingresar datos       *
+// *****************************************
 
 document.getElementById("form-ingresar").addEventListener("submit", function (e) {
     e.preventDefault();
 
-    const formData = new FormData(this);
+    const form = this;
+    const formData = new FormData(form);
 
     fetch("/Inventario/InsertarInventario", {
         method: "POST",
@@ -314,14 +319,508 @@ document.getElementById("form-ingresar").addEventListener("submit", function (e)
             return response.json();
         })
         .then(result => {
-            // Aquí no hay campo "success", pero si llega hasta aquí, asumimos que todo salió bien
-            alert(result.mensaje || "Registro guardado correctamente");
+            // ✅ Actualizar tabla
+            cargarRegistros();
+
+            // ✅ Limpiar formulario
+            form.reset();
+
+            // ✅ Cerrar modal
+            document.getElementById("modal-ingresar").style.display = "none";
+
+            // ✅ Mostrar notificación de éxito
+            mostrarNotificacionExito();
         })
         .catch(error => {
             console.error("Error al guardar:", error);
             alert("Error al guardar");
         });
 });
+
+function mostrarNotificacionExito() {
+    const notificacion = document.getElementById("notificacion-exito");
+    notificacion.style.display = "block";
+
+    setTimeout(() => {
+        notificacion.style.display = "none";
+    }, 2500); // Desaparece después de 2.5 segundos
+}
+
+
+
+
+
+
+
+
+
+// ************************************************************************
+// *      Lógica para Seleccionar la fila y activar boton modificar       *
+// ************************************************************************
+
+// Seleccionar el botón de modificar
+const btnModificar = document.getElementById("btn-modificar");
+let filaSeleccionada = null; // Guardará la fila seleccionada
+
+// Agregar evento de clic a las filas dinámicas
+document.getElementById("tabla-cuerpo").addEventListener("click", function (e) {
+    let fila = e.target.closest("tr");
+    if (!fila) return;
+
+    // Quitar clase de selección previa
+    if (filaSeleccionada) {
+        filaSeleccionada.classList.remove("fila-seleccionada");
+    }
+
+    // Marcar la nueva fila como seleccionada
+    filaSeleccionada = fila;
+    fila.classList.add("fila-seleccionada");
+
+    // Activar el botón de modificar
+    btnModificar.disabled = false;
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+// **************************************************************
+// *      Lógica para cargar la fila la fila seleccionada       *
+// **************************************************************
+
+btnModificar.addEventListener("click", function () {
+    if (!filaSeleccionada) return;
+
+    const celdas = filaSeleccionada.querySelectorAll("td");
+
+    // Obtener encabezados visibles del <th>
+    const ths = filaSeleccionada.closest("table").querySelectorAll("thead th");
+
+    // Crear diccionario: Etiqueta => Valor de la celda
+    const valoresFila = {};
+    celdas.forEach((celda, i) => {
+        const nombreColumna = ths[i]?.textContent.trim().toLowerCase();
+        if (nombreColumna) {
+            valoresFila[nombreColumna] = celda.textContent.trim();
+        }
+    });
+
+    // Buscar el tipo de producto por nombre visible en <th>
+    const tipoProducto = valoresFila["tipo"] || ""; // ajusta si tu columna dice "Tipo de producto", etc.
+
+    fetch(`/Inventario/ObtenerCamposPorTipo?tipoProducto=${encodeURIComponent(tipoProducto)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (!data.success) {
+                alert("Error al obtener campos dinámicos.");
+                return;
+            }
+
+            const campos = data.campos;
+
+            document.getElementById("editar-campos-antes-ubicacion").innerHTML = "";
+            document.getElementById("editar-campos-despues-ubicacion").innerHTML = "";
+
+            for (const campo of campos) {
+                const {
+                    NombreCampo,
+                    Etiqueta,
+                    TipoControl,
+                    Obligatorio,
+                    ReadOnly,
+                    Opciones
+                } = campo;
+
+                const clave = Etiqueta.trim().toLowerCase();
+                const valor = valoresFila[clave] || "";
+
+                // Crear etiqueta
+                const label = document.createElement("label");
+                label.htmlFor = `${NombreCampo}-editar`;
+                label.textContent = Etiqueta + ":";
+
+                let input;
+                if (TipoControl === "select") {
+                    input = document.createElement("select");
+                    input.name = NombreCampo;
+                    input.id = `${NombreCampo}-editar`;
+
+                    if (Opciones) {
+                        Opciones.forEach(opt => {
+                            const option = document.createElement("option");
+                            option.value = opt.Valor;
+                            option.text = opt.Texto;
+                            if (opt.Texto === valor || opt.Valor === valor) {
+                                option.selected = true;
+                            }
+                            input.appendChild(option);
+                        });
+                    }
+                } else {
+                    input = document.createElement("input");
+                    input.type = "text";
+                    input.name = NombreCampo;
+                    input.id = `${NombreCampo}-editar`;
+                    input.value = valor;
+                }
+
+                if (Obligatorio) input.required = true;
+                if (ReadOnly) input.readOnly = true;
+
+                const contenedor = document.createElement("div");
+                contenedor.appendChild(label);
+                contenedor.appendChild(input);
+
+                // Inserta antes o después de ubicación según nombre
+                if (NombreCampo.toLowerCase() === "modelo" || NombreCampo.toLowerCase() === "marca") {
+                    document.getElementById("editar-campos-antes-ubicacion").appendChild(contenedor);
+                } else {
+                    document.getElementById("editar-campos-despues-ubicacion").appendChild(contenedor);
+                }
+            }
+
+            // Llenar campo oculto ID
+            const id = valoresFila["id"];
+            if (id) document.getElementById("id-editar").value = id;
+
+            // Llenar ubicación
+            const ubicacion = valoresFila["ubicación"] || valoresFila["ubicacion"] || "";
+            const ubicacionInput = document.getElementById("ubicacion-editar");
+            if (ubicacionInput.tagName === "SELECT") {
+                ubicacionInput.value = ubicacion;
+            } else {
+                ubicacionInput.value = ubicacion;
+            }
+
+            // Mostrar modal
+            document.getElementById("modal-editar").style.display = "block";
+        })
+        .catch(err => {
+            console.error("Error:", err);
+            alert("Error al cargar los campos dinámicos.");
+        });
+});
+
+
+
+
+// *************************************
+// *      Actualizar el registro       *
+// *************************************
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Variable para almacenar la fila seleccionada
+    let filaSeleccionada = null;
+
+    // Seleccionar la tabla y configurar evento de selección de fila
+    const tablaInventario = document.getElementById('tabla-inventario');
+    if (tablaInventario) {
+        tablaInventario.addEventListener('click', function (e) {
+            const fila = e.target.closest('tr[data-id]');
+            if (fila) {
+                // Remover selección anterior
+                document.querySelectorAll('tr.seleccionada').forEach(f => {
+                    f.classList.remove('seleccionada');
+                });
+
+                // Marcar nueva fila seleccionada
+                fila.classList.add('seleccionada');
+                filaSeleccionada = fila;
+
+                // Debug: Verificar el ID de la fila seleccionada
+                console.log('Fila seleccionada ID:', fila.dataset.id);
+            }
+        });
+    }
+
+    // Función optimizada para actualizar la fila
+    function actualizarFilaEnTabla(id, nuevosDatos) {
+        // Asegurarnos que el ID es string y está limpio
+        const idStr = id.toString().trim();
+
+        // Debug: Ver todos los IDs disponibles
+        const todasLasFilas = Array.from(document.querySelectorAll('tr[data-id]'));
+        console.log('IDs disponibles en el DOM:', todasLasFilas.map(f => f.dataset.id));
+
+        // Buscar la fila
+        const fila = todasLasFilas.find(f => f.dataset.id === idStr);
+
+        if (!fila) {
+            console.debug(`Fila con ID ${idStr} no encontrada en el DOM`);
+            return false;
+        }
+
+        // Actualizar celdas
+        const celdas = fila.querySelectorAll('td');
+        const encabezados = fila.closest('table')?.querySelectorAll('th') || [];
+        let actualizaciones = 0;
+
+        encabezados.forEach((th, index) => {
+            if (!celdas[index]) return;
+
+            // Normalización consistente de nombres de campo
+            const nombreCampo = (th.getAttribute('data-field') || th.textContent || '')
+                .toString()
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, '')
+                .replace(/[^a-z0-9]/g, '');
+
+            if (nombreCampo && nuevosDatos[nombreCampo] !== undefined) {
+                const nuevoValor = nuevosDatos[nombreCampo].toString().trim();
+                if (celdas[index].textContent.trim() !== nuevoValor) {
+                    celdas[index].textContent = nuevoValor;
+                    actualizaciones++;
+                }
+            }
+        });
+
+        console.debug(`Fila ID ${idStr} actualizada. Campos modificados: ${actualizaciones}`);
+        return actualizaciones > 0;
+    }
+
+    // Evento único para el formulario de edición
+    document.getElementById('form-editar')?.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const submitBtn = document.getElementById('btn-guardar-edicion');
+        if (!submitBtn) return;
+
+        // Estado de carga
+        submitBtn.disabled = true;
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Actualizando...';
+
+        try {
+            const formData = new FormData(form);
+            const id = formData.get('ID');
+
+            if (!id) throw new Error('ID no proporcionado');
+
+            // 1. Enviar cambios al servidor
+            const response = await fetch(`/Inventario/ActualizarInventario/${id}`, {
+                method: 'POST',
+                body: formData
+            });
+
+            const resultado = await response.json();
+
+            if (!resultado.success) {
+                throw new Error(resultado.mensaje || 'Error en la actualización');
+            }
+
+            // 2. Cerrar el modal
+            document.getElementById('modal-editar').style.display = 'none';
+
+            // 3. Preparar datos para actualizar la fila
+            const nuevosValores = {};
+            form.querySelectorAll('[name]').forEach(campo => {
+                const nombreCampo = campo.name.toLowerCase().replace(/\s+/g, '');
+                nuevosValores[nombreCampo] = campo.value;
+            });
+
+            // 4. Intentar actualizar la fila
+            if (!actualizarFilaEnTabla(id, nuevosValores)) {
+                console.debug('Actualización directa fallida, usando cargarRegistros()');
+                if (typeof cargarRegistros === 'function') {
+                    cargarRegistros();
+                }
+            }
+
+            // 5. Feedback al usuario
+            alert(resultado.mensaje || 'Actualización exitosa');
+
+        } catch (error) {
+            console.error('Error en el proceso:', error);
+            alert(error.message || 'Error durante la actualización');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+
+    // Evento para cerrar el modal
+    document.getElementById('cerrar-editar')?.addEventListener('click', function () {
+        document.getElementById('modal-editar').style.display = 'none';
+    });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const btnFiltrar = document.getElementById("btn-filtrar");
+    const inputSerial = document.getElementById("serial");
+    const selectSucursal = document.getElementById("sucursales");
+    const tablaEncabezados = document.getElementById("tabla-encabezados");
+    const tablaCuerpo = document.getElementById("tabla-cuerpo");
+    let columnasDisponibles = [];
+    let selectColumnas = null;
+
+    // Crear select dinámico para columnas
+    function crearSelectColumnas() {
+        if (selectColumnas) return;
+
+        const contenedorFiltro = document.querySelector('.filtro');
+        selectColumnas = document.createElement('select');
+        selectColumnas.id = 'columna-busqueda';
+        selectColumnas.innerHTML = '<option value="">-- Selecciona columna --</option>';
+        contenedorFiltro.insertBefore(selectColumnas, btnFiltrar);
+
+        // Agregar label
+        const label = document.createElement('label');
+        label.htmlFor = 'columna-busqueda';
+        label.textContent = 'Buscar en:';
+        contenedorFiltro.insertBefore(label, selectColumnas);
+    }
+
+    // Obtener columnas disponibles
+    async function obtenerColumnas() {
+        mostrarLoader(true);
+        try {
+            const response = await fetch('/Inventario/ObtenerColumnasCelular');
+            if (!response.ok) throw new Error("Error al obtener columnas");
+            columnasDisponibles = await response.json();
+
+            crearSelectColumnas();
+            llenarSelectColumnas();
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Error al cargar columnas disponibles");
+        } finally {
+            mostrarLoader(false);
+        }
+    }
+
+    // Llenar select con columnas
+    function llenarSelectColumnas() {
+        if (!selectColumnas || !columnasDisponibles.length) return;
+
+        selectColumnas.innerHTML = '<option value="">-- Buscar en todas --</option>' +
+            columnasDisponibles.map(col =>
+                `<option value="${col}">${formatearNombreColumna(col)}</option>`
+            ).join('');
+    }
+
+    // Evento de búsqueda
+    btnFiltrar.addEventListener("click", async function () {
+        const dato = inputSerial.value.trim();
+        const columna = selectColumnas ? selectColumnas.value : '';
+        let sucursal = permisosUsuario.sucursal; // Sucursal fija
+
+        if (selectSucursal && selectSucursal.style.display !== "none" && selectSucursal.value) {
+            sucursal = selectSucursal.value;
+        }
+
+        if (!dato) {
+            alert("Por favor ingrese un dato para buscar");
+            return;
+        }
+
+        mostrarLoader(true);
+
+        try {
+            const response = await fetch(`/Inventario/BuscarEnColumnaEspecifica?sucursal=${encodeURIComponent(sucursal)}&dato=${encodeURIComponent(dato)}&columna=${encodeURIComponent(columna)}`);
+            if (!response.ok) throw new Error("Error en la búsqueda");
+
+            const data = await response.json();
+            renderizarTabla(data);
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Error al buscar: " + error.message);
+        } finally {
+            mostrarLoader(false);
+        }
+    });
+
+    // Renderizar tabla con resultados
+    function renderizarTabla(articulos) {
+        tablaEncabezados.innerHTML = '';
+        tablaCuerpo.innerHTML = '';
+
+        if (!articulos || articulos.length === 0) {
+            tablaEncabezados.innerHTML = '<th colspan="10">No se encontraron resultados</th>';
+            return;
+        }
+
+        // Crear encabezados basados en las columnas disponibles
+        const columnasMostrar = columnasDisponibles.filter(col =>
+            articulos.some(art => art[col] !== undefined)
+                .sort((a, b) => a.localeCompare(b));
+
+        tablaEncabezados.innerHTML = columnasMostrar.map(col =>
+            `<th>${formatearNombreColumna(col)}</th>`
+        ).join('') + '<th>DOCUMENTOS</th>';
+
+        // Llenar datos
+        tablaCuerpo.innerHTML = articulos.map(art => {
+            const celdas = columnasMostrar.map(col =>
+                `<td>${art[col] || ''}</td>`
+            ).join('');
+
+            const docs = `
+                <td class="doc-actions">
+                    ${art.TienePDFactura ? '<i class="fas fa-file-invoice" title="Factura"></i>' : ''}
+                    ${art.TienePDF ? '<i class="fas fa-file-contract" title="Responsiva"></i>' : ''}
+                    ${art.TieneImagen ? '<i class="fas fa-image" title="Imagen"></i>' : ''}
+                </td>
+            `;
+
+            return `<tr>${celdas}${docs}</tr>`;
+        }).join('');
+    }
+
+    // Formatear nombres de columnas
+    function formatearNombreColumna(nombre) {
+        const formatos = {
+            'ID': 'ID',
+            'SERIE': 'No. Serie',
+            'UBICACION': 'Sucursal',
+            'NOMENCLATURA': 'Nomenclatura',
+            'FECHAREGISTRO': 'Fecha Registro'
+        };
+        return formatos[nombre] || nombre.replace(/_/g, ' ');
+    }
+
+    // Inicializar
+    obtenerColumnas();
+});
+
+// Funciones globales
+function mostrarLoader(mostrar) {
+    const loader = document.getElementById('loader');
+    if (loader) loader.style.display = mostrar ? 'flex' : 'none';
+}
+
+
+
+
+
+
+
+
+
+
+
 
 
 

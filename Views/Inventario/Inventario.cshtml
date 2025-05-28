@@ -230,242 +230,46 @@
     </div>
 
 
-
-    <!-- Modal para modificar artículo -->
-    <div class="modal" id="modal-modificar">
+    <!-- Modal para editar artículo -->
+    <div class="modal" id="modal-editar">
         <div class="modal-content">
-            <span class="cerrar" id="cerrar-modificar">&times;</span>
-            <h2>Modificar Artículo</h2>
-            <form id="form-modificar">
+            <span class="cerrar" id="cerrar-editar">&times;</span>
+            <h2>Editar Artículo</h2>
+            <form id="form-editar">
 
-                <input type="hidden" id="id-modificar" name="id">
+                <input type="hidden" id="id-editar" name="ID" />
 
-                <label for="fecha-registro-modificar">Fecha de Registro:</label>
-                <input type="date" id="fecha-registro-modificar" name="fecha-registro" required readonly>
+                <!-- Campos dinámicos que deben ir ANTES del campo ubicación -->
+                <div id="editar-campos-antes-ubicacion"></div>
 
-                <label for="nomenclatura-modificar">Nomenclatura:</label>
-                <input type="text" id="nomenclatura-modificar" name="nomenclatura" required>
+                <!-- Campo fijo de ubicación -->
+                <label for="ubicacion-editar">Ubicación:</label>
+                @if (gusuario.Sucursaless != null && gusuario.Sucursaless.Count > 1)
+                {
+                    <select id="ubicacion-editar" name="ubicacion" required>
+                        @foreach (var sucursal in gusuario.Sucursaless)
+                        {
+                            <option value="@sucursal">@sucursal</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input type="text" id="ubicacion-editar" name="ubicacion" value="@gusuario.Sucursal" readonly required />
+                }
 
-                <label for="estado-modificar">Estado:</label>
-                <select id="estado-modificar" name="estado" required>
-                    <option value="ACTIVO">ACTIVO</option>
-                    <option value="INACTIVO">INACTIVO</option>
-                    <option value="OBSOLETO">OBSOLETO</option>
-                    <option value="EXTRAVIO">EXTRAVIO</option>
-                </select>
+                <!-- Campos dinámicos que deben ir DESPUÉS del campo ubicación -->
+                <div id="editar-campos-despues-ubicacion"></div>
 
-                <label for="tipo-modificar">Tipo:</label>
-                <input type="text" id="tipo-modificar" name="tipo" value="LAPTOP" readonly required>
-
-                <label for="ubicacion-modificar">Ubicación:</label>
-                <input type="text" id="ubicacion-modificar" name="ubicacion" required readonly value="@gusuario.Sucursal">
-
-                <label for="marca-modificar">Marca:</label>
-                <select id="marca-modificar" name="marca" required>
-                    <option value="">SELECCIONA TU MARCA</option>
-                    <option value="APPLE">APPLE (MacBook)</option>
-                    <option value="DELL">DELL</option>
-                    <option value="HP">HP</option>
-                    <option value="LENOVO">LENOVO</option>
-                    <option value="ASUS">ASUS</option>
-                    <option value="ACER">ACER</option>
-                    <option value="RAZER">RAZER</option>
-                    <option value="SAMSUNG">SAMSUNG</option>
-                    <option value="HUAWEI">HUAWEI</option>
-                    <option value="TOSHIBA">TOSHIBA</option>
-                    <option value="PANASONIC">PANASONIC</option>
-                </select>
-
-                <label for="serie-modificar">Serie:</label>
-                <input type="text" id="serie-modificar" name="serie" required>
-
-                <label for="modelo-modificar">Modelo:</label>
-                <input type="text" id="modelo-modificar" name="modelo" required>
-
-                <label for="ram-modificar">RAM:</label>
-                <select id="ram-modificar" name="ram" required>
-                    <option value="">SELECCIONA RAM</option>
-                    <option value="4GB">4GB</option>
-                    <option value="8GB">8GB</option>
-                    <option value="6GB">6GB</option>
-                    <option value="12GB">12GB</option>
-                    <option value="16GB">16GB</option>
-                    <option value="24GB">24GB</option>
-                    <option value="32GB">32GB</option>
-                    <option value="64GB">64GB</option>
-                </select>
-
-                <label for="almacenamiento-modificar">Almacenamiento:</label>
-                <input type="text" id="almacenamiento-modificar" name="almacenamiento" required>
-
-                <label for="procesador-modificar">Procesador:</label>
-                <input type="text" id="procesador-modificar" name="procesador" required>
-
-                <label for="vel_procesador-modificar">Vel. Procesador:</label>
-                <select id="vel_procesador-modificar" name="vel_procesador" required>
-                    <option value="">SELECCIONA VELOCIDAD</option>
-                    <option value="1.3GHz">1.3 GHz</option>
-                    <option value="1.6GHz">1.6 GHz</option>
-                    <option value="1.7GHz">1.7 GHz</option>
-                    <option value="2.0GHz">2.0 GHz</option>
-                    <option value="2.4GHz">2.4 GHz</option>
-                    <option value="2.5GHz">2.5 GHz</option>
-                    <option value="2.8GHz">2.8 GHz</option>
-                    <option value="3.0GHz">3.0 GHz</option>
-                    <option value="3.2GHz">3.2 GHz</option>
-                    <option value="3.3GHz">3.3 GHz</option>
-                    <option value="3.5GHz">3.5 GHz</option>
-                    <option value="3.8GHz">3.8 GHz</option>
-                    <option value="4.0GHz">4.0 GHz</option>
-                    <option value="4.6GHz">4.6 GHz</option>
-                </select>
-
-                <label for="marca_impre-modificar">Marca Impresora:</label>
-                <input type="text" id="marca_impre-modificar" name="marca_impre" required>
-
-                <label for="ns_impre-modificar">NS Impresora:</label>
-                <input type="text" id="ns_impre-modificar" name="ns_impre" required>
-
-                <label for="mdl_impre-modificar">Modelo Impresora:</label>
-                <input type="text" id="mdl_impre-modificar" name="mdl_impre" required>
-
-                <label for="mouse-modificar">Mouse:</label>
-                <input type="text" id="mouse-modificar" name="mouse" required>
-
-                <label for="teclado-modificar">Teclado:</label>
-                <input type="text" id="teclado-modificar" name="teclado" required>
-
-                <label for="monitor1-modificar">Monitor 1:</label>
-                <input type="text" id="monitor1-modificar" name="monitor1" required>
-
-                <label for="ns_monitor1-modificar">NS Monitor 1:</label>
-                <input type="text" id="ns_monitor1-modificar" name="ns_monitor1" required>
-
-                <label for="monitor2-modificar">Monitor 2:</label>
-                <input type="text" id="monitor2-modificar" name="monitor2" required>
-
-                <label for="ns_monitor2-modificar">NS Monitor 2:</label>
-                <input type="text" id="ns_monitor2-modificar" name="ns_monitor2" required>
-
-                <label for="mac_wifi-modificar">MAC WiFi:</label>
-                <input type="text" id="mac_wifi-modificar" name="mac_wifi" required>
-
-                <label for="mac_ethernet-modificar">MAC Ethernet:</label>
-                <input type="text" id="mac_ethernet-modificar" name="mac_ethernet" required>
-
-                <label for="tel_marca-modificar">Tel. Marca:</label>
-                <input type="text" id="tel_marca-modificar" name="tel_marca" required>
-
-                <label for="tel_serie-modificar">Tel. Serie:</label>
-                <input type="text" id="tel_serie-modificar" name="tel_serie" required>
-
-                <label for="extension-modificar">Extensión:</label>
-                <input type="text" id="extension-modificar" name="extension" required>
-
-                <label for="ip-modificar">IP:</label>
-                <input type="text" id="ip-modificar" name="ip" required>
-
-                <label for="tipo_ip-modificar">Tipo IP:</label>
-                <input type="text" id="tipo_ip-modificar" name="tipo_ip" required>
-
-                <label for="software-modificar">Software:</label>
-                <select id="software-modificar" name="software" required>
-                    <option value="">SELECCIONA SISTEMA OPERATIVO</option>
-                    <optgroup label="Windows">
-                        <option value="WINDOWS 7 HOME PREMIUM">Windows 7 Home Premium</option>
-                        <option value="WINDOWS 7 PROFESSIONAL">Windows 7 Professional</option>
-                        <option value="WINDOWS 7 ULTIMATE">Windows 7 Ultimate</option>
-                        <option value="WINDOWS 8">Windows 8</option>
-                        <option value="WINDOWS 8 PRO">Windows 8 Pro</option>
-                        <option value="WINDOWS 8.1">Windows 8.1</option>
-                        <option value="WINDOWS 8.1 PRO">Windows 8.1 Pro</option>
-                        <option value="WINDOWS 10 HOME">Windows 10 Home</option>
-                        <option value="WINDOWS 10 PRO">Windows 10 Pro</option>
-                        <option value="WINDOWS 11 PRO">Windows 11 Pro</option>
-                    </optgroup>
-                    <optgroup label="Mac">
-                        <option value="MACOS SONOMA">macOS Sonoma (14)</option>
-                        <option value="MACOS VENTURA">macOS Ventura (13)</option>
-                        <option value="MACOS MONTEREY">macOS Monterey (12)</option>
-                        <option value="MACOS BIG SUR">macOS Big Sur (11)</option>
-                        <option value="MACOS CATALINA">macOS Catalina (10.15)</option>
-                        <option value="MACOS SEQUOIA">macOS Sequoia</option>
-                    </optgroup>
-                    <optgroup label="Linux">
-                        <option value="UBUNTU">Ubuntu</option>
-                        <option value="DEBIAN">Debian</option>
-                        <option value="FEDORA">Fedora</option>
-                        <option value="ARCH LINUX">Arch Linux</option>
-                        <option value="LINUX MINT">Linux Mint</option>
-                        <option value="CENTOS">CentOS</option>
-                    </optgroup>
-                </select>
-
-                <label for="licencia-modificar">Licencia:</label>
-                <input type="text" id="licencia-modificar" name="licencia" required>
-
-                <label for="office-modificar">Office:</label>
-                <select id="office-modificar" name="office" required>
-                    <option value="">SELECCIONA OFFICE</option>
-                    <option value="OFFICE 365">Office 365</option>
-                    <option value="WPS OFFICE">WPS Office</option>
-                    <option value="LIBRE OFFICE">Libre Office</option>
-                    <option value="NINGUNO">Ninguno</option>
-                </select>
-
-                <label for="antivirus-modificar">Antivirus:</label>
-                <input type="text" id="antivirus-modificar" name="antivirus" required>
-
-                <label for="crowdstrike-modificar">CrowdStrike:</label>
-                <input type="text" id="crowdstrike-modificar" name="crowdstrike" required>
-
-                <label for="dms-modificar">DMS:</label>
-                <input type="text" id="dms-modificar" name="dms" required>
-
-                <label for="correo-modificar">Correo:</label>
-                <input type="email" id="correo-modificar" name="correo" required>
-
-                <label for="nombre-modificar">Nombre:</label>
-                <input type="text" id="nombre-modificar" name="nombre" required>
-
-                <label for="departamento-modificar">Departamento:</label>
-                <input type="text" id="departamento-modificar" name="departamento" required>
-
-                <label for="puesto-modificar">Puesto:</label>
-                <input type="text" id="puesto-modificar" name="puesto" required>
-
-                <label for="observaciones-modificar">Observaciones:</label>
-                <textarea id="observaciones-modificar" name="observaciones" required></textarea>
-
-                <label for="costo-modificar">Costo:</label>
-                <input type="number" id="costo-modificar" name="costo" required>
-
-                <label for="proveedor-modificar">Proveedor:</label>
-                <input type="text" id="proveedor-modificar" name="proveedor" required>
-
-                <label for="fecha-compra-modificar">Fecha de Compra:</label>
-                <input type="date" id="fecha-compra-modificar" name="fecha-compra" required>
-
-                <label for="id-factura-modificar">ID Factura:</label>
-                <input type="text" id="id-factura-modificar" name="id-factura" required>
-
-                <label for="arrendamiento-modificar">Estado de compra:</label>
-                <select id="arrendamiento-modificar" name="arrendamiento" required>
-                    <option value="">¿COMO SE ADQUIRIO?</option>
-                    <option value="COMBO">COMBO</option>
-                    <option value="CONTADO">CONTADO</option>
-                </select>
-
-                <label>
-                    <input type="checkbox" name="activofijo-modificar" id="activofijo-modificar">
-                    Activofijo
-                </label>
-
-                <button type="submit">Guardar Cambios</button>
+                <button type="submit" id="btn-guardar-edicion">Actualizar</button>
 
             </form>
         </div>
     </div>
+
+
+
+
 
     <!-- Loader pantalla completa -->
     <div id="loader">
@@ -474,6 +278,15 @@
             <p>Cargando información...</p>
         </div>
     </div>
+
+
+    <div id="notificacion-exito">
+        <span>✅</span> ¡Registro guardado con éxito!
+    </div>
+
+
+    <!-- Y este para mensajes de error -->
+    <div id="error-message" style="display: none;"></div>
 
 
     <!-- Botones ocultos -->

@@ -1710,6 +1710,209 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public ActionResult ActualizarInventario(int id)
+        {
+            try
+            {
+                // Verificar si el formulario tiene datos
+                if (Request.Form == null || Request.Form.Count == 0)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        mensaje = "No se recibieron datos para actualizar."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                var form = Request.Form;
+                var nuevosDatos = new Dictionary<string, string>();
+
+                using (var conn = new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+
+                    // 1. Verificar existencia del registro
+                    var cmdVerificar = new SqlCommand("SELECT COUNT(*) FROM InventarioF WHERE ID = @id", conn);
+                    cmdVerificar.Parameters.AddWithValue("@id", id);
+                    int existe = (int)cmdVerificar.ExecuteScalar();
+
+                    if (existe == 0)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            mensaje = "Registro no encontrado."
+                        }, JsonRequestBehavior.AllowGet);
+                    }
+
+                    // 2. Obtener tipo de artículo para validar campos
+                    var cmdTipo = new SqlCommand("SELECT TIPO FROM InventarioF WHERE ID = @id", conn);
+                    cmdTipo.Parameters.AddWithValue("@id", id);
+                    string tipoArticulo = cmdTipo.ExecuteScalar()?.ToString();
+
+                    if (string.IsNullOrEmpty(tipoArticulo))
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            mensaje = "No se pudo determinar el tipo de artículo."
+                        }, JsonRequestBehavior.AllowGet);
+                    }
+
+                    // 3. Obtener ID del tipo de artículo
+                    int tipoArticuloId = 0;
+                    var cmdTipoId = new SqlCommand("SELECT Id FROM TiposArticulo WHERE Nombre = @tipo", conn);
+                    cmdTipoId.Parameters.AddWithValue("@tipo", tipoArticulo);
+                    var result = cmdTipoId.ExecuteScalar();
+
+                    if (result != null)
+                    {
+                        tipoArticuloId = Convert.ToInt32(result);
+                    }
+
+                    // 4. Obtener configuración de campos permitidos para este tipo
+                    var cmdCampos = new SqlCommand(
+                        "SELECT NombreCampo, TablaMatriz FROM CamposPorTipo " +
+                        "WHERE TipoArticuloId = @tipoId", conn);
+                    cmdCampos.Parameters.AddWithValue("@tipoId", tipoArticuloId);
+
+                    var parametros = new List<SqlParameter>();
+                    var sets = new List<string>();
+                    var camposPermitidos = new List<string>();
+
+                    using (var reader = cmdCampos.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string nombreCampo = reader["NombreCampo"].ToString();
+                            string columnaBD = reader["TablaMatriz"].ToString();
+                            camposPermitidos.Add(nombreCampo);
+
+                            if (form[nombreCampo] != null)
+                            {
+                                string valor = form[nombreCampo];
+                                sets.Add($"{columnaBD} = @{columnaBD}");
+                                parametros.Add(new SqlParameter($"@{columnaBD}", valor ?? (object)DBNull.Value));
+                                nuevosDatos[nombreCampo] = valor;
+                            }
+                        }
+                    }
+
+                    // 5. Validar campos recibidos vs permitidos
+                    foreach (string key in form.AllKeys)
+                    {
+                        if (!camposPermitidos.Contains(key)
+                            && key != "ID"
+                            && key != "ubicacion"
+                            && key != "__RequestVerificationToken")
+                        {
+                            return Json(new
+                            {
+                                success = false,
+                                mensaje = $"Campo no permitido para este tipo de artículo: {key}"
+                            }, JsonRequestBehavior.AllowGet);
+                        }
+                    }
+
+                    // 6. Procesar ubicación (campo especial)
+                    if (form["ubicacion"] != null)
+                    {
+                        sets.Add("UBICACION = @Ubicacion");
+                        parametros.Add(new SqlParameter("@Ubicacion", form["ubicacion"]));
+                        nuevosDatos["ubicacion"] = form["ubicacion"];
+                    }
+
+                    if (sets.Count == 0)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            mensaje = "No hay campos válidos para actualizar."
+                        }, JsonRequestBehavior.AllowGet);
+                    }
+
+                    // 7. Construir y ejecutar el UPDATE
+                    string sql = $"UPDATE InventarioF SET {string.Join(", ", sets)} WHERE ID = @id";
+                    var cmdUpdate = new SqlCommand(sql, conn);
+                    cmdUpdate.Parameters.AddWithValue("@id", id);
+                    cmdUpdate.Parameters.AddRange(parametros.ToArray());
+
+                    int filasAfectadas = cmdUpdate.ExecuteNonQuery();
+
+                    // 8. Devolver respuesta con los nuevos datos
+                    return Json(new
+                    {
+                        success = filasAfectadas > 0,
+                        mensaje = filasAfectadas > 0
+                            ? "Registro actualizado correctamente."
+                            : "No se modificó ningún campo.",
+                        nuevosDatos = nuevosDatos
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (SqlException sqlEx)
+            {
+                return Json(new
+                {
+                    success = false,
+                    mensaje = $"Error de base de datos: {sqlEx.Message}"
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    mensaje = $"Error al actualizar: {ex.Message}"
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+
+        [HttpGet]
+        public ActionResult ObtenerArticulo(int id)
+        {
+            using (var conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                var cmd = new SqlCommand("SELECT * FROM InventarioF WHERE Id = @id", conn);
+                cmd.Parameters.AddWithValue("@id", id);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        var articulo = new Dictionary<string, object>();
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            articulo[reader.GetName(i)] = reader.GetValue(i);
+                        }
+                        return Json(articulo, JsonRequestBehavior.AllowGet);
+                    }
+                }
+            }
+            return HttpNotFound();
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
