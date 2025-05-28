@@ -667,155 +667,142 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-document.addEventListener("DOMContentLoaded", function () {
-    const btnFiltrar = document.getElementById("btn-filtrar");
-    const inputSerial = document.getElementById("serial");
-    const selectSucursal = document.getElementById("sucursales");
-    const tablaEncabezados = document.getElementById("tabla-encabezados");
-    const tablaCuerpo = document.getElementById("tabla-cuerpo");
-    let columnasDisponibles = [];
-    let selectColumnas = null;
+function filtrarInventario() {
+    // Obtener valores del formulario
+    const dato = $('#serial').val().trim(); // Valor del input
+    const sucursalSeleccionada = $('#sucursales').val(); // Valor del select
 
-    // Crear select dinámico para columnas
-    function crearSelectColumnas() {
-        if (selectColumnas) return;
+    // Definir parámetros base (variables globales)
+    const params = {
+        TIPO: tipoProducto, // Variable global definida
+        DATO: dato || '' // Si no hay dato, envía cadena vacía
+    };
 
-        const contenedorFiltro = document.querySelector('.filtro');
-        selectColumnas = document.createElement('select');
-        selectColumnas.id = 'columna-busqueda';
-        selectColumnas.innerHTML = '<option value="">-- Selecciona columna --</option>';
-        contenedorFiltro.insertBefore(selectColumnas, btnFiltrar);
-
-        // Agregar label
-        const label = document.createElement('label');
-        label.htmlFor = 'columna-busqueda';
-        label.textContent = 'Buscar en:';
-        contenedorFiltro.insertBefore(label, selectColumnas);
+    // Lógica para UBICACIÓN:
+    if (sucursalSeleccionada && sucursalSeleccionada !== "") {
+        params.UBICACION = sucursalSeleccionada; // Sucursal seleccionada por el usuario
+    } else {
+        params.UBICACION = ubicacion; // Variable global (valor fijo)
     }
 
-    // Obtener columnas disponibles
-    async function obtenerColumnas() {
-        mostrarLoader(true);
-        try {
-            const response = await fetch('/Inventario/ObtenerColumnasCelular');
-            if (!response.ok) throw new Error("Error al obtener columnas");
-            columnasDisponibles = await response.json();
-
-            crearSelectColumnas();
-            llenarSelectColumnas();
-        } catch (error) {
-            console.error("Error:", error);
-            alert("Error al cargar columnas disponibles");
-        } finally {
-            mostrarLoader(false);
-        }
+    // Validación: Al menos un campo debe tener valor (opcional)
+    if (!dato && !sucursalSeleccionada) {
+        alert("Ingresa un dato o selecciona una sucursal.");
+        return;
     }
 
-    // Llenar select con columnas
-    function llenarSelectColumnas() {
-        if (!selectColumnas || !columnasDisponibles.length) return;
+    // AJAX al controlador
+    $.ajax({
+        url: '/Inventario/FiltrarInventarioVista', // Ajusta la ruta según tu controlador
+        type: 'GET',
+        data: params,
+        success: function (response) {
+            if (response.error) {
+                alert(response.error);
+                return;
+            }
 
-        selectColumnas.innerHTML = '<option value="">-- Buscar en todas --</option>' +
-            columnasDisponibles.map(col =>
-                `<option value="${col}">${formatearNombreColumna(col)}</option>`
-            ).join('');
-    }
+            const $thead = $('#tabla-encabezados');
+            const $tbody = $('#tabla-cuerpo');
+            $thead.empty();
+            $tbody.empty();
 
-    // Evento de búsqueda
-    btnFiltrar.addEventListener("click", async function () {
-        const dato = inputSerial.value.trim();
-        const columna = selectColumnas ? selectColumnas.value : '';
-        let sucursal = permisosUsuario.sucursal; // Sucursal fija
+            // Llenar encabezados (incluyendo columna "Acciones")
+            response.headers.forEach(header => {
+                $thead.append(`<th>${header}</th>`);
+            });
+            $thead.append('<th>Acciones</th>'); // Columna adicional para botones
 
-        if (selectSucursal && selectSucursal.style.display !== "none" && selectSucursal.value) {
-            sucursal = selectSucursal.value;
+            // Llenar datos
+            response.data.forEach((row, rowIndex) => {
+                const $tr = $('<tr>');
+
+                // Convertir el array de valores en un objeto con nombres de columna
+                const articulo = {};
+                response.headers.forEach((header, colIndex) => {
+                    articulo[header] = row[colIndex];
+                });
+                articulo.ID = row.ID; // Asegúrate de que el ID esté disponible
+
+                // Llenar celdas de datos
+                response.headers.forEach(header => {
+                    let cellValue = articulo[header] ?? '';
+
+                    // Formatear fechas
+                    if (typeof cellValue === 'string' && cellValue.startsWith('/Date(')) {
+                        const timestamp = parseInt(cellValue.match(/\d+/)[0]);
+                        const date = new Date(timestamp);
+                        cellValue = date.toLocaleDateString('es-ES');
+                    }
+
+                    $tr.append(`<td>${cellValue}</td>`);
+                });
+
+                // Generar botones (asumiendo que articulo tiene las propiedades necesarias)
+                const btnPDFactura = articulo.TienePDFactura
+                    ? `<a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank" title="Ver PDF Factura">
+                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+               </a>
+               <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF Factura">
+                    <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+               </button>`
+                    : `<button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Subir PDF Factura">
+                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+               </button>`;
+
+                const btnPDF = articulo.TienePDF
+                    ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
+                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+               </a>
+               <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF">
+                    <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+               </button>`
+                    : `<button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Subir PDF">
+                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+               </button>`;
+
+                const btnImagen = articulo.TieneImagen
+                    ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
+                    <img src="https://img.icons8.com/fluency/48/image--v1.png" width="20"/>
+               </a>
+               <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Actualizar Imagen">
+                    <img src="https://img.icons8.com/fluency/48/edit-image.png" width="20"/>
+               </button>`
+                    : `<button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Subir Imagen">
+                    <img src="https://img.icons8.com/fluency/48/upload--v1.png" width="20"/>
+               </button>`;
+
+                // Celda de acciones
+                $tr.append(`<td class="acciones">${btnPDFactura} ${btnPDF} ${btnImagen}</td>`);
+
+                $tbody.append($tr);
+            });
+
+            
+        },
+        error: function (xhr, status, error) {
+            console.error("Error al filtrar:", error);
+            alert("Ocurrió un error al filtrar los datos.");
         }
 
-        if (!dato) {
-            alert("Por favor ingrese un dato para buscar");
-            return;
-        }
 
-        mostrarLoader(true);
-
-        try {
-            const response = await fetch(`/Inventario/BuscarEnColumnaEspecifica?sucursal=${encodeURIComponent(sucursal)}&dato=${encodeURIComponent(dato)}&columna=${encodeURIComponent(columna)}`);
-            if (!response.ok) throw new Error("Error en la búsqueda");
-
-            const data = await response.json();
-            renderizarTabla(data);
-        } catch (error) {
-            console.error("Error:", error);
-            alert("Error al buscar: " + error.message);
-        } finally {
-            mostrarLoader(false);
-        }
     });
-
-    // Renderizar tabla con resultados
-    function renderizarTabla(articulos) {
-        tablaEncabezados.innerHTML = '';
-        tablaCuerpo.innerHTML = '';
-
-        if (!articulos || articulos.length === 0) {
-            tablaEncabezados.innerHTML = '<th colspan="10">No se encontraron resultados</th>';
-            return;
-        }
-
-        // Crear encabezados basados en las columnas disponibles
-        const columnasMostrar = columnasDisponibles.filter(col =>
-            articulos.some(art => art[col] !== undefined)
-                .sort((a, b) => a.localeCompare(b));
-
-        tablaEncabezados.innerHTML = columnasMostrar.map(col =>
-            `<th>${formatearNombreColumna(col)}</th>`
-        ).join('') + '<th>DOCUMENTOS</th>';
-
-        // Llenar datos
-        tablaCuerpo.innerHTML = articulos.map(art => {
-            const celdas = columnasMostrar.map(col =>
-                `<td>${art[col] || ''}</td>`
-            ).join('');
-
-            const docs = `
-                <td class="doc-actions">
-                    ${art.TienePDFactura ? '<i class="fas fa-file-invoice" title="Factura"></i>' : ''}
-                    ${art.TienePDF ? '<i class="fas fa-file-contract" title="Responsiva"></i>' : ''}
-                    ${art.TieneImagen ? '<i class="fas fa-image" title="Imagen"></i>' : ''}
-                </td>
-            `;
-
-            return `<tr>${celdas}${docs}</tr>`;
-        }).join('');
-    }
-
-    // Formatear nombres de columnas
-    function formatearNombreColumna(nombre) {
-        const formatos = {
-            'ID': 'ID',
-            'SERIE': 'No. Serie',
-            'UBICACION': 'Sucursal',
-            'NOMENCLATURA': 'Nomenclatura',
-            'FECHAREGISTRO': 'Fecha Registro'
-        };
-        return formatos[nombre] || nombre.replace(/_/g, ' ');
-    }
-
-    // Inicializar
-    obtenerColumnas();
-});
-
-// Funciones globales
-function mostrarLoader(mostrar) {
-    const loader = document.getElementById('loader');
-    if (loader) loader.style.display = mostrar ? 'flex' : 'none';
 }
 
+function formatDate(date) {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`; // DD/MM/YYYY
+}
 
+// Evento del botón (y opcionalmente al cambiar el select)
+$(document).ready(function () {
+    $('#btn-filtrar').click(filtrarInventario);
 
-
-
-
+    // Opcional: Filtrar al cambiar la sucursal (sin botón)
+    // $('#sucursales').change(filtrarInventario);
+});
 
 
 

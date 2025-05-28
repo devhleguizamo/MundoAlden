@@ -1914,7 +1914,85 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpGet]
+        public ActionResult FiltrarInventarioVista(string TIPO, string UBICACION, string DATO)
+        {
+            try
+            {
+                // 1. Validar parámetros
+                if (string.IsNullOrEmpty(TIPO))
+                    return Json(new { error = "El parámetro TIPO es requerido." }, JsonRequestBehavior.AllowGet);
 
+                // 2. Verificar si la vista existe
+                if (!VistaExiste(TIPO))
+                    return Json(new { error = $"La vista '{TIPO}' no existe." }, JsonRequestBehavior.AllowGet);
+
+                // 3. Buscar el DATO en todas las columnas de la vista
+                var resultados = BuscarEnVista(TIPO, UBICACION, DATO);
+
+                // 4. Devolver resultados como JSON
+                return Json(new
+                {
+                    success = true,
+                    headers = resultados.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList(),
+                    data = resultados.AsEnumerable().Select(row => row.ItemArray).ToList()
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = $"Error: {ex.Message}" }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        private bool VistaExiste(string nombreVista)
+        {
+            string query = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME = @NombreVista";
+            using (var connection = new SqlConnection(_connectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@NombreVista", nombreVista);
+                connection.Open();
+                return (int)command.ExecuteScalar() > 0;
+            }
+        }
+
+        private DataTable BuscarEnVista(string vista, string ubicacion, string dato)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                // 1. Obtener columnas de la vista dinámicamente
+                var columnsQuery = $"SELECT TOP 0 * FROM {vista}";
+                var adapter = new SqlDataAdapter(columnsQuery, connection);
+                var dtSchema = new DataTable();
+                adapter.Fill(dtSchema);
+                var columnNames = dtSchema.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList();
+
+                // 2. Construir consulta dinámica con LIKE en todas las columnas
+                string whereClause = "";
+                if (!string.IsNullOrEmpty(dato))
+                {
+                    whereClause = string.Join(" OR ", columnNames.Select(col => $"{col} LIKE '%{dato}%'"));
+                }
+
+                // 3. Filtrar por UBICACIÓN si es necesario
+                if (!string.IsNullOrEmpty(ubicacion) && columnNames.Contains("UBICACION"))
+                {
+                    whereClause += (string.IsNullOrEmpty(whereClause) ? "" : " AND ") + $"UBICACION = '{ubicacion}'";
+                }
+
+                string query = $"SELECT * FROM {vista}";
+                if (!string.IsNullOrEmpty(whereClause))
+                    query += $" WHERE {whereClause}";
+
+                // 4. Ejecutar consulta
+                var dtResult = new DataTable();
+                adapter.SelectCommand = new SqlCommand(query, connection);
+                adapter.Fill(dtResult);
+                return dtResult;
+            }
+        }
 
 
 
