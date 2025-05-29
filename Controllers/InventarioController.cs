@@ -1919,23 +1919,93 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                // 1. Validar parámetros
+                // Validación de parámetros
                 if (string.IsNullOrEmpty(TIPO))
                     return Json(new { error = "El parámetro TIPO es requerido." }, JsonRequestBehavior.AllowGet);
 
-                // 2. Verificar si la vista existe
                 if (!VistaExiste(TIPO))
                     return Json(new { error = $"La vista '{TIPO}' no existe." }, JsonRequestBehavior.AllowGet);
 
-                // 3. Buscar el DATO en todas las columnas de la vista
+                // Buscar datos de la vista
                 var resultados = BuscarEnVista(TIPO, UBICACION, DATO);
 
-                // 4. Devolver resultados como JSON
+                if (resultados.Rows.Count > 0 && resultados.Columns.Contains("ID"))
+                {
+                    // Obtener IDs
+                    List<int> ids = resultados.AsEnumerable()
+                        .Where(row => row["ID"] != DBNull.Value)
+                        .Select(row => Convert.ToInt32(row["ID"]))
+                        .ToList();
+
+                    if (ids.Any())
+                    {
+                        // Consulta en lote para los IDs
+                        var tablaExtras = new Dictionary<int, (int TienePDF, int TienePDFactura, int TieneImagen)>();
+
+                        using (var connection = new SqlConnection(_connectionString))
+                        {
+                            connection.Open();
+                            string idList = string.Join(",", ids);
+                            string query = $@"
+                        SELECT ID,
+                            CASE WHEN PDFContenido IS NOT NULL THEN 1 ELSE 0 END AS TienePDF,
+                            CASE WHEN PDFactura IS NOT NULL THEN 1 ELSE 0 END AS TienePDFactura,
+                            CASE WHEN ImagenContenido IS NOT NULL THEN 1 ELSE 0 END AS TieneImagen
+                        FROM InventarioF
+                        WHERE ID IN ({idList})";
+
+                            using (var command = new SqlCommand(query, connection))
+                            using (var reader = command.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    int id = reader.GetInt32(0);
+                                    int tienePDF = reader.GetInt32(1);
+                                    int tieneFactura = reader.GetInt32(2);
+                                    int tieneImagen = reader.GetInt32(3);
+                                    tablaExtras[id] = (tienePDF, tieneFactura, tieneImagen);
+                                }
+                            }
+                        }
+
+                        // Agregar columnas si no existen
+                        if (!resultados.Columns.Contains("TienePDF"))
+                            resultados.Columns.Add("TienePDF", typeof(int));
+                        if (!resultados.Columns.Contains("TienePDFactura"))
+                            resultados.Columns.Add("TienePDFactura", typeof(int));
+                        if (!resultados.Columns.Contains("TieneImagen"))
+                            resultados.Columns.Add("TieneImagen", typeof(int));
+
+                        // Asignar los valores extra a cada fila
+                        foreach (DataRow row in resultados.Rows)
+                        {
+                            int id = row["ID"] != DBNull.Value ? Convert.ToInt32(row["ID"]) : 0;
+                            if (tablaExtras.ContainsKey(id))
+                            {
+                                row["TienePDF"] = tablaExtras[id].TienePDF;
+                                row["TienePDFactura"] = tablaExtras[id].TienePDFactura;
+                                row["TieneImagen"] = tablaExtras[id].TieneImagen;
+                            }
+                            else
+                            {
+                                row["TienePDF"] = 0;
+                                row["TienePDFactura"] = 0;
+                                row["TieneImagen"] = 0;
+                            }
+                        }
+                    }
+                }
+
+                // Retornar como objetos clave-valor (mejor para JS)
+                var data = resultados.AsEnumerable().Select(row =>
+                    resultados.Columns.Cast<DataColumn>().ToDictionary(col => col.ColumnName, col => row[col])
+                ).ToList();
+
                 return Json(new
                 {
                     success = true,
                     headers = resultados.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList(),
-                    data = resultados.AsEnumerable().Select(row => row.ItemArray).ToList()
+                    data = data
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -1943,6 +2013,7 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { error = $"Error: {ex.Message}" }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
         private bool VistaExiste(string nombreVista)
         {
@@ -1969,31 +2040,46 @@ namespace VACASIS_ALDEN.Controllers
                 adapter.Fill(dtSchema);
                 var columnNames = dtSchema.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList();
 
-                // 2. Construir consulta dinámica con LIKE en todas las columnas
-                string whereClause = "";
-                if (!string.IsNullOrEmpty(dato))
-                {
-                    whereClause = string.Join(" OR ", columnNames.Select(col => $"{col} LIKE '%{dato}%'"));
-                }
+                // 2. Construir consulta dinámica
+                List<string> conditions = new List<string>();
 
-                // 3. Filtrar por UBICACIÓN si es necesario
+                // Siempre filtrar por UBICACIÓN si la columna existe y se proporcionó un valor
                 if (!string.IsNullOrEmpty(ubicacion) && columnNames.Contains("UBICACION"))
                 {
-                    whereClause += (string.IsNullOrEmpty(whereClause) ? "" : " AND ") + $"UBICACION = '{ubicacion}'";
+                    conditions.Add($"UBICACION = '{ubicacion.Replace("'", "''")}'"); // Escapar comillas simples
+                }
+
+                // Añadir condición LIKE para el dato si se proporcionó
+                if (!string.IsNullOrEmpty(dato))
+                {
+                    // Escapar comillas simples en el dato
+                    string escapedDato = dato.Replace("'", "''");
+                    var likeConditions = columnNames.Select(col => $"{col} LIKE '%{escapedDato}%'");
+
+                    if (conditions.Any())
+                    {
+                        // Si ya hay condiciones (ubicación), agregar los LIKEs entre paréntesis
+                        conditions.Add($"({string.Join(" OR ", likeConditions)})");
+                    }
+                    else
+                    {
+                        conditions.Add(string.Join(" OR ", likeConditions));
+                    }
                 }
 
                 string query = $"SELECT * FROM {vista}";
-                if (!string.IsNullOrEmpty(whereClause))
-                    query += $" WHERE {whereClause}";
+                if (conditions.Any())
+                {
+                    query += $" WHERE {string.Join(" AND ", conditions)}";
+                }
 
-                // 4. Ejecutar consulta
+                // 3. Ejecutar consulta
                 var dtResult = new DataTable();
                 adapter.SelectCommand = new SqlCommand(query, connection);
                 adapter.Fill(dtResult);
                 return dtResult;
             }
         }
-
 
 
 

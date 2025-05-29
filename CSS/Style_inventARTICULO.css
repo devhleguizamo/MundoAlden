@@ -49,78 +49,124 @@ body {
 }
 
 
+
+
+
+
+
+/* Estilo minimalista en fila única */
 .box {
     display: flex;
-    flex-direction: row;
-    gap: 2%;
-    width: 100%;
-    justify-content: center;
+    flex-wrap: nowrap;
     align-items: center;
-}
-
-/* Filtro */
-.filtro, .boxi {
-    background-color: #ffffff;
-    width: auto;
-    padding: 10px 15px;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: row;
     gap: 10px;
-    align-items: center;
-    justify-content:center;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    max-width: fit-content;
+    margin: 0 auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    font-weight: bold;
 }
 
-    .filtro label {
-        font-size: 14px;
-        color: #333;
-    }
-
-    .filtro input {
-        padding: 8px;
-        border-radius: 6px;
-        border: 1px solid #ccc;
-        width: 200px;
-    }
-
-    .filtro button {
-        padding: 8px 15px;
-        background-color: #002c42;
-        color: white;
-        border: none;
-        border-radius: 6px;
-        transition: background-color 0.3s ease;
-        cursor: pointer;
-    }
-
-        .filtro button:hover {
-            background-color: #00b140;
-        }
-
-/* Botones de acción */
-.botones-accion {
+/* Elementos del filtro alineados */
+.filtro {
     display: flex;
-    gap: 27px;
+    align-items: center;
+    gap: 10px;
+    flex-grow: 1;
+    font-weight: bold;
 }
 
-    .botones-accion button {
-        background-color: #ffffff;
-        padding: 10px 20px;
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.1);
-        cursor: pointer;
-        transition: 0.3s ease, transform 0.3s ease;
+.fil {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Etiquetas compactas */
+label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #424242;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+/* Campos de entrada uniformes */
+input, select {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    min-width: 200px;
+    height: 40px;
+    box-sizing: border-box;
+    font-weight: bold;
+}
+
+/* Botones idénticos */
+button {
+    padding: 8px 16px;
+    min-width: 100px;
+    height: 36px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: bold;
+}
+
+#btn-filtrar {
+    background: #4285f4;
+    color: white;
+}
+
+#btn-ingresar {
+    background: #34a853;
+    color: white;
+}
+
+#btn-modificar {
+    background: #fbbc05;
+    color: #202124;
+}
+
+    #btn-modificar:disabled {
+        background: #f5f5f5;
+        color: #9e9e9e;
+        cursor: default;
     }
 
-        .botones-accion button:hover {
-            transform: translateY(-3px);
-        }
+/* Efectos hover */
+button:not(:disabled):hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
 
-        .botones-accion button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+/* Responsive: Conserva la fila hasta 600px */
+@media (max-width: 600px) {
+    .box {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .filtro, .botones-accion {
+        width: 100%;
+    }
+
+    .botones-accion {
+        justify-content: flex-start;
+    }
+}
+
+
+
+
+
+
 
 
 
@@ -514,11 +560,12 @@ td {
 
 
 
+
+
+
 .fila-seleccionada {
     background-color: #d0ebff; /* Azul claro */
 }
-
-
 
 
 
@@ -563,3 +610,100 @@ td {
 
 
 
+
+
+
+
+
+
+
+
+/* Estilos para las celdas de acciones */
+td.acciones {
+    text-align: center;
+    vertical-align: middle;
+    padding: 8px;
+    min-width: 100px;
+}
+
+    /* Estilos generales para los botones de acciones */
+    td.acciones button,
+    td.acciones a {
+        background: none;
+        border: none;
+        padding: 6px; /* Aumentado de 6px a 12px */
+        margin: 0 4px;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+        display: inline-block;
+        line-height: 0;
+    }
+
+        /* Tamaño aumentado para los iconos */
+        td.acciones button img,
+        td.acciones a img {
+            width: 40px; /* Tamaño aumentado de 60px a 80px */
+            height: auto;
+        }
+
+        
+        
+
+    /* Estilo para los enlaces (iconos de visualización) */
+    td.acciones a {
+        text-decoration: none;
+    }
+
+        /* Tooltips para los botones */
+        td.acciones button[title],
+        td.acciones a[title] {
+            position: relative;
+        }
+
+            td.acciones button[title]:hover::after,
+            td.acciones a[title]:hover::after {
+                content: attr(title);
+                position: absolute;
+                bottom: 100%;
+                left: 50%;
+                transform: translateX(-50%);
+                color: #fff;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                white-space: nowrap;
+                z-index: 100;
+                margin-bottom: 5px;
+            }
+
+/* Responsive: ajustar tamaño de botones en pantallas pequeñas */
+@media (max-width: 768px) {
+    td.acciones button,
+    td.acciones a {
+        padding: 8px; /* Aumentado de 4px a 8px */
+    }
+
+        td.acciones button img,
+        td.acciones a img {
+            width: 40px !important; /* Tamaño aumentado para móviles */
+        }
+}
+
+
+
+
+
+
+
+
+
+
+
+.btn-subir-pdf-factura,
+.btn-subir-pdf,
+.btn-subir-img,
+.btn-actualizar {
+    background: none !important;
+    border: none !important;
+}

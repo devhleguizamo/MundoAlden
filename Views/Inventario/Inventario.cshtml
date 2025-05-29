@@ -152,17 +152,20 @@
 
             <!-- Filtro -->
             <div class="filtro">
+                <div class="fil">
+                    <label for="serial">Buscar por Dato:</label>
+                    <input type="text" id="serial" name="serial" placeholder="Ingresa tu dato" />
 
-                <label for="serial">Buscar por Dato:</label>
-                <input type="text" id="serial" name="serial" placeholder="Ingresa tu dato" />
+                    <select id="sucursales" name="sucursales" style="display: none;">
+                        <option value="">-- Selecciona una sucursal --</option>
+                        @foreach (var sucursal in gusuario.Sucursaless)
+                        {
+                            <option value="@sucursal">@sucursal</option>
+                        }
+                    </select>
 
-                <select id="sucursales" name="sucursales" style="display: none;">
-                    <option value="">-- Selecciona una sucursal --</option>
-                    @foreach (var sucursal in gusuario.Sucursaless)
-                    {
-                        <option value="@sucursal">@sucursal</option>
-                    }
-                </select>
+                </div>
+
 
                 <button id="btn-filtrar">Filtrar</button>
             </div>
@@ -279,10 +282,11 @@
         </div>
     </div>
 
-
     <div id="notificacion-exito">
         <span>✅</span> ¡Registro guardado con éxito!
     </div>
+
+   
 
 
     <!-- Y este para mensajes de error -->

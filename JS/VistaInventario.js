@@ -466,10 +466,18 @@ btnModificar.addEventListener("click", function () {
                     }
                 } else {
                     input = document.createElement("input");
-                    input.type = "text";
+                    input.type = TipoControl.toLowerCase();
                     input.name = NombreCampo;
                     input.id = `${NombreCampo}-editar`;
-                    input.value = valor;
+
+                    if (input.type === "checkbox") {
+                        // Convertir diferentes representaciones de true/false
+                        const isChecked = ["true", "1", "on", "yes"].includes(valor.toLowerCase());
+                        input.checked = isChecked;
+                        input.value = "true";
+                    } else {
+                        input.value = valor;
+                    }
                 }
 
                 if (Obligatorio) input.required = true;
@@ -648,9 +656,21 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Evento para cerrar el modal
+    // Evento para cerrar el modal al hacer clic en la "x"
     document.getElementById('cerrar-editar')?.addEventListener('click', function () {
         document.getElementById('modal-editar').style.display = 'none';
+    });
+
+    // Evento para cerrar el modal al hacer clic fuera del contenido
+    document.getElementById('modal-editar')?.addEventListener('click', function (e) {
+        if (e.target === this) { // Verifica si se hizo clic directamente en el modal (fondo)
+            this.style.display = 'none';
+        }
+    });
+
+    // Evitar que el clic dentro del contenido del modal lo cierre
+    document.querySelector('.modal-content')?.addEventListener('click', function (e) {
+        e.stopPropagation(); // Detiene la propagación del evento
     });
 });
 
@@ -665,7 +685,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-
+// ********************************************
+// *      Logica para filtrar registros       *
+// ********************************************
 
 function filtrarInventario() {
     // Obtener valores del formulario
@@ -679,13 +701,11 @@ function filtrarInventario() {
     };
 
     // Lógica para UBICACIÓN:
-    if (sucursalSeleccionada && sucursalSeleccionada !== "") {
-        params.UBICACION = sucursalSeleccionada; // Sucursal seleccionada por el usuario
-    } else {
-        params.UBICACION = ubicacion; // Variable global (valor fijo)
-    }
+    params.UBICACION = sucursalSeleccionada && sucursalSeleccionada !== ""
+        ? sucursalSeleccionada
+        : ubicacion; // Variable global por defecto
 
-    // Validación: Al menos un campo debe tener valor (opcional)
+    // Validación: Al menos un campo debe tener valor
     if (!dato && !sucursalSeleccionada) {
         alert("Ingresa un dato o selecciona una sucursal.");
         return;
@@ -693,7 +713,7 @@ function filtrarInventario() {
 
     // AJAX al controlador
     $.ajax({
-        url: '/Inventario/FiltrarInventarioVista', // Ajusta la ruta según tu controlador
+        url: '/Inventario/FiltrarInventarioVista',
         type: 'GET',
         data: params,
         success: function (response) {
@@ -707,28 +727,23 @@ function filtrarInventario() {
             $thead.empty();
             $tbody.empty();
 
-            // Llenar encabezados (incluyendo columna "Acciones")
+            // Llenar encabezados (más columnas para botones)
             response.headers.forEach(header => {
                 $thead.append(`<th>${header}</th>`);
             });
-            $thead.append('<th>Acciones</th>'); // Columna adicional para botones
+            $thead.append('<th>Factura PDF</th>');
+            $thead.append('<th>Responsiva PDF</th>');
+            $thead.append('<th>Imagen</th>');
 
-            // Llenar datos
-            response.data.forEach((row, rowIndex) => {
+            // Llenar filas
+            response.data.forEach(articulo => {
                 const $tr = $('<tr>');
 
-                // Convertir el array de valores en un objeto con nombres de columna
-                const articulo = {};
-                response.headers.forEach((header, colIndex) => {
-                    articulo[header] = row[colIndex];
-                });
-                articulo.ID = row.ID; // Asegúrate de que el ID esté disponible
-
-                // Llenar celdas de datos
+                // Celdas con datos
                 response.headers.forEach(header => {
                     let cellValue = articulo[header] ?? '';
 
-                    // Formatear fechas
+                    // Formatear fechas si están en formato .NET
                     if (typeof cellValue === 'string' && cellValue.startsWith('/Date(')) {
                         const timestamp = parseInt(cellValue.match(/\d+/)[0]);
                         const date = new Date(timestamp);
@@ -738,54 +753,55 @@ function filtrarInventario() {
                     $tr.append(`<td>${cellValue}</td>`);
                 });
 
-                // Generar botones (asumiendo que articulo tiene las propiedades necesarias)
+                // Botón Factura PDF
                 const btnPDFactura = articulo.TienePDFactura
                     ? `<a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank" title="Ver PDF Factura">
-                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
-               </a>
-               <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF Factura">
-                    <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
-               </button>`
+                            <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+                       </a>
+                       <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF Factura">
+                            <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+                       </button>`
                     : `<button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Subir PDF Factura">
-                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
-               </button>`;
+                            <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+                       </button>`;
 
+                // Botón Responsiva PDF
                 const btnPDF = articulo.TienePDF
                     ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
-                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
-               </a>
-               <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF">
-                    <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
-               </button>`
+                            <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+                       </a>
+                       <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF">
+                            <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+                       </button>`
                     : `<button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Subir PDF">
-                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
-               </button>`;
+                            <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+                       </button>`;
 
+                // Botón Imagen
                 const btnImagen = articulo.TieneImagen
                     ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
-                    <img src="https://img.icons8.com/fluency/48/image--v1.png" width="20"/>
-               </a>
-               <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Actualizar Imagen">
-                    <img src="https://img.icons8.com/fluency/48/edit-image.png" width="20"/>
-               </button>`
+                            <img src="https://img.icons8.com/fluency/48/image--v1.png" width="20"/>
+                       </a>
+                       <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Actualizar Imagen">
+                            <img src="https://img.icons8.com/fluency/48/edit-image.png" width="20"/>
+                       </button>`
                     : `<button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Subir Imagen">
-                    <img src="https://img.icons8.com/fluency/48/upload--v1.png" width="20"/>
-               </button>`;
+                            <img src="https://img.icons8.com/fluency/48/upload--v1.png" width="20"/>
+                       </button>`;
 
-                // Celda de acciones
-                $tr.append(`<td class="acciones">${btnPDFactura} ${btnPDF} ${btnImagen}</td>`);
+                // Agregar botones en celdas
+                $tr.append(`<td class="acciones">${btnPDFactura}</td>`);
+                $tr.append(`<td class="acciones">${btnPDF}</td>`);
+                $tr.append(`<td class="acciones">${btnImagen}</td>`);
 
+                // Agregar fila al cuerpo de la tabla
                 $tbody.append($tr);
             });
-
-            
         },
         error: function (xhr, status, error) {
             console.error("Error al filtrar:", error);
             alert("Ocurrió un error al filtrar los datos.");
         }
-
-
     });
 }
 
