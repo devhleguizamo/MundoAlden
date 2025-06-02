@@ -286,7 +286,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (SqlConnection con = new SqlConnection(_connectionString))
                 {
-                    string query = $"SELECT * FROM dbo.{tipo} WHERE UBICACION = @Ubicacion";
+                    string query = $"SELECT * FROM dbo.{tipo} WHERE UBICACION = @Ubicacion ORDER BY ID DESC";
                     SqlCommand cmd = new SqlCommand(query, con);
                     cmd.Parameters.AddWithValue("@Ubicacion", ubicacion);
                     con.Open();

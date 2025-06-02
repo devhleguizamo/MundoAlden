@@ -1,5 +1,5 @@
 ﻿// ***************************************************
-// *      Cargar informacion de vista en tabña       *
+// *      Cargar informacion de vista en tabla       *
 // ***************************************************
 document.addEventListener('DOMContentLoaded', () => {
     cargarRegistros();
@@ -33,16 +33,69 @@ function cargarRegistros() {
         });
 }
 
+
 function renderTabla(articulos) {
     const tablaEncabezados = document.getElementById('tabla-encabezados');
     const tablaCuerpo = document.getElementById('tabla-cuerpo');
+    const contenedorDetalles = document.getElementById('detalles-estatus');
 
     if (!articulos.length) {
         tablaEncabezados.innerHTML = '<th>No hay datos</th>';
         tablaCuerpo.innerHTML = '';
+        contenedorDetalles.innerHTML = '<p>No hay registros para mostrar.</p>';
         return;
     }
 
+    // === Calcular totales por estatus ===
+    let total = articulos.length;
+    let activos = 0, inactivos = 0, extraviados = 0, obsoletos = 0;
+
+    articulos.forEach(a => {
+        switch ((a.ESTADO || "")) {
+            case 'ACTIVO':
+                activos++;
+                break;
+            case 'INACTIVO':
+                inactivos++;
+                break;
+            case 'EXTRAVIADO':
+                extraviados++;
+                break;
+            case 'OBSOLETO':
+                obsoletos++;
+                break;
+        }
+    });
+
+    // === Mostrar detalles ===
+    contenedorDetalles.innerHTML = `
+      <div class="resumen-detalles-horizontal">
+        <div class="detalle resumen-total">
+          <span class="titulo">Total</span>
+          <span class="valor">${total}</span>
+        </div>
+        <div class="detalle resumen-activo">
+          <span class="titulo">Activos</span>
+          <span class="valor">${activos}</span>
+        </div>
+        <div class="detalle resumen-inactivo">
+          <span class="titulo">Inactivos</span>
+          <span class="valor">${inactivos}</span>
+        </div>
+        <div class="detalle resumen-extraviado">
+          <span class="titulo">Extraviados</span>
+          <span class="valor">${extraviados}</span>
+        </div>
+        <div class="detalle resumen-obsoleto">
+          <span class="titulo">Obsoletos</span>
+          <span class="valor">${obsoletos}</span>
+        </div>
+      </div>
+    `;
+
+
+
+    // === Generar tabla como ya lo hacías ===
     const claves = Object.keys(articulos[0]).filter(key => !['TienePDFactura', 'TienePDF', 'TieneImagen'].includes(key));
 
     tablaEncabezados.innerHTML = claves.map(clave => `<th>${clave}</th>`).join('') +
@@ -89,6 +142,7 @@ function renderTabla(articulos) {
         return `<tr>${columnas}<td>${btnPDFactura}</td><td>${btnPDF}</td><td>${btnImagen}</td></tr>`;
     }).join('');
 }
+
 
 // *******************************
 // *      Lógica de subida       *
