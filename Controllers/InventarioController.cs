@@ -2086,6 +2086,140 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public JsonResult BuscarInventario(string agencia, string articulo, string dato)
+        {
+            List<string> encabezados = new List<string>();
+            List<List<string>> registros = new List<List<string>>();
+            string connectionString = _connectionString;
+
+            if (string.IsNullOrEmpty(agencia))
+            {
+                return Json(new { success = false, message = "Debe seleccionar una sucursal." }, JsonRequestBehavior.AllowGet);
+            }
+
+            string vistaBase = "InventarioView";
+            string vistaDestino = string.IsNullOrEmpty(articulo) ? vistaBase : articulo;
+
+            string query = $"SELECT * FROM {vistaBase} WHERE UBICACION = @Agencia";
+
+            if (!string.IsNullOrEmpty(articulo) && !string.IsNullOrEmpty(dato))
+            {
+                List<string> columnas = ObtenerNombresColumnas(vistaDestino);
+                string condiciones = string.Join(" OR ", columnas.Select(col => $"{col} LIKE @Dato"));
+                query = $"SELECT * FROM {vistaDestino} WHERE UBICACION = @Agencia AND ({condiciones})";
+            }
+            else if (!string.IsNullOrEmpty(dato) && string.IsNullOrEmpty(articulo))
+            {
+                List<string> columnas = ObtenerNombresColumnas(vistaBase);
+                string condiciones = string.Join(" OR ", columnas.Select(col => $"{col} LIKE @Dato"));
+                query = $"SELECT * FROM {vistaBase} WHERE UBICACION = @Agencia AND ({condiciones})";
+            }
+            else if (!string.IsNullOrEmpty(articulo) && string.IsNullOrEmpty(dato))
+            {
+                // 🆕 Este bloque arregla el caso faltante
+                query = $"SELECT * FROM {vistaDestino} WHERE UBICACION = @Agencia";
+            }
+
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Agencia", agencia);
+                if (!string.IsNullOrEmpty(dato))
+                    cmd.Parameters.AddWithValue("@Dato", "%" + dato + "%");
+
+                conn.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    for (int i = 0; i < reader.FieldCount; i++)
+                        encabezados.Add(reader.GetName(i));
+
+                    while (reader.Read())
+                    {
+                        List<string> fila = new List<string>();
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            var valor = reader[i];
+                            if (valor is DateTime fecha)
+                                fila.Add(fecha.ToString("dd/MM/yyyy"));
+                            else
+                                fila.Add(valor?.ToString() ?? "");
+                        }
+                        registros.Add(fila);
+                    }
+                }
+            }
+
+            // 🔄 Si solo se seleccionó sucursal + dato y hubo un resultado, buscar por TIPO
+            if (!string.IsNullOrEmpty(dato) && string.IsNullOrEmpty(articulo) && registros.Count > 0)
+            {
+                string tipoDetectado = "";
+                int idxTipo = encabezados.FindIndex(e => e.Equals("TIPO", StringComparison.OrdinalIgnoreCase));
+                if (idxTipo >= 0)
+                    tipoDetectado = registros[0][idxTipo];
+
+                if (!string.IsNullOrEmpty(tipoDetectado))
+                {
+                    string vistaTipo = tipoDetectado;
+                    encabezados.Clear();
+                    registros.Clear();
+
+                    List<string> columnas = ObtenerNombresColumnas(vistaTipo);
+                    string condiciones = string.Join(" OR ", columnas.Select(col => $"{col} LIKE @Dato"));
+
+                    string nuevaConsulta = $"SELECT * FROM {vistaTipo} WHERE UBICACION = @Agencia AND ({condiciones})";
+
+                    using (SqlConnection conn = new SqlConnection(connectionString))
+                    using (SqlCommand cmd2 = new SqlCommand(nuevaConsulta, conn))
+                    {
+                        cmd2.Parameters.AddWithValue("@Agencia", agencia);
+                        cmd2.Parameters.AddWithValue("@Dato", "%" + dato + "%");
+                        conn.Open();
+                        using (SqlDataReader reader = cmd2.ExecuteReader())
+                        {
+                            for (int i = 0; i < reader.FieldCount; i++)
+                                encabezados.Add(reader.GetName(i));
+
+                            while (reader.Read())
+                            {
+                                List<string> fila = new List<string>();
+                                for (int i = 0; i < reader.FieldCount; i++)
+                                {
+                                    var valor = reader[i];
+                                    if (valor is DateTime fecha)
+                                        fila.Add(fecha.ToString("dd/MM/yyyy"));
+                                    else
+                                        fila.Add(valor?.ToString() ?? "");
+                                }
+                                registros.Add(fila);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return Json(new { success = registros.Count > 0, encabezados, registros }, JsonRequestBehavior.AllowGet);
+        }
+
+        private List<string> ObtenerNombresColumnas(string vista)
+        {
+            var columnas = new List<string>();
+            string sql = $"SELECT TOP 1 * FROM {vista}";
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand(sql, conn))
+            {
+                conn.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    for (int i = 0; i < reader.FieldCount; i++)
+                        columnas.Add(reader.GetName(i));
+                }
+            }
+            return columnas;
+        }
+
+
 
 
 
