@@ -1,4 +1,5 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
+﻿
+document.addEventListener("DOMContentLoaded", function () {
     const agenciaSelect = document.getElementById("agencia");
     const articuloSelect = document.getElementById("articulo");
     const idInput = document.getElementById("id");
@@ -59,36 +60,59 @@ function llenarTabla(encabezados, registros) {
     });
 
     // Agregar encabezados para los botones
-    ["PDF Factura", "PDF", "Imagen", "Modificar", "Eliminar"].forEach(extra => {
+    const acciones = ["Factura", "PDF", "Imagen", "Modificar", "Eliminar"];
+    acciones.forEach(accion => {
         const th = document.createElement("th");
-        th.textContent = extra;
+        th.textContent = accion;
         thead.appendChild(th);
     });
 
+    // Calcular totales por estado
+    let total = registros.length;
+    let activos = 0;
+    let inactivos = 0;
+    let extraviados = 0;
+    let obsoletos = 0;
+
+    // Obtener índice de la columna ESTADO una vez
+    const indexEstado = encabezados.indexOf("ESTADO");
     // Crear filas
     registros.forEach(fila => {
+        // Suponiendo que el estado está en la columna "ESTADO", encuentra su índice
+        const estado = fila[indexEstado]?.toUpperCase() || "";
+
+        if (estado === "ACTIVO") activos++;
+        else if (estado === "INACTIVO") inactivos++;
+        else if (estado === "EXTRAVIADO") extraviados++;
+        else if (estado === "OBSOLETO") obsoletos++;
+
         const tr = document.createElement("tr");
 
-        fila.forEach((celda, index) => {
-            const td = document.createElement("td");
-            const titulo = encabezados[index];
+        // Extraer los datos de validación (último elemento del array)
+        const datosValidacion = fila[fila.length - 1];
+        const tienePDFFactura = datosValidacion.tienePDFFactura;
+        const tienePDF = datosValidacion.tienePDFContenido;
+        const tieneImagen = datosValidacion.tieneImagen;
+        const id = datosValidacion.idRegistro;
 
-            if ((titulo === "FechaRegistro" || titulo === "FechaCompra") && celda) {
-                td.textContent = celda.split(" ")[0]; // Solo la fecha
+        // Agregar celdas con datos normales (excluyendo el último elemento que son los datos de validación)
+        for (let i = 0; i < fila.length - 1; i++) {
+            const td = document.createElement("td");
+            const valor = fila[i];
+            const titulo = encabezados[i];
+
+            // Formatear fechas si la columna es FechaRegistro o FechaCompra
+            if ((titulo === "FechaRegistro" || titulo === "FechaCompra") && valor) {
+                const fechaSolo = valor.split(" ")[0]; // Solo la fecha (dd/MM/yyyy)
+                td.textContent = fechaSolo;
             } else {
-                td.textContent = celda;
+                td.textContent = valor;
             }
 
             tr.appendChild(td);
-        });
+        }
 
-        // Obtener valores para los botones
-        const id = fila[0];
-        const tienePDFFactura = fila[encabezados.indexOf("PDFactura")] !== "";
-        const tienePDF = fila[encabezados.indexOf("PDFContenido")] !== "";
-        const tieneImagen = fila[encabezados.indexOf("ImagenContenido")] !== "";
-
-        // Botón PDF Factura
+        // Botón Factura
         const tdFactura = document.createElement("td");
         tdFactura.innerHTML = tienePDFFactura
             ? `<a href="/Inventario/VerPDFFactura?id=${id}" target="_blank" title="Ver PDF Factura">
@@ -142,8 +166,15 @@ function llenarTabla(encabezados, registros) {
 
         tbody.appendChild(tr);
     });
-}
 
+    // Mostrar los resultados en el HTML
+    document.getElementById("total-articulos").textContent = total;
+    document.getElementById("total-activos").textContent = activos;
+    document.getElementById("total-inactivos").textContent = inactivos;
+    document.getElementById("total-extraviados").textContent = extraviados;
+    document.getElementById("total-obsoletos").textContent = obsoletos;
+
+}
 
 
 
@@ -181,7 +212,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-
+// Subir Responsiva
 function subirPDF(id, input) {
     const file = input.files[0];
     const formData = new FormData();
@@ -196,7 +227,7 @@ function subirPDF(id, input) {
         success: function (response) {
             if (response.success) {
                 alert("PDF subido correctamente.");
-                buscarfecha();
+                buscarInventario(); // Esto recargará la tabla con los datos actualizados
             } else {
                 alert(response.message);
             }
@@ -204,6 +235,7 @@ function subirPDF(id, input) {
     });
 }
 
+// Subir Foto
 function subirImagen(id, input) {
     const file = input.files[0];
     const formData = new FormData();
@@ -218,7 +250,7 @@ function subirImagen(id, input) {
         success: function (response) {
             if (response.success) {
                 alert("Imagen subida correctamente.");
-                buscarfecha();
+                buscarInventario(); // Esto recargará la tabla con los datos actualizados
             } else {
                 alert(response.message);
             }
@@ -226,6 +258,7 @@ function subirImagen(id, input) {
     });
 }
 
+// Subir Factura
 function subirPDFFactura(id, input) {
     const file = input.files[0];
     const formData = new FormData();
@@ -240,7 +273,7 @@ function subirPDFFactura(id, input) {
         success: function (response) {
             if (response.success) {
                 alert("PDF de factura subido correctamente.");
-                buscarfecha(); // O recargar la tabla si así lo manejas
+                buscarInventario(); // Esto recargará la tabla con los datos actualizados
             } else {
                 alert(response.message);
             }
@@ -250,7 +283,7 @@ function subirPDFFactura(id, input) {
 
 
 
-
+// Eliminar registro 
 function eliminarRegistro(id) {
     if (confirm("¿Estás seguro de que deseas eliminar este registro?")) {
         $.ajax({
@@ -259,7 +292,7 @@ function eliminarRegistro(id) {
             success: function (response) {
                 if (response.success) {
                     alert("Registro eliminado correctamente.");
-                    buscarfecha();  // Refrescar los datos después de eliminar
+                    buscarInventario(); // Esto recargará la tabla con los datos actualizados
                 } else {
                     alert(response.message || "Error al eliminar.");
                 }
@@ -270,3 +303,280 @@ function eliminarRegistro(id) {
         });
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function modificarRegistro(id) {
+    try {
+        const modal = document.getElementById('modalEditar');
+        const idInput = document.getElementById('idRegistroEditar');
+        const camposDinamicos = document.getElementById('camposDinamicos');
+
+        if (!modal || !idInput || !camposDinamicos) {
+            throw new Error('Elementos del modal no encontrados');
+        }
+
+        camposDinamicos.innerHTML = '<div class="loader">Cargando datos...</div>';
+        modal.style.display = 'block';
+
+        const registroResponse = await fetch(`/Inventario/ObtenerArticulo?id=${id}`);
+        if (!registroResponse.ok) throw new Error('Error al obtener el registro');
+        const registro = await registroResponse.json();
+        console.log('Datos del registro:', registro);
+
+        const tipoProducto = registro.TIPO;
+        const camposResponse = await fetch(`/Inventario/ObtenerCamposPorTipo?tipoProducto=${encodeURIComponent(tipoProducto)}`);
+        if (!camposResponse.ok) throw new Error('Error al obtener los campos');
+        const { success, campos, message } = await camposResponse.json();
+        if (!success) throw new Error(message || 'Error en la respuesta del servidor');
+
+        idInput.value = id;
+        camposDinamicos.innerHTML = '';
+
+        campos.forEach(campo => {
+            const fieldContainer = document.createElement('div');
+            fieldContainer.className = 'form-group';
+
+            const label = document.createElement('label');
+            label.textContent = campo.Etiqueta;
+            if (campo.Obligatorio) {
+                label.innerHTML += ' <span class="required">*</span>';
+            }
+            fieldContainer.appendChild(label);
+
+            let control;
+            if (campo.TipoControl === 'select') {
+                control = document.createElement('select');
+                campo.Opciones.forEach(opcion => {
+                    const option = document.createElement('option');
+                    option.value = opcion.Valor;
+                    option.textContent = opcion.Texto;
+                    control.appendChild(option);
+                });
+            } else if (campo.TipoControl === 'textarea') {
+                control = document.createElement('textarea');
+                control.rows = 4;
+            } else {
+                control = document.createElement('input');
+
+                // Si es date o datetime, usar solo input type=date
+                if (campo.TipoDato === 'date' || campo.TipoDato === 'datetime') {
+                    control.type = 'date';
+                } else if (campo.TipoDato === 'number' || campo.TipoDato === 'decimal') {
+                    control.type = 'number';
+                    control.step = campo.TipoDato === 'decimal' ? '0.01' : '1';
+                } else {
+                    control.type = campo.TipoControl || 'text';
+                }
+            }
+
+            control.id = `edit_${campo.NombreCampo}`;
+            control.name = campo.NombreCampo;
+            control.className = 'form-control';
+            if (campo.Obligatorio) control.required = true;
+            if (campo.ReadOnly) {
+                control.readOnly = true;
+                control.style.backgroundColor = '#f5f5f5';
+            }
+
+            const nombreCampoBD = campo.TablaMatriz || campo.NombreCampo;
+            const valorCampo = registro[nombreCampoBD];
+
+            if (valorCampo !== undefined && valorCampo !== null) {
+                if (campo.TipoDato === 'date' || campo.TipoDato === 'datetime') {
+                    control.value = convertirFechaDotNetAFecha(valorCampo); // Solo yyyy-mm-dd
+                } else {
+                    control.value = valorCampo;
+                }
+            }
+
+            fieldContainer.appendChild(control);
+            camposDinamicos.appendChild(fieldContainer);
+        });
+
+        document.querySelector('.modal-editar-body').scrollTop = 0;
+
+    } catch (error) {
+        console.error('Error en modificarRegistro:', error);
+        document.getElementById('camposDinamicos').innerHTML = `
+            <div class="error-message">
+                <p>Error al cargar el formulario: ${error.message}</p>
+                <button onclick="modificarRegistro(${id})" class="btn-reintentar">Reintentar</button>
+            </div>
+        `;
+    }
+}
+
+// Convierte fecha .NET /Date(1234567890)/ a yyyy-mm-dd solo fecha
+function convertirFechaDotNetAFecha(fechaDotNet) {
+    const match = /\/Date\((\d+)\)\//.exec(fechaDotNet);
+    if (!match) return '';
+    const fecha = new Date(parseInt(match[1], 10));
+    const year = fecha.getFullYear();
+    const month = String(fecha.getMonth() + 1).padStart(2, '0');
+    const day = String(fecha.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// Función para convertir fecha .NET a datetime-local yyyy-mm-ddThh:mm
+function convertirFechaDotNetADatetimeLocal(fechaDotNet) {
+    const match = /\/Date\((\d+)\)\//.exec(fechaDotNet);
+    if (!match) return '';
+    const fecha = new Date(parseInt(match[1], 10));
+    const year = fecha.getFullYear();
+    const month = String(fecha.getMonth() + 1).padStart(2, '0');
+    const day = String(fecha.getDate()).padStart(2, '0');
+    const hours = String(fecha.getHours()).padStart(2, '0');
+    const minutes = String(fecha.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+
+// Cerrar modal
+document.querySelector('.modal-editar-close').addEventListener('click', cerrarModal);
+document.querySelector('.btn-cancelar').addEventListener('click', cerrarModal);
+
+function cerrarModal() {
+    document.getElementById('modalEditar').style.display = 'none';
+}
+
+// Cerrar al hacer clic fuera del contenido
+window.addEventListener('click', function (event) {
+    const modal = document.getElementById('modalEditar');
+    if (event.target === modal) {
+        cerrarModal();
+    }
+});
+
+
+// Manejar envío del formulario
+document.getElementById('formEditar').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const id = document.getElementById('idRegistroEditar').value;
+    const form = this;
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Guardando...';
+
+    try {
+        const formData = new FormData(form);
+        formData.delete('id');
+
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.style.borderColor = '#e74c3c';
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
+            throw new Error('Por favor complete todos los campos requeridos');
+        }
+
+        // Convertimos FormData a URLSearchParams
+        const urlParams = new URLSearchParams();
+        for (const [key, value] of formData.entries()) {
+            urlParams.append(key, value);
+        }
+
+        const response = await fetch(`/Inventario/ActualizarInventario?id=${id}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: urlParams
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.mensaje || 'Error en la respuesta del servidor');
+        }
+
+        showNotification('Registro actualizado correctamente', 'success');
+        cerrarModal();
+        buscarInventario(); // Esto recargará la tabla con los datos actualizados
+
+    } catch (error) {
+        console.error('Error al actualizar:', error);
+        showNotification('Error: ' + error.message, 'error');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Guardar cambios';
+    }
+});
+
+// Función para mostrar notificaciones (puedes usar Toastr o similar)
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.classList.add('fade-out');
+        setTimeout(() => notification.remove(), 500);
+    }, 3000);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+document.getElementById("descargarExcelBtn").addEventListener("click", function () {
+    const tabla = document.getElementById("tablaInventario");
+
+    if (!tabla) {
+        alert("Tabla no encontrada.");
+        return;
+    }
+
+    // Clonar tabla para limpiar columnas con botones
+    const tablaClon = tabla.cloneNode(true);
+
+    const columnasAEliminar = 5; // Factura, PDF, Imagen, Modificar, Eliminar
+
+    const eliminarUltimasColumnas = (fila) => {
+        for (let i = 0; i < columnasAEliminar; i++) {
+            fila.deleteCell(-1); // elimina última celda
+        }
+    };
+
+    // Limpiar encabezados
+    const headRow = tablaClon.querySelector("thead tr");
+    if (headRow) eliminarUltimasColumnas(headRow);
+
+    // Limpiar cada fila del cuerpo
+    tablaClon.querySelectorAll("tbody tr").forEach(eliminarUltimasColumnas);
+
+    // Exportar con SheetJS
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.table_to_sheet(tablaClon);
+    XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+
+    XLSX.writeFile(wb, "InventarioFiltrado.xlsx");
+});

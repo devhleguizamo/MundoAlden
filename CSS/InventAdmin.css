@@ -45,6 +45,11 @@ body {
         height: auto;
     }
 
+.main {
+    margin-top: 80px; /* ligeramente más alto que el header */
+}
+
+
 .usuario {
     display: flex;
     align-items: center;
@@ -93,149 +98,89 @@ body {
 
 
 
+.info_filtro_horizontal {
+    padding: 5px 10px;
+    background-color: #f4f4f4;
+    border-radius: 12px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    overflow-x: auto;
+}
 
-.filtro {
-    background: linear-gradient(135deg, #ffffff, #f8f9fa);
-    border: 1px solid #e4e4e4;
-    border-radius: 10px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-    margin: auto;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+.form-horizontal {
     display: flex;
-    justify-content: center;
-    align-items: center;
     flex-wrap: wrap;
-    width: 95%;
-    font-family: 'Segoe UI', sans-serif;
-    margin-top: 80px; /* Ajusta este valor según la altura de tu encabezado */
+    align-items: center;
+    gap: 20px;
+}
+
+.filtro-box {
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+}
+
+    .filtro-box label {
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 4px;
+        color: #333;
+    }
+
+    .filtro-box select,
+    .filtro-box input {
+        padding: 8px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+
+.botones {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.botones {
+    margin-left: auto;
 }
 
 
-
-
-    .filtro .solicitud {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 10px;
-        width: 100%;
-        padding: 10px;
-        box-sizing: border-box;
-        justify-content: center;
-        align-items: center;
+    .botones button,
+    .btn-excel {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        white-space: nowrap;
     }
 
-    .filtro .caja {
-        display: flex;
-        flex-direction: row;
-        align-items: flex-start;
-        flex: 1 1 160px;
-        min-width: 140px;
-        gap: 4px;
-        justify-content: center;
+    .botones button {
+        background-color: #007bff;
+        color: white;
     }
 
-        .filtro .caja a {
-            font-size: 11px;
-            font-weight: 600;
-            color: #6c757d;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
+.btn-excel {
+    background-color: #28a745;
+    color: white;
+    text-decoration: none;
+}
 
-        .filtro .caja select,
-        .filtro .caja input[type="text"] {
-            width: 100%;
-            padding: 6px 8px;
-            border: 1px solid #ced4da;
-            border-radius: 6px;
-            background: #f1f7fa;
-            font-size: 12px;
-            color: #495057;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
-        }
+.totales {
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    background: #e6f0ff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 500;
+    color: #003366;
+    flex-wrap: wrap;
+}
 
-            .filtro .caja select:focus,
-            .filtro .caja input[type="text"]:focus {
-                border-color: #00b4d8;
-                box-shadow: 0 0 4px rgba(0, 180, 216, 0.4);
-                outline: none;
-            }
-
-        .filtro .caja .btn_soli,
-        .filtro .caja .btn,
-        .filtro .caja .btn-success {
-            width: 100%;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            box-shadow: 0 3px 6px rgba(0, 180, 216, 0.25);
-            transition: background 0.3s ease, transform 0.2s ease;
-        }
-
-        .filtro .caja .btn_soli {
-            background: #002c42;
-            color: #fff;
-            border: none;
-        }
-
-            .filtro .caja .btn_soli:hover {
-                background: #0077b6;
-                transform: translateY(-1px);
-                box-shadow: 0 6px 12px rgba(0, 119, 182, 0.25);
-            }
-
-        .filtro .caja .reset:hover {
-            background: #0077b6;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 12px rgba(0, 119, 182, 0.25);
-        }
-
-        /* Excel button styles */
-        .filtro .caja .btn-success {
-            background-color: #28a745;
-            border: none;
-            color: white;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 6px 10px;
-            border-radius: 6px;
-            width: 100%;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            box-shadow: 0 3px 6px rgba(40, 167, 69, 0.25);
-            transition: background 0.3s ease, transform 0.2s ease;
-        }
-
-            .filtro .caja .btn-success:hover {
-                background-color: #218838;
-                transform: translateY(-1px);
-                box-shadow: 0 6px 12px rgba(40, 167, 69, 0.35);
-            }
-
-    /* Hover effect for container */
-    .filtro:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
-    }
-
-/* Responsive styles for smaller screens */
-@media (max-width: 768px) {
-    .filtro .caja {
-        flex: 1 1 100%;
-    }
-
-    .filtro .titulo h3 {
-        font-size: 12px;
-    }
+.totales {
+    margin-left: auto;
 }
 
 
@@ -244,10 +189,10 @@ body {
 
 
 
-/* Table Container */
+
 .tabla {
     width: 100%;
-    max-height: 500px; /* Altura máxima con scroll */
+    max-height: 80vh; /* en lugar de 500px */
     overflow-y: auto;
     overflow-x: auto;
     margin: 10px 0;
@@ -346,172 +291,253 @@ body {
 
 
 
-
-/* Estilos para la ventana modal */
-.modal {
-    display: none; /* Oculto por defecto */
-    position: fixed; /* Fijado en la pantalla */
-    z-index: 1000; /* Asegura que esté por encima de otros elementos */
+/* Estilos para el modal mejorado */
+.modal-editar {
+    display: none;
+    position: fixed;
+    z-index: 1000;
     left: 0;
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.5); /* Fondo semitransparente */
-    display: flex;
-    justify-content: center; /* Centrado horizontal */
-    align-items: center; /* Centrado vertical */
-    padding: 10px; /* Espaciado para evitar que el contenido quede pegado a los bordes */
-    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease-in-out;
 }
 
-/* Estilos para el contenido de la ventana modal */
-.modal-content {
-    background-color: #ffffff;
-    padding: 20px;
+.modal-editar-content {
+    background-color: #fff;
+    margin: 2% auto;
+    width: 90%;
+    max-width: 700px;
+    max-height: 90vh;
     border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    max-width: 500px;
-    width: 100%;
-    height: auto;
-    max-height: 80%; /* Limita la altura máxima */
-    overflow-y: auto; /* Permite el scroll dentro del modal */
-    position: relative;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideDown 0.3s ease-in-out;
 }
 
-/* Estilo para el botón de cierre */
-.close {
-    color: #aaa;
-    font-size: 30px;
-    font-weight: bold;
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    cursor: pointer;
-    transition: color 0.3s ease;
+.modal-editar-header {
+    padding: 20px;
+    background-color: #2c3e50;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-    .close:hover {
-        color: #000;
+    .modal-editar-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
     }
 
-/* Estilos para el formulario */
-form h2 {
-    font-size: 24px;
-    color: #333;
+.modal-editar-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.campos-dinamicos-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
     margin-bottom: 20px;
 }
 
-form div {
+.form-group {
     margin-bottom: 15px;
 }
 
-label {
-    font-size: 16px;
-    color: #333;
-    display: block;
-    margin-bottom: 5px;
-}
-
-input[type="text"],
-input[type="email"],
-input[type="number"],
-input[type="date"],
-select {
-    width: 100%;
-    padding: 10px;
-    margin-top: 5px;
-    font-size: 14px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
-    box-sizing: border-box;
-}
-
-input[type="radio"] {
-    margin-right: 10px;
-}
-
-    input[type="radio"]:checked + label {
-        color: #007bff;
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #34495e;
     }
 
-    input[type="radio"]:hover + label {
-        color: #0056b3;
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 14px;
+        transition: border 0.3s;
     }
 
-/* Estilos para los botones */
-.modal-buttons {
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+.modal-editar-footer {
+    padding: 15px 20px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #eee;
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    margin-top: 20px;
 }
 
-    .modal-buttons button {
-        padding: 10px 20px;
-        font-size: 16px;
-        cursor: pointer;
-        border: none;
-        border-radius: 5px;
-        background-color: #007bff;
-        color: #fff;
-        transition: background-color 0.3s ease;
+.btn-guardar {
+    background-color: #27ae60;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+    .btn-guardar:hover {
+        background-color: #2ecc71;
     }
 
-        .modal-buttons button:hover {
-            background-color: #0056b3;
-        }
-
-        .modal-buttons button[type="button"] {
-            background-color: #ccc;
-        }
-
-            .modal-buttons button[type="button"]:hover {
-                background-color: #aaa;
-            }
-
-/* Estilos para los radios */
-.radios-btn {
-    display: flex;
-    gap: 10px;
-    margin-top: 5px;
+.btn-cancelar {
+    background-color: #e74c3c;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.3s;
 }
 
-/* Estilos para inputs de solo lectura */
-input[readonly] {
-    background-color: #f4f4f4;
+    .btn-cancelar:hover {
+        background-color: #c0392b;
+    }
+
+.modal-editar-close {
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+    .modal-editar-close:hover {
+        color: #ecf0f1;
+    }
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Scroll personalizado */
+.modal-editar-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-editar-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.modal-editar-body::-webkit-scrollbar-thumb {
+    background: #bdc3c7;
+    border-radius: 4px;
+}
+
+    .modal-editar-body::-webkit-scrollbar-thumb:hover {
+        background: #95a5a6;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Estilos para notificaciones */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 5px;
+    color: white;
+    z-index: 1001;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    animation: slideIn 0.3s ease-out;
+}
+
+    .notification.success {
+        background-color: #27ae60;
+    }
+
+    .notification.error {
+        background-color: #e74c3c;
+    }
+
+    .notification.fade-out {
+        animation: fadeOut 0.5s ease-out;
+    }
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+/* Estilos para estado de carga */
+button[disabled] {
+    opacity: 0.7;
     cursor: not-allowed;
 }
 
-/* Agregar padding a los inputs dentro de los campos de datos largos */
-input[type="text"], input[type="email"], input[type="number"], input[type="date"], select {
-    padding-left: 15px;
+.fa-spinner {
+    margin-right: 5px;
 }
-
-/* Agregar barra de desplazamiento en el modal si es necesario */
-.modal-content::-webkit-scrollbar {
-    width: 6px;
-}
-
-.modal-content::-webkit-scrollbar-thumb {
-    background-color: #888;
-    border-radius: 3px;
-}
-
-    .modal-content::-webkit-scrollbar-thumb:hover {
-        background-color: #555;
-    }
-
-
-
-.icon-img {
-    display: inline-block;
-    width: 40px;
-}
-
-
-
-
-
-
-
-

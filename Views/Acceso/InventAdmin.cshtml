@@ -93,49 +93,56 @@
 
     <div class="main">
 
-        <div class="info_filtro">
-            <div class="filtro">
-                <form class="solicitud" id="buscarVacacionesForm">
-                    <a>Agencia:</a>
-                    <div class="caja">
-                        <select id="agencia" name="agencia" class="form-select">
-                            <option value="" selected>Selecciona una agencia</option>
-                            @foreach (var resultado in agenciaTipoResultados1)
-                            {
-                                <option value="@resultado">@resultado</option>
-                            }
-                        </select>
-                    </div>
-                    <a>Artículo:</a>
-                    <div class="caja">
-                        <select id="articulo" name="articulo" class="form-select">
-                            <option value="" selected>Selecciona un tipo</option>
-                            @foreach (var resultado in agenciaTipoResultados2)
-                            {
-                                <option value="@resultado">@resultado</option>
-                            }
-                        </select>
-                    </div>
-                    <a>ID:</a>
-                    <div class="caja">
-                        <input type="text" id="id" name="id" placeholder="Digita Serial">
-                    </div>
-                    <!--
-                    <div class="caja">
-                        <button class="btn_soli" type="button" onclick="buscarfecha()">Buscar</button>
-                    </div>
-                    -->
-                    <div class="caja">
-                        <button type="reset" class="btn btn-primary" onclick="abrirModalIngreso()">Limpiar</button>
-                        <a class="btn btn-success" id="descargarExcelBtn">Excel</a>
-                    </div>
-                </form>
-            </div>
+        <div class="info_filtro_horizontal">
+            <form class="form-horizontal" id="buscarVacacionesForm">
+
+                <div class="filtro-box">
+                    <label for="agencia">Agencia:</label>
+                    <select id="agencia" name="agencia">
+                        <option value="" selected>Selecciona una agencia</option>
+                        @foreach (var resultado in agenciaTipoResultados1)
+                        {
+                            <option value="@resultado">@resultado</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filtro-box">
+                    <label for="articulo">Artículo:</label>
+                    <select id="articulo" name="articulo">
+                        <option value="" selected>Selecciona un tipo</option>
+                        @foreach (var resultado in agenciaTipoResultados2)
+                        {
+                            <option value="@resultado">@resultado</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filtro-box">
+                    <label for="id">ID:</label>
+                    <input type="text" id="id" name="id" placeholder="Digita Serial">
+                </div>
+
+                <div class="filtro-box botones">
+                    <button type="reset" onclick="abrirModalIngreso()">Limpiar</button>
+                    <a class="btn-excel" id="descargarExcelBtn">Excel</a>
+                </div>
+
+                <div class="totales">
+                    <span>Total: <strong id="total-articulos">0</strong></span>
+                    <span>Activos: <strong id="total-activos">0</strong></span>
+                    <span>Inactivos: <strong id="total-inactivos">0</strong></span>
+                    <span>Extraviados: <strong id="total-extraviados">0</strong></span>
+                    <span>Obsoletos: <strong id="total-obsoletos">0</strong></span>
+                </div>
+
+            </form>
         </div>
 
 
+
         <div class="tabla">
-            <table>
+            <table id="tablaInventario">
                 <!-- El colgroup será generado por JS -->
                 <thead>
                     <tr>
@@ -154,19 +161,25 @@
         </div>
 
         <!-- Modal para modificar artículo -->
-        <div class="modal" id="modal-modificar">
-            <div class="modal-content">
-                <span class="cerrar" id="cerrar-modificar">&times;</span>
-                <h2>Modificar Artículo</h2>
-                <form id="form-modificar">
-
-                    <!-- Se llena dinamicamente -->
-
-                    <button type="submit">Guardar Cambios</button>
-
-                </form>
+        <div id="modalEditar" class="modal-editar" style="display:none;">
+            <div class="modal-editar-content">
+                <div class="modal-editar-header">
+                    <h2>Modificar Registro</h2>
+                    <span class="modal-editar-close">&times;</span>
+                </div>
+                <div class="modal-editar-body">
+                    <form id="formEditar">
+                        <div id="camposDinamicos" class="campos-dinamicos-container"></div>
+                        <input type="hidden" id="idRegistroEditar" name="id" />
+                        <div class="modal-editar-footer">
+                            <button type="button" class="btn-cancelar">Cancelar</button>
+                            <button type="submit" class="btn-guardar">Guardar cambios</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
+
 
 
 
@@ -175,6 +188,8 @@
     <!-- jQuery, Popper.js y Bootstrap JS -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 
     <script src="@Url.Content("~/JS/script_inventAdmin.js")"></script>
     <script>
