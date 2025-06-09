@@ -1624,7 +1624,6 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
-
         [HttpPost]
         public ActionResult InsertarInventario(FormCollection form)
         {
@@ -1671,6 +1670,33 @@ namespace VACASIS_ALDEN.Controllers
                 var valores = new List<string>();
                 var parametros = new List<SqlParameter>();
 
+                string valorNomenclatura = form["NOMENCLATURA"];
+                string valorSerie = form["SERIE"];
+
+                // Validar NOMENCLATURA duplicada
+                if (!string.IsNullOrEmpty(valorNomenclatura))
+                {
+                    var checkNomenclatura = new SqlCommand("SELECT COUNT(*) FROM InventarioF WHERE NOMENCLATURA = @nomenclatura", conn);
+                    checkNomenclatura.Parameters.AddWithValue("@nomenclatura", valorNomenclatura);
+                    int countNomenclatura = (int)checkNomenclatura.ExecuteScalar();
+                    if (countNomenclatura > 0)
+                    {
+                        return new HttpStatusCodeResult(400, "La NOMENCLATURA ya está registrada.");
+                    }
+                }
+
+                // Validar SERIE duplicada
+                if (!string.IsNullOrEmpty(valorSerie))
+                {
+                    var checkSerie = new SqlCommand("SELECT COUNT(*) FROM InventarioF WHERE SERIE = @serie", conn);
+                    checkSerie.Parameters.AddWithValue("@serie", valorSerie);
+                    int countSerie = (int)checkSerie.ExecuteScalar();
+                    if (countSerie > 0)
+                    {
+                        return new HttpStatusCodeResult(400, "La SERIE ya está registrada.");
+                    }
+                }
+
                 foreach (var campo in campos)
                 {
                     string valorFormulario = form[campo.NombreCampo];
@@ -1710,12 +1736,13 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
         [HttpPost]
         public ActionResult ActualizarInventario(int id)
         {
             try
             {
-                // Verificar si el formulario tiene datos
+                // Validación inicial
                 if (Request.Form == null || Request.Form.Count == 0)
                 {
                     return Json(new
@@ -1746,7 +1773,7 @@ namespace VACASIS_ALDEN.Controllers
                         }, JsonRequestBehavior.AllowGet);
                     }
 
-                    // 2. Obtener tipo de artículo para validar campos
+                    // 2. Obtener tipo de artículo
                     var cmdTipo = new SqlCommand("SELECT TIPO FROM InventarioF WHERE ID = @id", conn);
                     cmdTipo.Parameters.AddWithValue("@id", id);
                     string tipoArticulo = cmdTipo.ExecuteScalar()?.ToString();
@@ -1771,10 +1798,9 @@ namespace VACASIS_ALDEN.Controllers
                         tipoArticuloId = Convert.ToInt32(result);
                     }
 
-                    // 4. Obtener configuración de campos permitidos para este tipo
+                    // 4. Obtener configuración de campos permitidos
                     var cmdCampos = new SqlCommand(
-                        "SELECT NombreCampo, TablaMatriz FROM CamposPorTipo " +
-                        "WHERE TipoArticuloId = @tipoId", conn);
+                        "SELECT NombreCampo, TablaMatriz FROM CamposPorTipo WHERE TipoArticuloId = @tipoId", conn);
                     cmdCampos.Parameters.AddWithValue("@tipoId", tipoArticuloId);
 
                     var parametros = new List<SqlParameter>();
@@ -1799,7 +1825,7 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // 5. Validar campos recibidos vs permitidos
+                    // 5. Validar campos no permitidos
                     foreach (string key in form.AllKeys)
                     {
                         if (!camposPermitidos.Contains(key)
@@ -1815,7 +1841,7 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // 6. Procesar ubicación (campo especial)
+                    // 6. Procesar campo especial: UBICACION
                     if (form["ubicacion"] != null)
                     {
                         sets.Add("UBICACION = @Ubicacion");
@@ -1832,7 +1858,7 @@ namespace VACASIS_ALDEN.Controllers
                         }, JsonRequestBehavior.AllowGet);
                     }
 
-                    // 7. Construir y ejecutar el UPDATE
+                    // 7. Ejecutar el UPDATE
                     string sql = $"UPDATE InventarioF SET {string.Join(", ", sets)} WHERE ID = @id";
                     var cmdUpdate = new SqlCommand(sql, conn);
                     cmdUpdate.Parameters.AddWithValue("@id", id);
@@ -1840,7 +1866,6 @@ namespace VACASIS_ALDEN.Controllers
 
                     int filasAfectadas = cmdUpdate.ExecuteNonQuery();
 
-                    // 8. Devolver respuesta con los nuevos datos
                     return Json(new
                     {
                         success = filasAfectadas > 0,
@@ -1853,10 +1878,21 @@ namespace VACASIS_ALDEN.Controllers
             }
             catch (SqlException sqlEx)
             {
+                string mensajeSql = sqlEx.Message;
+
+                if (mensajeSql.ToLower().Contains("duplicate") || mensajeSql.ToLower().Contains("unique"))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        mensaje = "La NOMENCLATURA o SERIE ya están registradas. Por favor revisa los datos."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
                 return Json(new
                 {
                     success = false,
-                    mensaje = $"Error de base de datos: {sqlEx.Message}"
+                    mensaje = "Error de base de datos al actualizar el registro."
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -1864,10 +1900,11 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new
                 {
                     success = false,
-                    mensaje = $"Error al actualizar: {ex.Message}"
+                    mensaje = "Error inesperado al actualizar: " + ex.Message
                 }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
 
 
@@ -1892,7 +1929,18 @@ namespace VACASIS_ALDEN.Controllers
                         var articulo = new Dictionary<string, object>();
                         for (int i = 0; i < reader.FieldCount; i++)
                         {
-                            articulo[reader.GetName(i)] = reader.GetValue(i);
+                            string nombreCampo = reader.GetName(i);
+                            object valor = reader.GetValue(i);
+
+                            // Si es DateTime, devolver solo la fecha sin hora
+                            if (valor is DateTime fecha)
+                            {
+                                articulo[nombreCampo] = fecha.ToString("yyyy-MM-dd");
+                            }
+                            else
+                            {
+                                articulo[nombreCampo] = valor;
+                            }
                         }
                         return Json(articulo, JsonRequestBehavior.AllowGet);
                     }

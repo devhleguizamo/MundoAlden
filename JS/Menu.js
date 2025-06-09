@@ -11,7 +11,8 @@
         Accs_DGK: gusuario.Accs_DGK === "ACCESO",
         Accs_PLP: gusuario.Accs_PLP === "ACCESO",
         Accs_CDF: gusuario.Accs_CDF === "ACCESO",
-        Accs_AdmUser: gusuario.Accs_AdmUser === "ACCESO"
+        Accs_AdmUser: gusuario.Accs_AdmUser === "ACCESO",
+        Accs_DATA: gusuario.Accs_DATA === "ACCESO"
 
     };
 
@@ -120,6 +121,39 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const cardProcesosPoliticas = document.querySelector(".next8--card");
+
+    if (cardProcesosPoliticas) {
+        cardProcesosPoliticas.addEventListener("click", function () {
+            if (permisosUsuario.Accs_PP.trim() === "ACCESO") {
+                fetch("/Acceso/GetReportLink", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ buttonId: "procesos_politicas" }) // ID específico para este caso
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.open(data.url, "_blank"); // Abre la URL en una nueva pestaña
+                        } else {
+                            alert(data.message || "No se pudo obtener el enlace.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        alert("Ocurrió un error al comunicarse con el servidor.");
+                    });
+            } else {
+                alert("No tienes acceso a Procesos y Políticas.");
+            }
+        });
+    }
+});
 
 
 

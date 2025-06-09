@@ -14,14 +14,15 @@
 </head>
 <body>
 
-    <video autoplay muted loop id="background-video">
-        <source src="~/IMAGENES/lanzamiento/fondo.mp4" type="video/mp4">
-        Tu navegador no soporta el video.
+    <video autoplay muted loop playsinline id="background-video">
+        <source src="/IMAGENES/lanzamiento/fondo.mp4" type="video/mp4">
+        Tu navegador no soporta video HTML5.
     </video>
 
 
-    <footer>
-        <img src="~/IMAGENES/lanzamiento/AldenLogoBlanco.png" alt="logo">
+
+    <footer class="footer">
+        <img class="logop" src="~/IMAGENES/lanzamiento/AldenLogoBlanco.png" alt="logo">
         <div class="box">
             <div class="temp">
                 <p>Cuenta regresiva:</p>
@@ -37,7 +38,7 @@
 
     <div class="container">
         <div class="staff">
-            <img class="perfil" src="~/IMAGENES/lanzamiento/logoperfil3.jpeg" alt="perfil">
+            <img class="perfil" src="~/IMAGENES/lanzamiento/logoperfil.png" alt="perfil">
             <div class="user">
                 <img src="https://img.icons8.com/color-glass/48/planet.png" alt="">
                 <div>
@@ -45,25 +46,25 @@
                     <p>ALDEN</p>
                 </div>
             </div>
-            <div class="org">
-                <p>Organizado por:</p>
-                <div class="userIcn"><img class="iconUsr" src="https://img.icons8.com/plasticine/100/happy--v1.png" alt=""> Kevin Adahir MJ.</div>
-                <div class="userIcn"><img class="iconUsr" src="https://img.icons8.com/external-glyph-on-circles-amoghdesign/48/external-face-movies-glyph-on-circles-amoghdesign.png" alt="">Hugo Leguizamo R.</div>
-                <div class="userIcn"><img class="iconUsr" src="https://img.icons8.com/external-flat-icons-inmotus-design/67/external-face-intellectual-robots-flat-icons-inmotus-design-3.png" alt="">Eduardo Villegas C.</div>
+            <!--
+    <div class="org">
+        <p>Organizado por:</p>
+        <div class="userIcn"><img class="iconUsr" src="https://img.icons8.com/plasticine/100/happy--v1.png" alt=""> Kevin Adahir MJ.</div>
+        <div class="userIcn"><img class="iconUsr" src="https://img.icons8.com/external-glyph-on-circles-amoghdesign/48/external-face-movies-glyph-on-circles-amoghdesign.png" alt="">Hugo Leguizamo R.</div>
+        <div class="userIcn"><img class="iconUsr" src="https://img.icons8.com/external-flat-icons-inmotus-design/67/external-face-intellectual-robots-flat-icons-inmotus-design-3.png" alt="">Eduardo Villegas C.</div>
 
-            </div>
+    </div>
+    -->
+            <!-- NAV que dispara el menú
+    <nav class="asis" id="contactarAnfitrion">Contactar al anfitrión</nav>
 
-
-            <!-- NAV que dispara el menú -->
-            <nav class="asis" id="contactarAnfitrion">Contactar al anfitrión</nav>
-
-            <!-- Menú de opciones -->
-            <div id="opcionesCorreo" style="display:none; margin-top:10px;">
-                <button onclick="enviarCorreo('outlook')" style="margin-right:10px;">Outlook</button>
-                <button onclick="enviarCorreo('gmail')">Gmail</button>
-            </div>
-
-
+    Menú de opciones
+    <div id="opcionesCorreo" style="display:none; margin-top:10px;">
+        <button onclick="enviarCorreo('outlook')" style="margin-right:10px;">Outlook</button>
+        <button onclick="enviarCorreo('gmail')">Gmail</button>
+    </div>
+    -->
+            <!-- Botones de calendario
             <div class="calendar-buttons">
                 <a href="#" onclick="agregarOutlookCalendar()" class="calendar-btn btn-outlook me-2">
                     <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="48" height="48" viewBox="0 0 48 48">
@@ -83,8 +84,6 @@
                         <path fill="#00488d" d="M22.319,34H5.681C4.753,34,4,33.247,4,32.319V15.681C4,14.753,4.753,14,5.681,14h16.638 C23.247,14,24,14.753,24,15.681v16.638C24,33.247,23.247,34,22.319,34z"></path>
                         <path fill="#fff" d="M13.914,18.734c-3.131,0-5.017,2.392-5.017,5.343c0,2.951,1.879,5.342,5.017,5.342 c3.139,0,5.017-2.392,5.017-5.342C18.931,21.126,17.045,18.734,13.914,18.734z M13.914,27.616c-1.776,0-2.838-1.584-2.838-3.539 s1.067-3.539,2.838-3.539c1.771,0,2.839,1.585,2.839,3.539S15.689,27.616,13.914,27.616z"></path>
                     </svg>
-                    <path d="M20 3H5a2 2 0 0 0-2 2v1h19V5a2 2 0 0 0-2-2zM3 19a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2V8H3v11zm8-9h2v2h-2v-2zm0 4h2v5h-2v-5z" />
-                    </svg>
                     Agregar a Outlook Calendario
                 </a>
                 <a href="#" onclick="agregarGoogleCalendar()" class="calendar-btn btn-google me-2">
@@ -97,10 +96,7 @@
                     Agregar a Google Calendario
                 </a>
             </div>
-
-
-
-
+            -->
 
         </div>
 
@@ -126,16 +122,15 @@
                     <p>Bosque de Chapultepec I Secc, Miguel Hidalgo</p>
                 </div>
             </div>
+            <!---->
             <div class="insc">
-
+                <!--
                 <div class="sec-1">
                     <div class="ttl">
-                        <h3>Inscripción</h3>
+                        <h3>Inscripción <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAByElEQVR4nMXUO2sVURQF4MlFsbiKREEs1KhFLEwXUFKLEfwF2mgQfP0AG0UUI1hoEZAEFcU+WCmIDzCS1gcqFj7/gJWIaDTqJ4fs4uQyzoS5F9wwcGb2Omvts8+aXRT/MzCAcdyJ5xw29Yr8EOYwj6fxpPV3jHVLvhe/8SivOE40E7k93Qi8xnu0S3JtfMCrpuRbLcTRCsyxwGxuIjASm0crMKOBGWkiMLCEExxvfIIgeBF9bpfkVuIjXjYiD5Jd4ZSZvEpswePI7W4s0HGR83iG5/iFbzjQDfFynMTnEPiEJ7iNM9gYuGFM4AHu4SKG6sj7MYs/uIUd6OvALMNkYOZCPLXya7TuAlr/qnw2RsG+iiIm42RTqaDs+ypcjtx42cZTUVUV+XBgpkpy29Ld4Hrc22DRof4ltaWmhRPRlv4S674La68PM5zNAQfjaDtrBB6mqRrrMWyP9Y3cunizqFhcC7f01QjczwTehmWvRnGXMlwSmM433k1uqCJPEVb8gTVYF4LiH1mR4U4sGuc4gsNFTWAo+nsl3lvYjw1Fr8KCz0Vr1mbfV5fNriYCLZwPK/7Mxkha3+xaIBMaTFaMP34ap3vaqqXGX61+v6Dm+39WAAAAAElFTkSuQmCC" alt="external-user-check-users-dashed-line-kawalan-studio"></h3>
                     </div>
                     <div class="boxbtn">
-                        <div>
-                            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAByElEQVR4nMXUO2sVURQF4MlFsbiKREEs1KhFLEwXUFKLEfwF2mgQfP0AG0UUI1hoEZAEFcU+WCmIDzCS1gcqFj7/gJWIaDTqJ4fs4uQyzoS5F9wwcGb2Omvts8+aXRT/MzCAcdyJ5xw29Yr8EOYwj6fxpPV3jHVLvhe/8SivOE40E7k93Qi8xnu0S3JtfMCrpuRbLcTRCsyxwGxuIjASm0crMKOBGWkiMLCEExxvfIIgeBF9bpfkVuIjXjYiD5Jd4ZSZvEpswePI7W4s0HGR83iG5/iFbzjQDfFynMTnEPiEJ7iNM9gYuGFM4AHu4SKG6sj7MYs/uIUd6OvALMNkYOZCPLXya7TuAlr/qnw2RsG+iiIm42RTqaDs+ypcjtx42cZTUVUV+XBgpkpy29Ld4Hrc22DRof4ltaWmhRPRlv4S674La68PM5zNAQfjaDtrBB6mqRrrMWyP9Y3cunizqFhcC7f01QjczwTehmWvRnGXMlwSmM433k1uqCJPEVb8gTVYF4LiH1mR4U4sGuc4gsNFTWAo+nsl3lvYjw1Fr8KCz0Vr1mbfV5fNriYCLZwPK/7Mxkha3+xaIBMaTFaMP34ap3vaqqXGX61+v6Dm+39WAAAAAElFTkSuQmCC" alt="external-user-check-users-dashed-line-kawalan-studio">
-                        </div>
+
                         <div class="dtll">
                             <p>Aprobación requerida</p>
                             <p>Tu inscripción está sujeta a la aprobación del anfitrión.</p>
@@ -147,6 +142,7 @@
 
                     </div>
                 </div>
+                -->
                 <div class="sec-2">
                     <p>Descubre Mundo Alden</p>
                     <div class="descripcion">
@@ -155,13 +151,14 @@
                         <p>Accede a un ecosistema digital ágil, eficiente y diseñado a la medida de nuestra organización.</p>
                         <strong class="text2">🚀 Beneficios destacados:</strong>
                         <ul>
-                            <li>Gestión integral de inventarios.</li>
+                            <li>Gestión integral de inventarios TI.</li>
                             <li>Control de asistencia y permisos.</li>
                             <li>Automatización de procesos clave.</li>
-                            <li>Comunicación y capacitación interna.</li>
+                            <li>Reportes BI.</li>
+                            <li>Boveda fiscal.</li>
+                            <li>Y muchos mas...</li>
                         </ul>
                     </div>
-
                 </div>
 
                 <div class="sec-3">
@@ -243,7 +240,7 @@
 
     <script src="~/JS/lanzamiento.js"></script>
     <script>
-        
+
         const correos = ["kmartinez@alden.mx"];
         const asunto = "Consulta sobre el lanzamiento de Mundo Alden.";
         const cuerpo = "Hola,\n\nTengo algunas preguntas respecto al contenido. Me podrian apoyar con eso?\n\nGracias.";
@@ -265,6 +262,16 @@
                 window.open(gmailURL, "_blank");
             }
         }
+
+        document.addEventListener("visibilitychange", function () {
+            const video = document.getElementById("background-video");
+            if (!document.hidden && video.paused) {
+                video.play().catch(() => {
+                    // Algunos navegadores móviles requieren interacción
+                    console.log("No se pudo reproducir el video automáticamente.");
+                });
+            }
+        });
 
         setInterval(function () {
             console.log("Enviando solicitud para mantener la sesión activa...");

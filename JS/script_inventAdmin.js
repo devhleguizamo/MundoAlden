@@ -178,7 +178,7 @@ function llenarTabla(encabezados, registros) {
 
 
 
-// BUSCADPOR DE ARTICULOS POR AGENCIA
+// BUSCADOR DE ARTICULOS POR AGENCIA
 document.addEventListener("DOMContentLoaded", function () {
     const agenciaSelect = document.getElementById("agencia");
     const articuloSelect = document.getElementById("articulo");
@@ -357,6 +357,7 @@ async function modificarRegistro(id) {
             fieldContainer.appendChild(label);
 
             let control;
+
             if (campo.TipoControl === 'select') {
                 control = document.createElement('select');
                 campo.Opciones.forEach(opcion => {
@@ -368,6 +369,9 @@ async function modificarRegistro(id) {
             } else if (campo.TipoControl === 'textarea') {
                 control = document.createElement('textarea');
                 control.rows = 4;
+            } else if (campo.TipoControl === 'checkbox') {
+                control = document.createElement('input');
+                control.type = 'checkbox';
             } else {
                 control = document.createElement('input');
 
@@ -385,6 +389,7 @@ async function modificarRegistro(id) {
             control.id = `edit_${campo.NombreCampo}`;
             control.name = campo.NombreCampo;
             control.className = 'form-control';
+
             if (campo.Obligatorio) control.required = true;
             if (campo.ReadOnly) {
                 control.readOnly = true;
@@ -395,7 +400,9 @@ async function modificarRegistro(id) {
             const valorCampo = registro[nombreCampoBD];
 
             if (valorCampo !== undefined && valorCampo !== null) {
-                if (campo.TipoDato === 'date' || campo.TipoDato === 'datetime') {
+                if (campo.TipoControl === 'checkbox') {
+                    control.checked = valorCampo.toString().toLowerCase() === 'sí';
+                } else if (campo.TipoDato === 'date' || campo.TipoDato === 'datetime') {
                     control.value = convertirFechaDotNetAFecha(valorCampo); // Solo yyyy-mm-dd
                 } else {
                     control.value = valorCampo;
@@ -405,6 +412,7 @@ async function modificarRegistro(id) {
             fieldContainer.appendChild(control);
             camposDinamicos.appendChild(fieldContainer);
         });
+
 
         document.querySelector('.modal-editar-body').scrollTop = 0;
 
@@ -419,29 +427,59 @@ async function modificarRegistro(id) {
     }
 }
 
-// Convierte fecha .NET /Date(1234567890)/ a yyyy-mm-dd solo fecha
+// Convierte cualquier tipo de fecha .NET o string a yyyy-mm-dd para input[type="date"]
 function convertirFechaDotNetAFecha(fechaDotNet) {
-    const match = /\/Date\((\d+)\)\//.exec(fechaDotNet);
-    if (!match) return '';
-    const fecha = new Date(parseInt(match[1], 10));
-    const year = fecha.getFullYear();
-    const month = String(fecha.getMonth() + 1).padStart(2, '0');
-    const day = String(fecha.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    if (!fechaDotNet) return ''; // null, undefined o ''
+
+    // Si viene como /Date(1234567890)/ de .NET
+    const match = /\/Date\((\d+)(?:-\d+)?\)\//.exec(fechaDotNet);
+    if (match) {
+        const fecha = new Date(parseInt(match[1], 10));
+        return fecha.toISOString().split('T')[0]; // yyyy-mm-dd
+    }
+
+    // Si viene como fecha ISO o formato válido reconocible por Date
+    const parsed = new Date(fechaDotNet);
+    if (!isNaN(parsed.getTime())) {
+        return parsed.toISOString().split('T')[0];
+    }
+
+    // Si viene como DD/MM/YYYY
+    const partes = fechaDotNet.split('/');
+    if (partes.length === 3) {
+        const [dia, mes, anio] = partes;
+        return `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+    }
+
+    // Último recurso
+    return '';
 }
 
-// Función para convertir fecha .NET a datetime-local yyyy-mm-ddThh:mm
+
 function convertirFechaDotNetADatetimeLocal(fechaDotNet) {
-    const match = /\/Date\((\d+)\)\//.exec(fechaDotNet);
-    if (!match) return '';
-    const fecha = new Date(parseInt(match[1], 10));
-    const year = fecha.getFullYear();
-    const month = String(fecha.getMonth() + 1).padStart(2, '0');
-    const day = String(fecha.getDate()).padStart(2, '0');
-    const hours = String(fecha.getHours()).padStart(2, '0');
-    const minutes = String(fecha.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
+    if (!fechaDotNet) return '';
+
+    const match = /\/Date\((\d+)(?:-\d+)?\)\//.exec(fechaDotNet);
+    if (match) {
+        const fecha = new Date(parseInt(match[1], 10));
+        return fecha.toISOString().slice(0, 16); // yyyy-mm-ddThh:mm
+    }
+
+    const parsed = new Date(fechaDotNet);
+    if (!isNaN(parsed.getTime())) {
+        return parsed.toISOString().slice(0, 16);
+    }
+
+    // Si viene como DD/MM/YYYY, lo convertimos a datetime 00:00
+    const partes = fechaDotNet.split('/');
+    if (partes.length === 3) {
+        const [dia, mes, anio] = partes;
+        return `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}T00:00`;
+    }
+
+    return '';
 }
+
 
 
 // Cerrar modal
@@ -490,6 +528,11 @@ document.getElementById('formEditar').addEventListener('submit', async function 
             throw new Error('Por favor complete todos los campos requeridos');
         }
 
+        // Añadir valores explícitos para los checkboxes (true/false)
+        form.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            formData.set(cb.name, cb.checked ? "true" : "false");
+        });
+
         // Convertimos FormData a URLSearchParams
         const urlParams = new URLSearchParams();
         for (const [key, value] of formData.entries()) {
@@ -522,6 +565,7 @@ document.getElementById('formEditar').addEventListener('submit', async function 
         submitBtn.textContent = 'Guardar cambios';
     }
 });
+
 
 // Función para mostrar notificaciones (puedes usar Toastr o similar)
 function showNotification(message, type) {

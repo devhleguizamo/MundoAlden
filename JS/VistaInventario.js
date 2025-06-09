@@ -67,6 +67,8 @@ function renderTabla(articulos) {
         }
     });
 
+
+
     // === Mostrar detalles ===
     contenedorDetalles.innerHTML = `
       <div class="resumen-detalles-horizontal">
@@ -104,40 +106,50 @@ function renderTabla(articulos) {
         '<th>FOTO</th>';
 
     tablaCuerpo.innerHTML = articulos.map(articulo => {
-        const columnas = claves.map(clave => `<td>${articulo[clave] ?? ''}</td>`).join('');
+        const columnas = claves.map(clave => {
+            // Manejar específicamente el campo ACTIVOF
+            if (clave === 'ACTIVOF') {
+                const valor = articulo[clave];
+                // Convertir a "Sí" o "No" según el valor
+                return `<td>${valor === 'true' || valor === true ? 'Sí' : 'No'}</td>`;
+            }
+            // Para otros campos, mantener el comportamiento actual
+            return `<td>${articulo[clave] ?? ''}</td>`;
+        }).join('');
 
+        // El resto del código permanece igual...
         const btnPDFactura = articulo.TienePDFactura
             ? `<a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank">
-                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="40"/>
-               </a>
-               <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}">
-                    <img src="https://img.icons8.com/color/48/edit-file.png" width="40"/>
-               </button>`
+                <img src="https://img.icons8.com/color/48/export-pdf.png" width="40"/>
+           </a>
+           <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}">
+                <img src="https://img.icons8.com/color/48/edit-file.png" width="40"/>
+           </button>`
             : `<button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}">
-                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="40"/>
-               </button>`;
+                <img src="https://img.icons8.com/color/48/new-by-copy.png" width="40"/>
+           </button>`;
 
         const btnPDF = articulo.TienePDF
             ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank">
-                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="40"/>
-               </a>
-               <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}">
-                    <img src="https://img.icons8.com/color/48/edit-file.png" width="40"/>
-               </button>`
+                <img src="https://img.icons8.com/color/48/export-pdf.png" width="40"/>
+           </a>
+           <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}">
+                <img src="https://img.icons8.com/color/48/edit-file.png" width="40"/>
+           </button>`
             : `<button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}">
-                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="40"/>
-               </button>`;
+                <img src="https://img.icons8.com/color/48/new-by-copy.png" width="40"/>
+           </button>`;
 
         const btnImagen = articulo.TieneImagen
             ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank">
-                    <img src="https://img.icons8.com/fluency/48/image--v1.png" width="40"/>
-               </a>
-               <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}">
-                    <img src="https://img.icons8.com/fluency/48/edit-image.png" width="40"/>
-               </button>`
+                <img src="https://img.icons8.com/fluency/48/image--v1.png" width="40"/>
+           </a>
+           <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}">
+                <img src="https://img.icons8.com/fluency/48/edit-image.png" width="40"/>
+           </button>`
             : `<button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}">
-                    <img src="https://img.icons8.com/fluency/48/upload--v16.png" width="40"/>
-               </button>`;
+                <img src="https://img.icons8.com/fluency/48/upload--v16.png" width="40"/>
+           </button>`;
 
         return `<tr>${columnas}<td>${btnPDFactura}</td><td>${btnPDF}</td><td>${btnImagen}</td></tr>`;
     }).join('');
@@ -325,7 +337,7 @@ function generarCamposDinamicos(campos, modo = "ingresar") {
         control.name = campo.NombreCampo;
 
         // Valor por defecto
-        if (campo.NombreCampo === "fecha-registro") {
+        if (campo.NombreCampo === "FechaRegistro") {
             const hoy = new Date();
             control.value = hoy.toISOString().split("T")[0];
             control.readOnly = true;
@@ -368,7 +380,9 @@ document.getElementById("form-ingresar").addEventListener("submit", function (e)
     })
         .then(response => {
             if (!response.ok) {
-                throw new Error("Error en la solicitud");
+                return response.text().then(text => {
+                    throw new Error(text);
+                });
             }
             return response.json();
         })
@@ -387,7 +401,15 @@ document.getElementById("form-ingresar").addEventListener("submit", function (e)
         })
         .catch(error => {
             console.error("Error al guardar:", error);
-            alert("Error al guardar");
+
+            // ✅ Mostrar notificaciones específicas
+            if (error.message.includes("NOMENCLATURA")) {
+                showNotification("⚠️ La NOMENCLATURA ya está registrada.", "error");
+            } else if (error.message.includes("SERIE")) {
+                showNotification("⚠️ La SERIE ya está registrada.", "error");
+            } else {
+                showNotification("❌ Error al guardar los datos.", "error");
+            }
         });
 });
 
@@ -397,7 +419,20 @@ function mostrarNotificacionExito() {
 
     setTimeout(() => {
         notificacion.style.display = "none";
-    }, 2500); // Desaparece después de 2.5 segundos
+    }, 2500);
+}
+
+// Función para mostrar notificaciones (puedes mejorar con Toastr si lo deseas)
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.classList.add('fade-out');
+        setTimeout(() => notification.remove(), 500);
+    }, 3000);
 }
 
 
@@ -449,7 +484,6 @@ document.getElementById("tabla-cuerpo").addEventListener("click", function (e) {
 // **************************************************************
 // *      Lógica para cargar la fila la fila seleccionada       *
 // **************************************************************
-
 btnModificar.addEventListener("click", function () {
     if (!filaSeleccionada) return;
 
@@ -468,7 +502,7 @@ btnModificar.addEventListener("click", function () {
     });
 
     // Buscar el tipo de producto por nombre visible en <th>
-    const tipoProducto = valoresFila["tipo"] || ""; // ajusta si tu columna dice "Tipo de producto", etc.
+    const tipoProducto = valoresFila["tipo"] || "";
 
     fetch(`/Inventario/ObtenerCamposPorTipo?tipoProducto=${encodeURIComponent(tipoProducto)}`)
         .then(res => res.json())
@@ -494,7 +528,7 @@ btnModificar.addEventListener("click", function () {
                 } = campo;
 
                 const clave = Etiqueta.trim().toLowerCase();
-                const valor = valoresFila[clave] || "";
+                let valor = valoresFila[clave] || "";
 
                 // Crear etiqueta
                 const label = document.createElement("label");
@@ -525,8 +559,14 @@ btnModificar.addEventListener("click", function () {
                     input.id = `${NombreCampo}-editar`;
 
                     if (input.type === "checkbox") {
+                        // Manejar específicamente el campo ACTIVOF
+                        if (clave === "activof") {
+                            // Convertir "Sí"/"No" a true/false
+                            valor = (valor === "Sí" || valor === "Si") ? "true" : "false";
+                        }
+
                         // Convertir diferentes representaciones de true/false
-                        const isChecked = ["true", "1", "on", "yes"].includes(valor.toLowerCase());
+                        const isChecked = ["true", "1", "on", "yes", "si", "sí"].includes(valor.toLowerCase());
                         input.checked = isChecked;
                         input.value = "true";
                     } else {
@@ -570,8 +610,6 @@ btnModificar.addEventListener("click", function () {
             alert("Error al cargar los campos dinámicos.");
         });
 });
-
-
 
 
 // *************************************
@@ -649,7 +687,20 @@ document.addEventListener('DOMContentLoaded', function () {
         return actualizaciones > 0;
     }
 
-    // Evento único para el formulario de edición
+    // Función reutilizable para notificaciones visuales
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.classList.add('fade-out');
+            setTimeout(() => notification.remove(), 500);
+        }, 3000);
+    }
+
+    // Evento para el formulario de edición
     document.getElementById('form-editar')?.addEventListener('submit', async function (e) {
         e.preventDefault();
 
@@ -657,7 +708,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const submitBtn = document.getElementById('btn-guardar-edicion');
         if (!submitBtn) return;
 
-        // Estado de carga
+        // Mostrar estado de carga
         submitBtn.disabled = true;
         const originalText = submitBtn.innerHTML;
         submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Actualizando...';
@@ -665,10 +716,13 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const formData = new FormData(form);
             const id = formData.get('ID');
-
             if (!id) throw new Error('ID no proporcionado');
 
-            // 1. Enviar cambios al servidor
+            // Incluir checkboxes como "true"/"false"
+            form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                formData.set(checkbox.name, checkbox.checked ? 'true' : 'false');
+            });
+
             const response = await fetch(`/Inventario/ActualizarInventario/${id}`, {
                 method: 'POST',
                 body: formData
@@ -676,21 +730,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const resultado = await response.json();
 
-            if (!resultado.success) {
-                throw new Error(resultado.mensaje || 'Error en la actualización');
+            if (!response.ok || !resultado.success) {
+                let mensajeError = resultado?.mensaje || 'Error en la actualización';
+
+                // Mostrar más contexto si es un error común
+                if (mensajeError.includes('NOMENCLATURA') || mensajeError.includes('SERIE')) {
+                    mensajeError += '';
+                }
+
+                throw new Error(mensajeError);
             }
 
-            // 2. Cerrar el modal
+            // Cerrar el modal
             document.getElementById('modal-editar').style.display = 'none';
 
-            // 3. Preparar datos para actualizar la fila
+            // Preparar datos actualizados
             const nuevosValores = {};
             form.querySelectorAll('[name]').forEach(campo => {
                 const nombreCampo = campo.name.toLowerCase().replace(/\s+/g, '');
                 nuevosValores[nombreCampo] = campo.value;
             });
 
-            // 4. Intentar actualizar la fila
+            // Intentar actualizar la fila directamente
             if (!actualizarFilaEnTabla(id, nuevosValores)) {
                 console.debug('Actualización directa fallida, usando cargarRegistros()');
                 if (typeof cargarRegistros === 'function') {
@@ -698,17 +759,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
 
-            // 5. Feedback al usuario
-            alert(resultado.mensaje || 'Actualización exitosa');
+            // Notificación de éxito
+            showNotification(resultado.mensaje || 'Actualización exitosa', 'success');
 
         } catch (error) {
             console.error('Error en el proceso:', error);
-            alert(error.message || 'Error durante la actualización');
+            showNotification(error.message || 'Error durante la actualización', 'error');
         } finally {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
         }
     });
+
+
 
     // Evento para cerrar el modal al hacer clic en la "x"
     document.getElementById('cerrar-editar')?.addEventListener('click', function () {
@@ -737,29 +800,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-
-
-// ********************************************
-// *      Logica para filtrar registros       *
-// ********************************************
-
 function filtrarInventario() {
     // Obtener valores del formulario
-    const dato = $('#serial').val().trim(); // Valor del input
-    const sucursalSeleccionada = $('#sucursales').val(); // Valor del select
+    const dato = $('#serial').val().trim();
+    const sucursalSeleccionada = $('#sucursales').val();
 
-    // Definir parámetros base (variables globales)
+    // Definir parámetros base
     const params = {
-        TIPO: tipoProducto, // Variable global definida
-        DATO: dato || '' // Si no hay dato, envía cadena vacía
+        TIPO: tipoProducto,
+        DATO: dato || ''
     };
 
-    // Lógica para UBICACIÓN:
+    // Lógica para UBICACIÓN
     params.UBICACION = sucursalSeleccionada && sucursalSeleccionada !== ""
         ? sucursalSeleccionada
-        : ubicacion; // Variable global por defecto
+        : ubicacion;
 
-    // Validación: Al menos un campo debe tener valor
+    // Validación
     if (!dato && !sucursalSeleccionada) {
         alert("Ingresa un dato o selecciona una sucursal.");
         return;
@@ -781,10 +838,26 @@ function filtrarInventario() {
             $thead.empty();
             $tbody.empty();
 
-            // Llenar encabezados (más columnas para botones)
-            response.headers.forEach(header => {
+            // Columnas a excluir (todas las posibles variantes)
+            const columnasExcluidas = [
+                'TIENEPDF', 'TIENEPDFACTURA', 'TIENEIMAGEN',
+                'TienePDF', 'TienePDFactura', 'TieneImagen',
+                'TIENEFACTURA', 'TIENEIMAGEN'
+            ];
+
+            // Filtrar encabezados (comparación insensible a mayúsculas)
+            const headersFiltrados = response.headers.filter(header =>
+                !columnasExcluidas.some(col =>
+                    header.toUpperCase() === col.toUpperCase()
+                )
+            );
+
+            // Llenar encabezados
+            headersFiltrados.forEach(header => {
                 $thead.append(`<th>${header}</th>`);
             });
+
+            // Agregar columnas de acciones
             $thead.append('<th>Factura PDF</th>');
             $thead.append('<th>Responsiva PDF</th>');
             $thead.append('<th>Imagen</th>');
@@ -793,62 +866,63 @@ function filtrarInventario() {
             response.data.forEach(articulo => {
                 const $tr = $('<tr>');
 
-                // Celdas con datos
-                response.headers.forEach(header => {
+                // Celdas con datos filtrados
+                headersFiltrados.forEach(header => {
                     let cellValue = articulo[header] ?? '';
 
-                    // Formatear fechas si están en formato .NET
-                    if (typeof cellValue === 'string' && cellValue.startsWith('/Date(')) {
+                    // Manejar específicamente el campo ACTIVOF
+                    if (header.toUpperCase() === 'ACTIVOF') {
+                        // Convertir a "Sí" o "No" según el valor
+                        cellValue = (cellValue === 'true' || cellValue === true) ? 'Sí' : 'No';
+                    }
+                    // Formatear fechas .NET
+                    else if (typeof cellValue === 'string' && cellValue.startsWith('/Date(')) {
                         const timestamp = parseInt(cellValue.match(/\d+/)[0]);
-                        const date = new Date(timestamp);
-                        cellValue = date.toLocaleDateString('es-ES');
+                        cellValue = new Date(timestamp).toLocaleDateString('es-ES');
                     }
 
                     $tr.append(`<td>${cellValue}</td>`);
                 });
 
-                // Botón Factura PDF
-                const btnPDFactura = articulo.TienePDFactura
+                // Generar botones con verificación segura de propiedades
+                const btnPDFactura = articulo.hasOwnProperty('TienePDFactura') && articulo.TienePDFactura
                     ? `<a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank" title="Ver PDF Factura">
-                            <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+                          <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
                        </a>
                        <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF Factura">
-                            <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+                          <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
                        </button>`
                     : `<button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Subir PDF Factura">
-                            <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+                          <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
                        </button>`;
 
-                // Botón Responsiva PDF
-                const btnPDF = articulo.TienePDF
+                const btnPDF = articulo.hasOwnProperty('TienePDF') && articulo.TienePDF
                     ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
-                            <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+                          <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
                        </a>
                        <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF">
-                            <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+                          <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
                        </button>`
                     : `<button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Subir PDF">
-                            <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+                          <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
                        </button>`;
 
-                // Botón Imagen
-                const btnImagen = articulo.TieneImagen
+                const btnImagen = articulo.hasOwnProperty('TieneImagen') && articulo.TieneImagen
                     ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
-                            <img src="https://img.icons8.com/fluency/48/image--v1.png" width="20"/>
+                          <img src="https://img.icons8.com/fluency/48/image--v1.png" width="20"/>
                        </a>
                        <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Actualizar Imagen">
-                            <img src="https://img.icons8.com/fluency/48/edit-image.png" width="20"/>
+                          <img src="https://img.icons8.com/fluency/48/edit-image.png" width="20"/>
                        </button>`
                     : `<button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Subir Imagen">
-                            <img src="https://img.icons8.com/fluency/48/upload--v1.png" width="20"/>
+                          <img src="https://img.icons8.com/fluency/48/upload--v1.png" width="20"/>
                        </button>`;
 
-                // Agregar botones en celdas
+                // Agregar celdas de acciones
                 $tr.append(`<td class="acciones">${btnPDFactura}</td>`);
                 $tr.append(`<td class="acciones">${btnPDF}</td>`);
                 $tr.append(`<td class="acciones">${btnImagen}</td>`);
 
-                // Agregar fila al cuerpo de la tabla
                 $tbody.append($tr);
             });
         },
@@ -858,7 +932,6 @@ function filtrarInventario() {
         }
     });
 }
-
 function formatDate(date) {
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');

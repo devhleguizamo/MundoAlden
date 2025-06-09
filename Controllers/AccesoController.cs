@@ -100,7 +100,9 @@ namespace VACASIS_ALDEN.Controllers
                     "rsoledad@alden.mx",
                     "ssantiago@mazdaoaxaca.mx",
                     "wendy_martinez@alden.mx",
-                    "jap@mazdapuebla.mx"
+                    "jap@mazdapuebla.mx",
+                    "mario@mazdaacapulco.mx",
+                    "mario@mazdachurubusco.mx",
                 };
 
                 bool esCorreoSinEncriptar = correosSinEncriptar.Contains(usuario.Correo.ToLower());
@@ -395,6 +397,16 @@ namespace VACASIS_ALDEN.Controllers
         }
 
         public ActionResult lanzamiento()
+        {
+            return View();
+        }
+
+        public ActionResult DATA()
+        {
+            return View();
+        }
+
+        public ActionResult Comisiones()
         {
             return View();
         }
@@ -9287,6 +9299,81 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public JsonResult GetMenuButtons(string menu, string email)
+        {
+            try
+            {
+                List<dynamic> authorizedButtons = new List<dynamic>();
+
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    connection.Open();
+
+                    // 1. Primero obtenemos todos los botones del menú solicitado
+                    DataTable dtButtons = new DataTable();
+                    string query = @"SELECT ButtonId, Nombre, Link, Seccion 
+                           FROM Reportes 
+                           WHERE MENU = @Menu 
+                           ORDER BY Seccion, Nombre";
+
+                    using (SqlCommand cmd = new SqlCommand(query, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@Menu", menu);
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dtButtons);
+                        }
+                    }
+
+                    // 2. Verificamos acceso para cada botón
+                    foreach (DataRow row in dtButtons.Rows)
+                    {
+                        string buttonId = row["ButtonId"].ToString();
+                        string accessColumn = "Accs_" + buttonId;
+
+                        // Consulta para verificar acceso
+                        string accessQuery = $"SELECT 1 FROM USUARIOS WHERE Correo = @Email AND [{accessColumn}] = '78E73102'";
+
+                        using (SqlCommand cmdAccess = new SqlCommand(accessQuery, connection))
+                        {
+                            cmdAccess.Parameters.AddWithValue("@Email", email);
+
+                            object result = cmdAccess.ExecuteScalar();
+                            if (result != null && result != DBNull.Value)
+                            {
+                                authorizedButtons.Add(new
+                                {
+                                    ButtonId = buttonId,
+                                    Nombre = row["Nombre"].ToString(),
+                                    Link = row["Link"].ToString(),
+                                    Seccion = row["Seccion"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    buttons = authorizedButtons
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Error en GetMenuButtons: {ex.Message}");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error al cargar los botones. Por favor intente nuevamente."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
 
 
         // API para obtener las sucursales
@@ -9374,6 +9461,7 @@ namespace VACASIS_ALDEN.Controllers
         public string Salida { get; set; }
         public string Motivo { get; set; }
     }
+
 
 
 

@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto, Correo FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -27,7 +27,7 @@
             using (SqlCommand command = new SqlCommand(consultaNombre, connection))
             {
                 // Asigna el parámetro @user con el nombre de usuario actual
-                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
 
                 // Ejecuta la consulta y obtiene los resultados
                 using (SqlDataReader reader = command.ExecuteReader())
@@ -37,6 +37,8 @@
                     {
                         gusuario.Nombre = reader["Nombre"].ToString();
                         gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.Correo = reader["Correo"].ToString();
+
                     }
                 }
             }
@@ -189,7 +191,6 @@
     <link rel="stylesheet" href="~/CSS/Style_MenuBI.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
 
-    <script src="~/JS/script_menuBI.js"></script>
 
 
     <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
@@ -298,148 +299,32 @@
 
 
 
-
-    <!-- Modal Administracion -->
+    <!-- Modales vacíos que se llenarán dinámicamente -->
     <div id="administracion" class="modal">
         <div class="modal-content">
             <span class="close3">&times;</span>
-
-            <div class="modal-buttons-container">
-
-                <div class="button-group">
-                    <h2>ADMINISTRACIÓN</h2>
-                    <button id="AVG">
-                        <img src="~/IMAGENES/Rventas_gastos_negro.png" data-hover="/IMAGENES/Rventas_gastos_blanco.png" alt="analytics" width="30" height="30">
-                        Análisis<br>Ventas - Gastos - UAI
-                    </button>
-                    <button id="GP">
-                        <img src="~/IMAGENES/Rgastos_polizas_negro.png" data-hover="/IMAGENES/Rgastos_polizas_blanco.png" alt="budget" width="30" height="30">
-                        Gastos y Pólizas aplicadas<br>a períodos anteriores
-                    </button>
-                </div>
-
-                <div class="button-group">
-                    <h2>FINANCIERO</h2>
-                    <button id="RCM">
-                        <img src="~/IMAGENES/Rconsejo_negro.png" data-hover="/IMAGENES/Rconsejo_blanco.png" alt="combo-chart" width="30" height="30">
-                        Reporte de Consejo<br>(EXCEL).
-                    </button>
-                    <button id="RCD">
-                        <img src="~/IMAGENES/Rconsejo_negro.png" data-hover="/IMAGENES/Rconsejo_blanco.png" alt="combo-chart" width="30" height="30">
-                        Reporte de Consejo.<br>
-                    </button>
-                    <button id="ERI">
-                        <img src="~/IMAGENES/Restado_negro.png" data-hover="/IMAGENES/Restado_blanco.png" alt="report" width="30" height="30">
-                        Estado de Resultados.
-                    </button>
-                    <button id="PPS">
-                        <img src="~/IMAGENES/Restado_negro.png" data-hover="/IMAGENES/Restado_blanco.png" alt="report" width="30" height="30">
-                        Plan Piso.
-                    </button>
-                </div>
-                <div class="button-group">
-                    <h2>CARTERAS</h2>
-                    <button id="CxCDA">
-                        <img src="~/IMAGENES/Rcxc_negro.png" data-hover="/IMAGENES/Rcxc_blanco.png" alt="customer" width="30" height="30">
-                        CxC día anterior
-                    </button>
-                    <button id="CxPDA">
-                        <img src="~/IMAGENES/Rcxp_negro.png" data-hover="/IMAGENES/Rcxp_blanco.png" alt="coins" width="30" height="30">
-                        CxP día anterior
-                    </button>
-                    <button id="CxCC">
-                        <img src="~/IMAGENES/Rcxc_negro.png" data-hover="/IMAGENES/Rcxc_blanco.png" alt="company" width="30" height="30">
-                        Carteras Corporativo
-                    </button>
-                </div>
-            </div>
+            <div class="modal-buttons-container"></div>
         </div>
     </div>
 
-
-
-
-
-
-    <!-- Modal Comercial -->
     <div id="comercial" class="modal">
         <div class="modal-content">
             <span class="spanCo">&times;</span>
-
-            <div class="modal-buttons-container">
-                <div class="button-group">
-                    <h2>VENTAS</h2>
-                    <button id="RM">
-                        <img src="~/IMAGENES/Rconsejo_negro.png" data-hover="/IMAGENES/Rconsejo_blanco.png" alt="combo-chart" width="30" height="30">
-                        Ventas por departamento
-                    </button>
-                </div>
-                <div class="button-group">
-                    <h2>INVENTARIOS</h2>
-                    <button id="IDA">
-                        <img src="~/IMAGENES/Rinventario_negro.png" data-hover="/IMAGENES/Rinventario_blanco.png" alt="customer" width="30" height="30">
-                        Inventario de Autos
-                    </button>
-                    <button id="IDF">
-                        <img src="~/IMAGENES/Rrefacciones_negro.png" data-hover="/IMAGENES/Rrefacciones_blanco.png" alt="calendar" width="30" height="30">
-                        Inventario de Refacciones
-                    </button>
-                </div>
-                <div class="button-group">
-                    <h2>DIRECCION</h2>
-                    <button id="DG">
-                        <img src="~/IMAGENES/direccion_black.png" data-hover="/IMAGENES/Direccion_white.png" alt="combo-chart" width="30" height="30">
-                        Dirección General
-                    </button>
-                </div>
-            </div>
+            <div class="modal-buttons-container"></div>
         </div>
     </div>
 
-
-
-
-    <!-- Modal Sistemas -->
     <div id="sistemas" class="modal">
         <div class="modal-content">
             <span class="spanTI">&times;</span>
-            <div class="modal-buttons-container">
-                <div class="button-group">
-                    <h2>INCIDENCIAS</h2>
-                    <button id="PAI">
-                        <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
-                        Portal Amigo Intelisis
-                    </button>
-                    <button id="II">
-                        <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
-                        Incidencias Intelisis
-                    </button>
-                    <button id="IPA">
-                        <img src="~/IMAGENES/Rincidencias_negro.png" data-hover="/IMAGENES/Rincidencias_blanco.png" alt="combo-chart" width="30" height="30">
-                        Incidencias Portal ALDEN
-                    </button>
-                </div>
-                <div class="button-group">
-                    <h2>ADMINISTRACIÓN</h2>
-                    <button id="LTC">
-                        <img src="~/IMAGENES/telcel_negro.png" data-hover="/IMAGENES/telcel_white.png" alt="combo-chart" width="80" height="30">
-                        Lineas Telefonicas
-                    </button>
-                    <button id="LIC">
-                        <img src="~/IMAGENES/365 negro.png" data-hover="/IMAGENES/365 white.png" alt="combo-chart" width="30" height="30">
-                        Licencias Office
-                    </button>
-                </div>
-                <div class="button-group">
-                    <h2>DESARROLLOS</h2>
-                    <button id="PLNN">
-                        <img src="~/IMAGENES/planner_negro.png" data-hover="/IMAGENES/planner_white.png" alt="combo-chart" width="30" height="30">
-                        Planner
-                    </button>
-                </div>
+            <div class="modal-buttons-container"></div>
+        </div>
+    </div>
 
-            </div>
-
+    <div id="gestion-humana" class="modal">
+        <div class="modal-content">
+            <span class="spanGH">&times;</span>
+            <div class="modal-buttons-container"></div>
         </div>
     </div>
 
@@ -447,6 +332,8 @@
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
     <script src='https://unpkg.com/imagesloaded@4/imagesloaded.pkgd.min.js'></script>
     <script src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.3/gsap.min.js'></script>
+
+    <script src="~/JS/script_menuBI.js"></script>
 
 
     <script>
@@ -480,15 +367,7 @@
 
         var gusuarioCxCC = "@(gusuario != null ? gusuario.Accs_CxCC : "")";
 
-        document.addEventListener("DOMContentLoaded", function () {
-            var btnCxCC = document.getElementById("CxCC");
-
-            if (gusuarioCxCC === "78E73102") {
-                btnCxCC.style.display = "block";
-            } else {
-                btnCxCC.style.display = "none";
-            }
-        });
+        var guserEmail = "@(gusuario != null ? gusuario.Correo : "")";
 
         setInterval(function () {
             console.log("Enviando solicitud para mantener la sesión activa...");
@@ -504,7 +383,7 @@
                     console.error("Error de red al mantener la sesión:", error);
                 });
         }, 4 * 60 * 1000); // Cada 5 minutos
-        
+
     </script>
 
 </body>

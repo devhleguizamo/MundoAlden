@@ -355,7 +355,11 @@ footer {
     border-top-right-radius: 12px;
 }
 
-.sec-1 {
+.
+
+
+
+{
     display: flex;
     flex-direction: column;
     gap: 15px;
@@ -674,5 +678,189 @@ footer {
 
     to {
         opacity: 1;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ======================== */
+/* DISEÑO RESPONSIVO CELULAR */
+/* ======================== */
+@media screen and (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        max-width: 100%;
+        margin: 20px auto;
+    }
+
+    .logop{
+        display:none;
+    }
+
+    .staff {
+        padding: 20px 15px;
+        gap: 20px;
+    }
+
+    .perfil {
+        width: 150px;
+        height: 150px;
+    }
+
+    .user {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+        .user img {
+            width: 28px;
+            height: 28px;
+        }
+
+        .user div p:first-child,
+        .user div p:last-child {
+            font-size: 12px;
+        }
+
+    .org p {
+        font-size: 13px;
+    }
+
+    .userIcn img {
+        width: 14%;
+    }
+
+    .asis p {
+        font-size: 13px;
+    }
+
+    .detalles {
+        padding: 20px;
+        gap: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .detalles h1 {
+            font-size: 38px;
+            text-align: center;
+        }
+
+    .fecha, .location {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 70%;
+        justify-content: center;
+        text-align: center
+    }
+
+    .icon {
+        width: 45px;
+        padding: 6px;
+    }
+
+        .icon p {
+            font-size: 12px;
+        }
+
+    .iconLoc img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .dtll p, .dtll nav {
+        font-size: 14px;
+    }
+
+    
+
+    .ttl h3 {
+        font-size: 16px;
+        padding: 10px;
+    }
+
+    .sec-1 {
+        display: flex;
+        flex-direction: column;
+        background-color: #5252528b;
+        border-radius: 20px;
+        margin-top:15%;
+    }
+
+    .sec-1 .boxbtn {
+        padding: 20px;
+    }
+
+    .sec-1 img {
+        width: 20px;
+    }
+
+    .btn-uniser p {
+        font-size: 14px;
+    }
+
+    .btn-uniser button {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+
+    .sec-2 {
+        padding: 25px 15px;
+    }
+
+        .sec-2 > p {
+            font-size: 20px;
+        }
+
+    .descripcion {
+        font-size: 15px;
+    }
+
+    footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        text-align: center;
+    }
+
+        footer img {
+            width: 50%;
+        }
+
+        footer > div {
+            align-items: center;
+        }
+
+    #contactarAnfitrion,
+    #opcionesCorreo button {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+
+    .boxbtn {
+        flex-direction: column;
+        align-items: stretch;
     }
 }

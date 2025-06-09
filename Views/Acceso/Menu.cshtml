@@ -84,7 +84,7 @@
         */
         string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI," +
             "Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT, " +
-            "Accs_RConsj, Accs_DGK, Accs_PLP, Accs_AdmUser, Accs_CDF, Accs_FUT FROM USUARIOS WHERE Correo = @Correo";
+            "Accs_RConsj, Accs_DGK, Accs_PLP, Accs_AdmUser, Accs_CDF, Accs_FUT, Accs_DATA FROM USUARIOS WHERE Correo = @Correo";
 
 
 
@@ -123,6 +123,8 @@
                         gusuario.Accs_AdmUser = reader["Accs_AdmUser"].ToString();
                         gusuario.Accs_CDF = reader["Accs_CDF"].ToString();
                         gusuario.Accs_FUT = reader["Accs_FUT"].ToString();
+                        gusuario.Accs_DATA = reader["Accs_DATA"].ToString();
+
 
                     }
                 }
@@ -131,7 +133,6 @@
     }
 
 }
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -230,12 +231,14 @@
                         <p>Gestión de las reservas de salas.</p>
                     </div>
                 </div>
+                <!--
                 <div class="card next3--card" data-acceso="Accs_Fis">
                     <div class="card-body">
                         <h2>DATA - REPORTE FISCAL</h2>
                         <p>Generación de reportes fiscales.</p>
                     </div>
                 </div>
+                -->
                 <div class="card next4--card" data-acceso="Accs_BI">
                     <div class="card-body">
                         <h2>REPORTES BI</h2>
@@ -268,28 +271,32 @@
                 </div>
                 <div class="card next9--card" data-acceso="Accs_BT">
                     <div class="card-body">
-                        <h2>BITACORA</h2>
+                        <h2>BITACORA - SITE</h2>
                         <p></p>
                     </div>
                 </div>
+                <!--
                 <div class="card next10--card" data-acceso="Accs_RConsj">
                     <div class="card-body">
                         <h2>DATA - REPORTE DE CONSEJO</h2>
                         <p></p>
                     </div>
                 </div>
+                -->
                 <div class="card next11--card" data-acceso="Accs_DGK">
                     <div class="card-body">
                         <h2>DEALER GEEK</h2>
                         <p></p>
                     </div>
                 </div>
+                <!--
                 <div class="card next12--card" data-acceso="Accs_PLP">
                     <div class="card-body">
                         <h2>DATA - PLAN PISO</h2>
                         <p></p>
                     </div>
                 </div>
+                -->
                 <div class="card next13--card" data-acceso="Accs_AdmUser">
                     <div class="card-body">
                         <h2>ADMINISTRADOR USUARIOS</h2>
@@ -306,6 +313,12 @@
                     <div class="card-body">
                         <h2>COPA ALDEN</h2>
                         <p>Torneo de futbol</p>
+                    </div>
+                </div>
+                <div class="card next16--card" data-acceso="Accs_DATA">
+                    <div class="card-body">
+                        <h2>DATA</h2>
+                        <p></p>
                     </div>
                 </div>
 
@@ -429,7 +442,8 @@
             Accs_PLP: "@gusuario.Accs_PLP",
             Accs_AdmUser: "@gusuario.Accs_AdmUser",
             Accs_CDF: "@gusuario.Accs_CDF",
-            Accs_FUT: "@gusuario.Accs_FUT"
+            Accs_FUT: "@gusuario.Accs_FUT",
+            Accs_DATA: "@gusuario.Accs_DATA"
 
         };
 
@@ -638,20 +652,20 @@
 
 
     // MODAL ALDEN FISCAL
-    document.addEventListener('DOMContentLoaded', function() {
-
-        var fiscalCard = document.querySelector('.next3--card');
-        var user = "@gusuario.Nombre";
-
-        fiscalCard.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
-
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
-            }
-        });
-
-    });
+    //document.addEventListener('DOMContentLoaded', function() {
+    //
+    //    var fiscalCard = document.querySelector('.next3--card');
+    //    var user = "@gusuario.Nombre";
+    //
+    //    fiscalCard.addEventListener('click', function () {
+    //        var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
+    //
+    //        if (Acceso === 'ACCESO') {
+    //            window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
+    //        }
+    //    });
+    //
+    //});
 
 
 
@@ -711,34 +725,34 @@
 
 
     // REPORTE DE CONSEJO
-    document.addEventListener('DOMContentLoaded', function() {
-        var puntualidadCard = document.querySelector('.next10--card');
-
-        puntualidadCard.addEventListener('click', function () {
-            var nombre = "@(gusuario.Nombre)";
-            var Acceso = "@(gusuario != null ? gusuario.Accs_RConsj : "")";
-
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("AldenReConsejo", "Acceso")';
-            }
-        });
-    });
+    //document.addEventListener('DOMContentLoaded', function() {
+    //    var puntualidadCard = document.querySelector('.next10--card');
+    //
+    //    puntualidadCard.addEventListener('click', function () {
+    //        var nombre = "@(gusuario.Nombre)";
+    //        var Acceso = "@(gusuario != null ? gusuario.Accs_RConsj : "")";
+    //
+    //        if (Acceso === 'ACCESO') {
+    //            window.location.href = '@Url.Action("AldenReConsejo", "Acceso")';
+    //        }
+    //    });
+    //});
 
 
 
     // REPORTE DE PLAN PISO
-    document.addEventListener('DOMContentLoaded', function() {
-        var puntualidadCard = document.querySelector('.next12--card');
-
-        puntualidadCard.addEventListener('click', function () {
-            var nombre = "@(gusuario.Nombre)";
-            var Acceso = "@(gusuario != null ? gusuario.Accs_PLP : "")";
-
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("PLAN_PISO", "Acceso")';
-            }
-        });
-    });
+    //document.addEventListener('DOMContentLoaded', function() {
+    //    var puntualidadCard = document.querySelector('.next12--card');
+    //
+    //    puntualidadCard.addEventListener('click', function () {
+    //        var nombre = "@(gusuario.Nombre)";
+    //        var Acceso = "@(gusuario != null ? gusuario.Accs_PLP : "")";
+    //
+    //        if (Acceso === 'ACCESO') {
+    //            window.location.href = '@Url.Action("PLAN_PISO", "Acceso")';
+    //        }
+    //    });
+    //});
 
 
 
@@ -776,7 +790,7 @@
     });
 
 
-    // MENU BOVEDA FISCAL
+    // COPA ALDEN
     document.addEventListener('DOMContentLoaded', function() {
 
         var fut = document.querySelector('.next15--card');
@@ -787,6 +801,25 @@
 
             if (Acceso === 'ACCESO') {
                 window.location.href = '@Url.Action("Futbol", "Acceso")';
+            }
+        });
+
+    });
+
+
+
+
+    // COPA ALDEN
+    document.addEventListener('DOMContentLoaded', function() {
+
+        var fut = document.querySelector('.next16--card');
+        var user = "@gusuario.Nombre";
+
+        fut.addEventListener('click', function () {
+            var Acceso = "@(gusuario != null ? gusuario.Accs_DATA : "")";
+
+            if (Acceso === 'ACCESO') {
+                window.location.href = '@Url.Action("DATA", "Acceso")';
             }
         });
 

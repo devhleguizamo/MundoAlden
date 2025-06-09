@@ -89,6 +89,7 @@ namespace VACASIS_ALDEN.Models
         public string Accs_PRV { get; set; }
         public string Accs_BVD { get; set; }
         public string Accs_BVF { get; set; }
+        public string Accs_DATA { get; set; }
 
 
 

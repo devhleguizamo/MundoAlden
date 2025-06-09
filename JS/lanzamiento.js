@@ -27,20 +27,32 @@ const intervalo = setInterval(() => {
 }, 1000);
 
 
+
+
 function agregarOutlookCalendar() {
     const titulo = encodeURIComponent("Presentación de plataforma 'Mundo Alden'");
     const descripcion = encodeURIComponent("Únete a la presentación oficial de la plataforma Mundo Alden.");
     const ubicacion = encodeURIComponent("Sucursal Alden México");
 
-    // Fecha: Lunes, 9 de Junio de 2025, de 9:00 a 10:00 (hora CDMX -06:00)
     const startDate = "2025-06-09T09:00:00-06:00";
     const endDate = "2025-06-09T10:00:00-06:00";
 
-    // Usando el dominio office.com para mejor compatibilidad
+    // Este enlace funciona bien tanto en escritorio como en móvil (abre Outlook si está asociado)
     const url = `https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&subject=${titulo}&body=${descripcion}&location=${ubicacion}&startdt=${startDate}&enddt=${endDate}`;
 
-    window.open(url, "_blank");
+    // Abrir en misma ventana si es móvil, o nueva si es escritorio
+    const esMovil = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (esMovil) {
+        window.location.href = url;
+    } else {
+        window.open(url, "_blank");
+    }
 }
+
+
+
+
+
 
 
 function agregarGoogleCalendar() {

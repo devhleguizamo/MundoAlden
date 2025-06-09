@@ -1,402 +1,445 @@
-﻿
-document.addEventListener('DOMContentLoaded', function () {
+﻿document.addEventListener('DOMContentLoaded', function () {
+    // Configuración centralizada de modales
+    const modalsConfig = {
+        'card-admin': {
+            modalId: 'administracion',
+            accessVar: 'gusuarioAccs_ReAdm',
+            closeClass: 'close3'
+        },
+        'card-comercial': {
+            modalId: 'comercial',
+            accessVar: 'gusuarioAccs_ReCom',
+            closeClass: 'spanCo'
+        },
+        'NMA': {
+            modalId: 'gestion-humana',
+            accessVar: 'gusuarioAccs_ReGes',
+            closeClass: 'spanGH'
+        },
+        'card-sistemas': {
+            modalId: 'sistemas',
+            accessVar: 'gusuarioAccs_ReTI',
+            closeClass: 'spanTI'
+        }
+    };
 
-    var puntualidadCard = document.querySelector('.current--card');
-    var modal3 = document.getElementById('administracion');
-    var span3 = document.getElementsByClassName('close3')[0];
+    // Ocultar cards sin acceso y configurar las visibles
+    document.querySelectorAll('.card').forEach(card => {
+        const cardId = card.id;
+        const config = modalsConfig[cardId];
 
-    var comercialtag = document.querySelector('.next--card');
-    var comercial = document.getElementById('comercial');
-    var spanCo = document.getElementsByClassName('spanCo')[0];
+        if (config) {
+            // Verificar acceso al menú
+            if (!hasMenuAccess(config.accessVar)) {
+                // Ocultar completamente la card si no hay acceso
+                card.style.display = 'none';
+                return;
+            }
 
-    var sistemas = document.querySelector('.next2--card');
-    var TI = document.getElementById('sistemas');
-    var spanTI = document.getElementsByClassName('spanTI')[0];
-
-    puntualidadCard.addEventListener('click', function () {
-        if (gusuarioAccs_ReAdm.trim() === '78E73102') { // Elimina espacios extra por si acaso
-            modal3.classList.add('show');
-
-            modal3.querySelectorAll('button').forEach(function (button) {
-                button.onclick = function () {
-                    var buttonId = this.id;
-
-                    if (tieneAccesoBoton(buttonId)) {
-                        var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
-
-                        fetch('/Acceso/GetReportLink', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ buttonId: buttonId })
-                        })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.success) {
-                                    if (newWindow) { // Verifica si la ventana sigue abierta
-                                        newWindow.document.write(`
-                                        <html>
-                                            <head>
-                                                <title>Reporte</title>
-                                                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
-                                            </head>
-                                            <body>
-                                                <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                            </body>
-                                        </html>
-                                    `);
-                                    }
-                                } else {
-                                    alert(data.message || 'No se pudo obtener el enlace.');
-                                    if (newWindow) newWindow.close();
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                                if (newWindow) newWindow.close();
-                                alert('Ocurrió un error al comunicarse con el servidor.');
-                            });
-                    } else {
-                        alert('No tienes acceso a este reporte.');
-                    }
-                };
+            // Configurar eventos solo para cards con acceso
+            card.addEventListener('click', function () {
+                openModalAndLoadButtons(config.modalId, cardId);
             });
-        } else {
-            alert('No tienes acceso a la administración.');
+
+            // Configurar botón de cierre del modal correspondiente
+            const closeBtn = document.querySelector(`#${config.modalId} .${config.closeClass}`);
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    closeModal(config.modalId);
+                });
+            }
         }
     });
 
+    // Reorganizar las cards visibles después de ocultar algunas
+    reorganizarCardsVisibles();
 
-    // Función para verificar si el usuario tiene acceso al botón presionado
-    function tieneAccesoBoton(buttonId) {
-        switch (buttonId) {
-            case 'RCM':
-                return gusuarioRCM === '78E73102';
-            case 'RCD':
-                return gusuarioRCD === '78E73102';
-            case 'ERI':
-                return gusuarioERI === '78E73102';
-            case 'ERH':
-                return gusuarioERH === '78E73102';
-            case 'AVG':
-                return gusuarioAVG === '78E73102';
-            case 'GP':
-                return gusuarioGP === '78E73102';
-            case 'CxCDA':
-                return gusuarioCxCDA === '78E73102';
-            
-            case 'CxCC':
-                return gusuarioCxCC === '78E73102';
-            case 'CxPDA':
-                return gusuarioCxPDA === '78E73102';
-            case 'PPS':
-                return gusuarioPPS === '78E73102';
-            
-            
-            default:
-                return false;
-        }
-    }
-
-    // Cerrar el modal de administración con el botón de cierre
-    span3.onclick = function () {
-        modal3.classList.remove('show');
-    };
-
-    // Mostrar el modal de comercial
-    comercialtag.addEventListener('click', function () {
-        if (gusuarioAccs_ReCom === '78E73102') {
-            comercial.classList.add('show');
-
-            comercial.querySelectorAll('button').forEach(function (button) {
-                button.onclick = function () {
-                    var buttonId = this.id;
-                    console.log('Botón clickeado:', buttonId);
-
-                    // Validación de acceso dinámico por botón en Comercial
-                    if (tieneAccesoBotonComercial(buttonId)) {
-                        var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
-                        console.log('Ventana emergente abierta:', newWindow);
-
-                        fetch('/Acceso/GetReportLink', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ buttonId: buttonId })
-                        })
-                            .then(response => response.json())
-                            .then(data => {
-                                console.log('Respuesta del servidor:', data);
-                                if (data.success) {
-                                    if (newWindow) { // Verifica que la ventana sigue abierta
-                                        newWindow.document.write(`
-                                        <html>
-                                            <head>
-                                                <title>Reporte</title>
-                                                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
-                                            </head>
-                                            <body>
-                                                <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                            </body>
-                                        </html>
-                                    `);
-                                    }
-                                } else {
-                                    alert(data.message || 'Ocurrió un error al obtener el enlace.');
-                                    if (newWindow) newWindow.close();
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error en fetch:', error);
-                                if (newWindow) newWindow.close();
-                                alert('Ocurrió un error al comunicarse con el servidor.');
-                            });
-                    } else {
-                        alert('No tienes acceso a este reporte.');
-                    }
-                };
-            });
-        } else {
-            alert('No tienes acceso a la sección Comercial.');
-        }
+    // Cerrar modal al hacer clic fuera del contenido
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal(this.id);
+            }
+        });
     });
 
+    // Configurar efectos hover para las tarjetas visibles
+    setupCardHoverEffects();
+});
 
-    // Función para verificar si el usuario tiene acceso al botón presionado en Comercial
-    function tieneAccesoBotonComercial(buttonId) {
-        switch (buttonId) {
-            case 'RM':
-                return gusuarioRM === '78E73102';
-            case 'IDA':
-                return gusuarioIDA === '78E73102';
-            case 'IDF':
-                return gusuarioIDF === '78E73102';
-            case 'DG':
-                return gusuarioDG === '78E73102';
-            default:
-                return false;
-        }
-    }
+// Función para reorganizar las cards visibles
+function reorganizarCardsVisibles() {
+    const container = document.querySelector('.caja');
+    if (!container) return;
 
+    // Obtener todas las cards visibles
+    const visibleCards = Array.from(document.querySelectorAll('.card')).filter(card => {
+        return card.style.display !== 'none';
+    });
 
-    // Cerrar el modal de comercial con el botón de cierre
-    spanCo.onclick = function () {
-        comercial.classList.remove('show');
+    // Limpiar el contenedor
+    container.innerHTML = '';
+
+    // Agregar solo las cards visibles
+    visibleCards.forEach(card => {
+        container.appendChild(card);
+    });
+}
+
+// Función para verificar acceso (se mantiene igual)
+function hasMenuAccess(accessVar) {
+    return window[accessVar] && window[accessVar] === '78E73102';
+}
+// =============== FUNCIONES PRINCIPALES ===============
+
+/**
+ * Verifica si el usuario tiene acceso a un menú específico
+ * @param {string} accessVar - Nombre de la variable global que contiene el permiso
+ * @returns {boolean} - True si tiene acceso, False si no
+ */
+function hasMenuAccess(accessVar) {
+    // Verificar si la variable global existe y tiene el valor de acceso
+    return window[accessVar] && window[accessVar] === '78E73102';
+}
+
+/**
+ * Abre el modal y carga los botones correspondientes
+ * @param {string} modalId - ID del modal a abrir
+ * @param {string} cardId - ID de la tarjeta que activó el modal
+ */
+function openModalAndLoadButtons(modalId, cardId) {
+    // Mostrar el modal inmediatamente
+    showModal(modalId);
+
+    // Mostrar estado de carga
+    showLoadingState(modalId, true);
+
+    // Mapear cardId a tipo de menú (puedes ajustar esto según tus necesidades)
+    const menuTypeMap = {
+        'card-admin': 'admin',
+        'card-comercial': 'comercial',
+        'NMA': 'gestion',
+        'card-sistemas': 'sistemas'
     };
 
-    // Categoria 'Gestion Humana'
-    const previousCard = document.querySelector('.previous--card');
+    const menuType = menuTypeMap[cardId] || cardId.replace('card-', '');
 
-    // Agregar evento click a la carta seleccionada
-    if (previousCard) {
-        previousCard.addEventListener('click', function () {
-            const buttonId = this.id;
-            console.log('Botón clickeado:', buttonId);
+    // Cargar los botones dinámicamente
+    loadMenuButtons(modalId, menuType);
+}
 
-            // Condición: solo proceder si el ID es "NMA" y el usuario tiene acceso
-            if (buttonId === 'NMA' && gusuarioAccs_ReGes === '78E73102') {
-                var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
-                console.log('Ventana emergente abierta:', newWindow);
+/**
+ * Carga los botones del menú desde el servidor
+ * @param {string} modalId - ID del modal
+ * @param {string} menuType - Tipo de menú a cargar
+ */
+async function loadMenuButtons(modalId, menuType) {
+    try {
+        const response = await fetch('/Acceso/GetMenuButtons', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                menu: menuType,
+                email: guserEmail // Variable global con el correo del usuario
+            })
+        });
 
-                fetch('/Acceso/GetReportLink', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ buttonId: buttonId })
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log('Respuesta del servidor:', data);
-                        if (data.success) {
-                            if (newWindow) { // Verifica que la ventana sigue abierta
-                                newWindow.document.write(`
-                                <html>
-                                    <head>
-                                        <title>Reporte</title>
-                                        <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
-                                    </head>
-                                    <body>
-                                        <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                    </body>
-                                </html>
-                            `);
-                            }
-                        } else {
-                            alert(data.message || 'No se pudo obtener el enlace.');
-                            if (newWindow) newWindow.close();
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error en fetch:', error);
-                        if (newWindow) newWindow.close();
-                        alert('Error al comunicarse con el servidor.');
-                    });
+        const data = await response.json();
+
+        if (data.success) {
+            if (data.buttons && data.buttons.length > 0) {
+                renderButtons(modalId, data.buttons);
             } else {
-                alert('No tienes acceso.');
+                showEmptyState(modalId, 'No tienes acceso a ningún reporte en esta sección');
             }
-        });
-    }
-
-
-    
-    // Mostrar el modal de Sistemas
-    sistemas.addEventListener('click', function () {
-        if (gusuarioAccs_ReTI === '78E73102') {
-            TI.classList.add('show');
-
-            TI.querySelectorAll('button').forEach(function (button) {
-                button.onclick = function () {
-                    var buttonId = this.id;
-                    console.log('Botón clickeado:', buttonId);
-
-                    // Validación de acceso dinámico por botón en Sistemas
-                    if (tieneAccesoBotonSistemas(buttonId)) {
-                        var newWindow = window.open('', '_blank'); // Abre la ventana antes del fetch
-                        console.log('Ventana emergente abierta:', newWindow);
-
-                        fetch('/Acceso/GetReportLink', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ buttonId: buttonId })
-                        })
-                            .then(response => response.json())
-                            .then(data => {
-                                console.log('Respuesta del servidor:', data);
-                                if (data.success) {
-                                    if (newWindow) { // Verifica que la ventana sigue abierta
-                                        newWindow.document.write(`
-                                        <html>
-                                            <head>
-                                                <title>Reporte</title>
-                                                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
-                                            </head>
-                                            <body>
-                                                <iframe src="${data.url}" width="100%" height="100%" frameborder="0"></iframe>
-                                            </body>
-                                        </html>
-                                    `);
-                                    }
-                                } else {
-                                    alert(data.message || 'Ocurrió un error al obtener el enlace.');
-                                    if (newWindow) newWindow.close();
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error en fetch:', error);
-                                if (newWindow) newWindow.close();
-                                alert('Ocurrió un error al comunicarse con el servidor.');
-                            });
-                    } else {
-                        alert('No tienes acceso a este reporte.');
-                    }
-                };
-            });
         } else {
-            alert('No tienes acceso a la sección Sistemas.');
+            showErrorState(modalId, data.message || 'Error al cargar los botones');
         }
-    });
+    } catch (error) {
+        console.error('Error al cargar botones:', error);
+        showErrorState(modalId, 'Error de conexión con el servidor');
+    } finally {
+        showLoadingState(modalId, false);
+    }
+}
 
+/**
+ * Renderiza los botones en el modal
+ * @param {string} modalId - ID del modal
+ * @param {Array} buttons - Lista de botones a renderizar
+ */
+function renderButtons(modalId, buttons) {
+    const buttonsContainer = document.querySelector(`#${modalId} .modal-buttons-container`);
+    buttonsContainer.innerHTML = '';
 
-    // Función para verificar si el usuario tiene acceso al botón presionado en Sistemas
-    function tieneAccesoBotonSistemas(buttonId) {
-        switch (buttonId) {
-            case 'PAI':
-                return gusuarioPAI === '78E73102';
-            case 'II':
-                return gusuarioII === '78E73102';
-            case 'IPA':
-                return gusuarioIPA === '78E73102';
-            case 'LIC':
-                return gusuarioLIC === '78E73102';
-            case 'LTC':
-                return gusuarioLTC === '78E73102';
-            case 'PLNN':
-                return gusuarioPLNN === '78E73102';
-            default:
-                return false;
-        }
+    if (!buttons || buttons.length === 0) {
+        buttonsContainer.innerHTML = '<div class="no-buttons">No tienes acceso a ningún reporte en esta sección</div>';
+        return;
     }
 
-    // Cerrar el modal de Sistemas con el botón de cierre
-    spanTI.onclick = function () {
-        TI.classList.remove('show');
-    };
-
-    // Cerrar los modales si se hace clic fuera de ellos
-    window.onclick = function (event) {
-        var modals = [modal3, comercial, TI];
-
-        modals.forEach(function (modal) {
-            if (event.target === modal) {
-                modal.classList.remove('show');
-            }
-        });
-    };
-
-
-
-
-
-
-
-
-    const cards = document.querySelectorAll('.card');
-
-    // Precargar las imágenes de hover
-    cards.forEach(card => {
-        const img = card.querySelector("img");
-        const hoverSrc = img.getAttribute("data-hover");
-
-        if (hoverSrc) {
-            const preloadedImg = new Image();
-            preloadedImg.src = hoverSrc;
+    // Agrupar botones por sección
+    const sections = {};
+    buttons.forEach(button => {
+        if (!sections[button.Seccion]) {
+            sections[button.Seccion] = [];
         }
+        sections[button.Seccion].push(button);
     });
 
-    // Agregar efectos de hover a las tarjetas
-    cards.forEach(card => {
+    // Crear secciones en fila
+    for (const [sectionName, sectionButtons] of Object.entries(sections)) {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'button-group';
+
+        const h2 = document.createElement('h2');
+        h2.textContent = sectionName;
+        sectionDiv.appendChild(h2);
+
+        // Agregar botones en columna
+        sectionButtons.forEach(button => {
+            const btn = document.createElement('button');
+            btn.id = button.ButtonId;
+
+            // Generar nombres de imágenes
+            const normalImage = `/IMAGENES/${button.ButtonId}-negro.png`;
+            const hoverImage = `/IMAGENES/${button.ButtonId}-white.png`;
+
+            btn.innerHTML = `
+                <img src="${normalImage}" data-hover="${hoverImage}" 
+                     alt="${button.Nombre}" width="30" height="30">
+                <span>${button.Nombre}</span>
+            `;
+
+            // Precargar imagen hover
+            preloadImage(hoverImage);
+
+            btn.addEventListener('click', () => openReport(button.ButtonId, button.Link));
+            sectionDiv.appendChild(btn);
+        });
+
+        buttonsContainer.appendChild(sectionDiv);
+    }
+
+    // Configurar efectos hover
+    setupButtonHoverEffects(modalId);
+}
+
+// =============== FUNCIONES AUXILIARES ===============
+
+function showModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden'; // Deshabilitar scroll
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('show');
+        document.body.style.overflow = ''; // Restaurar scroll
+    }
+}
+
+function showLoadingState(modalId, show) {
+    const container = document.querySelector(`#${modalId} .modal-buttons-container`);
+    if (!container) return;
+
+    if (show) {
+        container.innerHTML = '<div class="loading-spinner"></div>';
+    }
+}
+
+function showEmptyState(modalId, message) {
+    const container = document.querySelector(`#${modalId} .modal-buttons-container`);
+    if (container) {
+        container.innerHTML = `<div class="empty-message">${message}</div>`;
+    }
+}
+
+function showErrorState(modalId, message) {
+    const container = document.querySelector(`#${modalId} .modal-buttons-container`);
+    if (container) {
+        container.innerHTML = `<div class="error-message">${message}</div>`;
+    }
+}
+
+function showAccessDeniedMessage() {
+    alert('No tienes acceso a esta sección.');
+}
+
+function groupButtonsBySection(buttons) {
+    const sections = {};
+    buttons.forEach(button => {
+        if (!sections[button.Seccion]) {
+            sections[button.Seccion] = [];
+        }
+        sections[button.Seccion].push(button);
+    });
+    return sections;
+}
+
+function createButtonGroup(sectionName, buttons) {
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'button-group';
+
+    const h2 = document.createElement('h2');
+    h2.textContent = sectionName;
+    groupDiv.appendChild(h2);
+
+    buttons.forEach(button => {
+        const btn = document.createElement('button');
+        btn.id = button.ButtonId;
+        btn.title = button.Nombre;
+
+        // Generar nombres de imágenes basados en ButtonId
+        const normalImage = `/IMAGENES/${button.ButtonId}-negro.png`;
+        const hoverImage = `/IMAGENES/${button.ButtonId}-white.png`;
+
+        btn.innerHTML = `
+            <img src="${normalImage}" data-hover="${hoverImage}" 
+                 alt="${button.Nombre}" width="30" height="30">
+            <span>${button.Nombre}</span>
+        `;
+
+        // Precargar imagen hover
+        preloadImage(hoverImage);
+
+        btn.addEventListener('click', () => openReport(button.ButtonId, button.Link));
+        groupDiv.appendChild(btn);
+    });
+
+    return groupDiv;
+}
+
+function openReport(buttonId, link) {
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(`
+        <html>
+            <head>
+                <title>Reporte - ${buttonId}</title>
+                <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+                <style>
+                    body { margin: 0; overflow: hidden; }
+                    iframe { width: 100%; height: 100vh; border: none; }
+                </style>
+            </head>
+            <body>
+                <iframe src="${link}"></iframe>
+            </body>
+        </html>
+    `);
+}
+
+function setupCardHoverEffects() {
+    document.querySelectorAll('.card').forEach(card => {
         const img = card.querySelector('img');
+        if (!img) return;
+
         const originalSrc = img.src;
-        const hoverSrc = img.getAttribute('data-hover');
+        const hoverSrc = img.dataset.hover;
+
+        // Precargar imagen hover
+        if (hoverSrc) preloadImage(hoverSrc);
 
         card.addEventListener('mouseenter', () => {
-            if (hoverSrc) {
-                img.src = hoverSrc + "?t=" + new Date().getTime(); // Forzar recarga en Safari
-            }
+            if (hoverSrc) img.src = hoverSrc;
         });
 
         card.addEventListener('mouseleave', () => {
-            img.src = originalSrc + "?t=" + new Date().getTime();
+            img.src = originalSrc;
         });
     });
+}
 
-    // Función para agregar efecto hover a los botones dentro de los modales
-    function addHoverEffect(buttonsSelector) {
-        const buttons = document.querySelectorAll(buttonsSelector);
+function setupButtonHoverEffects(modalId) {
+    document.querySelectorAll(`#${modalId} button`).forEach(button => {
+        const img = button.querySelector('img');
+        if (!img) return;
 
-        buttons.forEach(button => {
-            const img = button.querySelector("img");
-            const originalSrc = img.getAttribute('src');
-            const hoverSrc = img.dataset.hover;
+        const originalSrc = img.src;
+        const hoverSrc = img.dataset.hover;
 
-            if (hoverSrc) {
-                // Precargar imagen de hover para botones
-                const preloadedImg = new Image();
-                preloadedImg.src = hoverSrc;
-            }
-
-            button.addEventListener("mouseover", () => {
-                if (hoverSrc) {
-                    img.setAttribute('src', hoverSrc + "?t=" + new Date().getTime());
-                }
-            });
-
-            button.addEventListener("mouseout", () => {
-                img.setAttribute('src', originalSrc + "?t=" + new Date().getTime());
-            });
+        button.addEventListener('mouseenter', () => {
+            if (hoverSrc) img.src = hoverSrc;
         });
+
+        button.addEventListener('mouseleave', () => {
+            img.src = originalSrc;
+        });
+    });
+}
+
+function preloadImage(url) {
+    const img = new Image();
+    img.src = url;
+}
+
+// =============== ESTILOS DINÁMICOS ===============
+
+const dynamicStyles = `
+    .loading-spinner {
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        border-radius: 50%;
+        border-top: 4px solid #3498db;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
     }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .empty-message, .error-message {
+        text-align: center;
+        padding: 20px;
+        color: #555;
+    }
+    
+    .error-message {
+        color: #e74c3c;
+    }
+    
+    .modal-buttons-container {
+        min-height: 200px;
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+    }
+    
+    .button-group h2 {
+        margin-bottom: 10px;
+        color: #fff;
+        font-size: 1.2em;
+    }
+    
+    .button-group button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 15px;
+        margin: 5px 0;
+        background: #f8f8f8;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+        width: 100%;
+    }
+    
+    .button-group button:hover {
+        background: #023E5C;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+`;
 
-    // Aplicar efecto de hover a los botones de los modales
-    addHoverEffect("#administracion button");
-    addHoverEffect("#comercial button");
-    addHoverEffect("#sistemas button");
-
-});
+// Añadir estilos al documento
+const styleElement = document.createElement('style');
+styleElement.innerHTML = dynamicStyles;
+document.head.appendChild(styleElement);
