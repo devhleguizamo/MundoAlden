@@ -85,7 +85,7 @@
 
     if (gusuario != null)
     {
-        string query = "SELECT DISTINCT Sucursal FROM USUARIOS";
+        string query = "SELECT DISTINCT Empresa FROM AsistenciaDetalle";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
@@ -98,7 +98,7 @@
                 {
                     while (reader.Read())
                     {
-                        string sucursal = reader["Sucursal"].ToString();
+                        string sucursal = reader["Empresa"].ToString();
                         sucursales.Add(sucursal);
                     }
                 }

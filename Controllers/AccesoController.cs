@@ -2332,7 +2332,7 @@ namespace VACASIS_ALDEN.Controllers
                     parameters.Add(new SqlParameter("@Sucursal", sucursal));
                 }
 
-                sql += " ORDER BY NOMBRE";
+                sql += " ORDER BY FECHA DESC";
 
                 using (SqlCommand command = new SqlCommand(sql, connection))
                 {

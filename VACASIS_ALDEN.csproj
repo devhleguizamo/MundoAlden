@@ -267,6 +267,7 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AccesoController.cs" />
     <Compile Include="Controllers\AdmController.cs" />
+    <Compile Include="Controllers\ComisionesController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
     <Compile Include="Global.asax.cs">
@@ -369,6 +370,7 @@
     <Content Include="CSS\Style_asis_jefe.css" />
     <Content Include="CSS\Style_Bitacora.css" />
     <Content Include="CSS\Style_Bitacora_Admin.css" />
+    <Content Include="CSS\Style_comisionista.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
     <Content Include="CSS\Style_futbol.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
@@ -607,6 +609,7 @@
     <Content Include="JS\script_asistenciaJefe.js" />
     <Content Include="JS\script_bitacora.js" />
     <Content Include="JS\script_bitacora_admin.js" />
+    <Content Include="JS\script_comisionista.js" />
     <Content Include="JS\script_corpo.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_inventARTICULO.js" />
@@ -748,6 +751,7 @@
     <Content Include="Views\Acceso\lanzamiento.cshtml" />
     <Content Include="Views\Inventario\Inventario.cshtml" />
     <Content Include="Views\Acceso\DATA.cshtml" />
+    <Content Include="Views\Comisiones\Comisionista.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
