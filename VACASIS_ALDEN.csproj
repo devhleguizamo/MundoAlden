@@ -371,6 +371,7 @@
     <Content Include="CSS\Style_Bitacora.css" />
     <Content Include="CSS\Style_Bitacora_Admin.css" />
     <Content Include="CSS\Style_comisionista.css" />
+    <Content Include="CSS\Style_comisionistaDTL.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
     <Content Include="CSS\Style_futbol.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
@@ -610,6 +611,7 @@
     <Content Include="JS\script_bitacora.js" />
     <Content Include="JS\script_bitacora_admin.js" />
     <Content Include="JS\script_comisionista.js" />
+    <Content Include="JS\script_comisionistaDTL.js" />
     <Content Include="JS\script_corpo.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_inventARTICULO.js" />
@@ -620,6 +622,7 @@
     <Content Include="JS\script_MenuInvt.js" />
     <Content Include="JS\script_menuPLD.js" />
     <Content Include="JS\script_vacaciones.js" />
+    <Content Include="JS\script_vendedor.js" />
     <Content Include="JS\VacacionesGH.js" />
     <Content Include="JS\VacacionesJefe.js" />
     <Content Include="JS\VistaInventario.js" />
@@ -752,6 +755,8 @@
     <Content Include="Views\Inventario\Inventario.cshtml" />
     <Content Include="Views\Acceso\DATA.cshtml" />
     <Content Include="Views\Comisiones\Comisionista.cshtml" />
+    <Content Include="Views\Comisiones\Comisionista_dtll.cshtml" />
+    <Content Include="Views\Comisiones\Vendedor.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

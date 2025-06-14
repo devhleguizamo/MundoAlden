@@ -1,0 +1,246 @@
+﻿// Iniciar al cargar la página
+document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
+
+
+
+// Función principal para cargar y mostrar la vista
+function cargarVistaDinamica() {
+    mostrarCargando();
+
+    // Datos que enviarás al servidor (incluyendo el VIN)
+    const requestData = {
+        vin: vin  // Usas la variable global `vin` que ya obtuviste de la URL
+    };
+
+    fetch('/Comisiones/ObtenerVistaDetalle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(requestData)  // Envías el VIN en formato JSON
+    })
+        .then(response => {
+            if (!response.ok) throw new Error('Error en la respuesta del servidor');
+            return response.json();
+        })
+        .then(data => {
+            if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
+            llenarTabla(data.encabezados, data.registros);
+        })
+        .catch(error => {
+            mostrarError(error.message);
+            console.error('Error:', error);
+        })
+        .finally(() => {
+            ocultarCargando();
+        });
+}
+function llenarTabla(encabezados, registros) {
+    const tabla = document.getElementById('tablaComisiones');
+    tabla.innerHTML = ''; // Limpiar tabla completamente
+
+    const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
+    const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
+    const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
+    const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
+
+    if (indiceVIN === -1) {
+        console.error('No se encontró la columna VIN en los encabezados.');
+        return;
+    }
+
+    let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
+
+    const colgroup = document.createElement('colgroup');
+    encabezados.forEach((_, index) => {
+        if (index === indiceVIN) return;
+        const col = document.createElement('col');
+        colgroup.appendChild(col);
+    });
+    tabla.appendChild(colgroup);
+
+    const thead = document.createElement('thead');
+    const trHead = document.createElement('tr');
+    encabezados.forEach((encabezado, index) => {
+        if (index === indiceVIN) return;
+        const th = document.createElement('th');
+        th.textContent = encabezado;
+        trHead.appendChild(th);
+    });
+    thead.appendChild(trHead);
+
+    const tbody = document.createElement('tbody');
+    tbody.id = 'tabla-cuerpo';
+
+    if (registros.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = encabezados.length - 1;
+        td.textContent = 'No se encontraron registros';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+    } else {
+        registros.forEach((registro, filaIndex) => {
+            const tr = document.createElement('tr');
+
+            registro.forEach((valor, index) => {
+                if (index === indiceVIN) {
+                    if (filaIndex === 0) {
+                        document.querySelector('.vin').textContent = valor || '';
+                    }
+                    return;
+                }
+
+                const numValor = parseFloat(valor) || 0;
+                if (index === indiceGASTO) totalGasto += numValor;
+                if (index === indicePRECIO) totalPrecio += numValor;
+                if (index === indiceCOSTO) totalCosto += numValor;
+
+                const td = document.createElement('td');
+                td.textContent = valor || '';
+                tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    tabla.appendChild(thead);
+    tabla.appendChild(tbody);
+
+    const utilidad = totalPrecio - totalCosto - totalGasto;
+
+    // Mostrar los totales en el HTML con formato
+    document.querySelector('.gasto').textContent = `$${totalGasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.precio').textContent = `$${totalPrecio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.costo').textContent = `$${totalCosto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.utilidad').textContent = `$${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+}
+
+
+
+
+
+
+// Funciones auxiliares
+function mostrarCargando() {
+    const contenedor = document.querySelector('.tabla');
+    contenedor.innerHTML = '<div class="cargando">Cargando vista...</div>';
+}
+
+function ocultarCargando() {
+    const cargando = document.querySelector('.cargando');
+    if (cargando) cargando.remove();
+}
+
+function mostrarError(mensaje) {
+    const contenedor = document.querySelector('.tabla');
+    contenedor.innerHTML = `<div class="error">${mensaje}</div>`;
+}
+
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+
+    window.comisionista = "KEVIN ADAHIR MARTINEZ JIMENEZ";
+
+
+    const btnCalcular = document.getElementById('btnCalcular');
+    const btnAceptar = document.querySelector('.aceptar');
+    const inputPorcentaje = document.querySelector('input[name="porcentaje"]');
+    const inputImporte = document.querySelector('input[name="importe"]');
+    const utilidadElem = document.querySelector('.utilidad');
+    const calcElem = document.querySelector('.calc');
+
+    btnCalcular.addEventListener('click', () => {
+        const utilidadTexto = utilidadElem.textContent.replace('$', '').replace(/,/g, '');
+        const utilidad = parseFloat(utilidadTexto) || 0;
+
+        const porcentaje = parseFloat(inputPorcentaje.value) || 0;
+        const importe = parseFloat(inputImporte.value) || 0;
+
+        const resultado = utilidad * (porcentaje / 100) + importe;
+
+        if (!isNaN(resultado) && resultado > 0) {
+            calcElem.textContent = `$${resultado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            btnAceptar.disabled = false;
+        } else {
+            calcElem.textContent = '';
+            btnAceptar.disabled = true;
+        }
+    });
+
+    document.querySelector('.aceptar').addEventListener('click', async () => {
+        const comisionista = window.comisionista || '';
+        const vin = document.querySelector('.vin').textContent.trim();
+        const comisionTexto = document.querySelector('.calc').textContent.replace('$', '').replace(/,/g, '');
+        const comision = parseInt(comisionTexto) || 0;
+        const fecha = new Date().toISOString();
+
+        const formData = new URLSearchParams();
+        formData.append("Comisionista", comisionista);
+        formData.append("VIN", vin);
+        formData.append("Comision", comision);
+        formData.append("Fecha", fecha);
+
+        try {
+            const response = await fetch('/Comisiones/EnviarComision', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: formData.toString()
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                mostrarNotificacionExito();
+            } else {
+                if (result.message && result.message.includes("Ya existe una comisión pendiente")) {
+                    mostrarNotificacionRevision();
+                } else {
+                    alert(result.message || 'Error al enviar la comisión.');
+                }
+            }
+        } catch (error) {
+            console.error('Error al enviar:', error);
+            alert('Error de conexión: ' + error.message);
+        }
+    });
+
+
+});
+
+
+function mostrarNotificacionExito() {
+    const noti = document.getElementById('notificacion-exito');
+    noti.classList.add('visible');
+
+    setTimeout(() => {
+        noti.classList.remove('visible');
+    }, 3000); // Oculta después de 3 segundos
+}
+function mostrarNotificacionRevision() {
+    const notificacion = document.createElement('div');
+    notificacion.id = 'notificacion-revision';
+    notificacion.innerHTML = '<span>ℹ️</span> ¡Ya hay una comisión en revisión!';
+    document.body.appendChild(notificacion);
+
+    // Mostrar notificación
+    setTimeout(() => notificacion.classList.add('visible'), 100);
+
+    // Ocultar después de 5 segundos
+    setTimeout(() => {
+        notificacion.classList.remove('visible');
+        setTimeout(() => notificacion.remove(), 300);
+    }, 5000);
+}
+

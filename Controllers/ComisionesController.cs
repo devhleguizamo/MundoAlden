@@ -48,6 +48,17 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+        public ActionResult Comisionista_dtll()
+        {
+            return View();
+        }
+
+
+
+        public ActionResult Vendedor()
+        {
+            return View();
+        }
 
 
 
@@ -67,10 +78,208 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
                     // Nombre de tu vista en la base de datos
-                    string nombreVista = "VistaInventarioGeneral";
+                    string nombreVista = "[dbo].[Comisiones2]";
                     string query = $"SELECT TOP 30 * FROM {nombreVista}";
 
                     SqlCommand command = new SqlCommand(query, connection);
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        // 1. Obtener encabezados (nombres de columnas)
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            encabezados.Add(reader.GetName(i));
+                        }
+
+                        // 2. Obtener registros (datos de las filas)
+                        while (reader.Read())
+                        {
+                            List<string> fila = new List<string>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                // Manejar valores NULL
+                                fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
+                            }
+                            registros.Add(fila);
+                        }
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    encabezados = encabezados,
+                    registros = registros,
+                    totalRegistros = registros.Count
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                // Registrar el error
+                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Error al cargar los datos de la vista"
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+        [HttpPost]
+        public ActionResult ObtenerVistaDetalle(string vin)
+        {
+            List<string> encabezados = new List<string>();
+            List<List<string>> registros = new List<List<string>>();
+
+            try
+            {
+                // Validar que el VIN no esté vacío
+                if (string.IsNullOrEmpty(vin))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "El parámetro VIN es requerido"
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    string nombreVista = "[dbo].[ComisionesDetalle]";
+
+                    string query = $"SELECT * FROM {nombreVista} WHERE VIN = @Vin";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+
+                    command.Parameters.AddWithValue("@Vin", vin);
+
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        // 1. Obtener encabezados (nombres de columnas)
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            encabezados.Add(reader.GetName(i));
+                        }
+
+                        // 2. Obtener registros (datos de las filas)
+                        while (reader.Read())
+                        {
+                            List<string> fila = new List<string>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                // Manejar valores NULL
+                                fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
+                            }
+                            registros.Add(fila);
+                        }
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    encabezados = encabezados,
+                    registros = registros,
+                    totalRegistros = registros.Count
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                // Registrar el error
+                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
+
+                return Json(new
+                {
+                    success = false,
+                    message = $"Error al cargar los datos: {ex.Message}"
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult EnviarComision(string Comisionista, string VIN, int Comision, DateTime Fecha)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+
+                    // Primero verificamos si existe un registro pendiente con el mismo VIN
+                    string checkQuery = "SELECT COUNT(1) FROM FlujoComisiones WHERE VIN = @VIN AND ESTATUS = 'PENDIENTE'";
+                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))
+                    {
+                        checkCmd.Parameters.AddWithValue("@VIN", VIN);
+                        int existingRecords = (int)checkCmd.ExecuteScalar();
+
+                        if (existingRecords > 0)
+                        {
+                            return Json(new { success = false, message = "Ya existe una comisión pendiente para este VIN" });
+                        }
+                    }
+
+                    // Si no existe, procedemos con la inserción
+                    string insertQuery = @"INSERT INTO FlujoComisiones 
+                                (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
+                                VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
+
+                    using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                        cmd.Parameters.AddWithValue("@VIN", VIN);
+                        cmd.Parameters.AddWithValue("@Comision", Comision);
+                        cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error al guardar en base de datos: " + ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult ObtenerVistaVendedor(string nombre)
+        {
+            List<string> encabezados = new List<string>();
+            List<List<string>> registros = new List<List<string>>();
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    // Nombre de tu vista en la base de datos
+                    string nombreVista = "[dbo].[Comisiones2]";
+
+                    // Modificamos la consulta para filtrar por nombre
+                    string query = $@"SELECT TOP 30 * FROM {nombreVista} 
+                            WHERE Vendedor = @Nombre";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@Nombre", nombre);
+
                     connection.Open();
 
                     using (SqlDataReader reader = command.ExecuteReader())

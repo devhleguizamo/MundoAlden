@@ -122,29 +122,13 @@
             </table>
         </div>
 
-
-        <div id="modal-ingresar" class="modal">
-
-        </div>
-
-        <!-- Modal para modificar artículo -->
-        <div id="modalEditar" class="modal-editar" style="display:none;">
-            <div class="modal-editar-content">
-                <div class="modal-editar-header">
-                    <h2>Modificar Registro</h2>
-                    <span class="modal-editar-close">&times;</span>
-                </div>
-                <div class="modal-editar-body">
-                    <form id="formEditar">
-                        <div id="camposDinamicos" class="campos-dinamicos-container"></div>
-                        <input type="hidden" id="idRegistroEditar" name="id" />
-                        <div class="modal-editar-footer">
-                            <button type="button" class="btn-cancelar">Cancelar</button>
-                            <button type="submit" class="btn-guardar">Guardar cambios</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+        <div class="tabla">
+            <table id="tablaComisiones">
+                <thead>
+                    <tr></tr>
+                </thead>
+                <tbody id="tabla-cuerpo"></tbody>
+            </table>
         </div>
 
 
@@ -159,21 +143,6 @@
 
 
     <script src="@Url.Content("~/JS/script_comisionista.js")"></script>
-    <script>
-        setInterval(function () {
-            console.log("Enviando solicitud para mantener la sesión activa...");
-            fetch('/Acceso/KeepAlive')
-                .then(response => {
-                    if (response.ok) {
-                        console.log("Sesión mantenida correctamente.");
-                    } else {
-                        console.warn("Error al mantener la sesión:", response.status);
-                    }
-                })
-                .catch(error => {
-                    console.error("Error de red al mantener la sesión:", error);
-                });
-        }, 4 * 60 * 1000); // Cada 5 minutos
-    </script>
+    
 </body>
 </html>
