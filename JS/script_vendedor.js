@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', function () {
     cargarVistaDinamica(nombreUsuario);
 });
 
-// Función principal para cargar y mostrar la vista
 function cargarVistaDinamica(nombre) {
     mostrarCargando();
 
