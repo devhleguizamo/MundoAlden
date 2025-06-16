@@ -147,10 +147,7 @@ function mostrarError(mensaje) {
 
 
 document.addEventListener("DOMContentLoaded", () => {
-
-
     window.comisionista = "KEVIN ADAHIR MARTINEZ JIMENEZ";
-
 
     const btnCalcular = document.getElementById('btnCalcular');
     const btnAceptar = document.querySelector('.aceptar');
@@ -159,6 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const utilidadElem = document.querySelector('.utilidad');
     const calcElem = document.querySelector('.calc');
 
+    // Función para calcular la comisión
     btnCalcular.addEventListener('click', () => {
         const utilidadTexto = utilidadElem.textContent.replace('$', '').replace(/,/g, '');
         const utilidad = parseFloat(utilidadTexto) || 0;
@@ -177,6 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // Función para enviar la comisión
     document.querySelector('.aceptar').addEventListener('click', async () => {
         const comisionista = window.comisionista || '';
         const vin = document.querySelector('.vin').textContent.trim();
@@ -202,45 +201,56 @@ document.addEventListener("DOMContentLoaded", () => {
             const result = await response.json();
 
             if (result.success) {
-                mostrarNotificacionExito();
+                mostrarNotificacionExito(); // Éxito: Comisión registrada
             } else {
-                if (result.message && result.message.includes("Ya existe una comisión pendiente")) {
-                    mostrarNotificacionRevision();
+                if (result.message.includes("Ya existe una comisión en revisión o aprobada")) {
+                    mostrarNotificacionRevision(); // Notificación para PENDIENTE/ACEPTO
+                } else if (result.message.includes("No se puede asignar comisión")) {
+                    mostrarNotificacionError("No se puede asignar comisión: El VIN no está en estatus PENDIENTE.");
                 } else {
-                    alert(result.message || 'Error al enviar la comisión.');
+                    mostrarNotificacionError(result.message || 'Error al enviar la comisión.');
                 }
             }
         } catch (error) {
             console.error('Error al enviar:', error);
-            alert('Error de conexión: ' + error.message);
+            mostrarNotificacionError('Error de conexión: ' + error.message);
         }
     });
 
+    // Función para mostrar notificación de éxito
+    function mostrarNotificacionExito() {
+        const noti = document.getElementById('notificacion-exito');
+        noti.classList.add('visible');
 
+        setTimeout(() => {
+            noti.classList.remove('visible');
+        }, 3000); // Oculta después de 3 segundos
+    }
+
+    // Función para mostrar notificación de revisión
+    function mostrarNotificacionRevision() {
+        const notificacion = document.getElementById('notificacion-revision');
+        notificacion.classList.add('visible');
+
+        setTimeout(() => {
+            notificacion.classList.remove('visible');
+        }, 5000); // Oculta después de 5 segundos
+    }
+
+    // Función para mostrar notificación de error
+    function mostrarNotificacionError(mensaje) {
+        const notificacion = document.createElement('div');
+        notificacion.className = 'notificacion-error';
+        notificacion.innerHTML = `<span>❌</span> ${mensaje}`;
+        document.body.appendChild(notificacion);
+
+        // Mostrar notificación
+        setTimeout(() => notificacion.classList.add('visible'), 100);
+
+        // Ocultar después de 5 segundos
+        setTimeout(() => {
+            notificacion.classList.remove('visible');
+            setTimeout(() => notificacion.remove(), 300);
+        }, 5000);
+    }
 });
-
-
-function mostrarNotificacionExito() {
-    const noti = document.getElementById('notificacion-exito');
-    noti.classList.add('visible');
-
-    setTimeout(() => {
-        noti.classList.remove('visible');
-    }, 3000); // Oculta después de 3 segundos
-}
-function mostrarNotificacionRevision() {
-    const notificacion = document.createElement('div');
-    notificacion.id = 'notificacion-revision';
-    notificacion.innerHTML = '<span>ℹ️</span> ¡Ya hay una comisión en revisión!';
-    document.body.appendChild(notificacion);
-
-    // Mostrar notificación
-    setTimeout(() => notificacion.classList.add('visible'), 100);
-
-    // Ocultar después de 5 segundos
-    setTimeout(() => {
-        notificacion.classList.remove('visible');
-        setTimeout(() => notificacion.remove(), 300);
-    }, 5000);
-}
-

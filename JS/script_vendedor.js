@@ -110,7 +110,7 @@ function llenarTabla(encabezados, registros) {
 
             // Acción al hacer clic
             boton.onclick = function () {
-                window.location.href = '/Comisiones/Comisionista_dtll?vin=' + encodeURIComponent(vin);
+                window.location.href = '/Comisiones/Vendedor_dtll?vin=' + encodeURIComponent(vin);
             };
 
             boton.appendChild(img);

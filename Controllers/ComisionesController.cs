@@ -59,6 +59,10 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+        public ActionResult Vendedor_dtll()
+        {
+            return View();
+        }
 
 
 
@@ -216,23 +220,34 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     conn.Open();
 
-                    // Primero verificamos si existe un registro pendiente con el mismo VIN
-                    string checkQuery = "SELECT COUNT(1) FROM FlujoComisiones WHERE VIN = @VIN AND ESTATUS = 'PENDIENTE'";
-                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))
+                    // 1. Verificar si el VIN existe en la tabla con estatus PENDIENTE o ACEPTO
+                    string checkStatusQuery = @"
+                SELECT ESTATUS 
+                FROM FlujoComisiones 
+                WHERE VIN = @VIN 
+                AND ESTATUS IN ('PENDIENTE', 'ACEPTO')";
+
+                    using (SqlCommand checkCmd = new SqlCommand(checkStatusQuery, conn))
                     {
                         checkCmd.Parameters.AddWithValue("@VIN", VIN);
-                        int existingRecords = (int)checkCmd.ExecuteScalar();
+                        var status = checkCmd.ExecuteScalar()?.ToString();
 
-                        if (existingRecords > 0)
+                        // Si existe y está en PENDIENTE/ACEPTO, rechazar
+                        if (!string.IsNullOrEmpty(status))
                         {
-                            return Json(new { success = false, message = "Ya existe una comisión pendiente para este VIN" });
+                            return Json(new
+                            {
+                                success = false,
+                                message = "Ya existe una comisión en revisión o aprobada para este VIN"
+                            });
                         }
                     }
 
-                    // Si no existe, procedemos con la inserción
-                    string insertQuery = @"INSERT INTO FlujoComisiones 
-                                (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
-                                VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
+                    // 2. Si no está en PENDIENTE/ACEPTO, permitir INSERT (incluso si está en RECHAZO o no existe)
+                    string insertQuery = @"
+                INSERT INTO FlujoComisiones 
+                (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
+                VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
 
                     using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
                     {
@@ -249,7 +264,11 @@ namespace VACASIS_ALDEN.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Error al guardar en base de datos: " + ex.Message });
+                return Json(new
+                {
+                    success = false,
+                    message = "Error al guardar en base de datos: " + ex.Message
+                });
             }
         }
 
@@ -324,6 +343,111 @@ namespace VACASIS_ALDEN.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult ComisionPorVIN(string vin)
+        {
+            decimal? comision = null;
+            string estatus = null;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                string query = "SELECT COMISION, ESTATUS FROM FlujoComisiones WHERE VIN = @vin";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@vin", vin);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            comision = reader["COMISION"] != DBNull.Value ? (decimal?)Convert.ToDecimal(reader["COMISION"]) : null;
+                            estatus = reader["ESTATUS"] != DBNull.Value ? reader["ESTATUS"].ToString() : null;
+                        }
+                    }
+                }
+            }
+
+            return Json(new
+            {
+                encontrado = comision.HasValue,
+                comision = comision.HasValue ? comision.Value.ToString("F2") : "",
+                estatus = estatus
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult ActualizarComision(string vin, DateTime fecha, string estatus)
+        {
+            try
+            {
+                using (var conexion = new SqlConnection(_connectionString))
+                {
+                    conexion.Open();
+
+                    // 1. Obtener el nombre del vendedor desde la vista Comisiones2
+                    string vendedor = null;
+                    var consultaVendedor = "SELECT Vendedor FROM Comisiones2 WHERE VIN = @vin";
+                    using (var cmd = new SqlCommand(consultaVendedor, conexion))
+                    {
+                        cmd.Parameters.AddWithValue("@vin", vin);
+                        var resultado = cmd.ExecuteScalar();
+                        vendedor = resultado != null ? resultado.ToString() : null;
+                    }
+
+                    if (string.IsNullOrEmpty(vendedor))
+                    {
+                        return Json(new { success = false, message = "Vendedor no encontrado para el VIN proporcionado." });
+                    }
+
+                    // 2. Actualizar la tabla FlujoComisiones
+                    var updateQuery = @"
+                        UPDATE FlujoComisiones 
+                        SET VENDEDOR = @vendedor, 
+                            ESTATUS = @estatus, 
+                            FECHA_VEND = @fecha 
+                        WHERE VIN = @vin";
+
+                    using (var cmd = new SqlCommand(updateQuery, conexion))
+                    {
+                        cmd.Parameters.AddWithValue("@vendedor", vendedor);
+                        cmd.Parameters.AddWithValue("@estatus", estatus);
+                        cmd.Parameters.AddWithValue("@fecha", fecha);
+                        cmd.Parameters.AddWithValue("@vin", vin);
+
+                        int filasAfectadas = cmd.ExecuteNonQuery();
+
+                        if (filasAfectadas > 0)
+                        {
+                            return Json(new { success = true, message = "Actualización realizada con éxito." });
+                        }
+                        else
+                        {
+                            return Json(new { success = false, message = "No se encontró el VIN en FlujoComisiones para actualizar." });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error en la actualización: " + ex.Message });
+            }
+        }
+
+
 
 
 
