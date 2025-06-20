@@ -54,7 +54,6 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
-
         public ActionResult Vendedor()
         {
             return View();
@@ -63,6 +62,31 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+
+
+        public ActionResult Autorizador()
+        {
+            return View();
+        }
+        public ActionResult Autorizador_dtll()
+        {
+            return View();
+        }
+
+
+
+        public ActionResult Nominas()
+        {
+            return View();
+        }
+        public ActionResult Nominas_dtll()
+        {
+            return View();
+        }
+
+
+
+
 
 
 

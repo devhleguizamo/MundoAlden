@@ -1,0 +1,152 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Detalle</title>
+    <link rel="stylesheet" href="~/CSS/Style_nominaDTL.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- CSS de Bootstrap -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+
+</head>
+<body>
+
+
+    <div class="header">
+
+        <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+            <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+        </div>
+
+        <nav class="usuario">
+            <ul class="nav_links">
+            </ul>
+            <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+            </button>
+        </nav>
+    </div>
+
+
+    <div class="main">
+
+        <div class="linea">
+            <div class="info">
+                <div class="titulo">
+                    <p>Tira previa del VIN: </p><p class="vin"></p>
+                </div>
+                <div>
+                    <p>Catalogo: </p><p class="ctl"></p>
+                    <p>Cliente: </p><p class="cln"></p>
+                    <p>Agente: </p><p class="agn"></p>
+                    <p>Descripcion: </p><p class="Desc"></p>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="titulo">
+                    <p>Totales: </p><p class=""></p>
+                </div>
+                <div>
+                    <p>Gasto: </p><p class="gasto">$</p>
+                    <p>Precio: </p><p class="precio">$</p>
+                    <p>Costo: </p><p class="costo">$</p>
+                    <p>Utilidad: </p><p class="utilidad">$</p>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="titulo">
+                    <p>Comisión: </p>
+                </div>
+                <div class="boxcal">
+                    <div class="totalcomi">
+                        <P class="calc"></P>
+                    </div>
+                    <div class="estatus_btn">
+                        <button class="excel" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="48" height="48" viewBox="0 0 48 48">
+                                <path fill="#4CAF50" d="M41,10H25v28h16c0.553,0,1-0.447,1-1V11C42,10.447,41.553,10,41,10z"></path>
+                                <path fill="#FFF" d="M32 15H39V18H32zM32 25H39V28H32zM32 30H39V33H32zM32 20H39V23H32zM25 15H30V18H25zM25 25H30V28H25zM25 30H30V33H25zM25 20H30V23H25z"></path>
+                                <path fill="#2E7D32" d="M27 42L6 38 6 10 27 6z"></path>
+                                <path fill="#FFF" d="M19.129,31l-2.411-4.561c-0.092-0.171-0.186-0.483-0.284-0.938h-0.037c-0.046,0.215-0.154,0.541-0.324,0.979L13.652,31H9.895l4.462-7.001L10.274,17h3.837l2.001,4.196c0.156,0.331,0.296,0.725,0.42,1.179h0.04c0.078-0.271,0.224-0.68,0.439-1.22L19.237,17h3.515l-4.199,6.939l4.316,7.059h-3.74V31z"></path>
+                            </svg>DESCARGAR EXCEL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="tabla">
+            <table id="tablaComisiones">
+                <thead>
+                    <tr>
+                    </tr>
+                </thead>
+                <tbody id="tabla-cuerpo">
+                </tbody>
+            </table>
+        </div>
+        <div class="tabla">
+            <table id="tablaComisiones">
+                <thead>
+                    <tr>
+                    </tr>
+                </thead>
+                <tbody id="tabla-cuerpo">
+                </tbody>
+            </table>
+        </div>
+
+
+        <div id="notificacion-exito">
+            <span>✅</span> ¡Comisión autorizada con éxito!
+        </div>
+
+        <div id="notificacion-revision">
+            <span>ℹ️</span> ¡Comision rechazada con exito!
+        </div>
+
+
+
+    </div>
+
+    <!-- jQuery, Popper.js y Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+    <script src="@Url.Content("~/JS/script_nominaDTL.js")"></script>
+    <script>
+        // Función para obtener parámetros de la URL
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // Obtener el VIN de la URL
+        const vin = getQueryParam('vin');
+
+        // Mostrar el VIN en la consola para verificar
+        console.log('VIN recibido:', vin);
+
+    </script>
+</body>
+</html>

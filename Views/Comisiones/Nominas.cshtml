@@ -1,0 +1,147 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Nomina</title>
+    <link rel="stylesheet" href="~/CSS/Style_nomina.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- CSS de Bootstrap -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+
+</head>
+<body>
+
+
+    <div class="header">
+
+        <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
+            <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+        </div>
+
+        <nav class="usuario">
+            <ul class="nav_links">
+            </ul>
+            <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
+                <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
+            </button>
+        </nav>
+    </div>
+
+
+    <div class="main">
+
+        <div class="filtro">
+            <form class="content-filtro" id="">
+                <div class="filter-group">
+                    <p>SUCURSAL</p>
+                    <select class="sucursal">
+                        <option value="">Seleccionar</option>
+                        <option value="suc1">Sucursal Norte</option>
+                        <option value="suc2">Sucursal Sur</option>
+                        <option value="suc3">Sucursal Centro</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <p>VENDEDOR</p>
+                    <select class="vendedor">
+                        <option value="">Todos</option>
+                        <option value="ven1">Juan Pérez</option>
+                        <option value="ven2">María García</option>
+                        <option value="ven3">Carlos López</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <p>EJERCICIO</p>
+                    <select class="ejercicio">
+                        <option value="2023">2023</option>
+                        <option value="2024" selected>2024</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <p>PERIODO</p>
+                    <select class="periodo">
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <p>VIN</p>
+                    <input type="text" class="vin" placeholder="Ingrese VIN" id="vinInput">
+                </div>
+
+                <div class="filter-group">
+                    <p>ESTATUS</p>
+                    <select class="estatus">
+                        <option value="todos">Todos</option>
+                        <option value="activo">Activo</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="cerrado">Cerrado</option>
+                    </select>
+                </div>
+
+                <div class="filter-group btn-filtro">
+                    <button type="submit" class="btn-filtrar">Filtrar</button>
+                </div>
+            </form>
+        </div>
+
+
+
+        <div class="tabla">
+            <table id="tablaComisiones">
+                <!-- El colgroup será generado por JS -->
+                <thead>
+                    <tr>
+                        <!-- Se llena dinamicamente -->
+                    </tr>
+                </thead>
+                <tbody id="tabla-cuerpo">
+                    <!-- Se llena dinamicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tabla">
+            <table id="tablaComisiones">
+                <thead>
+                    <tr></tr>
+                </thead>
+                <tbody id="tabla-cuerpo"></tbody>
+            </table>
+        </div>
+
+
+
+
+    </div>
+
+    <!-- jQuery, Popper.js y Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+    <script src="@Url.Content("~/JS/script_nomina.js")"></script>
+
+</body>
+</html>

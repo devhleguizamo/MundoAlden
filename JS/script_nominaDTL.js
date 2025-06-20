@@ -1,0 +1,260 @@
+﻿// Iniciar al cargar la página
+document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
+
+
+
+// Función principal para cargar y mostrar la vista
+function cargarVistaDinamica() {
+    mostrarCargando();
+
+    // Datos que enviarás al servidor (incluyendo el VIN)
+    const requestData = {
+        vin: vin  // Usas la variable global `vin` que ya obtuviste de la URL
+    };
+
+    fetch('/Comisiones/ObtenerVistaDetalle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(requestData)  // Envías el VIN en formato JSON
+    })
+        .then(response => {
+            if (!response.ok) throw new Error('Error en la respuesta del servidor');
+            return response.json();
+        })
+        .then(data => {
+            if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
+            llenarTabla(data.encabezados, data.registros);
+        })
+        .catch(error => {
+            mostrarError(error.message);
+            console.error('Error:', error);
+        })
+        .finally(() => {
+            ocultarCargando();
+        });
+}
+function llenarTabla(encabezados, registros) {
+    const tabla = document.getElementById('tablaComisiones');
+    tabla.innerHTML = ''; // Limpiar tabla completamente
+
+    const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
+    const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
+    const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
+    const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
+
+    if (indiceVIN === -1) {
+        console.error('No se encontró la columna VIN en los encabezados.');
+        return;
+    }
+
+    let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
+
+    const colgroup = document.createElement('colgroup');
+    encabezados.forEach((_, index) => {
+        if (index === indiceVIN) return;
+        const col = document.createElement('col');
+        colgroup.appendChild(col);
+    });
+    tabla.appendChild(colgroup);
+
+    const thead = document.createElement('thead');
+    const trHead = document.createElement('tr');
+    encabezados.forEach((encabezado, index) => {
+        if (index === indiceVIN) return;
+        const th = document.createElement('th');
+        th.textContent = encabezado;
+        trHead.appendChild(th);
+    });
+    thead.appendChild(trHead);
+
+    const tbody = document.createElement('tbody');
+    tbody.id = 'tabla-cuerpo';
+
+    if (registros.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = encabezados.length - 1;
+        td.textContent = 'No se encontraron registros';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+    } else {
+        registros.forEach((registro, filaIndex) => {
+            const tr = document.createElement('tr');
+
+            registro.forEach((valor, index) => {
+                if (index === indiceVIN) {
+                    if (filaIndex === 0) {
+                        document.querySelector('.vin').textContent = valor || '';
+                    }
+                    return;
+                }
+
+                const numValor = parseFloat(valor) || 0;
+                if (index === indiceGASTO) totalGasto += numValor;
+                if (index === indicePRECIO) totalPrecio += numValor;
+                if (index === indiceCOSTO) totalCosto += numValor;
+
+                const td = document.createElement('td');
+                td.textContent = valor || '';
+                tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    tabla.appendChild(thead);
+    tabla.appendChild(tbody);
+
+    consultarComision(document.querySelector(".vin").textContent.trim());
+
+    const utilidad = totalPrecio - totalCosto - totalGasto;
+
+    // Mostrar los totales en el HTML con formato
+    document.querySelector('.gasto').textContent = `$${totalGasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.precio').textContent = `$${totalPrecio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.costo').textContent = `$${totalCosto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.utilidad').textContent = `$${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+}
+
+
+
+
+
+
+// Funciones auxiliares
+function mostrarCargando() {
+    const contenedor = document.querySelector('.tabla');
+    contenedor.innerHTML = '<div class="cargando">Cargando vista...</div>';
+}
+
+function ocultarCargando() {
+    const cargando = document.querySelector('.cargando');
+    if (cargando) cargando.remove();
+}
+
+function mostrarError(mensaje) {
+    const contenedor = document.querySelector('.tabla');
+    contenedor.innerHTML = `<div class="error">${mensaje}</div>`;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const btnAceptar = document.querySelector(".estatus_btn .aceptar");
+    const btnRechazar = document.querySelector(".estatus_btn .rechazar");
+    const botones = document.querySelectorAll(".estatus_btn button");
+
+    function desactivarBotones() {
+        botones.forEach(b => b.disabled = true);
+    }
+
+    btnAceptar.addEventListener("click", function () {
+        const vin = document.querySelector(".vin").textContent.trim();
+        const fechaActual = new Date().toISOString();
+
+        fetch("/Comisiones/ActualizarComision", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                vin: vin,
+                fecha: fechaActual,
+                estatus: "ACEPTO"
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mostrarNotificacionExito();
+                    desactivarBotones();
+                } else {
+                    alert("Error: " + data.message);
+                }
+            })
+            .catch(error => {
+                console.error("Error al aceptar comisión:", error);
+            });
+    });
+
+    btnRechazar.addEventListener("click", function () {
+        const vin = document.querySelector(".vin").textContent.trim();
+        const fechaActual = new Date().toISOString();
+
+        fetch("/Comisiones/ActualizarComision", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                vin: vin,
+                fecha: fechaActual,
+                estatus: "RECHAZO"
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mostrarNotificacionRevision();
+                    desactivarBotones();
+                } else {
+                    alert("Error: " + data.message);
+                }
+            })
+            .catch(error => {
+                console.error("Error al rechazar comisión:", error);
+            });
+    });
+});
+
+
+
+
+
+
+
+
+
+
+function mostrarNotificacionExito() {
+    const noti = document.getElementById('notificacion-exito');
+    noti.classList.add('visible');
+
+    setTimeout(() => {
+        noti.classList.remove('visible');
+    }, 3000); // Oculta después de 3 segundos
+}
+function mostrarNotificacionRevision() {
+    const notificacion = document.createElement('div');
+    notificacion.id = 'notificacion-revision';
+    notificacion.innerHTML = '<span>ℹ️</span> ¡Comision rechazada con exito!';
+    document.body.appendChild(notificacion);
+
+    // Mostrar notificación
+    setTimeout(() => notificacion.classList.add('visible'), 100);
+
+    // Ocultar después de 5 segundos
+    setTimeout(() => {
+        notificacion.classList.remove('visible');
+        setTimeout(() => notificacion.remove(), 300);
+    }, 5000);
+}
+

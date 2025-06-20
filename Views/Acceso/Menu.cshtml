@@ -336,6 +336,7 @@
             <h2>Control de Asistencia</h2>
             <button id="visualizarAsistenciaBtn3">Visualizar Asistencia</button>
             <button id="gestionarAsistenciaBtn3">Gestionar Asistencia</button>
+            <!-- Los botones adicionales se agregarán dinámicamente según el rol -->
         </div>
     </div>
 
@@ -465,71 +466,175 @@
 
 
         document.addEventListener('DOMContentLoaded', function () {
-            // MODALES
-            var puntualidadCard = document.querySelector('.current--card');
-            var modal3 = document.getElementById('vacacionesModal3'); // Modal Asistencia
-            var modalCorp = document.getElementById('corporativo'); // Modal Corporativo
-            var span3 = document.querySelector('#vacacionesModal3 .close3'); // Botón de cierre modal 3
-            var span4 = document.querySelector('#corporativo .close4'); // Botón de cierre modal corporativo
+            // === Referencias a elementos del DOM ===
+            const asistenciaCard = document.querySelector('.current--card[data-acceso="Accs_Asis"]');
+            const modalAsistencia = document.getElementById('vacacionesModal3');
+            const cerrarModalAsistencia = document.querySelector('#vacacionesModal3 .close3');
 
-            // Variables de Razor convertidas a variables JavaScript
-            var Acceso = "@Html.Raw(gusuario != null ? gusuario.Accs_Asis : "")";
-            var idRol = "@Html.Raw(gusuario != null ? gusuario.IdRol : "")";
-            var numEmp = "@Html.Raw(gusuario != null ? gusuario.NumEmpleado : "")";
-            var nombreUsuario = "@Html.Raw(gusuario != null ? gusuario.Nombre : "")";
+            // === Variables desde Razor ===
+            const Acceso = "@Html.Raw(gusuario != null ? gusuario.Accs_Asis : "")";
+            const idRol = "@Html.Raw(gusuario != null ? gusuario.IdRol : "")";
+            const numEmp = "@Html.Raw(gusuario != null ? gusuario.NumEmpleado : "")";
+            const nombreUsuario = "@Html.Raw(gusuario != null ? gusuario.Nombre : "")";
 
-            // URLs generadas desde Razor
-            var urlControlAsistencia = '@Url.Action("controlAsistencia", "Acceso")';
-            var urlControlAsistenciaJefe = '@Url.Action("controlAsistenciaJefe", "Acceso")';
-            var urlControlAsistenciaGH = '@Url.Action("controlAsistenciaGH", "Acceso")';
-            var urlControlAsistenciaCORPO = '@Url.Action("controlAsistenciaCORPO", "Acceso")';
+            // === URLs generadas desde Razor ===
+            const urlAsistencia = '@Url.Action("controlAsistencia", "Acceso")';
+            const urlAsistenciaJefe = '@Url.Action("controlAsistenciaJefe", "Acceso")';
+            const urlAsistenciaGH = '@Url.Action("controlAsistenciaGH", "Acceso")';
+            const urlAsistenciaCorpo = '@Url.Action("controlAsistenciaCorpo", "Acceso")';
 
-            puntualidadCard.addEventListener('click', function () {
-                if (Acceso === 'ACCESO') {
-                    if (numEmp === '4007') {
-                        modalCorp.classList.add('show'); // Mostrar modal corporativo
-                    } else {
-                        modal3.classList.add('show'); // Mostrar modal normal
-                    }
+            // === Funciones auxiliares ===
+            function crearBotonConIcono(texto, url, iconoUrl) {
+                const boton = document.createElement('button');
+                const icono = document.createElement('img');
+                const textoSpan = document.createElement('span');
 
-                    // Seleccionar botones correctamente
-                    var visualizarBtn3 = modal3.querySelector('#visualizarAsistenciaBtn3');
-                    var gestionarBtn3 = modal3.querySelector('#gestionarAsistenciaBtn3');
+                icono.src = iconoUrl;
+                icono.alt = '';
+                icono.style.width = '24px';
+                icono.style.height = '24px';
+                icono.style.marginRight = '10px';
+                icono.style.verticalAlign = 'middle';
 
-                    var visualizarBtnCorp = modalCorp.querySelector('#visualizarAsistenciaCORPO');
-                    var gestionarBtnCorp = modalCorp.querySelector('#gestionarAsistenciaCORPO');
-                    var reporteBtnCorp = modalCorp.querySelector('#reporteAsistenciaBtn3');
+                textoSpan.textContent = texto;
+                textoSpan.style.verticalAlign = 'middle';
 
-                    // Asignar funcionalidad a los botones del modal de asistencia
-                    if (visualizarBtn3) visualizarBtn3.onclick = () => window.location.href = urlControlAsistencia;
+                boton.appendChild(icono);
+                boton.appendChild(textoSpan);
+                boton.onclick = () => window.location.href = url;
+                boton.style.display = 'flex';
+                boton.style.alignItems = 'center';
+                boton.style.justifyContent = 'center';
 
-                    // Nueva validación para gestionarBtn3
-                    if (gestionarBtn3) {
-                        if (idRol === 'Jefe' || nombreUsuario === 'SOFIA MONTSERRAT DIAZ VAZQUEZ') {
-                            gestionarBtn3.onclick = () => window.location.href = urlControlAsistenciaJefe;
+                return boton;
+            }
+
+            function configurarModalSegunRol() {
+                const modalContent = modalAsistencia.querySelector('.modal-content');
+
+                // Limpiar botones adicionales previos (si existen)
+                const botonesPrevios = modalContent.querySelectorAll('button:not(#visualizarAsistenciaBtn3):not(#gestionarAsistenciaBtn3)');
+                botonesPrevios.forEach(btn => btn.remove());
+
+                // Configurar botón Visualizar
+                const visualizarBtn = modalAsistencia.querySelector('#visualizarAsistenciaBtn3');
+                if (visualizarBtn) {
+                    visualizarBtn.innerHTML = '';
+                    const iconoVisualizar = document.createElement('img');
+                    iconoVisualizar.src = 'https://img.icons8.com/fluency/48/checked-user-male.png';
+                    iconoVisualizar.alt = '';
+                    iconoVisualizar.style.width = '24px';
+                    iconoVisualizar.style.height = '24px';
+                    iconoVisualizar.style.marginRight = '10px';
+
+                    visualizarBtn.appendChild(iconoVisualizar);
+                    visualizarBtn.appendChild(document.createTextNode('Visualizar Asistencia'));
+                    visualizarBtn.style.display = 'flex';
+                    visualizarBtn.style.alignItems = 'center';
+                    visualizarBtn.style.justifyContent = 'center';
+                    visualizarBtn.onclick = () => window.location.href = urlAsistencia;
+                }
+
+                // Configurar botón Gestionar
+                const gestionarBtn = modalAsistencia.querySelector('#gestionarAsistenciaBtn3');
+                if (gestionarBtn) {
+                    gestionarBtn.innerHTML = '';
+                    const iconoGestionar = document.createElement('img');
+                    iconoGestionar.src = 'https://img.icons8.com/fluency/48/admin-settings-male--v1.png';
+                    iconoGestionar.alt = '';
+                    iconoGestionar.style.width = '24px';
+                    iconoGestionar.style.height = '24px';
+                    iconoGestionar.style.marginRight = '10px';
+
+                    gestionarBtn.appendChild(iconoGestionar);
+                    gestionarBtn.appendChild(document.createTextNode('Gestionar Asistencia'));
+                    gestionarBtn.style.display = (idRol === 'Jefe' || idRol === 'Corporativo') ? 'flex' : 'none';
+                    gestionarBtn.style.alignItems = 'center';
+                    gestionarBtn.style.justifyContent = 'center';
+                    gestionarBtn.onclick = () => {
+                        if (idRol === 'Jefe') {
+                            window.location.href = urlAsistenciaJefe;
+                        } else if (idRol === 'Corporativo') {
+                            window.location.href = urlAsistenciaJefe;
                         }
-                    }
+                    };
+                }
 
-                    // Asignar funcionalidad a los botones del modal corporativo
-                    if (visualizarBtnCorp) visualizarBtnCorp.onclick = () => window.location.href = urlControlAsistencia;
+                // Agregar botones adicionales según rol
+                if (idRol === 'GestionHumana') {
+                    const reporteBtn = crearBotonConIcono(
+                        'Reporte Asistencia',
+                        urlAsistenciaGH,
+                        'https://img.icons8.com/color/48/ms-excel.png'
+                    );
+                    reporteBtn.id = 'reporteAsistenciaBtn';
+                    modalContent.appendChild(reporteBtn);
+                }
+                else if (idRol === 'Corporativo') {
+                    const reporteCorpoBtn = crearBotonConIcono(
+                        'Reporte Corporativo',
+                        urlAsistenciaCorpo,
+                        'https://img.icons8.com/color/48/ms-excel.png'
+                    );
+                    reporteCorpoBtn.id = 'reporteCorporativoBtn';
+                    modalContent.appendChild(reporteCorpoBtn);
+                }
+            }
 
-                    if (gestionarBtnCorp) {
-                        if (idRol === 'Jefe' || idRol === 'Corporativo') {
-                            gestionarBtnCorp.onclick = () => window.location.href = urlControlAsistenciaJefe;
-                        } else if (idRol === 'GestionHumana') {
-                            gestionarBtnCorp.onclick = () => window.location.href = urlControlAsistenciaGH;
-                        }
-                    }
+            function manejarClickCard() {
+                if (Acceso !== 'ACCESO') {
+                    console.log('No tiene acceso a esta función');
+                    return;
+                }
 
-                    if (reporteBtnCorp) reporteBtnCorp.onclick = () => window.location.href = urlControlAsistenciaCORPO;
+                if (idRol === 'Empleado') {
+                    window.location.href = urlAsistencia;
+                } else {
+                    // Guardar la posición del scroll antes de abrir el modal
+                    document.documentElement.style.top = `-${window.scrollY}px`;
+                    document.documentElement.style.position = 'fixed';
+                    document.documentElement.style.width = '100%';
+
+                    configurarModalSegunRol();
+                    modalAsistencia.classList.add('show');
+                }
+            }
+
+            function cerrarModalAlClickExterno(event) {
+                if (event.target === modalAsistencia) {
+                    cerrarModal();
+                }
+            }
+
+            function cerrarModal() {
+                modalAsistencia.classList.remove('show');
+                document.body.style.overflow = 'auto'; // Restaurar scroll del body
+            }
+
+            function inicializarCerrarModal() {
+                if (cerrarModalAsistencia) {
+                    cerrarModalAsistencia.onclick = cerrarModal;
+                }
+            }
+
+            // === Eventos principales ===
+            if (asistenciaCard) {
+                asistenciaCard.addEventListener('click', manejarClickCard);
+            }
+
+            if (modalAsistencia) {
+                modalAsistencia.addEventListener('click', cerrarModalAlClickExterno);
+            }
+
+            // Cerrar modal con tecla ESC
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && modalAsistencia.classList.contains('show')) {
+                    cerrarModal();
                 }
             });
 
-            // Cerrar los modales con sus respectivos botones
-            if (span3) span3.onclick = () => modal3.classList.remove('show');
-            if (span4) span4.onclick = () => modalCorp.classList.remove('show');
+            inicializarCerrarModal();
         });
-
 
 
 

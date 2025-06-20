@@ -368,6 +368,8 @@
     <Content Include="CSS\Style_asis_corpo.css" />
     <Content Include="CSS\Style_asis_gh.css" />
     <Content Include="CSS\Style_asis_jefe.css" />
+    <Content Include="CSS\Style_autorizador.css" />
+    <Content Include="CSS\Style_autorizadorDTL.css" />
     <Content Include="CSS\Style_Bitacora.css" />
     <Content Include="CSS\Style_Bitacora_Admin.css" />
     <Content Include="CSS\Style_comisionista.css" />
@@ -381,6 +383,8 @@
     <Content Include="CSS\Style_MenuBI.css" />
     <Content Include="CSS\Style_MenuInvt.css" />
     <Content Include="CSS\Style_MenuPLD.css" />
+    <Content Include="CSS\Style_nomina.css" />
+    <Content Include="CSS\Style_nominaDTL.css" />
     <Content Include="CSS\Style_vaca_corpo.css" />
     <Content Include="CSS\Style_vaca_empleado.css" />
     <Content Include="CSS\Style_vaca_gh.css" />
@@ -600,6 +604,7 @@
     <Content Include="JS\futbol.js" />
     <Content Include="JS\inventario.js" />
     <Content Include="JS\consejo.js" />
+    <Content Include="JS\script_autorizador.js" />
     <Content Include="JS\lanzamiento.js" />
     <Content Include="JS\Menu.js" />
     <Content Include="JS\NewInventario.js" />
@@ -609,6 +614,7 @@
     <Content Include="JS\script_asistenciaEmpleado.js" />
     <Content Include="JS\script_asistenciaGH.js" />
     <Content Include="JS\script_asistenciaJefe.js" />
+    <Content Include="JS\Script_autorizadorDTL.js" />
     <Content Include="JS\script_bitacora.js" />
     <Content Include="JS\script_bitacora_admin.js" />
     <Content Include="JS\script_comisionista.js" />
@@ -622,6 +628,8 @@
     <Content Include="JS\script_menuDATA.js" />
     <Content Include="JS\script_MenuInvt.js" />
     <Content Include="JS\script_menuPLD.js" />
+    <Content Include="JS\script_nomina.js" />
+    <Content Include="JS\script_nominaDTL.js" />
     <Content Include="JS\script_vacaciones.js" />
     <Content Include="JS\script_vendedor.js" />
     <Content Include="JS\script_vendedorDTL.js" />
@@ -760,6 +768,10 @@
     <Content Include="Views\Comisiones\Comisionista_dtll.cshtml" />
     <Content Include="Views\Comisiones\Vendedor.cshtml" />
     <Content Include="Views\Comisiones\Vendedor_dtll.cshtml" />
+    <Content Include="Views\Comisiones\Autorizador.cshtml" />
+    <Content Include="Views\Comisiones\Autorizador_dtll.cshtml" />
+    <Content Include="Views\Comisiones\Nominas.cshtml" />
+    <Content Include="Views\Comisiones\Nominas_dtll.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
