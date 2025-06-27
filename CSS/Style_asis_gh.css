@@ -84,108 +84,145 @@ body {
     margin-top: 90px;
 }
 
-/* Filter Section */
+
+
+
+
+
+
+
+
+
+
 .filtro {
     display: flex;
-    background: #ffffff;
-    justify-content: space-around;
-    padding: 15px;
     align-items: center;
+    background: #ffffff;
+    padding: 10px;
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     margin-bottom: 20px;
-    width: 90%;
+    width: 100%;
+    gap: 10px;
+    overflow-x: hidden; /* Evita scroll horizontal */
+    flex-wrap: nowrap; /* Todo en una sola línea */
+    box-sizing: border-box;
 }
 
     .filtro .titulo {
-        display: flex;
-        justify-content: center;
-        align-items: center;
         background-color: #002c42;
         color: #ffffff;
-        width: auto;
-        padding: .5%;
+        padding: 8px 15px;
         border-radius: 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
-        .filtro .titulo h1 {
-            font-size: 25px;
+        .filtro .titulo h3 {
+            font-size: 16px;
+            margin: 0;
         }
 
     .filtro .solicitud {
         display: flex;
-        justify-content: center;
         align-items: center;
-        font-style: normal;
-    }
-
-    .filtro .solicitud {
-        display: flex;
-        justify-content: space-between;
         gap: 10px;
+        flex: 1;
+        flex-wrap: nowrap; /* Importante para que esté todo en una fila */
+        overflow: hidden;
+        min-width: 0;
     }
 
         .filtro .solicitud .caja {
-            flex: 1;
             display: flex;
             flex-direction: column;
+            flex: 1;
+            min-width: 130px;
+            flex-shrink: 1;
         }
 
             .filtro .solicitud .caja a {
-                font-size: 14px;
+                font-size: 12px;
                 font-weight: bold;
                 color: #495057;
                 margin-bottom: 5px;
+                white-space: nowrap;
             }
 
-        .filtro .solicitud input {
-            padding: 8px;
-            border: 1px solid #e4e4e4;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-
+        .filtro .solicitud input,
         .filtro .solicitud select {
+            width: 100%;
             padding: 8px;
             border: 1px solid #e4e4e4;
             border-radius: 8px;
             font-size: 14px;
-            background-color: #fff;
-            color: #495057;
-            cursor: pointer;
-            transition: border-color 0.3s ease;
+            box-sizing: border-box;
         }
-
-            .filtro .solicitud select:focus {
-                border-color: #00b4d8; /* Change border color on focus */
-                outline: none;
-            }
 
         .filtro .solicitud .btn_soli {
-            padding: 10px 20px;
+            padding: 8px 15px;
             background-color: #002c42;
             color: #ffffff;
             border: none;
             border-radius: 8px;
             font-size: 14px;
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
             .filtro .solicitud .btn_soli:hover {
                 background-color: #007bff;
             }
 
+.btncaja {
+    display:flex;
+    gap: 10px;
+}
+
+.filtro .solicitud .btn_excel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    background-color: #1d6f42; /* Verde Excel */
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.3s;
+}
+
+    .filtro .solicitud .btn_excel img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .filtro .solicitud .btn_excel:hover {
+        background-color: #218c50;
+    }
+
+
+
+
+
+
+
+
+
 
 
 /* Table Section */
 .tabla {
-    width: 90%;
+    width: 99%;
     overflow-x: auto;
     background: #ffffff;
     border-radius: 12px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    padding: 15px;
+    padding: 5px;
 }
 
     .tabla table {

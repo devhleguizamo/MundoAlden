@@ -75,8 +75,14 @@
         });
 });
 
+
+
+
+
 // Función para descargar el archivo Excel
 document.getElementById('progress-btn').addEventListener('click', () => {
-    const empresa = document.getElementById('empresa').value; // Asegúrate de obtener el valor de empresa
-    window.location.href = `/Acceso/ExcelCarteras?empresa=${encodeURIComponent(empresa)}`;
+    const empresa = document.getElementById('empresa').value;
+    const reporte = document.getElementById('reporte').value;
+    window.location.href = `/Acceso/ExcelCarteras?empresa=${encodeURIComponent(empresa)}&reporte=${encodeURIComponent(reporte)}`;
 });
+

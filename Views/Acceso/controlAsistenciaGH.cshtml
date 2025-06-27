@@ -17,9 +17,9 @@
         // Consulta SQL para obtener el nombre del empleado con NumEmpleado igual al nombre de usuario actual
         string consultaNombre = @"SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
-        string consultaTabla = @"SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, HORAS_TRABAJADAS, ESTATUS, COMENTARIOS FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal";
+        string consultaTabla = @"SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, HORAS_TRABAJADAS, ESTATUS, COMENTARIOS FROM AsistenciaInfo WHERE SUCURSAL = @Empresa";
 
-        string consultaNombres = @"SELECT DISTINCT NOMBRE FROM AsistenciaInfo WHERE SUCURSAL = @Sucursal ORDER BY NOMBRE";
+        string consultaNombres = @"SELECT DISTINCT NOMBRE FROM AsistenciaInfo WHERE SUCURSAL = @Empresa ORDER BY NOMBRE";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -55,7 +55,7 @@
             // Ejecutar la segunda consulta para obtener los registros de asistencia
             using (SqlCommand command = new SqlCommand(consultaTabla, connection))
             {
-                command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+                command.Parameters.AddWithValue("@Empresa", gusuario.Empresa);
 
                 List<VACASIS_ALDEN.Models.Tabla_asistenciaControlGH> historial = new List<VACASIS_ALDEN.Models.Tabla_asistenciaControlGH>();
 
@@ -85,7 +85,7 @@
             // Ejecutar la tercera consulta para obtener la lista de nombres por sucursal
             using (SqlCommand command = new SqlCommand(consultaNombres, connection))
             {
-                command.Parameters.AddWithValue("@Sucursal", gusuario.Sucursal);
+                command.Parameters.AddWithValue("@Empresa", gusuario.Empresa);
 
                 List<string> lista_nombres = new List<string>();
 
@@ -175,22 +175,28 @@
                     <div class="caja">
                         <a>Estatus:</a>
                         <select class="lista" name="estatus" id="lista">
-                            <option value="" selected>Seleccione su unidad de trabajo</option>
+                            <option value="" selected>Seleccione el estatus</option>
                             <option>PUNTUAL</option>
                             <option>RETARDO</option>
                             <option>REGISTRO INCOMPLETO</option>
                             <option>FALTA</option>
                         </select>
                     </div>
-                    <div class="caja">
+                    <div class="btncaja">
                         <button class="btn_soli" type="button" onclick="filtroAsisGH()">BUSCAR</button>
+                        <button class="btn_excel" type="button" onclick="exportarTablaAExcel()">
+                            <img src="https://img.icons8.com/fluency/48/ms-excel.png" alt="Excel" />
+                            DESCARGAR EXCEL
+                        </button>
+
+
                     </div>
                 </form>
             </div>
 
 
             <div class="tabla">
-                <table>
+                <table id="tablaAsistencia">
                     <thead>
                         <tr>
                             <th>N° EMPLEADO</th>
@@ -204,46 +210,47 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var solicitud in gusuario.Tabla_asistenciaControlGH)
-                        {
-                            <tr id="fila-@solicitud.NUM_EMPLEADO">
-                                <td>@solicitud.NUM_EMPLEADO</td>
-                                <td>@solicitud.NOMBRE</td>
-                                <td>@solicitud.FECHA</td>
-                                <td>@solicitud.ENTRADA</td>
-                                <td>@solicitud.SALIDA</td>
-                                <td>
-                                    @if (solicitud.ESTATUS == "PUNTUAL")
-                                    {
-                                        <p style="color: #04d804 ;">PUNTUAL</p>
-                                    }
-                                    else if (solicitud.ESTATUS == "REGISTRO INCOMPLETO")
-                                    {
-                                        <p style="color: #888 ;">REGISTRO INCOMPLETO</p>
-                                    }
-                                    else if (solicitud.ESTATUS == "RETARDO")
-                                    {
-                                        <p style="color: #FFD700; ">RETARDO</p>
-                                    }
-                                    else if (solicitud.ESTATUS == "FALTA")
-                                    {
-                                        <p style="color: #C80000; ">FALTA</p>
-                                    }
-                                </td>
-                                <td>@solicitud.HORAS_TRABAJADAS</td>
-                                <td>
-                                    @if (solicitud.JUSTIFICACION != null)
-                                    {
-                                        <p style="color: #888 ;">@solicitud.JUSTIFICACION</p>
-                                    }
-                                    else
-                                    {
-                                        <p style="color: #888 ;">NINGUNO</p>
-                                    }
+                        <!--@foreach (var solicitud in gusuario.Tabla_asistenciaControlGH)
+                            {
+                                <tr id="fila-@solicitud.NUM_EMPLEADO">
+                                    <td>@solicitud.NUM_EMPLEADO</td>
+                                    <td>@solicitud.NOMBRE</td>
+                                    <td>@solicitud.FECHA</td>
+                                    <td>@solicitud.ENTRADA</td>
+                                    <td>@solicitud.SALIDA</td>
+                                    <td>
+                                        @if (solicitud.ESTATUS == "PUNTUAL")
+                                        {
+                                            <p style="color: #04d804 ;">PUNTUAL</p>
+                                        }
+                                        else if (solicitud.ESTATUS == "REGISTRO INCOMPLETO")
+                                        {
+                                            <p style="color: #888 ;">REGISTRO INCOMPLETO</p>
+                                        }
+                                        else if (solicitud.ESTATUS == "RETARDO")
+                                        {
+                                            <p style="color: #FFD700; ">RETARDO</p>
+                                        }
+                                        else if (solicitud.ESTATUS == "FALTA")
+                                        {
+                                            <p style="color: #C80000; ">FALTA</p>
+                                        }
+                                    </td>
+                                    <td>@solicitud.HORAS_TRABAJADAS</td>
+                                    <td>
+                                        @if (solicitud.JUSTIFICACION != null)
+                                        {
+                                            <p style="color: #888 ;">@solicitud.JUSTIFICACION</p>
+                                        }
+                                        else
+                                        {
+                                            <p style="color: #888 ;">NINGUNO</p>
+                                        }
 
-                                </td>
-                            </tr>
-                        }
+                                    </td>
+                                </tr>
+                            }
+                        -->
                     </tbody>
                 </table>
             </div>
@@ -263,6 +270,9 @@
     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
     <script src="~/JS/script_asistenciaGH.js"></script>
     <script>
         function filtroAsisGH() {
@@ -271,6 +281,7 @@
             var estatus = document.getElementById("lista").value;
             var sucursal = "@gusuario.Sucursal";
             var nombre = document.getElementById("nombre").value;
+            var Empresa = "@gusuario.Empresa";
 
 
 
@@ -278,7 +289,7 @@
                 url: '@Url.Action("filtroAsisGH", "Acceso")',
                 type: 'POST',
                 data: {
-                    sucursal: sucursal,
+                    sucursal: Empresa,
                     fechaInicio: fechaInicio,
                     fechaTermino: fechaTermino,
                     estatus: estatus,
@@ -298,6 +309,19 @@
             });
         }
 
+
+        function exportarTablaAExcel() {
+            // Obtener la tabla por ID
+            var tabla = document.getElementById("tablaAsistencia");
+
+            // Crear una hoja de cálculo a partir de la tabla
+            var wb = XLSX.utils.table_to_book(tabla, { sheet: "Asistencia" });
+
+            // Descargar el archivo
+            XLSX.writeFile(wb, "Asistencia.xlsx");
+        }
+
+
         setInterval(function () {
             console.log("Enviando solicitud para mantener la sesión activa...");
             fetch('/Acceso/KeepAlive')
@@ -312,7 +336,7 @@
                     console.error("Error de red al mantener la sesión:", error);
                 });
         }, 4 * 60 * 1000); // Cada 5 minutos
-        
+
     </script>
 </body>
 </html>

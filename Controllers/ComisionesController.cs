@@ -267,24 +267,62 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // 2. Si no está en PENDIENTE/ACEPTO, permitir INSERT (incluso si está en RECHAZO o no existe)
-                    string insertQuery = @"
-                INSERT INTO FlujoComisiones 
-                (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
-                VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
+                    // 2. Verificar si existe un registro RECHAZADO para este VIN
+                    string checkRechazadoQuery = @"
+                SELECT COUNT(1) 
+                FROM FlujoComisiones 
+                WHERE VIN = @VIN 
+                AND ESTATUS = 'RECHAZO'";
 
-                    using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
+                    using (SqlCommand checkRechazoCmd = new SqlCommand(checkRechazadoQuery, conn))
                     {
-                        cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
-                        cmd.Parameters.AddWithValue("@VIN", VIN);
-                        cmd.Parameters.AddWithValue("@Comision", Comision);
-                        cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+                        checkRechazoCmd.Parameters.AddWithValue("@VIN", VIN);
+                        bool existeRechazado = (int)checkRechazoCmd.ExecuteScalar() > 0;
 
-                        cmd.ExecuteNonQuery();
+                        if (existeRechazado)
+                        {
+                            // 3. Si existe RECHAZO, hacer UPDATE
+                            string updateQuery = @"
+                        UPDATE FlujoComisiones 
+                        SET COMISION = @Comision, 
+                            FECHA_COMI = @Fecha, 
+                            ESTATUS = 'PENDIENTE',
+                            COMISIONISTA = @Comisionista
+                        WHERE VIN = @VIN 
+                        AND ESTATUS = 'RECHAZO'";
+
+                            using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                                cmd.Parameters.AddWithValue("@VIN", VIN);
+                                cmd.Parameters.AddWithValue("@Comision", Comision);
+                                cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        else
+                        {
+                            // 4. Si no está en PENDIENTE/ACEPTO/RECHAZO, permitir INSERT
+                            string insertQuery = @"
+                        INSERT INTO FlujoComisiones 
+                        (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
+                        VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
+
+                            using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                                cmd.Parameters.AddWithValue("@VIN", VIN);
+                                cmd.Parameters.AddWithValue("@Comision", Comision);
+                                cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
                     }
-                }
 
-                return Json(new { success = true });
+                    return Json(new { success = true });
+                }
             }
             catch (Exception ex)
             {
@@ -302,7 +340,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
         public ActionResult ObtenerVistaVendedor(string nombre)
         {
@@ -313,12 +350,16 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
-                    // Nombre de tu vista en la base de datos
                     string nombreVista = "[dbo].[Comisiones2]";
 
-                    // Modificamos la consulta para filtrar por nombre
-                    string query = $@"SELECT TOP 30 * FROM {nombreVista} 
-                            WHERE Vendedor = @Nombre";
+                    string query = $@"
+                                SELECT TOP 30 c.*, 
+                                       ISNULL(f.ESTATUS, '') AS ESTATUS
+                                FROM {nombreVista} c
+                                LEFT JOIN FlujoComisiones f 
+                                    ON c.VIN COLLATE Latin1_General_CI_AS = f.VIN COLLATE Latin1_General_CI_AS
+                                WHERE c.Vendedor = @Nombre";
+
 
                     SqlCommand command = new SqlCommand(query, connection);
                     command.Parameters.AddWithValue("@Nombre", nombre);
@@ -327,19 +368,18 @@ namespace VACASIS_ALDEN.Controllers
 
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        // 1. Obtener encabezados (nombres de columnas)
+                        // Obtener nombres de columnas (incluye ESTATUS)
                         for (int i = 0; i < reader.FieldCount; i++)
                         {
                             encabezados.Add(reader.GetName(i));
                         }
 
-                        // 2. Obtener registros (datos de las filas)
+                        // Obtener datos de filas
                         while (reader.Read())
                         {
                             List<string> fila = new List<string>();
                             for (int i = 0; i < reader.FieldCount; i++)
                             {
-                                // Manejar valores NULL
                                 fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
                             }
                             registros.Add(fila);
@@ -357,7 +397,6 @@ namespace VACASIS_ALDEN.Controllers
             }
             catch (Exception ex)
             {
-                // Registrar el error
                 System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
 
                 return Json(new
@@ -367,6 +406,7 @@ namespace VACASIS_ALDEN.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
 
 

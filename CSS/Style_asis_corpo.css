@@ -135,7 +135,7 @@ th {
     font-weight: bold;
     position: sticky; /* Encabezados fijos */
     top: 0; /* Fijados en la parte superior */
-    z-index: 2; /* Encima de las celdas de datos */
+    z-index: 1; /* Encima de las celdas de datos */
     text-transform: uppercase;
 }
 

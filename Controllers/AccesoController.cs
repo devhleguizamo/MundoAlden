@@ -138,6 +138,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
         [HttpGet]
         public JsonResult ObtenerArticulosPorAgencia(string agencia)
         {
@@ -246,7 +247,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        
+
 
 
 
@@ -444,25 +445,31 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        public ActionResult ExcelCarteras(string empresa)
+
+
+
+        public ActionResult ExcelCarteras(string empresa, string reporte)
         {
-            if (string.IsNullOrEmpty(empresa))
+
+            System.Diagnostics.Debug.WriteLine("Empresa: " + empresa);
+            System.Diagnostics.Debug.WriteLine("Reporte: " + reporte);
+
+
+            if (string.IsNullOrEmpty(empresa) || string.IsNullOrEmpty(reporte))
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "El parámetro empresa es requerido.");
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "Los parámetros empresa y reporte son requeridos.");
             }
 
             string empresaReal = null;
 
             using (SqlConnection connection = new SqlConnection(_connectionString2))
             {
-                string queryEmpresa = "SELECT Empresa FROM EmpresasFiscal WHERE NombreEmpresa = @NombreEmpresa"; // Obtener el valor real de Empresa
+                string queryEmpresa = "SELECT Empresa FROM EmpresasFiscal WHERE NombreEmpresa = @NombreEmpresa";
                 using (SqlCommand command = new SqlCommand(queryEmpresa, connection))
                 {
-                    command.Parameters.AddWithValue("@NombreEmpresa", empresa); // Pasar el parámetro de manera segura
-
+                    command.Parameters.AddWithValue("@NombreEmpresa", empresa);
                     connection.Open();
-                    object result = command.ExecuteScalar(); // Obtener el valor de la empresa
-
+                    object result = command.ExecuteScalar();
                     if (result != null)
                     {
                         empresaReal = result.ToString();
@@ -475,38 +482,51 @@ namespace VACASIS_ALDEN.Controllers
                 return new HttpStatusCodeResult(HttpStatusCode.NotFound, "No se encontró la empresa especificada.");
             }
 
-            // Establecer el contexto de licencia
-            ExcelPackage.LicenseContext = LicenseContext.Commercial;  // O LicenseContext.NonCommercial según corresponda
+            ExcelPackage.LicenseContext = LicenseContext.Commercial;
 
             DataTable dataTable = new DataTable();
             using (SqlConnection connection = new SqlConnection(_connectionString2))
             {
-                string query = "SELECT * FROM Cartera WHERE Empresa = @Empresa";  // Se usa el valor real de empresa
+                string query = "";
+
+                if (reporte == "Carteras")
+                {
+                    query = "SELECT * FROM Cartera WHERE Empresa = @Empresa";
+                }
+                else if (reporte == "Modulos")
+                {
+                    query = "SELECT * FROM AldenDWHFiscal WHERE dempresa = @Empresa";
+                }
+                else
+                {
+                    return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "Tipo de reporte inválido.");
+                }
+
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@Empresa", empresaReal);  // Pasar el valor obtenido de EmpresasFiscal
-
+                    command.Parameters.AddWithValue("@Empresa", empresaReal);
                     connection.Open();
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        dataTable.Load(reader);  // Cargar datos en el DataTable
+                        dataTable.Load(reader);
                     }
                 }
             }
 
             using (ExcelPackage package = new ExcelPackage())
             {
-                // Crear la hoja de cálculo
                 ExcelWorksheet worksheet = package.Workbook.Worksheets.Add("Reporte Fiscal");
-                worksheet.Cells.LoadFromDataTable(dataTable, true);  // Cargar el DataTable a la hoja
+                worksheet.Cells.LoadFromDataTable(dataTable, true);
 
                 var stream = new MemoryStream();
-                package.SaveAs(stream);  // Guardar el archivo en un MemoryStream
+                package.SaveAs(stream);
                 stream.Position = 0;
 
-                return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ReporteFiscal.xlsx");
+                return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"ReporteFiscal_{reporte}.xlsx");
             }
         }
+
+
 
 
 
@@ -2168,20 +2188,20 @@ namespace VACASIS_ALDEN.Controllers
                 // Forma 1: Búsqueda por fechas
                 if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(nombre))
                 {
-                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino ORDER BY NOMBRE";
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino ORDER BY NOMBRE, FECHA DESC";
                     parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
                     parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
                 }
                 // Forma 2: Búsqueda por estatus
                 else if (string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(nombre))
                 {
-                    sql += " AND ESTATUS = @Estatus ORDER BY NOMBRE";
+                    sql += " AND ESTATUS = @Estatus ORDER BY NOMBRE, FECHA DESC";
                     parameters.Add(new SqlParameter("@Estatus", estatus));
                 }
                 // Forma 3: Búsqueda por fechas y estatus
                 else if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(nombre))
                 {
-                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus ORDER BY NOMBRE";
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus ORDER BY NOMBRE, FECHA DESC";
                     parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
                     parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
                     parameters.Add(new SqlParameter("@Estatus", estatus));
@@ -2189,13 +2209,13 @@ namespace VACASIS_ALDEN.Controllers
                 // Forma 4: Búsqueda por nombre
                 else if (string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
                 {
-                    sql += " AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    sql += " AND NOMBRE = @Nombre ORDER BY NOMBRE, FECHA DESC";
                     parameters.Add(new SqlParameter("@Nombre", nombre));
                 }
                 // Forma 5: Búsqueda por fechas, estatus y nombre
                 else if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
                 {
-                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus AND NOMBRE = @Nombre ORDER BY NOMBRE, FECHA DESC";
                     parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
                     parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
                     parameters.Add(new SqlParameter("@Estatus", estatus));
@@ -2204,7 +2224,7 @@ namespace VACASIS_ALDEN.Controllers
                 // Forma 6: Búsqueda por fechas y nombre
                 else if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
                 {
-                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    sql += " AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND NOMBRE = @Nombre ORDER BY NOMBRE, FECHA DESC";
                     parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
                     parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
                     parameters.Add(new SqlParameter("@Nombre", nombre));
@@ -2212,7 +2232,7 @@ namespace VACASIS_ALDEN.Controllers
                 // Forma 7: Búsqueda por estatus y nombre
                 else if (string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(nombre))
                 {
-                    sql += " AND ESTATUS = @Estatus AND NOMBRE = @Nombre ORDER BY NOMBRE";
+                    sql += " AND ESTATUS = @Estatus AND NOMBRE = @Nombre ORDER BY NOMBRE, FECHA DESC";
                     parameters.Add(new SqlParameter("@Estatus", estatus));
                     parameters.Add(new SqlParameter("@Nombre", nombre));
                 }

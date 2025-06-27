@@ -552,6 +552,8 @@
     <Content Include="IMAGENES\LTC-white.png" />
     <Content Include="IMAGENES\manejando.jpg" />
     <Content Include="IMAGENES\mundo.png" />
+    <Content Include="IMAGENES\NMA-negro.png" />
+    <Content Include="IMAGENES\NMA-white.png" />
     <Content Include="IMAGENES\nuc.png" />
     <Content Include="IMAGENES\PAI-negro.png" />
     <Content Include="IMAGENES\PAI-white.png" />
@@ -594,6 +596,8 @@
     <Content Include="IMAGENES\Vacaciones.png" />
     <Content Include="IMAGENES\vacaciones2.jpg" />
     <Content Include="IMAGENES\videowall.png" />
+    <Content Include="IMAGENES\VPU-negro.png" />
+    <Content Include="IMAGENES\VPU-white.png" />
     <Content Include="IMAGENES\walkie-talkies.png" />
     <Content Include="JS\acciones.js" />
     <Content Include="JS\AdmUser.js" />
