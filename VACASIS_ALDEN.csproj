@@ -389,6 +389,7 @@
     <Content Include="CSS\Style_vaca_empleado.css" />
     <Content Include="CSS\Style_vaca_gh.css" />
     <Content Include="CSS\Style_vaca_jefe.css" />
+    <Content Include="CSS\Style_vendedor.css" />
     <Content Include="CSS\Style_vendedorDTL.css" />
     <Content Include="CSS\XPassword.css" />
     <Content Include="favicon.ico" />

@@ -519,6 +519,7 @@ button[disabled] {
 
 /* Columna ESTATUS */
 
+/* Columna ESTATUS */
 .estatus-td {
     text-align: center;
     vertical-align: middle;
@@ -534,29 +535,44 @@ button[disabled] {
     display: inline-block;
     line-height: normal;
     white-space: nowrap;
+    min-width: 100px;
 }
 
-    .estatus.acepto {
-        background-color: #007bff; /* Verde */
-    }
 
-    .estatus.pendiente {
-        background-color: #edda44f2; /* Amarillo claro */
-        color: #212529;
-    }
-
-    .estatus.revision {
-        background-color: #ff6a00; /* Naranja */
-    }
-
-    .estatus.espera {
-        background-color: #17a2b8; /* Azul claro */
-    }
-
-
+/* Estilo general para las celdas */
 #tablaComisiones td {
     vertical-align: middle !important;
 }
+
+/* Opcional: estilo para la tabla */
+#tablaComisiones {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+
+
+/* Estilos para cada tipo de estatus */
+.estatus.enviada {
+    background-color: #edda44f2; /* Amarillo */
+    color: #212529;
+}
+
+.estatus.revalidar {
+    background-color: #ff6a00; /* Naranja */
+}
+
+.estatus.en-validacion {
+    background-color: #007bff; /* Azul */
+}
+
+.estatus.pendiente {
+    background-color: #17a2b8; /* Azul claro */
+}
+
+
+
+
 
 
 
