@@ -223,6 +223,148 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public ActionResult ObtenerVistaAutorizador()
+        {
+            List<string> encabezados = new List<string>();
+            List<List<string>> registros = new List<List<string>>();
+            Dictionary<string, string> estadosVin = new Dictionary<string, string>();
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    // 1. Obtener datos de la vista Comisiones2
+                    string nombreVista = "[dbo].[Comisiones2]";
+                    string query = $"SELECT TOP 30 * FROM {nombreVista}";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        // Obtener índice de la columna VIN
+                        int vinIndex = -1;
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            encabezados.Add(reader.GetName(i));
+                            if (reader.GetName(i).ToUpper() == "VIN")
+                            {
+                                vinIndex = i;
+                            }
+                        }
+
+                        // Obtener registros y recolectar VINs
+                        List<string> vins = new List<string>();
+                        while (reader.Read())
+                        {
+                            List<string> fila = new List<string>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
+                            }
+                            registros.Add(fila);
+
+                            if (vinIndex != -1 && !string.IsNullOrEmpty(fila[vinIndex]))
+                            {
+                                vins.Add(fila[vinIndex]);
+                            }
+                        }
+
+                        // 2. Consultar estados en FlujoComisiones
+                        if (vins.Any() && vinIndex != -1)
+                        {
+                            reader.Close();
+
+                            string vinsList = string.Join(",", vins.Select(v => $"'{v.Replace("'", "''")}'"));
+                            string estadoQuery = $@"
+                        SELECT VIN, ESTATUS, ESTATUS_AUT 
+                        FROM FlujoComisiones 
+                        WHERE VIN IN ({vinsList})";
+
+                            SqlCommand estadoCommand = new SqlCommand(estadoQuery, connection);
+                            using (SqlDataReader estadoReader = estadoCommand.ExecuteReader())
+                            {
+                                while (estadoReader.Read())
+                                {
+                                    string vin = estadoReader["VIN"].ToString();
+                                    string estatus = estadoReader.IsDBNull(1) ? "" : estadoReader["ESTATUS"].ToString();
+                                    string estatusAut = estadoReader.IsDBNull(2) ? "" : estadoReader["ESTATUS_AUT"].ToString();
+
+                                    estadosVin[vin] = DeterminarEstado(estatus, estatusAut);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Agregar el encabezado de Estatus
+                encabezados.Add("Estatus");
+
+                // Agregar el estado a cada registro
+                int vinColumnIndex = encabezados.IndexOf("VIN");
+                if (vinColumnIndex != -1)
+                {
+                    foreach (var registro in registros)
+                    {
+                        string vin = registro[vinColumnIndex];
+                        registro.Add(estadosVin.ContainsKey(vin) ? estadosVin[vin] : "EN PROCESO");
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    encabezados = encabezados,
+                    registros = registros,
+                    totalRegistros = registros.Count
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error al cargar los datos de la vista"
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Función auxiliar con todas las reglas requeridas
+        private string DeterminarEstado(string estatus, string estatusAut)
+        {
+            estatus = estatus?.Trim().ToUpper() ?? "";
+            estatusAut = estatusAut?.Trim().ToUpper() ?? "";
+
+            // 1. Si está ACEPTO y sin autorización (estatusAut vacío o NULL)
+            if (estatus == "ACEPTO" && string.IsNullOrEmpty(estatusAut))
+            {
+                return "PENDIENTE";
+            }
+            // 2. Si está RECHAZO y RECHAZADA → EN REVISION (nuevo requerimiento)
+            else if (estatus == "RECHAZO" && estatusAut == "RECHAZADA")
+            {
+                return "EN REVISION";
+            }
+            // 3. Si está ACEPTO y AUTORIZADA
+            else if (estatus == "ACEPTO" && estatusAut == "AUTORIZADA")
+            {
+                return "AUTORIZADA";
+            }
+            // 4. Cualquier otro caso con registro en FlujoComisiones
+            else
+            {
+                return "EN PROCESO";
+            }
+        }
+
+
+
+
+
+
+
 
         [HttpPost]
         public ActionResult ObtenerVistaDetalle(string vin)
@@ -487,11 +629,12 @@ namespace VACASIS_ALDEN.Controllers
         {
             decimal? comision = null;
             string estatus = null;
+            string estatusAut = null;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT COMISION, ESTATUS FROM FlujoComisiones WHERE VIN = @vin";
+                string query = "SELECT COMISION, ESTATUS, ESTATUS_AUT FROM FlujoComisiones WHERE VIN = @vin";
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
                     cmd.Parameters.AddWithValue("@vin", vin);
@@ -501,6 +644,7 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             comision = reader["COMISION"] != DBNull.Value ? (decimal?)Convert.ToDecimal(reader["COMISION"]) : null;
                             estatus = reader["ESTATUS"] != DBNull.Value ? reader["ESTATUS"].ToString() : null;
+                            estatusAut = reader["ESTATUS_AUT"] != DBNull.Value ? reader["ESTATUS_AUT"].ToString() : null;
                         }
                     }
                 }
@@ -509,8 +653,9 @@ namespace VACASIS_ALDEN.Controllers
             return Json(new
             {
                 encontrado = comision.HasValue,
-                comision = comision.HasValue ? comision.Value.ToString("F2") : "",
-                estatus = estatus
+                comision = comision.HasValue ? $"${comision.Value.ToString("F2")}" : "",
+                estatus = estatus,
+                estatusAut = estatusAut
             }, JsonRequestBehavior.AllowGet);
         }
 
@@ -546,11 +691,8 @@ namespace VACASIS_ALDEN.Controllers
 
                     // 2. Actualizar la tabla FlujoComisiones
                     var updateQuery = @"
-                        UPDATE FlujoComisiones 
-                        SET VENDEDOR = @vendedor, 
-                            ESTATUS = @estatus, 
-                            FECHA_VEND = @fecha 
-                        WHERE VIN = @vin";
+                        UPDATE FlujoComisiones SET VENDEDOR = @vendedor, ESTATUS = @estatus, 
+                                FECHA_VEND = @fecha WHERE VIN = @vin";
 
                     using (var cmd = new SqlCommand(updateQuery, conexion))
                     {
@@ -558,6 +700,72 @@ namespace VACASIS_ALDEN.Controllers
                         cmd.Parameters.AddWithValue("@estatus", estatus);
                         cmd.Parameters.AddWithValue("@fecha", fecha);
                         cmd.Parameters.AddWithValue("@vin", vin);
+
+                        int filasAfectadas = cmd.ExecuteNonQuery();
+
+                        if (filasAfectadas > 0)
+                        {
+                            return Json(new { success = true, message = "Actualización realizada con éxito." });
+                        }
+                        else
+                        {
+                            return Json(new { success = false, message = "No se encontró el VIN en FlujoComisiones para actualizar." });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error en la actualización: " + ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult ActualizarComision2(string vin, DateTime fecha, string estatus,
+                                    string autorizador, string estatusAut, DateTime fechaAut)
+        {
+            try
+            {
+                using (var conexion = new SqlConnection(_connectionString))
+                {
+                    conexion.Open();
+
+                    // 1. Obtener el nombre del vendedor desde la vista Comisiones2
+                    string vendedor = null;
+                    var consultaVendedor = "SELECT Vendedor FROM Comisiones2 WHERE VIN = @vin";
+                    using (var cmd = new SqlCommand(consultaVendedor, conexion))
+                    {
+                        cmd.Parameters.AddWithValue("@vin", vin);
+                        var resultado = cmd.ExecuteScalar();
+                        vendedor = resultado != null ? resultado.ToString() : null;
+                    }
+
+                    if (string.IsNullOrEmpty(vendedor))
+                    {
+                        return Json(new { success = false, message = "Vendedor no encontrado para el VIN proporcionado." });
+                    }
+
+                    // 2. Actualizar la tabla FlujoComisiones con los nuevos campos
+                    var updateQuery = @"UPDATE FlujoComisiones SET VENDEDOR = @vendedor, ESTATUS = @estatus, 
+                                                FECHA_VEND = @fecha, AUTORIZADOR = @autorizador, ESTATUS_AUT = @estatusAut,
+                                                FECHA_AUT = @fechaAut
+                                        WHERE VIN = @vin";  
+
+                    using (var cmd = new SqlCommand(updateQuery, conexion))
+                    {
+                        cmd.Parameters.AddWithValue("@vendedor", vendedor);
+                        cmd.Parameters.AddWithValue("@estatus", estatus);
+                        cmd.Parameters.AddWithValue("@fecha", fecha);
+                        cmd.Parameters.AddWithValue("@vin", vin);
+                        cmd.Parameters.AddWithValue("@autorizador", autorizador);
+                        cmd.Parameters.AddWithValue("@estatusAut", estatusAut);
+                        cmd.Parameters.AddWithValue("@fechaAut", fechaAut);
 
                         int filasAfectadas = cmd.ExecuteNonQuery();
 

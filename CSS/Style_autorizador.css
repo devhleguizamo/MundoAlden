@@ -511,3 +511,80 @@ button[disabled] {
 .fa-spinner {
     margin-right: 5px;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+/* Estilos para la celda de estatus */
+.estatus-td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 4px !important;
+    position: relative;
+}
+
+.contenedor-estatus {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+.estatus {
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    min-width: 80px;
+    box-sizing: border-box;
+    line-height: normal;
+}
+
+.estatus-icono {
+    margin-right: 4px;
+    font-size: 0.9em;
+}
+
+/* Estados específicos */
+.estatus.pendiente {
+    background-color: #edda44f2;
+    color: #212529;
+    font-size: 11px;
+}
+
+.estatus.en-revision {
+    background-color: #ff6a00;
+    font-size: 11px;
+}
+
+.estatus.autorizada {
+    background-color: #28a745;
+    font-size: 11px;
+}
+
+.estatus.en-proceso {
+    background-color: #17a2b8;
+    font-size: 11px;
+}
+
+.estatus.rechazada {
+    background-color: #dc3545;
+    font-size: 11px;
+}
+
+/* Asegurar alineación vertical en toda la tabla */
+#tablaComisiones td {
+    vertical-align: middle !important;
+}

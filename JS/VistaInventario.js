@@ -48,21 +48,24 @@ function renderTabla(articulos) {
 
     // === Calcular totales por estatus ===
     let total = articulos.length;
-    let activos = 0, inactivos = 0, extraviados = 0, obsoletos = 0;
+    let activosbestado = 0, activosobsoleto = 0, inactivosbestado = 0, inactivoobsoleto = 0, extravio = 0;
 
     articulos.forEach(a => {
         switch ((a.ESTADO || "")) {
-            case 'ACTIVO':
-                activos++;
+            case 'ACTIVO/B.ESTADO':
+                activosbestado++;
                 break;
-            case 'INACTIVO':
-                inactivos++;
+            case 'ACTIVO/OBSOLETO':
+                activosobsoleto++;
                 break;
-            case 'EXTRAVIADO':
-                extraviados++;
+            case 'INACTIVO/B.ESTADO':
+                inactivosbestado++;
                 break;
-            case 'OBSOLETO':
-                obsoletos++;
+            case 'INACTIVO/OBSOLETO':
+                inactivoobsoleto++;
+                break;
+            case 'EXTRAVIO/ROBO':
+                extravio++;
                 break;
         }
     });
@@ -77,20 +80,24 @@ function renderTabla(articulos) {
           <span class="valor">${total}</span>
         </div>
         <div class="detalle resumen-activo">
-          <span class="titulo">Activos</span>
-          <span class="valor">${activos}</span>
+          <span class="titulo">Activos B.Estado</span>
+          <span class="valor">${activosbestado}</span>
         </div>
         <div class="detalle resumen-inactivo">
-          <span class="titulo">Inactivos</span>
-          <span class="valor">${inactivos}</span>
+          <span class="titulo">Activos Obsoleto</span>
+          <span class="valor">${activosobsoleto}</span>
         </div>
         <div class="detalle resumen-extraviado">
-          <span class="titulo">Extraviados</span>
-          <span class="valor">${extraviados}</span>
+          <span class="titulo">Inactivos B.Estado</span>
+          <span class="valor">${inactivosbestado}</span>
         </div>
         <div class="detalle resumen-obsoleto">
-          <span class="titulo">Obsoletos</span>
-          <span class="valor">${obsoletos}</span>
+          <span class="titulo">Inactivos Obsoleto</span>
+          <span class="valor">${inactivoobsoleto}</span>
+        </div>
+        <div class="detalle resumen-obsoleto">
+          <span class="titulo">Extravio</span>
+          <span class="valor">${extravio}</span>
         </div>
       </div>
     `;
