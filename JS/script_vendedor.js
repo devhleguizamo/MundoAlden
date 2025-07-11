@@ -112,16 +112,21 @@ function llenarTabla(encabezados, registros) {
                     // Asignar texto visible
                     estatusSpan.textContent = textoEstatus;
 
-                    // Aplicar clase según estatus
+                    // Asignar texto visible (modificado para cambiar "acepto" por "AUTORIZADO")
                     if (estatusLower.includes('acepto')) {
-                        estatusSpan.classList.add('acepto');
+                        textoEstatus = 'AUTORIZADA'; // Cambiamos el texto aquí
+                        estatusSpan.classList.add('acepto'); // La clase CSS sigue siendo 'acepto' (para mantener estilos)
                     } else if (estatusLower.includes('pendiente')) {
                         estatusSpan.classList.add('pendiente');
                     } else if (estatusLower.includes('revision')) {
                         estatusSpan.classList.add('revision');
                     } else if (estatusLower.includes('espera')) {
                         estatusSpan.classList.add('espera');
+                    } else if (estatusLower.includes('pend-autorizar')) {
+                        estatusSpan.classList.add('pend-autorizar');
                     }
+
+                    estatusSpan.textContent = textoEstatus; // Asignamos el texto final (que ahora puede ser "AUTORIZADO")
 
 
 

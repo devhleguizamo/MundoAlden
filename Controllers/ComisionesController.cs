@@ -338,12 +338,12 @@ namespace VACASIS_ALDEN.Controllers
             estatusAut = estatusAut?.Trim().ToUpper() ?? "";
 
             // 1. Si está ACEPTO y sin autorización (estatusAut vacío o NULL)
-            if (estatus == "ACEPTO" && string.IsNullOrEmpty(estatusAut))
+            if (estatus == "PEND-AUTORIZAR" && string.IsNullOrEmpty(estatusAut))
             {
                 return "PENDIENTE";
             }
             // 2. Si está RECHAZO y RECHAZADA → EN REVISION (nuevo requerimiento)
-            else if (estatus == "RECHAZO" && estatusAut == "RECHAZADA")
+            else if (estatus == "RECHAZO" && estatusAut == "RECHAZADO")
             {
                 return "EN REVISION";
             }
@@ -352,7 +352,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 return "AUTORIZADA";
             }
-            // 4. Cualquier otro caso con registro en FlujoComisiones
+            // 4. Si está ACEPTO y AUTORIZADA
+            else if (estatus == "PEND-AUTORIZAR" && estatusAut == "RECHAZADO")
+            {
+                return "PENDIENTE";
+            }
+            // 5. Cualquier otro caso con registro en FlujoComisiones
             else
             {
                 return "EN PROCESO";

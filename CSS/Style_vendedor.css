@@ -537,7 +537,7 @@ button[disabled] {
 }
 
     .estatus.acepto {
-        background-color: #007bff; /* Verde */
+        background-color: #27ae60; /* Verde */
     }
 
     .estatus.pendiente {
@@ -552,6 +552,12 @@ button[disabled] {
     .estatus.espera {
         background-color: #17a2b8; /* Azul claro */
     }
+
+    .estatus.pend-autorizar {
+        background-color: cornflowerblue; /* Azul claro */
+    }
+
+    
 
 
 #tablaComisiones td {

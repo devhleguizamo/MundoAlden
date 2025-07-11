@@ -259,7 +259,7 @@ document.addEventListener("DOMContentLoaded", function () {
     btnRechazar.addEventListener("click", function () {
         const vin = document.querySelector(".vin").textContent.trim();
         const fechaActual = new Date().toISOString();
-        const autorizador = window.comisionista;
+        const autorizador = window.comisionista = 'HUGO LEGUIZAMO RIVERA';
 
         // Desactivar botones inmediatamente al hacer clic
         desactivarBotones();

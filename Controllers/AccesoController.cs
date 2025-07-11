@@ -412,6 +412,11 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult CARTERAS()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         public JsonResult fiscal(string empresa, int ejercicio, int periodo, string reporte)

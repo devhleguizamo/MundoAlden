@@ -602,6 +602,7 @@
     <Content Include="IMAGENES\walkie-talkies.png" />
     <Content Include="JS\acciones.js" />
     <Content Include="JS\AdmUser.js" />
+    <Content Include="JS\carteras.js" />
     <Content Include="JS\CitasAldenAdmin.js" />
     <Content Include="JS\CitasAldenEmpleado.js" />
     <Content Include="JS\controlAsistencia.js" />
@@ -777,6 +778,7 @@
     <Content Include="Views\Comisiones\Autorizador_dtll.cshtml" />
     <Content Include="Views\Comisiones\Nominas.cshtml" />
     <Content Include="Views\Comisiones\Nominas_dtll.cshtml" />
+    <Content Include="Views\Acceso\CARTERAS.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

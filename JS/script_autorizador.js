@@ -116,7 +116,7 @@ function llenarTabla(encabezados, registros) {
                     const icono = document.createElement('i');
                     icono.className = 'fas estatus-icono';
 
-                    if (estado === 'pendiente') {
+                    if (estado === 'pend-autorizar') {
                         icono.classList.add('fa-clock');
                     } else if (estado === 'en-revision') {
                         icono.classList.add('fa-search');

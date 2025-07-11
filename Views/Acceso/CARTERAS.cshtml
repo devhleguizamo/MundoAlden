@@ -1,0 +1,93 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REPORTE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/CSS/Style_Alden_Fiscal.css">
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+</head>
+<body>
+    <div class="container">
+
+        <div class="header">
+
+            <div class="logo" onclick="location.href='@Url.Action("DATA", "Acceso")'" style="cursor: pointer;">
+                <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            </div>
+
+        </div>
+
+        <h1>REPORTE CARTERAS</h1>
+
+        <div class="form-group">
+            <label for="empresa">Empresa</label>
+            <select id="empresa">
+                <option value="" disabled selected>Seleccione una Empresa</option>
+                <option value="ALDEN SATELITE">ALDEN SATELITE</option>
+                <option value="ALDEN K SATELITE">ALDEN K SATELITE</option>
+                <option value="ALDEN PEDREGAL">ALDEN PEDREGAL</option>
+                <option value="ALDEN NAUCALPAN">ALDEN NAUCALPAN</option>
+                <option value="AUTOMOTRIZ ALBRA">AUTOMOTRIZ ALBRA</option>
+                <option value="MARBRA CHURUBUSCO">MARBRA CHURUBUSCO</option>
+                <option value="AUTOMOTRIZ MARBRA">AUTOMOTRIZ MARBRA</option>
+                <option value="AUTOMOTRIZ JALBRA">AUTOMOTRIZ JALBRA</option>
+                <option value="ALDEN SANTA CLARA">ALDEN SANTA CLARA</option>
+                <option value="SERVIALDEN IRAPUATO">SERVIALDEN IRAPUATO</option>
+                <option value="ALDEN POLANCO">ALDEN POLANCO</option>
+                <option value="ALDEN OMODA">ALDEN OMODA</option>
+                <option value="ALDEN CAMIONES">ALDEN CAMIONES</option>
+                <option value="ALDEN ATRACCION AUTOMOTRIZ">ALDEN ATRACCION AUTOMOTRIZ</option>
+                <option value="ALDEN VALLEJO">ALDEN VALLEJO</option>
+                <option value="ALDEN K JUAREZ">ALDEN K JUAREZ</option>
+                <option value="HOTELERA TOBASE">HOTELERA TOBASE</option>
+                <option value="INMOBILIARIA ISUNZA">INMOBILIARIA ISUNZA</option>
+                <option value="ALDEN KEKKO">ALDEN KEKKO</option>
+                <option value="DISTRIBUIDORA SATELITE">DISTRIBUIDORA SATELITE</option>
+                <option value="SERVIALDEN TACUBAYA">SERVIALDEN TACUBAYA</option>
+                <option value="TERRENOS Y CONSTRUCCIONES MEX">TERRENOS Y CONSTRUCCIONES MEX</option>
+                <option value="SERVICIOS CORPORATIVOS OTREBLA">SERVICIOS CORPORATIVOS OTREBLA</option>
+            </select>
+        </div>
+
+        <button id="procesar-btn">Procesar</button>
+
+        <!-- Botón de descarga de Excel, inicialmente oculto -->
+        <button id="progress-btn" style="display:none;">Descargar Excel</button>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="status-message" id="statusMessage"></div>
+
+    </div>
+
+
+    <script src="~/JS/carteras.js"></script>
+    <script>
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+    </script>
+
+</body>
+</html>

@@ -172,7 +172,7 @@ function consultarComision(vin) {
                         calcElement.innerHTML = `$${data.comision}`;
                         btnAceptar.disabled = false;
                         btnRechazar.disabled = false;
-                    } else if (estatus === "ACEPTO") {
+                    } else if (estatus === "PEND-AUTORIZAR") {
                         calcElement.innerHTML = `${iconoAcepto} ¡Pendiente por autorizar!`;
                         btnAceptar.disabled = true;
                         btnRechazar.disabled = true;
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", function () {
             body: JSON.stringify({
                 vin: vin,
                 fecha: fechaActual,
-                estatus: "ACEPTO"
+                estatus: "PEND-AUTORIZAR"
             })
         })
             .then(response => response.json())

@@ -44,6 +44,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
+// ENTRADA A VISTA REPORTE FISCAL
+document.addEventListener('DOMContentLoaded', function () {
+    var cardcc = document.getElementById('card-cc');
+
+    cardcc.addEventListener('click', function () {
+        if (gusuarioAccs_Accs_CC.trim() === 'ACCESO') { // Verifica el acceso
+            window.location.href = '/Acceso/CARTERAS'; // Redirección a la acción ListasNegras en el controlador Acceso
+        } else {
+            alert('No tienes acceso a REPORTE CARTERAS.');
+        }
+    });
+});
+
+
+
+
 
 
 
