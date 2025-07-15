@@ -152,11 +152,11 @@
             <!-- Filtro -->
             <div class="filtro">
                 <div class="fil">
-                    <label for="serial">Buscar por Dato:</label>
-                    <input type="text" id="serial" name="serial" placeholder="Ingresa tu dato" />
+                    <label class="text-bus" for="serial">Buscar por Dato:</label>
+                    <input class="datos" type="text" id="serial" name="serial" placeholder="Ingresa tu dato" />
 
                     <select id="sucursales" name="sucursales" style="display: none;">
-                        <option value="">-- Selecciona una sucursal --</option>
+                        <option value="">Selecciona una sucursal</option>
                         @foreach (var sucursal in gusuario.Sucursaless)
                         {
                             <option value="@sucursal">@sucursal</option>
