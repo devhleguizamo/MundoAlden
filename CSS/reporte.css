@@ -1,0 +1,463 @@
+﻿/* Fuentes y base */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    background-color: #f5f5f5;
+    font-size: 14px;
+}
+
+/* Menú lateral */
+.sidebar {
+    width: 250px;
+    background-color: #2A3042;
+    color: white;
+    height: 100vh;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    overflow-y: auto;
+    position: fixed;
+}
+
+.logo {
+    padding: 20px;
+    text-align: center;
+}
+
+    .logo img {
+        max-width: 50%;
+        height: auto;
+    }
+
+.menu-item {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.menu-content {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+}
+
+.menu-item:hover {
+    background-color: #34495e;
+}
+
+.menu-item.active {
+    background-color: #34495e;
+    border-left: 4px solid #3498db;
+}
+
+.menu-item i {
+    margin-right: 12px;
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    background-color: #2a3b4d;
+    transition: max-height 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+    .submenu.show {
+        max-height: 500px;
+    }
+
+.submenu-item {
+    padding: 10px 20px 10px 52px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+}
+
+    .submenu-item:hover {
+        background-color: #3d566e;
+    }
+
+    .submenu-item.active {
+        background-color: #3d566e;
+        font-weight: bold;
+    }
+
+    .submenu-item i {
+        margin-right: 12px;
+        font-size: 14px;
+        width: 20px;
+        text-align: center;
+    }
+
+/* Área de contenido */
+.main-content {
+    flex: 1;
+    padding: 20px;
+    background-color: #222736;
+    min-height: calc(100vh - 40px); /* Ajuste para el padding */
+    margin-left: 250px;
+    box-shadow: -2px 0 5px rgba(0,0,0,0.05);
+    overflow-y: auto; /* Scroll solo cuando sea necesario */
+    height: 100vh;
+    box-sizing: border-box;
+}
+
+/* Contenedor de sección ajustado */
+.content-section {
+    display: none;
+    animation: fadeIn 0.4s ease-out;
+    min-height: calc(100vh - 100px); /* Ajuste para cabeceras */
+    box-sizing: border-box;
+}
+
+    .content-section.active {
+        display: block;
+    }
+
+    /* Títulos fijos */
+    .content-section h4 {
+        position: sticky;
+        top: 0;
+        background-color: #222736;
+        z-index: 100;
+        padding: 5px 0;
+        margin: 0;
+    }
+
+h4 {
+    color: #ffffff;
+    /*border-bottom: 2px solid #db6334;*/
+    padding-bottom: 0px;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+}
+
+    h4 i {
+        margin-right: 10px;
+        color: #3498db;
+    }
+
+p {
+    color: #555;
+    line-height: 1.6;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+
+
+
+
+.lg-flt {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+}
+
+/* Contenedor para selects */
+.filtro-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background-color: #2e314e;
+    padding: 5px;
+    border-radius: 10px;
+}
+
+/* Estilos para cada grupo select + label */
+.filtro-select {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+}
+
+    .filtro-select label {
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: bold;
+        opacity: 0.8;
+    }
+
+/* Estilos personalizados para los selects */
+.select-estilizado {
+    padding: 2px 3px;
+    border-radius: 6px;
+    border: 1px solid #3d4a6e;
+    background-color: #2a3042;
+    color: #ffffff;
+    font-family: Arial, 'Lucida Sans';
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 100px;
+}
+
+    .select-estilizado:hover {
+        border-color: #4a5a8a;
+    }
+
+    .select-estilizado:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+    }
+
+    /* Estilos para las opciones del select */
+    .select-estilizado option {
+        background-color: #2a3042;
+        color: #ffffff;
+        padding: 5px;
+    }
+
+.filtro-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Estilos para el filtro de marcas */
+.filtro-marcas {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+/* Estilos para los logos de marcas */
+.logo-marca {
+    width: 50px;
+    cursor: pointer;
+    filter: grayscale(1);
+    transition: transform 0.2s ease;
+}
+
+    .logo-marca.active,
+    .logo-marca:hover {
+        filter: none;
+        transform: scale(1.1);
+    }
+
+/* Contenedor principal de gastos */
+.contenedor-gastos {
+    margin-top: 0px;
+}
+
+/* Estilos de la tabla */
+.tabla-gastos {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, 'Lucida Sans';
+    font-size: 15px;
+    color: #fdfffe;
+}
+
+    .tabla-gastos th,
+    .tabla-gastos td {
+        padding: 5px;
+        text-align: center;
+        border-bottom: 1px solid #353535;
+        vertical-align: middle;
+    }
+
+    .tabla-gastos th {
+        background-color: #2e364e;
+    }
+
+/* Estilos para celdas dinámicas */
+.celda-dinamica {
+    position: relative;
+    line-height: 1;
+    font-size: 12px;
+    padding: 4px 2px;
+}
+
+.dato-principal {
+    color: #c5c5c5;
+    display: inline-block;
+    margin-right: 4px;
+}
+
+/* Estilos para variaciones */
+.variacion {
+    font-weight: bold;
+    display: inline-block;
+    font-size: 0.9em;
+}
+
+    .variacion.up {
+        color: #27ae60;
+    }
+
+    .variacion.down {
+        color: #c0392b;
+    }
+
+    .variacion.neutral {
+        color: #f39c12;
+    }
+
+    .variacion.up::before {
+        content: "▲ ";
+    }
+
+    .variacion.down::before {
+        content: "▼ ";
+    }
+
+    .variacion.neutral::before {
+        content: "▶ ";
+    }
+
+/* Estilos para etiquetas secundarias */
+.etiqueta-secundaria {
+    font-size: 11px;
+    color: #888;
+    margin-top: 2px;
+}
+
+
+
+
+@keyframes fadeInRow {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tabla-gastos tbody tr {
+    animation: fadeInRow 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+/* Animación escalonada más marcada */
+.tabla-gastos tbody tr {
+    animation-delay: calc(var(--row-index) * 0.1s);
+}
+
+    .tabla-gastos tbody tr:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(5) {
+        animation-delay: 0.5s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(6) {
+        animation-delay: 0.6s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(7) {
+        animation-delay: 0.7s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(8) {
+        animation-delay: 0.8s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(9) {
+        animation-delay: 0.9s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(10) {
+        animation-delay: 1.0s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(11) {
+        animation-delay: 1.1s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(12) {
+        animation-delay: 1.2s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(13) {
+        animation-delay: 1.3s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(14) {
+        animation-delay: 1.4s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(15) {
+        animation-delay: 1.5s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(16) {
+        animation-delay: 1.6s;
+    }
+
+    .tabla-gastos tbody tr:nth-child(17) {
+        animation-delay: 1.7s;
+    }
+
+/* ...y así sucesivamente */
+
+/* Mejora la animación de las variaciones */
+.variacion {
+    transition: all 0.4s ease;
+    transform: scale(1);
+}
+
+    .variacion.up {
+        animation: pulseGreen 1.5s ease infinite alternate;
+    }
+
+    .variacion.down {
+        animation: pulseRed 1.5s ease infinite alternate;
+    }
+
+@keyframes pulseGreen {
+    0% {
+        text-shadow: 0 0 5px rgba(39, 174, 96, 0.5);
+    }
+
+    100% {
+        text-shadow: 0 0 10px rgba(39, 174, 96, 0.8);
+    }
+}
+
+@keyframes pulseRed {
+    0% {
+        text-shadow: 0 0 5px rgba(192, 57, 43, 0.5);
+    }
+
+    100% {
+        text-shadow: 0 0 10px rgba(192, 57, 43, 0.8);
+    }
+}
