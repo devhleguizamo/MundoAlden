@@ -1,17 +1,17 @@
-﻿// ***************************************************
+﻿
+// ***************************************************
 // *      Cargar informacion de vista en tabla       *
 // ***************************************************
 document.addEventListener('DOMContentLoaded', () => {
     cargarRegistros();
-    
 });
-
 
 function mostrarLoader(visible) {
     const loader = document.getElementById('loader');
     loader.style.display = visible ? 'flex' : 'none';
 }
 
+let todosLosArticulos = []; // Variable para almacenar todos los artículos
 
 function cargarRegistros() {
     if (!tipoProducto || !ubicacion) {
@@ -19,23 +19,31 @@ function cargarRegistros() {
         return;
     }
 
-    mostrarLoader(true); // Mostrar loader
+    mostrarLoader(true);
 
     fetch(`/Inventario/ObtenerArticulosPorTipo?tipo=${tipoProducto}&ubicacion=${ubicacion}`)
         .then(response => response.json())
         .then(data => {
+            todosLosArticulos = data; // Guardar todos los artículos
             renderTabla(data);
-            mostrarLoader(false); // Ocultar loader
+            mostrarLoader(false);
         })
         .catch(error => {
             console.error('Error cargando datos:', error);
-            mostrarLoader(false); // Ocultar loader incluso si falla
+            mostrarLoader(false);
         });
 }
 
+function filtrarPorEstado(estado) {
+    if (estado === 'TODOS') {
+        renderTabla(todosLosArticulos);
+    } else {
+        const articulosFiltrados = todosLosArticulos.filter(a => (a.ESTADO || "") === estado);
+        renderTabla(articulosFiltrados, estado);
+    }
+}
 
-
-function renderTabla(articulos) {
+function renderTabla(articulos, estadoFiltrado = null) {
     const tablaEncabezados = document.getElementById('tabla-encabezados');
     const tablaCuerpo = document.getElementById('tabla-cuerpo');
     const contenedorDetalles = document.getElementById('detalles-estatus');
@@ -43,12 +51,9 @@ function renderTabla(articulos) {
     if (!articulos.length) {
         tablaEncabezados.innerHTML = '<th>No hay datos</th>';
         tablaCuerpo.innerHTML = '';
-        contenedorDetalles.innerHTML = '<p>No hay registros para mostrar.</p>';
+        contenedorDetalles.innerHTML = `<p>No hay registros ${estadoFiltrado ? 'con el estado ' + estadoFiltrado : ''} para mostrar.</p>`;
         return;
     }
-
-    // Guardar los artículos originales para poder filtrar después
-    window.articulosOriginales = articulos;
 
     // === Calcular totales por estatus ===
     let total = articulos.length;
@@ -74,79 +79,58 @@ function renderTabla(articulos) {
         }
     });
 
-    // === Mostrar detalles ===
+    // === Mostrar detalles con eventos de clic ===
     contenedorDetalles.innerHTML = `
       <div class="resumen-detalles-horizontal">
-        <div class="detalle resumen-total" data-estatus="TODOS">
+        <div class="detalle resumen-total" onclick="filtrarPorEstado('TODOS')">
           <span class="titulo">Total</span>
           <span class="valor">${total}</span>
         </div>
-        <div class="detalle resumen-activo" data-estatus="ACTIVO/B.ESTADO">
+        <div class="detalle resumen-activo" onclick="filtrarPorEstado('ACTIVO/B.ESTADO')">
           <span class="titulo">Activos B.Estado</span>
           <span class="valor">${activosbestado}</span>
         </div>
-        <div class="detalle resumen-inactivo" data-estatus="ACTIVO/OBSOLETO">
+        <div class="detalle resumen-inactivo" onclick="filtrarPorEstado('ACTIVO/OBSOLETO')">
           <span class="titulo">Activos Obsoleto</span>
           <span class="valor">${activosobsoleto}</span>
         </div>
-        <div class="detalle resumen-extraviado" data-estatus="INACTIVO/B.ESTADO">
+        <div class="detalle resumen-extraviado" onclick="filtrarPorEstado('INACTIVO/B.ESTADO')">
           <span class="titulo">Inactivos B.Estado</span>
           <span class="valor">${inactivosbestado}</span>
         </div>
-        <div class="detalle resumen-obsoleto" data-estatus="INACTIVO/OBSOLETO">
+        <div class="detalle resumen-obsoleto" onclick="filtrarPorEstado('INACTIVO/OBSOLETO')">
           <span class="titulo">Inactivos Obsoleto</span>
           <span class="valor">${inactivoobsoleto}</span>
         </div>
-        <div class="detalle resumen-obsoleto" data-estatus="EXTRAVIO/ROBO">
+        <div class="detalle resumen-obsoleto" onclick="filtrarPorEstado('EXTRAVIO/ROBO')">
           <span class="titulo">Extravio</span>
           <span class="valor">${extravio}</span>
         </div>
       </div>
     `;
 
-    // Agregar eventos click a los elementos de estatus
-    document.querySelectorAll('.detalle').forEach(detalle => {
-        detalle.addEventListener('click', function () {
-            const estatus = this.getAttribute('data-estatus');
-            filtrarPorEstatus(estatus);
-        });
-    });
+    // Resaltar el estado actualmente seleccionado
+    if (estadoFiltrado) {
+        const estadoMap = {
+            'ACTIVO/B.ESTADO': 'resumen-activo',
+            'ACTIVO/OBSOLETO': 'resumen-inactivo',
+            'INACTIVO/B.ESTADO': 'resumen-extraviado',
+            'INACTIVO/OBSOLETO': 'resumen-obsoleto',
+            'EXTRAVIO/ROBO': 'resumen-obsoleto',
+            'TODOS': 'resumen-total'
+        };
 
-    // Generar encabezados de tabla
+        const claseEstado = estadoMap[estadoFiltrado] || '';
+        document.querySelector(`.${claseEstado}`).classList.add('resumen-seleccionado');
+    }
+
+    // === Generar tabla ===
     const claves = Object.keys(articulos[0]).filter(key => !['TienePDFactura', 'TienePDF', 'TieneImagen'].includes(key));
+
     tablaEncabezados.innerHTML = claves.map(clave => `<th>${clave}</th>`).join('') +
         '<th>FACTURA</th>' +
         '<th>RESPONSIVA</th>' +
         '<th>FOTO</th>';
-
-    // Renderizar el cuerpo de la tabla
-    renderizarCuerpoTabla(articulos);
-}
-
-// Función para filtrar por estatus
-function filtrarPorEstatus(estatus) {
-    if (estatus === 'TODOS') {
-        renderizarCuerpoTabla(window.articulosOriginales);
-        return;
-    }
-
-    const articulosFiltrados = window.articulosOriginales.filter(articulo =>
-        (articulo.ESTADO || "") === estatus
-    );
-
-    renderizarCuerpoTabla(articulosFiltrados);
-}
-
-// Función para renderizar el cuerpo de la tabla
-function renderizarCuerpoTabla(articulos) {
-    const tablaCuerpo = document.getElementById('tabla-cuerpo');
-    const claves = Object.keys(articulos[0] || {}).filter(key => !['TienePDFactura', 'TienePDF', 'TieneImagen'].includes(key));
-
-    if (!articulos.length) {
-        const columnCount = document.getElementById('tabla-encabezados').querySelectorAll('th').length;
-        tablaCuerpo.innerHTML = `<tr><td colspan="${columnCount}">No hay registros para este estatus</td></tr>`;
-        return;
-    }
 
     tablaCuerpo.innerHTML = articulos.map(articulo => {
         const columnas = claves.map(clave => {
@@ -193,6 +177,11 @@ function renderizarCuerpoTabla(articulos) {
         return `<tr>${columnas}<td>${btnPDFactura}</td><td>${btnPDF}</td><td>${btnImagen}</td></tr>`;
     }).join('');
 }
+
+
+
+
+
 
 
 
@@ -257,13 +246,10 @@ function subirArchivo(input, url, formFieldName, tipoArchivo) {
         })
         .then(data => {
             alert(`${tipoArchivo} subido correctamente`);
-            cargarRegistros(); // 🔄 Actualiza la tabla
+            cargarRegistros();
         })
         .catch(err => alert(err.message));
 }
-
-
-
 
 
 
@@ -846,7 +832,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-
 // ***************************************************
 // *      Cargar y filtrar información de vista      *
 // ***************************************************
@@ -871,8 +856,9 @@ function cargarRegistros() {
     fetch(`/Inventario/ObtenerArticulosPorTipo?tipo=${tipoProducto}&ubicacion=${ubicacion}`)
         .then(response => response.json())
         .then(data => {
-            window.articulosActuales = data; // Guardar datos actuales
-            renderTablaCompleta(data);
+            todosLosArticulos = data;
+            renderTabla(data);
+            renderResumenDetalles(); // Se muestra solo una vez al cargar todos
             mostrarLoader(false);
         })
         .catch(error => {
@@ -882,18 +868,164 @@ function cargarRegistros() {
         });
 }
 
+function filtrarPorEstado(estado) {
+    if (estado === 'TODOS') {
+        renderTabla(todosLosArticulos, estado);
+    } else {
+        const articulosFiltrados = todosLosArticulos.filter(a =>
+            (a.ESTADO || "").toString().toUpperCase() === estado.toString().toUpperCase()
+        );
+        renderTabla(articulosFiltrados, estado);
+    }
+}
+
+function renderResumenDetalles() {
+    const contenedorDetalles = document.getElementById('detalles-estatus');
+
+    const total = todosLosArticulos.length;
+    let activosbestado = 0, activosobsoleto = 0, inactivosbestado = 0, inactivoobsoleto = 0, extravio = 0;
+
+    todosLosArticulos.forEach(a => {
+        const estado = (a.ESTADO || "").toString().toUpperCase();
+        switch (estado) {
+            case 'ACTIVO/B.ESTADO': activosbestado++; break;
+            case 'ACTIVO/OBSOLETO': activosobsoleto++; break;
+            case 'INACTIVO/B.ESTADO': inactivosbestado++; break;
+            case 'INACTIVO/OBSOLETO': inactivoobsoleto++; break;
+            case 'EXTRAVIO/ROBO': extravio++; break;
+        }
+    });
+
+    contenedorDetalles.innerHTML =
+        `<div class="resumen-detalles-horizontal">
+            <div class="detalle resumen-total" onclick="filtrarPorEstado('TODOS')">
+                <span class="titulo">Total</span>
+                <span class="valor">${total}</span>
+            </div>
+            <div class="detalle resumen-activo" onclick="filtrarPorEstado('ACTIVO/B.ESTADO')">
+                <span class="titulo">Activos B.Estado</span>
+                <span class="valor">${activosbestado}</span>
+            </div>
+            <div class="detalle resumen-inactivo" onclick="filtrarPorEstado('ACTIVO/OBSOLETO')">
+                <span class="titulo">Activos Obsoleto</span>
+                <span class="valor">${activosobsoleto}</span>
+            </div>
+            <div class="detalle resumen-extraviado" onclick="filtrarPorEstado('INACTIVO/B.ESTADO')">
+                <span class="titulo">Inactivos B.Estado</span>
+                <span class="valor">${inactivosbestado}</span>
+            </div>
+            <div class="detalle resumen-obsoleto" onclick="filtrarPorEstado('INACTIVO/OBSOLETO')">
+                <span class="titulo">Inactivos Obsoleto</span>
+                <span class="valor">${inactivoobsoleto}</span>
+            </div>
+            <div class="detalle resumen-extravio" onclick="filtrarPorEstado('EXTRAVIO/ROBO')">
+                <span class="titulo">Extravio</span>
+                <span class="valor">${extravio}</span>
+            </div>
+        </div>`;
+}
+
+function renderTabla(articulos, estadoFiltrado = null) {
+    const tablaEncabezados = document.getElementById('tabla-encabezados');
+    const tablaCuerpo = document.getElementById('tabla-cuerpo');
+
+    if (!articulos || !articulos.length) {
+        tablaEncabezados.innerHTML = '<th>No hay datos</th>';
+        tablaCuerpo.innerHTML = '';
+        return;
+    }
+
+    const claves = Object.keys(articulos[0]).filter(key =>
+        !['TienePDFactura', 'TienePDF', 'TieneImagen', 'TIENEPDFACTURA', 'TIENEPDF', 'TIENEIMAGEN'].includes(key.toUpperCase())
+    );
+
+    tablaEncabezados.innerHTML = claves.map(clave => `<th>${clave}</th>`).join('') +
+        '<th>FACTURA</th><th>RESPONSIVA</th><th>FOTO</th>';
+
+    tablaCuerpo.innerHTML = articulos.map(articulo => {
+        const columnas = claves.map(clave => {
+            const valor = articulo[clave] ?? '';
+            if (clave.toUpperCase() === 'ACTIVOF') {
+                return `<td>${valor === 'true' || valor === true ? 'Sí' : 'No'}</td>`;
+            }
+            if (typeof valor === 'string' && valor.startsWith('/Date(')) {
+                const timestamp = parseInt(valor.match(/\d+/)[0]);
+                return `<td>${new Date(timestamp).toLocaleDateString('es-ES')}</td>`;
+            }
+            return `<td>${valor}</td>`;
+        }).join('');
+
+        const tienePDFactura = articulo.TienePDFactura || articulo.TIENEPDFACTURA;
+        const tienePDF = articulo.TienePDF || articulo.TIENEPDF;
+        const tieneImagen = articulo.TieneImagen || articulo.TIENEIMAGEN;
+
+        const btnPDFactura = tienePDFactura
+            ? `<a href="/Inventario/VerPDFFactura?id=${articulo.ID}" target="_blank" title="Ver PDF Factura">
+                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+               </a>
+               <button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF Factura">
+                    <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+               </button>`
+            : `<button class="btn-subir-pdf-factura btn-actualizar" data-id="${articulo.ID}" title="Subir PDF Factura">
+                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+               </button>`;
+
+        const btnPDF = tienePDF
+            ? `<a href="/Inventario/VerPDF?id=${articulo.ID}" target="_blank" title="Ver PDF">
+                    <img src="https://img.icons8.com/color/48/export-pdf.png" width="20"/>
+               </a>
+               <button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Actualizar PDF">
+                    <img src="https://img.icons8.com/color/48/edit-file.png" width="20"/>
+               </button>`
+            : `<button class="btn-subir-pdf btn-actualizar" data-id="${articulo.ID}" title="Subir PDF">
+                    <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
+               </button>`;
+
+        const btnImagen = tieneImagen
+            ? `<a href="/Inventario/VerImagen?id=${articulo.ID}" target="_blank" title="Ver Imagen">
+                    <img src="https://img.icons8.com/fluency/48/image--v1.png" width="20"/>
+               </a>
+               <button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Actualizar Imagen">
+                    <img src="https://img.icons8.com/fluency/48/edit-image.png" width="20"/>
+               </button>`
+            : `<button class="btn-subir-img btn-actualizar" data-id="${articulo.ID}" title="Subir Imagen">
+                    <img src="https://img.icons8.com/fluency/48/upload--v1.png" width="20"/>
+               </button>`;
+
+        return `<tr>${columnas}<td class="acciones">${btnPDFactura}</td><td class="acciones">${btnPDF}</td><td class="acciones">${btnImagen}</td></tr>`;
+    }).join('');
+
+    // Marcar resumen seleccionado
+    if (estadoFiltrado) {
+        const estadoMap = {
+            'ACTIVO/B.ESTADO': 'resumen-activo',
+            'ACTIVO/OBSOLETO': 'resumen-inactivo',
+            'INACTIVO/B.ESTADO': 'resumen-extraviado',
+            'INACTIVO/OBSOLETO': 'resumen-obsoleto',
+            'EXTRAVIO/ROBO': 'resumen-extravio',
+            'TODOS': 'resumen-total'
+        };
+
+        const clase = estadoMap[estadoFiltrado.toUpperCase()];
+        if (clase) {
+            document.querySelectorAll('.resumen-seleccionado').forEach(e =>
+                e.classList.remove('resumen-seleccionado')
+            );
+            const seleccionado = document.querySelector(`.${clase}`);
+            if (seleccionado) seleccionado.classList.add('resumen-seleccionado');
+        }
+    }
+}
+
 function filtrarInventario() {
     const dato = $('#serial').val().trim();
     const sucursalSeleccionada = $('#sucursales').val();
 
     const params = {
         TIPO: tipoProducto,
-        DATO: dato || ''
+        DATO: dato || '',
+        UBICACION: sucursalSeleccionada && sucursalSeleccionada !== "" ? sucursalSeleccionada : ubicacion
     };
-
-    params.UBICACION = sucursalSeleccionada && sucursalSeleccionada !== ""
-        ? sucursalSeleccionada
-        : ubicacion;
 
     if (!dato && !sucursalSeleccionada) {
         alert("Ingresa un dato o selecciona una sucursal.");
@@ -913,19 +1045,17 @@ function filtrarInventario() {
                 return;
             }
 
-            // Normalizar datos para el frontend
-            const articulos = response.data.map(item => {
-                return {
-                    ...item,
-                    ESTADO: item.ESTADO || item.Estado || '',
-                    TienePDFactura: Boolean(item.TienePDFactura || item.TIENEPDFACTURA || 0),
-                    TienePDF: Boolean(item.TienePDF || item.TIENEPDF || 0),
-                    TieneImagen: Boolean(item.TieneImagen || item.TIENEIMAGEN || 0)
-                };
-            });
+            const articulos = response.data.map(item => ({
+                ...item,
+                ESTADO: item.ESTADO || item.Estado || '',
+                TienePDFactura: Boolean(item.TienePDFactura || item.TIENEPDFACTURA),
+                TienePDF: Boolean(item.TienePDF || item.TIENEPDF),
+                TieneImagen: Boolean(item.TieneImagen || item.TIENEIMAGEN)
+            }));
 
-            window.articulosActuales = articulos; // Guardar datos actuales
-            renderTablaCompleta(articulos, response.headers);
+            todosLosArticulos = articulos;
+            renderTabla(articulos);
+            renderResumenDetalles(); // Mostrar resumen actualizado con los filtrados
             mostrarLoader(false);
         },
         error: function (xhr, status, error) {
@@ -936,247 +1066,7 @@ function filtrarInventario() {
     });
 }
 
-function renderTablaCompleta(articulos, headers) {
-    // Actualizar contadores y configurar eventos de filtrado
-    actualizarContadores(articulos);
-
-    // Renderizar tabla completa
-    if (headers) {
-        renderizarTablaFiltrada(headers, articulos);
-    } else {
-        // Si no hay headers específicos, usar renderizado estándar
-        const $thead = $('#tabla-encabezados');
-        const $tbody = $('#tabla-cuerpo');
-        $thead.empty();
-        $tbody.empty();
-
-        if (!articulos.length) {
-            $thead.append('<th>No hay datos</th>');
-            return;
-        }
-
-        // Obtener columnas excluyendo las de adjuntos
-        const columnas = Object.keys(articulos[0]).filter(key =>
-            !['TienePDFactura', 'TienePDF', 'TieneImagen',
-                'TIENEPDFACTURA', 'TIENEPDF', 'TIENEIMAGEN'].includes(key)
-        );
-
-        // Generar encabezados
-        columnas.forEach(col => $thead.append(`<th>${col}</th>`));
-        $thead.append('<th>Factura PDF</th><th>Responsiva PDF</th><th>Imagen</th>');
-
-        // Generar cuerpo
-        articulos.forEach(articulo => {
-            const $tr = $('<tr>');
-
-            columnas.forEach(col => {
-                let valor = articulo[col] ?? '';
-                if (col === 'ACTIVOF') {
-                    valor = (valor === 'true' || valor === true) ? 'Sí' : 'No';
-                }
-                $tr.append(`<td>${valor}</td>`);
-            });
-
-            // Botones de adjuntos
-            const btnPDFactura = crearBotonAdjunto(articulo, 'Factura', articulo.TienePDFactura, articulo.ID);
-            const btnPDF = crearBotonAdjunto(articulo, 'PDF', articulo.TienePDF, articulo.ID);
-            const btnImagen = crearBotonAdjunto(articulo, 'Imagen', articulo.TieneImagen, articulo.ID);
-
-            $tr.append(`<td class="acciones">${btnPDFactura}</td>`);
-            $tr.append(`<td class="acciones">${btnPDF}</td>`);
-            $tr.append(`<td class="acciones">${btnImagen}</td>`);
-
-            $tbody.append($tr);
-        });
-    }
-}
-
-function crearBotonAdjunto(articulo, tipo, tieneDocumento, id) {
-    const tipos = {
-        'Factura': {
-            verIcono: 'export-pdf',
-            verUrl: '/Inventario/VerPDFFactura',
-            editarIcono: 'edit-file'
-        },
-        'PDF': {
-            verIcono: 'export-pdf',
-            verUrl: '/Inventario/VerPDF',
-            editarIcono: 'edit-file'
-        },
-        'Imagen': {
-            verIcono: 'image--v1',
-            verUrl: '/Inventario/VerImagen',
-            editarIcono: 'edit-image'
-        }
-    };
-
-    if (tieneDocumento) {
-        return `
-            <a href="${tipos[tipo].verUrl}?id=${id}" target="_blank" title="Ver ${tipo}">
-                <img src="https://img.icons8.com/color/48/${tipos[tipo].verIcono}.png" width="20"/>
-            </a>
-            <button class="btn-subir-${tipo.toLowerCase()} btn-actualizar" data-id="${id}" title="Actualizar ${tipo}">
-                <img src="https://img.icons8.com/color/48/${tipos[tipo].editarIcono}.png" width="20"/>
-            </button>
-        `;
-    } else {
-        return `
-            <button class="btn-subir-${tipo.toLowerCase()} btn-actualizar" data-id="${id}" title="Subir ${tipo}">
-                <img src="https://img.icons8.com/color/48/new-by-copy.png" width="20"/>
-            </button>
-        `;
-    }
-}
-
-function actualizarContadores(articulos) {
-    const contenedorDetalles = document.getElementById('detalles-estatus');
-
-    if (!articulos || !articulos.length) {
-        contenedorDetalles.innerHTML = '<p>No hay registros para mostrar.</p>';
-        return;
-    }
-
-    let total = articulos.length;
-    let activosbestado = 0, activosobsoleto = 0, inactivosbestado = 0, inactivoobsoleto = 0, extravio = 0;
-
-    articulos.forEach(a => {
-        const estado = (a.ESTADO || '').toString().toUpperCase();
-        switch (estado) {
-            case 'ACTIVO/B.ESTADO': activosbestado++; break;
-            case 'ACTIVO/OBSOLETO': activosobsoleto++; break;
-            case 'INACTIVO/B.ESTADO': inactivosbestado++; break;
-            case 'INACTIVO/OBSOLETO': inactivoobsoleto++; break;
-            case 'EXTRAVIO/ROBO': extravio++; break;
-        }
-    });
-
-    contenedorDetalles.innerHTML = `
-      <div class="resumen-detalles-horizontal">
-        <div class="detalle resumen-total" data-estatus="TODOS">
-          <span class="titulo">Total</span>
-          <span class="valor">${total}</span>
-        </div>
-        <div class="detalle resumen-activo" data-estatus="ACTIVO/B.ESTADO">
-          <span class="titulo">Activos B.Estado</span>
-          <span class="valor">${activosbestado}</span>
-        </div>
-        <div class="detalle resumen-inactivo" data-estatus="ACTIVO/OBSOLETO">
-          <span class="titulo">Activos Obsoleto</span>
-          <span class="valor">${activosobsoleto}</span>
-        </div>
-        <div class="detalle resumen-extraviado" data-estatus="INACTIVO/B.ESTADO">
-          <span class="titulo">Inactivos B.Estado</span>
-          <span class="valor">${inactivosbestado}</span>
-        </div>
-        <div class="detalle resumen-obsoleto" data-estatus="INACTIVO/OBSOLETO">
-          <span class="titulo">Inactivos Obsoleto</span>
-          <span class="valor">${inactivoobsoleto}</span>
-        </div>
-        <div class="detalle resumen-obsoleto" data-estatus="EXTRAVIO/ROBO">
-          <span class="titulo">Extravio</span>
-          <span class="valor">${extravio}</span>
-        </div>
-      </div>
-    `;
-
-    // Configurar eventos de click para los filtros por estatus
-    document.querySelectorAll('.detalle').forEach(detalle => {
-        detalle.addEventListener('click', function () {
-            const estatus = this.getAttribute('data-estatus');
-            filtrarPorEstatus(estatus);
-        });
-    });
-}
-
-function filtrarPorEstatus(estatus) {
-    if (!window.articulosActuales || !window.articulosActuales.length) return;
-
-    let articulosFiltrados = [];
-
-    if (estatus === 'TODOS') {
-        articulosFiltrados = window.articulosActuales;
-    } else {
-        articulosFiltrados = window.articulosActuales.filter(a =>
-            (a.ESTADO || '').toString().toUpperCase() === estatus
-        );
-    }
-
-    // Reutilizar la función de renderizado con los datos filtrados
-    const $thead = $('#tabla-encabezados');
-    const headers = $thead.find('th').map((i, th) => $(th).text()).get();
-
-    // Eliminar columnas de acciones si existen
-    const headersFiltrados = headers.filter(h =>
-        !['Factura PDF', 'Responsiva PDF', 'Imagen'].includes(h)
-    );
-
-    renderizarTablaFiltrada(headersFiltrados, articulosFiltrados);
-}
-
-function renderizarTablaFiltrada(headers, articulos) {
-    const $thead = $('#tabla-encabezados');
-    const $tbody = $('#tabla-cuerpo');
-
-    // Solo regenerar encabezados si no existen
-    if ($thead.find('th').length === 0) {
-        $thead.empty();
-        headers.forEach(header => {
-            $thead.append(`<th>${header}</th>`);
-        });
-        $thead.append('<th>Factura PDF</th><th>Responsiva PDF</th><th>Imagen</th>');
-    }
-
-    $tbody.empty();
-
-    // Generar filas de datos
-    articulos.forEach(articulo => {
-        const $tr = $('<tr>');
-
-        // Celdas de datos normales
-        headers.forEach(header => {
-            let cellValue = '';
-
-            if (header.toUpperCase() === 'ESTADO') {
-                cellValue = articulo.ESTADO || articulo.Estado || '';
-            }
-            else if (header.toUpperCase() === 'ACTIVOF') {
-                const valor = articulo[header] || articulo.ActivoF;
-                cellValue = (valor === 'true' || valor === true) ? 'Sí' : 'No';
-            }
-            else {
-                cellValue = articulo[header] ?? '';
-
-                // Formatear fechas .NET
-                if (typeof cellValue === 'string' && cellValue.startsWith('/Date(')) {
-                    const timestamp = parseInt(cellValue.match(/\d+/)[0]);
-                    cellValue = new Date(timestamp).toLocaleDateString('es-ES');
-                }
-            }
-
-            $tr.append(`<td>${cellValue}</td>`);
-        });
-
-        // Botones de documentos adjuntos
-        const btnPDFactura = crearBotonAdjunto(articulo, 'Factura', articulo.TienePDFactura, articulo.ID);
-        const btnPDF = crearBotonAdjunto(articulo, 'PDF', articulo.TienePDF, articulo.ID);
-        const btnImagen = crearBotonAdjunto(articulo, 'Imagen', articulo.TieneImagen, articulo.ID);
-
-        $tr.append(`<td class="acciones">${btnPDFactura}</td>`);
-        $tr.append(`<td class="acciones">${btnPDF}</td>`);
-        $tr.append(`<td class="acciones">${btnImagen}</td>`);
-
-        $tbody.append($tr);
-    });
-}
-
 // Event listeners
 $(document).ready(function () {
     $('#btn-filtrar').click(filtrarInventario);
-
-    // Permitir filtrar con Enter en el campo de búsqueda
-    $('#serial').keypress(function (e) {
-        if (e.which === 13) {
-            filtrarInventario();
-        }
-    });
 });

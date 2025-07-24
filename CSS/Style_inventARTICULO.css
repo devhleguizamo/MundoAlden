@@ -869,3 +869,27 @@ button[disabled] {
 .fa-spinner {
     margin-right: 5px;
 }
+
+
+.resumen-seleccionado {
+    background-color: transparent;
+    color: #222222;
+    font-weight: 700;
+    border-bottom: 3px solid #ff5722; /* Línea gruesa abajo en naranja */
+    border-radius: 0;
+    padding: 0; /* Sin padding */
+    cursor: pointer;
+    transition: border-color 0.3s ease, color 0.3s ease;
+    display: inline-block;
+    text-align: center;
+}
+
+    .resumen-seleccionado:hover {
+        border-color: #e64a19; /* Naranja más oscuro al hover */
+        color: #e64a19; /* Texto naranja al hover */
+    }
+
+
+
+
+    
