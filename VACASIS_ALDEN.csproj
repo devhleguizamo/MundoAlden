@@ -270,6 +270,7 @@
     <Compile Include="Controllers\ComisionesController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
+    <Compile Include="Controllers\ReportesController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -781,7 +782,7 @@
     <Content Include="Views\Comisiones\Nominas.cshtml" />
     <Content Include="Views\Comisiones\Nominas_dtll.cshtml" />
     <Content Include="Views\Acceso\CARTERAS.cshtml" />
-    <Content Include="Views\Acceso\REPORTES.cshtml" />
+    <Content Include="Views\Reportes\ReporteConsejoD.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
