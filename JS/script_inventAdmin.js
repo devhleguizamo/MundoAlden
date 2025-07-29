@@ -69,10 +69,11 @@ function llenarTabla(encabezados, registros) {
 
     // Calcular totales por estado
     let total = registros.length;
-    let activos = 0;
-    let inactivos = 0;
-    let extraviados = 0;
-    let obsoletos = 0;
+    let abestado = 0;
+    let aobsoleto = 0;
+    let ibestados = 0;
+    let iobsoleto = 0;
+    let extravio = 0;
 
     // Obtener índice de la columna ESTADO una vez
     const indexEstado = encabezados.indexOf("ESTADO");
@@ -81,10 +82,11 @@ function llenarTabla(encabezados, registros) {
         // Suponiendo que el estado está en la columna "ESTADO", encuentra su índice
         const estado = fila[indexEstado]?.toUpperCase() || "";
 
-        if (estado === "ACTIVO") activos++;
-        else if (estado === "INACTIVO") inactivos++;
-        else if (estado === "EXTRAVIADO") extraviados++;
-        else if (estado === "OBSOLETO") obsoletos++;
+        if (estado === "ACTIVO/B.ESTADO") abestado++;
+        else if (estado === "ACTIVO/OBSOLETO") aobsoleto++;
+        else if (estado === "INACTIVO/B.ESTADO") ibestados++;
+        else if (estado === "INACTIVO/OBSOLETO") iobsoleto++;
+        else if (estado === "EXTRAVIO/ROBO") extravio++;
 
         const tr = document.createElement("tr");
 
@@ -169,10 +171,13 @@ function llenarTabla(encabezados, registros) {
 
     // Mostrar los resultados en el HTML
     document.getElementById("total-articulos").textContent = total;
-    document.getElementById("total-activos").textContent = activos;
-    document.getElementById("total-inactivos").textContent = inactivos;
-    document.getElementById("total-extraviados").textContent = extraviados;
-    document.getElementById("total-obsoletos").textContent = obsoletos;
+    document.getElementById("total-abestado").textContent = abestado;
+    document.getElementById("total-aobsoleto").textContent = aobsoleto;
+    document.getElementById("total-ibestados").textContent = ibestados;
+    document.getElementById("total-iobsoleto").textContent = iobsoleto;
+    document.getElementById("total-extravio").textContent = extravio;
+    
+
 
 }
 

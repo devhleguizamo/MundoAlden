@@ -13,68 +13,39 @@
     
 </head>
 <body>
-    <!-- Sección de Historial de Gastos (única sección visible) -->
+
     <div id="historial-gastos" class="content-section">
-        <h4><i class="fas fa-history"></i> Estado de Resultados Resumen</h4>
+        <div class="Loggo">
+            <img src="~/IMAGENES/AldenLogoBlanco.png"/>
+        </div>
 
         <div class="lg-flt">
-            <div class="filtro-container">
-                <div class="filtro-select">
-                    <label for="agencia">Marca</label>
-                    <select id="agencia" class="select-estilizado">
-                        <option value="">Todas</option>
-                        <option value="agencia1">Agencia Norte</option>
-                        <option value="agencia2">Agencia Sur</option>
-                        <option value="agencia3">Agencia Centro</option>
-                    </select>
+            <div class="botones-container">
+                <!-- SECCION 1 -->
+                <div class="botones-cuadro">
+                    <div class="btn-title">
+                    </div>
+                    <div class="botones-grupo" id="marcas-container">
+                        <!-- Los botones se cargarán aquí -->
+                    </div>
                 </div>
-                <div class="filtro-select">
-                    <label for="agencia">Agencia</label>
-                    <select id="agencia" class="select-estilizado">
-                        <option value="">Todas</option>
-                        <option value="agencia1">Agencia Norte</option>
-                        <option value="agencia2">Agencia Sur</option>
-                        <option value="agencia3">Agencia Centro</option>
-                    </select>
-                </div>
-                <div class="filtro-select">
-                    <label for="agencia">Sucursal</label>
-                    <select id="agencia" class="select-estilizado">
-                        <option value="">Todas</option>
-                        <option value="agencia1">Agencia Norte</option>
-                        <option value="agencia2">Agencia Sur</option>
-                        <option value="agencia3">Agencia Centro</option>
-                    </select>
-                </div>
-                <div class="filtro-select">
-                    <label for="anio">Año</label>
-                    <select id="anio" class="select-estilizado">
-                        <option value="2024">2024</option>
-                        <option value="2023">2023</option>
-                        <option value="2022">2022</option>
-                    </select>
-                </div>
+                <!-- SECCION 2 -->
+                <div class="botones-cuadro">
+                    <div class="btn-title">
+                    </div>
+                    <div class="botones-grupo" id="sucursales-container">
 
-                <div class="filtro-select">
-                    <label for="mes">Mes</label>
-                    <select id="mes" class="select-estilizado">
-                        <option value="01">Enero</option>
-                        <option value="02">Febrero</option>
-                        <option value="03">Marzo</option>
-                        <option value="04">Abril</option>
-                        <option value="05">Mayo</option>
-                        <option value="06">Junio</option>
-                        <option value="07">Julio</option>
-                        <option value="08">Agosto</option>
-                        <option value="09">Septiembre</option>
-                        <option value="10">Octubre</option>
-                        <option value="11">Noviembre</option>
-                        <option value="12">Diciembre</option>
-                    </select>
+                    </div>
+                </div>
+                <!-- SECCION 3 -->
+                <div class="botones-cuadro">
+                    <div class="btn-title">
+                    </div>
+                    <div class="botones-grupo" id="meses-container">
+
+                    </div>
                 </div>
             </div>
-
-            
         </div>
 
         <div id="contenido-gastos" class="contenedor-gastos">
@@ -87,6 +58,7 @@
                         <th>Prom ene a may 2025</th>
                         <th>Abr</th>
                         <th>May-2024</th>
+                        <th>Acumulado</th>
                     </tr>
                 </thead>
                 <tbody id="tabla-gastos-body">
@@ -95,6 +67,8 @@
             </table>
         </div>
     </div>
+
+
 
     <script src="~/JS/reporte.js"></script>
 

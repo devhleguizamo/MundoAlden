@@ -286,7 +286,16 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (SqlConnection con = new SqlConnection(_connectionString))
                 {
-                    string query = $"SELECT * FROM dbo.{tipo} WHERE UBICACION = @Ubicacion ORDER BY ID DESC";
+                    string query = $@"
+                SELECT A.*, 
+                       CASE WHEN F.PDFactura IS NOT NULL THEN 1 ELSE 0 END AS TienePDFactura,
+                       CASE WHEN F.PDFContenido IS NOT NULL THEN 1 ELSE 0 END AS TienePDF,
+                       CASE WHEN F.ImagenContenido IS NOT NULL THEN 1 ELSE 0 END AS TieneImagen
+                FROM dbo.{tipo} A
+                LEFT JOIN InventarioF F ON A.ID = F.ID
+                WHERE A.UBICACION = @Ubicacion
+                ORDER BY A.ID DESC";
+
                     SqlCommand cmd = new SqlCommand(query, con);
                     cmd.Parameters.AddWithValue("@Ubicacion", ubicacion);
                     con.Open();
@@ -294,15 +303,15 @@ namespace VACASIS_ALDEN.Controllers
                     SqlDataReader reader = cmd.ExecuteReader();
                     var articulos = new List<Dictionary<string, object>>();
 
-                    // Leer los datos base de la tabla por tipo
                     while (reader.Read())
                     {
                         var fila = new Dictionary<string, object>();
                         for (int i = 0; i < reader.FieldCount; i++)
                         {
-                            var nombreColumna = reader.GetName(i);
-                            var valor = reader.GetValue(i);
+                            string nombreColumna = reader.GetName(i);
+                            object valor = reader.GetValue(i);
 
+                            // Convertir fechas al formato esperado
                             if (valor is DateTime fecha)
                                 fila[nombreColumna] = fecha.ToString("yyyy-MM-dd");
                             else
@@ -310,21 +319,6 @@ namespace VACASIS_ALDEN.Controllers
                         }
 
                         articulos.Add(fila);
-                    }
-
-                    reader.Close(); // ¡Importante! Cierra el lector antes de ejecutar otra consulta
-
-                    // Agregar contenido adicional desde InventarioF
-                    foreach (var fila in articulos)
-                    {
-                        if (fila.ContainsKey("ID"))
-                        {
-                            int id = Convert.ToInt32(fila["ID"]);
-                            var infoExtra = ObtenerContenidoInventarioF(id, con);
-                            fila["TienePDFactura"] = infoExtra.TienePDFactura;
-                            fila["TienePDF"] = infoExtra.TienePDF;
-                            fila["TieneImagen"] = infoExtra.TieneImagen;
-                        }
                     }
 
                     return Json(articulos, JsonRequestBehavior.AllowGet);
@@ -336,26 +330,10 @@ namespace VACASIS_ALDEN.Controllers
             }
         }
 
-        private (bool TienePDFactura, bool TienePDF, bool TieneImagen) ObtenerContenidoInventarioF(int id, SqlConnection con)
-        {
-            var query = "SELECT PDFactura, PDFContenido, ImagenContenido FROM InventarioF WHERE ID = @ID";
-            using (var cmd = new SqlCommand(query, con))
-            {
-                cmd.Parameters.AddWithValue("@ID", id);
-                using (var reader = cmd.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        bool tieneFactura = !(reader["PDFactura"] is DBNull);
-                        bool tienePDF = !(reader["PDFContenido"] is DBNull);
-                        bool tieneImagen = !(reader["ImagenContenido"] is DBNull);
-                        return (tieneFactura, tienePDF, tieneImagen);
-                    }
-                }
-            }
 
-            return (false, false, false);
-        }
+
+
+
 
 
 
@@ -2196,147 +2174,59 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
+
         [HttpPost]
-public JsonResult BuscarInventario(string agencia, string articulo, string dato)
-{
-    List<string> encabezados = new List<string>();
-    List<List<object>> registros = new List<List<object>>(); // Cambiado a List<object> para incluir objetos complejos
-    string connectionString = _connectionString;
-
-    if (string.IsNullOrEmpty(agencia))
-    {
-        return Json(new { success = false, message = "Debe seleccionar una sucursal." }, JsonRequestBehavior.AllowGet);
-    }
-
-    string vistaBase = "InventarioView";
-    string vistaDestino = string.IsNullOrEmpty(articulo) ? vistaBase : articulo;
-
-    string query = $"SELECT * FROM {vistaBase} WHERE UBICACION = @Agencia";
-
-    if (!string.IsNullOrEmpty(articulo) && !string.IsNullOrEmpty(dato))
-    {
-        List<string> columnas = ObtenerNombresColumnas(vistaDestino);
-        string condiciones = string.Join(" OR ", columnas.Select(col => $"{col} LIKE @Dato"));
-        query = $"SELECT * FROM {vistaDestino} WHERE UBICACION = @Agencia AND ({condiciones})";
-    }
-    else if (!string.IsNullOrEmpty(dato) && string.IsNullOrEmpty(articulo))
-    {
-        List<string> columnas = ObtenerNombresColumnas(vistaBase);
-        string condiciones = string.Join(" OR ", columnas.Select(col => $"{col} LIKE @Dato"));
-        query = $"SELECT * FROM {vistaBase} WHERE UBICACION = @Agencia AND ({condiciones})";
-    }
-    else if (!string.IsNullOrEmpty(articulo) && string.IsNullOrEmpty(dato))
-    {
-        query = $"SELECT * FROM {vistaDestino} WHERE UBICACION = @Agencia";
-    }
-
-    using (SqlConnection conn = new SqlConnection(connectionString))
-    {
-        SqlCommand cmd = new SqlCommand(query, conn);
-        cmd.Parameters.AddWithValue("@Agencia", agencia);
-        if (!string.IsNullOrEmpty(dato))
-            cmd.Parameters.AddWithValue("@Dato", "%" + dato + "%");
-
-        conn.Open();
-        using (SqlDataReader reader = cmd.ExecuteReader())
+        public JsonResult BuscarInventario(string agencia, string articulo, string dato)
         {
-            for (int i = 0; i < reader.FieldCount; i++)
-                encabezados.Add(reader.GetName(i));
+            List<string> encabezados = new List<string>();
+            List<List<object>> registros = new List<List<object>>();
+            string connectionString = _connectionString;
 
-            while (reader.Read())
+            if (string.IsNullOrEmpty(agencia))
+                return Json(new { success = false, message = "Debe seleccionar una sucursal." }, JsonRequestBehavior.AllowGet);
+
+            string vistaBase = "InventarioView";
+            string vistaDestino = string.IsNullOrEmpty(articulo) ? vistaBase : articulo;
+            List<string> columnas = ObtenerNombresColumnas(vistaDestino);
+
+            string condiciones = "";
+            if (!string.IsNullOrEmpty(dato))
             {
-                List<object> fila = new List<object>();
-                string idRegistro = "";
-                
-                for (int i = 0; i < reader.FieldCount; i++)
-                {
-                    var valor = reader[i];
-                    if (valor is DateTime fecha)
-                        fila.Add(fecha.ToString("dd/MM/yyyy"));
-                    else
-                        fila.Add(valor?.ToString() ?? "");
-
-                    // Obtener el ID del registro para la validación
-                    if (encabezados[i].Equals("ID", StringComparison.OrdinalIgnoreCase))
-                    {
-                        idRegistro = valor?.ToString();
-                    }
-                }
-
-                // Validar si existen archivos en InventarioF
-                bool tienePDFFactura = false;
-                bool tienePDFContenido = false;
-                bool tieneImagen = false;
-
-                if (!string.IsNullOrEmpty(idRegistro))
-                {
-                    using (SqlConnection conn2 = new SqlConnection(connectionString))
-                    {
-                        string queryValidacion = "SELECT PDFactura, PDFContenido, ImagenContenido FROM InventarioF WHERE ID = @ID";
-                        SqlCommand cmdValidacion = new SqlCommand(queryValidacion, conn2);
-                        cmdValidacion.Parameters.AddWithValue("@ID", idRegistro);
-                        conn2.Open();
-                        using (SqlDataReader readerValidacion = cmdValidacion.ExecuteReader())
-                        {
-                            if (readerValidacion.Read())
-                            {
-                                tienePDFFactura = !readerValidacion.IsDBNull(0);
-                                tienePDFContenido = !readerValidacion.IsDBNull(1);
-                                tieneImagen = !readerValidacion.IsDBNull(2);
-                            }
-                        }
-                    }
-                }
-
-                // Agregar objetos de validación al final del registro
-                fila.Add(new {
-                    tienePDFFactura,
-                    tienePDFContenido,
-                    tieneImagen,
-                    idRegistro
-                });
-
-                registros.Add(fila);
+                condiciones = " AND (" + string.Join(" OR ", columnas.Select(col => $"{col} LIKE @Dato")) + ")";
             }
-        }
-    }
 
-    // 🔄 Si solo se seleccionó sucursal + dato y hubo un resultado, buscar por TIPO
-    if (!string.IsNullOrEmpty(dato) && string.IsNullOrEmpty(articulo) && registros.Count > 0)
-    {
-        string tipoDetectado = "";
-        int idxTipo = encabezados.FindIndex(e => e.Equals("TIPO", StringComparison.OrdinalIgnoreCase));
-        if (idxTipo >= 0)
-            tipoDetectado = registros[0][idxTipo].ToString();
-
-        if (!string.IsNullOrEmpty(tipoDetectado))
-        {
-            string vistaTipo = tipoDetectado;
-            encabezados.Clear();
-            registros.Clear();
-
-            List<string> columnas = ObtenerNombresColumnas(vistaTipo);
-            string condiciones = string.Join(" OR ", columnas.Select(col => $"{col} LIKE @Dato"));
-
-            string nuevaConsulta = $"SELECT * FROM {vistaTipo} WHERE UBICACION = @Agencia AND ({condiciones})";
+            string query = $@"
+        SELECT A.*, 
+               CASE WHEN F.PDFactura IS NOT NULL THEN 1 ELSE 0 END AS TienePDFFactura,
+               CASE WHEN F.PDFContenido IS NOT NULL THEN 1 ELSE 0 END AS TienePDFContenido,
+               CASE WHEN F.ImagenContenido IS NOT NULL THEN 1 ELSE 0 END AS TieneImagen
+        FROM {vistaDestino} A
+        LEFT JOIN InventarioF F ON A.ID = F.ID
+        WHERE A.UBICACION = @Agencia {condiciones}
+    ";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
-            using (SqlCommand cmd2 = new SqlCommand(nuevaConsulta, conn))
+            using (SqlCommand cmd = new SqlCommand(query, conn))
             {
-                cmd2.Parameters.AddWithValue("@Agencia", agencia);
-                cmd2.Parameters.AddWithValue("@Dato", "%" + dato + "%");
+                cmd.Parameters.AddWithValue("@Agencia", agencia);
+                if (!string.IsNullOrEmpty(dato))
+                    cmd.Parameters.AddWithValue("@Dato", "%" + dato + "%");
+
                 conn.Open();
-                using (SqlDataReader reader = cmd2.ExecuteReader())
+                using (SqlDataReader reader = cmd.ExecuteReader())
                 {
-                    for (int i = 0; i < reader.FieldCount; i++)
+                    int totalCampos = reader.FieldCount - 3; // Los 3 últimos campos son las banderas
+
+                    for (int i = 0; i < totalCampos; i++)
                         encabezados.Add(reader.GetName(i));
 
                     while (reader.Read())
                     {
                         List<object> fila = new List<object>();
                         string idRegistro = "";
-                        
-                        for (int i = 0; i < reader.FieldCount; i++)
+
+                        for (int i = 0; i < totalCampos; i++)
                         {
                             var valor = reader[i];
                             if (valor is DateTime fecha)
@@ -2344,40 +2234,18 @@ public JsonResult BuscarInventario(string agencia, string articulo, string dato)
                             else
                                 fila.Add(valor?.ToString() ?? "");
 
-                            // Obtener el ID del registro para la validación
                             if (encabezados[i].Equals("ID", StringComparison.OrdinalIgnoreCase))
-                            {
                                 idRegistro = valor?.ToString();
-                            }
                         }
 
-                        // Validar si existen archivos en InventarioF
-                        bool tienePDFFactura = false;
-                        bool tienePDFContenido = false;
-                        bool tieneImagen = false;
+                        // Obtener las banderas
+                        bool tienePDFFactura = reader.GetInt32(reader.GetOrdinal("TienePDFFactura")) == 1;
+                        bool tienePDFContenido = reader.GetInt32(reader.GetOrdinal("TienePDFContenido")) == 1;
+                        bool tieneImagen = reader.GetInt32(reader.GetOrdinal("TieneImagen")) == 1;
 
-                        if (!string.IsNullOrEmpty(idRegistro))
+                        // Agregar los datos adicionales
+                        fila.Add(new
                         {
-                            using (SqlConnection conn2 = new SqlConnection(connectionString))
-                            {
-                                string queryValidacion = "SELECT PDFactura, PDFContenido, ImagenContenido FROM InventarioF WHERE ID = @ID";
-                                SqlCommand cmdValidacion = new SqlCommand(queryValidacion, conn2);
-                                cmdValidacion.Parameters.AddWithValue("@ID", idRegistro);
-                                conn2.Open();
-                                using (SqlDataReader readerValidacion = cmdValidacion.ExecuteReader())
-                                {
-                                    if (readerValidacion.Read())
-                                    {
-                                        tienePDFFactura = !readerValidacion.IsDBNull(0);
-                                        tienePDFContenido = !readerValidacion.IsDBNull(1);
-                                        tieneImagen = !readerValidacion.IsDBNull(2);
-                                    }
-                                }
-                            }
-                        }
-
-                        // Agregar objetos de validación al final del registro
-                        fila.Add(new {
                             tienePDFFactura,
                             tienePDFContenido,
                             tieneImagen,
@@ -2388,11 +2256,16 @@ public JsonResult BuscarInventario(string agencia, string articulo, string dato)
                     }
                 }
             }
-        }
-    }
 
-    return Json(new { success = registros.Count > 0, encabezados, registros }, JsonRequestBehavior.AllowGet);
-}
+            return Json(new { success = registros.Count > 0, encabezados, registros }, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
 
         private List<string> ObtenerNombresColumnas(string vista)
         {

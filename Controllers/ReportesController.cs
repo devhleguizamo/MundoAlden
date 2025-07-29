@@ -25,12 +25,8 @@ namespace VACASIS_ALDEN.Controllers
     public class ReportesController : Controller
     {
 
-        private static readonly string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
-        private static readonly string _connectionString2 = @"Data Source=10.110.0.5,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
-        private static readonly string _connectionString3 = @"Data Source=189.203.198.23;Initial Catalog=AldenBI;User ID=sa;Password=@ld3n";
-
-        private static readonly string _connectionString2_Prueba = @"Data Source=20.122.118.113,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
-
+        private static readonly string connectionString = @"Data Source=13.77.103.149,1441;Initial Catalog=AldenBI;User ID=sa;Password=z6b47*ukZqmHy";
+        
 
         // GET: Reportes
         public ActionResult ReporteConsejoD()
@@ -61,11 +57,11 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                List<dynamic> marcas = new List<dynamic>();
+                List<string> marcas = new List<string>();
 
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
-                    string query = "SELECT Id, Nombre FROM Marcas"; 
+                    string query = "SELECT DISTINCT Marca FROM EmpresasSucursal";
                     SqlCommand command = new SqlCommand(query, connection);
 
                     connection.Open();
@@ -73,11 +69,7 @@ namespace VACASIS_ALDEN.Controllers
                     {
                         while (reader.Read())
                         {
-                            marcas.Add(new
-                            {
-                                id = reader["Id"],
-                                nombre = reader["Nombre"].ToString()
-                            });
+                            marcas.Add(reader["Marca"].ToString());
                         }
                     }
                 }
@@ -90,43 +82,12 @@ namespace VACASIS_ALDEN.Controllers
             }
         }
 
-        [HttpGet]
-        public JsonResult ObtenerAgencias(int marcaId)
-        {
-            try
-            {
-                List<dynamic> agencias = new List<dynamic>();
 
-                using (SqlConnection connection = new SqlConnection(connectionString))
-                {
-                    string query = "SELECT Id, Nombre FROM Agencias WHERE MarcaId = @MarcaId"; // Ajusta según tu esquema
-                    SqlCommand command = new SqlCommand(query, connection);
-                    command.Parameters.AddWithValue("@MarcaId", marcaId);
 
-                    connection.Open();
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            agencias.Add(new
-                            {
-                                id = reader["Id"],
-                                nombre = reader["Nombre"].ToString()
-                            });
-                        }
-                    }
-                }
 
-                return Json(agencias, JsonRequestBehavior.AllowGet);
-            }
-            catch (Exception ex)
-            {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
-            }
-        }
 
         [HttpGet]
-        public JsonResult ObtenerSucursales(int agenciaId)
+        public JsonResult ObtenerSucursal(string marca)
         {
             try
             {
@@ -134,9 +95,10 @@ namespace VACASIS_ALDEN.Controllers
 
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
-                    string query = "SELECT Id, Nombre FROM Sucursales WHERE AgenciaId = @AgenciaId"; // Ajusta según tu esquema
+                    // Usamos LIKE para mayor flexibilidad en la búsqueda
+                    string query = "SELECT DISTINCT SucursalNombre FROM EmpresasSucursal WHERE Marca LIKE '%' + @Marca + '%'";
                     SqlCommand command = new SqlCommand(query, connection);
-                    command.Parameters.AddWithValue("@AgenciaId", agenciaId);
+                    command.Parameters.AddWithValue("@Marca", marca.Trim()); // Limpiamos espacios
 
                     connection.Open();
                     using (SqlDataReader reader = command.ExecuteReader())
@@ -145,14 +107,52 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             sucursales.Add(new
                             {
-                                id = reader["Id"],
-                                nombre = reader["Nombre"].ToString()
+                                nombre = reader["SucursalNombre"].ToString()
                             });
                         }
                     }
                 }
 
                 return Json(sucursales, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerMeses()
+        {
+            try
+            {
+                List<string> meses = new List<string>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = "SELECT Mes FROM Meses WHERE Estatus = 'Activo'";
+                    SqlCommand command = new SqlCommand(query, connection);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            meses.Add(reader["Mes"].ToString());
+                        }
+                    }
+                }
+
+                return Json(meses, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {

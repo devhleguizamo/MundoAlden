@@ -1,4 +1,157 @@
-﻿
+﻿document.addEventListener('DOMContentLoaded', function () {
+    cargarMarcas();
+    cargarMeses();
+
+    // Event delegation para los botones de marca
+    document.getElementById('marcas-container').addEventListener('click', function (e) {
+        if (e.target.classList.contains('boton-filtro')) {
+            const boton = e.target;
+            const yaEstaActivo = boton.classList.contains('active');
+
+            // Si el botón ya estaba activo, lo deseleccionamos
+            if (yaEstaActivo) {
+                boton.classList.remove('active');
+                // Opcional: puedes llamar a una función para limpiar los resultados
+                // limpiarResultados();
+            } else {
+                // Deseleccionar todos primero
+                document.querySelectorAll('#marcas-container .boton-filtro').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                // Seleccionar el nuevo
+                boton.classList.add('active');
+                const marcaSeleccionada = boton.textContent.trim();
+                cargarSucursales(marcaSeleccionada);
+            }
+        }
+    });
+});
+function cargarMarcas() {
+    fetch('/Reportes/ObtenerMarcas')
+        .then(response => {
+            if (!response.ok) throw new Error('Error al obtener marcas');
+            return response.json();
+        })
+        .then(data => {
+            const contenedorMarcas = document.getElementById('marcas-container');
+            contenedorMarcas.innerHTML = '';
+
+            // Crear botones con las marcas
+            data.forEach(marca => {
+                const boton = document.createElement('button');
+                boton.className = 'boton-filtro';
+                boton.textContent = marca;
+                contenedorMarcas.appendChild(boton);
+            });
+
+            /* Seleccionar y cargar primera marca si existe
+            if (data.length > 0) {
+                const primeraMarca = data[0].trim();
+                const primerBoton = contenedorMarcas.firstChild;
+                primerBoton.classList.add('active');
+                cargarSucursales(primeraMarca);
+            }
+            */
+        })
+        .catch(error => {
+            console.error('Error al cargar marcas:', error);
+        });
+}
+
+function cargarSucursales(marca) {
+    console.log(`Buscando sucursales para marca: "${marca}"`);
+
+    fetch(`/Reportes/ObtenerSucursal?marca=${encodeURIComponent(marca)}`)
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            if (data.error) throw new Error(data.error);
+
+            const contenedorSucursales = document.getElementById('sucursales-container');
+            contenedorSucursales.innerHTML = '';
+
+            /* Botón "Todas las sucursales"
+            const botonTodas = document.createElement('button');
+            botonTodas.className = 'boton-filtro active'; // Activo por defecto
+            botonTodas.textContent = 'Todas';
+            contenedorSucursales.appendChild(botonTodas);
+            */
+
+            // Agregar cada sucursal como botón
+            data.forEach(sucursal => {
+                const boton = document.createElement('button');
+                boton.className = 'boton-filtro';
+                boton.textContent = sucursal.nombre;
+                contenedorSucursales.appendChild(boton);
+            });
+
+            // Eventos para los botones de sucursal
+            contenedorSucursales.addEventListener('click', function (e) {
+                if (e.target.classList.contains('boton-filtro')) {
+                    document.querySelectorAll('#sucursales-container .boton-filtro').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    e.target.classList.add('active');
+
+                    // Aquí puedes agregar la lógica para filtrar por sucursal
+                    const sucursalSeleccionada = e.target.textContent;
+                    console.log(`Sucursal seleccionada: "${sucursalSeleccionada}"`);
+                }
+            });
+        })
+        .catch(error => {
+            console.error('Error al cargar sucursales:', error);
+            // Mostrar mensaje de error en la interfaz si es necesario
+        });
+}
+
+
+
+
+
+function cargarMeses() {
+    fetch('/Reportes/ObtenerMeses')
+        .then(response => {
+            if (!response.ok) throw new Error('Error al obtener meses');
+            return response.json();
+        })
+        .then(data => {
+            const contenedorMeses = document.getElementById('meses-container');
+            contenedorMeses.innerHTML = '';
+
+            // Crear botones para cada mes
+            data.forEach(nombreMes => {
+                const boton = document.createElement('button');
+                boton.className = 'boton-filtro';
+                boton.textContent = nombreMes;
+                contenedorMeses.appendChild(boton);
+            });
+
+            // Evento para selección manual (sin selección inicial)
+            contenedorMeses.addEventListener('click', function (e) {
+                if (e.target.classList.contains('boton-filtro')) {
+                    // Remover selección previa
+                    document.querySelectorAll('#meses-container .boton-filtro').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+
+                    // Seleccionar el mes clickeado
+                    e.target.classList.add('active');
+
+                    // Aquí puedes usar el mes seleccionado
+                    const mesSeleccionado = e.target.textContent;
+                    console.log('Mes seleccionado:', mesSeleccionado);
+                }
+            });
+        })
+        .catch(error => {
+            console.error('Error al cargar meses:', error);
+            // Opcional: Mostrar mensaje al usuario
+        });
+}
 
 
 
@@ -7,6 +160,15 @@
 
 
 
+
+
+
+
+
+
+
+
+/*
 
 document.addEventListener('DOMContentLoaded', function () {
     // Datos por marca (simplificado para el ejemplo)
@@ -163,3 +325,5 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 });
+
+*/
