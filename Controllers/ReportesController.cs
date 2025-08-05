@@ -26,7 +26,8 @@ namespace VACASIS_ALDEN.Controllers
     {
 
         private static readonly string connectionString = @"Data Source=13.77.103.149,1441;Initial Catalog=AldenBI;User ID=sa;Password=z6b47*ukZqmHy";
-        
+        private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+
 
         // GET: Reportes
         public ActionResult ReporteConsejoD()
@@ -35,6 +36,11 @@ namespace VACASIS_ALDEN.Controllers
         }
 
         public ActionResult REPORTES()
+        {
+            return View();
+        }
+
+        public ActionResult LapPC()
         {
             return View();
         }
@@ -159,6 +165,106 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult ResumenPcLap()
+        {
+            try
+            {
+                var resumen = new Dictionary<string, int>();
+                DataTable resultTable = new DataTable();
+
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    connection.Open();
+
+                    // 1) Cargar la tabla principal
+                    string queryTabla = "SELECT * FROM dbo.RepInvPC ORDER BY UBICACION";
+                    SqlCommand cmdTabla = new SqlCommand(queryTabla, connection);
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmdTabla);
+                    adapter.Fill(resultTable);
+
+                    // 2) Totales de PC y Laptop
+                    string queryTotales = @"
+                        SELECT TIPO, SUM(TOTAL) AS TOTAL FROM [dbo].[RepInvPC] GROUP BY TIPO;
+                        SELECT SUM(TOTAL) AS TOTAL FROM [dbo].[RepInvPC];
+                    ";
+
+                    using (SqlCommand cmdTotales = new SqlCommand(queryTotales, connection))
+                    using (SqlDataReader reader = cmdTotales.ExecuteReader())
+                    {
+                        // Primer resultado: totales por tipo
+                        while (reader.Read())
+                        {
+                            string tipo = reader["TIPO"].ToString();
+                            int total = Convert.ToInt32(reader["TOTAL"]);
+                            resumen[$"total{tipo}"] = total;
+                        }
+
+                        // Segundo resultado: total general
+                        if (reader.NextResult() && reader.Read())
+                        {
+                            resumen["totalInventario"] = Convert.ToInt32(reader["TOTAL"]);
+                        }
+                    }
+
+                    // 3) Totales por estatus
+                    string queryEstatus = @"
+                        SELECT
+                            ISNULL(SUM([ACTIVO/B.ESTADO]),0) AS ActivoBuenEstado,
+                            ISNULL(SUM([ACTIVO/OBSOLETO]),0) AS ActivoObsoleto,
+                            ISNULL(SUM([EXTRAVIO/ROBO]),0) AS Extraviado,
+                            ISNULL(SUM([INACTIVO/B.ESTADO]),0) AS InactivoBuenEstado,
+                            ISNULL(SUM([INACTIVO/OBSOLETO]),0) AS InactivoObsoleto
+                        FROM [dbo].[RepInvPC]
+                        WHERE UBICACION NOT IN ('Corporativo','Hyundai Lomas Verdes_PENDIENTE');
+                    ";
+
+                    using (SqlCommand cmdEstatus = new SqlCommand(queryEstatus, connection))
+                    using (SqlDataReader readerEstatus = cmdEstatus.ExecuteReader())
+                    {
+                        if (readerEstatus.Read())
+                        {
+                            resumen["ActivoBuenEstado"] = Convert.ToInt32(readerEstatus["ActivoBuenEstado"]);
+                            resumen["ActivoObsoleto"] = Convert.ToInt32(readerEstatus["ActivoObsoleto"]);
+                            resumen["Extraviado"] = Convert.ToInt32(readerEstatus["Extraviado"]);
+                            resumen["InactivoBuenEstado"] = Convert.ToInt32(readerEstatus["InactivoBuenEstado"]);
+                            resumen["InactivoObsoleto"] = Convert.ToInt32(readerEstatus["InactivoObsoleto"]);
+                        }
+                    }
+                }
+
+                // Convertir DataTable a JSON
+                var headers = resultTable.Columns.Cast<DataColumn>()
+                                    .Select(x => x.ColumnName)
+                                    .ToList();
+
+                var rows = resultTable.Rows.Cast<DataRow>()
+                                  .Select(row => headers.ToDictionary(
+                                      header => header,
+                                      header => row[header].ToString()
+                                  ))
+                                  .ToList();
+
+                return Json(new
+                {
+                    headers = headers,
+                    data = rows,
+                    resumen = resumen
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
 
 
 
