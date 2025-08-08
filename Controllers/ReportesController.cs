@@ -280,6 +280,76 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
+
+
+
+
+        // ============= INFORMACION DE CARD'S ============ //
+
+        [HttpGet]
+        public JsonResult ObtenerUnidadesPorLinea(int mes)
+        {
+            mes = 7;
+            try
+            {
+                List<UnidadesLinea> resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                           FROM [dbo].[Nuevos_unidades_1_1] 
+                           WHERE Mes = @Mes 
+                           GROUP BY Línea 
+                           HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                           ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@Mes", mes);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Clase auxiliar para el modelo
+        public class UnidadesLinea
+        {
+            public string Linea { get; set; }
+            public int Unidades { get; set; }
+            public decimal UBU { get; set; }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }
 

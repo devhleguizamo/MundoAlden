@@ -52,9 +52,9 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                         INSERT INTO USUARIOS
-                        (NumEmpleado, Nombre, Empresa, Sucursal, Correo, Contraseña, Token, IdRol, Puesto, NSS, CURP, IdJefe, Nombre_Jefe, Estatus)
+                        (NumEmpleado, Nombre, Empresa, Sucursal, Correo, Contraseña, Token, IdRol, Puesto, NSS, CURP, IdJefe, Nombre_Jefe, Estatus, PERFIL)
                         VALUES 
-                        (@NumEmpleado, @Nombre, @Empresa, @Sucursal, @Correo, @Contraseña, @Token, @Rol, @Puesto, @NSS, @CURP, @IdJefe, @NombreJefe, @Estatus)";
+                        (@NumEmpleado, @Nombre, @Empresa, @Sucursal, @Correo, @Contraseña, @Token, @Rol, @Puesto, @NSS, @CURP, @IdJefe, @NombreJefe, @Estatus, @Perfil)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@NumEmpleado", model.NumEmpleado ?? "");
@@ -64,8 +64,9 @@ namespace VACASIS_ALDEN.Controllers
                     cmd.Parameters.AddWithValue("@Correo", model.Correo ?? "");
                     cmd.Parameters.AddWithValue("@Contraseña", "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4");
                     cmd.Parameters.AddWithValue("@Token", "NINGUNO");
-                    cmd.Parameters.AddWithValue("@Rol", model.Rol ?? "");
+                    cmd.Parameters.AddWithValue("@Rol", "Empleado");
                     cmd.Parameters.AddWithValue("@Puesto", model.Puesto ?? "");
+                    cmd.Parameters.AddWithValue("@Perfil", model.Perfil ?? "");
                     cmd.Parameters.AddWithValue("@NSS", model.NSS ?? "");
                     cmd.Parameters.AddWithValue("@CURP", model.CURP ?? "");
                     cmd.Parameters.AddWithValue("@IdJefe", model.IdJefe ?? "");
@@ -356,47 +357,159 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
+
+
+
+
+
+
         [HttpGet]
-        public JsonResult ObtenerAccesosUsuario(string correo)
+        public JsonResult ObtenerAccesosPorPerfil(string perfil)
         {
-            var accesos = new Dictionary<string, bool>();
+            var accesos = new List<object>();
+            string palabraClave = "78E73102";
 
-            var accesosConACCESO = new HashSet<string>
+            using (var connection = new SqlConnection(_connectionString))
             {
-                "Accs_Inv", "Accs_Asis", "Accs_Vaca", "Accs_Reser", "Accs_Fis", "Accs_BI", "Accs_Tickets", "Accs_PLD", "Accs_BP", "Accs_PP",
-                "Accs_BT", "Accs_DGK", "Accs_PLP", "Accs_RConsj", "Accs_AdmUser", "Accs_CDF"
-            };
+                connection.Open();
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                conn.Open();
-                string query = "SELECT * FROM USUARIOS WHERE CORREO = @Correo";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@Correo", correo);
+                // 1. Obtener columnas tipo Accs_%
+                var columnasCmd = new SqlCommand(@"
+            SELECT COLUMN_NAME 
+            FROM INFORMATION_SCHEMA.COLUMNS 
+            WHERE TABLE_NAME = 'USUARIOS' 
+              AND COLUMN_NAME LIKE 'Accs\_%' ESCAPE '\';", connection);
 
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                var columnas = new List<string>();
+                using (var reader = columnasCmd.ExecuteReader())
                 {
-                    if (reader.Read())
+                    while (reader.Read())
                     {
-                        for (int i = 0; i < reader.FieldCount; i++)
-                        {
-                            string columnName = reader.GetName(i);
-
-                            if (columnName.StartsWith("Accs_"))
-                            {
-                                var valor = reader[columnName]?.ToString();
-                                if (accesosConACCESO.Contains(columnName))
-                                    accesos[columnName] = (valor == "ACCESO");
-                                else
-                                    accesos[columnName] = (valor == "78E73102");
-                            }
-                        }
+                        columnas.Add(reader.GetString(0));
                     }
+                }
+
+                // 2. Revisar si el perfil tiene acceso
+                foreach (var col in columnas)
+                {
+                    var checkCmd = new SqlCommand($@"
+                SELECT COUNT(*) 
+                FROM USUARIOS 
+                WHERE PERFIL = @perfil AND [{col}] LIKE @clave", connection);
+
+                    checkCmd.Parameters.AddWithValue("@perfil", perfil);
+                    checkCmd.Parameters.AddWithValue("@clave", "%" + palabraClave + "%");
+
+                    int tieneAcceso = (int)checkCmd.ExecuteScalar();
+
+                    accesos.Add(new
+                    {
+                        nombre = col,
+                        activo = tieneAcceso > 0
+                    });
                 }
             }
 
             return Json(accesos, JsonRequestBehavior.AllowGet);
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public JsonResult ActualizarAcceso(string perfil, string acceso, bool activo)
+        {
+            string palabraClave = "78E73102";
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(perfil) || string.IsNullOrWhiteSpace(acceso))
+                    return Json(new { success = false, message = "Parámetros inválidos." });
+
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    connection.Open();
+
+                    // 1) Validar que la columna exista en la tabla USUARIOS
+                    using (var colCmd = new SqlCommand(@"
+                SELECT COUNT(*) 
+                FROM INFORMATION_SCHEMA.COLUMNS 
+                WHERE TABLE_NAME = 'USUARIOS' AND COLUMN_NAME = @colName", connection))
+                    {
+                        colCmd.Parameters.AddWithValue("@colName", acceso);
+                        int exists = (int)colCmd.ExecuteScalar();
+                        if (exists == 0)
+                            return Json(new { success = false, message = "Acceso inválido (columna no existe)." });
+                    }
+
+                    // 2) Construir queries seguros (col ya validada)
+                    string query;
+                    if (activo)
+                    {
+                        // Agregar la clave si no existe
+                        query = $@"
+                    UPDATE USUARIOS
+                    SET [{acceso}] = 
+                        CASE 
+                            WHEN [{acceso}] IS NULL OR [{acceso}] = '' THEN @clave
+                            WHEN (',' + [{acceso}] + ',') NOT LIKE ('%,' + @clave + ',%') THEN [{acceso}] + ',' + @clave
+                            ELSE [{acceso}]
+                        END
+                    WHERE PERFIL = @perfil;
+                ";
+                    }
+                    else
+                    {
+                        // Quitar la clave limpiando ocurrencias y comas
+                        // REPLACE en la cadena con delimitadores ',' + column + ','
+                        query = $@"
+                    UPDATE USUARIOS
+                    SET [{acceso}] =
+                        CASE 
+                            WHEN REPLACE(',' + ISNULL([{acceso}], '') + ',', ',' + @clave + ',', ',') = ',' THEN ''
+                            ELSE SUBSTRING(
+                                    REPLACE(',' + ISNULL([{acceso}], '') + ',', ',' + @clave + ',', ','),
+                                    2,
+                                    LEN(REPLACE(',' + ISNULL([{acceso}], '') + ',', ',' + @clave + ',', ',')) - 2
+                                 )
+                        END
+                    WHERE PERFIL = @perfil;
+                ";
+                    }
+
+                    using (var cmd = new SqlCommand(query, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@perfil", perfil);
+                        cmd.Parameters.AddWithValue("@clave", palabraClave);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                // Para debug puedes logear ex.Message en el servidor
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+
+
+
+
 
 
 

@@ -32,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
             Correo: document.getElementById("correo").value,
             Rol: document.getElementById("rol").value,
             Puesto: document.getElementById("puesto").value,
+            Perfil: document.getElementById("perfil").value,
             NSS: document.getElementById("nss").value,
             CURP: document.getElementById("curp").value,
             IdJefe: document.getElementById("idJefe").value,
@@ -74,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const tr = document.createElement("tr");
 
                 const estatusTexto = usuario.Estatus === 'ACTIVO' ? 'ACTIVO' : 'Baja';
-                const estatusClase = usuario.Estatus === 'ACTIVO' ? 'badge-verde' : 'badge-rojo';
+                const estatusClase = usuario.Estatus === 'ACTIVO' ? 'status-badge active' : 'status-badge inactive';
 
                 tr.innerHTML = `
                     <td>${usuario.NumEmpleado}</td>
@@ -83,9 +84,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td>${usuario.Puesto}</td>
                     <td><span class="badge ${estatusClase}">${estatusTexto}</span></td>
                     <td class="actions">
-                        <button onclick="editarUsuario('${usuario.Correo}')">Editar</button>
-                        <button onclick="darDeBaja('${usuario.Correo}')">Dar de Baja</button>
+                      <button class="btn btn-editar" onclick="editarUsuario('${usuario.Correo}')">Editar</button>
+                      <button class="btn btn-baja" onclick="darDeBaja('${usuario.Correo}')">Baja</button>
                     </td>
+
                 `;
 
                 tbody.appendChild(tr);
@@ -233,7 +235,7 @@ function filtrarUsuarios() {
             if (data.length > 0) {
                 data.forEach(usuario => {
                     const estatusTexto = usuario.Estatus === 'ACTIVO' ? 'ACTIVO' : 'BAJA';
-                    const estatusClase = usuario.Estatus === 'ACTIVO' ? 'badge-verde' : 'badge-rojo';
+                    const estatusClase = usuario.Estatus === 'ACTIVO' ? 'status-badge active' : 'status-badge inactive';
 
                     var row = `<tr>
                     <td>${usuario.NumEmpleado}</td>
@@ -242,8 +244,8 @@ function filtrarUsuarios() {
                     <td>${usuario.Puesto}</td>
                     <td><span class="badge ${estatusClase}">${estatusTexto}</span></td>
                     <td class="actions">
-                        <button onclick="editarUsuario('${usuario.Correo}')">Editar</button>
-                        <button onclick="darDeBaja('${usuario.Correo}')">Dar de Baja</button>
+                      <button class="btn btn-editar" onclick="editarUsuario('${usuario.Correo}')">Editar</button>
+                      <button class="btn btn-baja" onclick="darDeBaja('${usuario.Correo}')">Baja</button>
                     </td>
                 </tr>`;
 
@@ -260,100 +262,85 @@ function filtrarUsuarios() {
 
 
 
-
-
-
-
-
-
-
-
-// Lista de módulos de accesos
-const modulos = [
-    "Accs_Inv", "Accs_Asis", "Accs_Vaca", "Accs_Reser", "Accs_Fis", "Accs_BI", "Accs_Tickets", "Accs_PLD", "Accs_BP", "Accs_PP",
-    "Accs_BT", "Accs_DGK", "Accs_PLP", "Accs_RConsj", "Accs_AdmUser", "Accs_CDF", "Accs_ReAdm", "Accs_ReCom", "Accs_ReGes", "Accs_ReTI",
-    "Accs_RCM", "Accs_RCD", "Accs_ERI", "Accs_PPS", "Accs_ERH", "Accs_AVG", "Accs_GP", "Accs_CxCDA", "Accs_CxCC", "Accs_CxPDA",
-    "Accs_CxPC", "Accs_RM", "Accs_IDA", "Accs_IDF", "Accs_DG", "Accs_NMA", "Accs_PAI", "Accs_II", "Accs_IPA", "Accs_LIC",
-    "Accs_RDD", "Accs_PRE_PLD", "Accs_LIST_NEGRAS", "Accs_PRV", "Accs_BVD", "Accs_BVF", "Accs_FUT"
-];
-
-// Al cargar la página, cargar usuarios y render de checkboxes
 document.addEventListener('DOMContentLoaded', function () {
-    cargarListaUsuarios();
-    renderCheckboxes();
-});
+    const perfiles = ['CORPORATIVO', 'GG DD', 'GTE ADMIN', 'GTE AREA', 'ING SOPORTE', 'PLD', 'COLABORADOR'];
+    const container = document.getElementById('perfiles-accesos');
 
-function cargarListaUsuarios() {
-    fetch('/Adm/ObtenerUsuarios')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Error en la respuesta del servidor');
-            }
-            return response.json();
-        })
-        .then(data => {
-            var lista = document.getElementById('listaUsuarios');
-            lista.innerHTML = '';
+    perfiles.forEach(perfil => {
+        fetch(`/Adm/ObtenerAccesosPorPerfil?perfil=${encodeURIComponent(perfil)}`)
+            .then(res => res.json())
+            .then(data => {
+                const perfilDiv = document.createElement('div');
+                perfilDiv.classList.add('perfil-accesos');
 
-            if (Array.isArray(data) && data.length > 0) {
-                data.forEach(usuario => {
-                    var li = document.createElement('li');
-                    li.textContent = usuario.Nombre;
-                    li.dataset.correo = usuario.Correo;
-                    li.dataset.numempleado = usuario.NumEmpleado;
-                    li.classList.add('usuario-item');
-                    li.onclick = function () {
-                        seleccionarUsuario(this.dataset.correo, this.textContent, this.dataset.numempleado);
-                    };
-                    lista.appendChild(li);
+                const titulo = document.createElement('h4');
+                titulo.textContent = perfil;
+                perfilDiv.appendChild(titulo);
+
+                const lista = document.createElement('ul');
+
+                data.forEach(acceso => {
+                    const item = document.createElement('li');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `${perfil}_${acceso.nombre}`;
+                    checkbox.name = acceso.nombre;
+                    checkbox.checked = acceso.activo;
+
+                    // 📌 Evento para actualizar al marcar/desmarcar
+                    checkbox.addEventListener('change', () => {
+                        // deshabilitar para evitar dobles clicks
+                        checkbox.disabled = true;
+
+                        const params = new URLSearchParams();
+                        params.append('perfil', perfil);
+                        params.append('acceso', acceso.nombre);
+                        params.append('activo', checkbox.checked ? 'true' : 'false');
+
+                        fetch('/Adm/ActualizarAcceso', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                            },
+                            body: params.toString()
+                        })
+                            .then(res => res.json())
+                            .then(resp => {
+                                if (!resp || resp.success !== true) {
+                                    const msg = resp && resp.message ? resp.message : 'Error desconocido al guardar.';
+                                    alert('No se pudo actualizar: ' + msg);
+                                    // revertir el checkbox
+                                    checkbox.checked = !checkbox.checked;
+                                } else {
+                                    // opcional: mostrar un pequeño feedback visual (ej: animación o toast)
+                                    // console.log('Acceso actualizado correctamente');
+                                }
+                            })
+                            .catch(err => {
+                                console.error('Error al actualizar acceso:', err);
+                                alert('Error de conexión al actualizar acceso.');
+                                checkbox.checked = !checkbox.checked;
+                            })
+                            .finally(() => {
+                                checkbox.disabled = false;
+                            });
+                    });
+
+
+                    const label = document.createElement('label');
+                    label.setAttribute('for', checkbox.id);
+                    label.textContent = acceso.nombre;
+
+                    item.appendChild(checkbox);
+                    item.appendChild(label);
+                    lista.appendChild(item);
                 });
-            } else {
-                lista.innerHTML = '<li>No hay usuarios disponibles</li>';
-            }
-        })
-        .catch(error => {
-            console.error('Error al cargar usuarios:', error);
-            var lista = document.getElementById('listaUsuarios');
-            lista.innerHTML = '<li>Error al cargar usuarios</li>';
-        });
-}
 
-// Render inicial de checkboxes de accesos
-function renderCheckboxes() {
-    let contenedor = document.getElementById("accesos-checkboxes");
-    contenedor.innerHTML = "";
-    modulos.forEach(modulo => {
-        contenedor.innerHTML += `
-            <label>
-                <input type="checkbox" id="${modulo}"> ${modulo.replace("Accs_", "").replace(/_/g, " ")}
-            </label><br>
-        `;
-    });
-}
-
-// Al seleccionar un usuario, cargar sus accesos
-function seleccionarUsuario(correo, nombre, numEmpleado) {
-    // Opcional: mostrar el usuario seleccionado en el panel
-    document.getElementById("usuarioSeleccionado").textContent = `Accesos de: ${nombre} (${numEmpleado})`;
-
-    // Limpiar todos los checkboxes primero
-    modulos.forEach(modulo => {
-        let checkbox = document.getElementById(modulo);
-        if (checkbox) {
-            checkbox.checked = false;
-        }
-    });
-
-    // Cargar accesos desde el servidor
-    fetch(`/Adm/ObtenerAccesosUsuario?correo=${encodeURIComponent(correo)}`)
-        .then(response => response.json())
-        .then(accesos => {
-            modulos.forEach(modulo => {
-                let checkbox = document.getElementById(modulo);
-                if (checkbox) {
-                    checkbox.checked = accesos[modulo] === true;
-                }
+                perfilDiv.appendChild(lista);
+                container.appendChild(perfilDiv);
+            })
+            .catch(err => {
+                console.error('Error al obtener accesos para el perfil', perfil, err);
             });
-        })
-        .catch(error => console.error('Error al obtener accesos:', error));
-}
+    });
+});

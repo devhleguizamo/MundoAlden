@@ -17,6 +17,7 @@ namespace VACASIS_ALDEN.Models
         public Rol IdRol { get; set; }
         public string Rol { get; set; }
         public string Puesto { get; set; }
+        public string Perfil { get; set; }
         public string gusuario { get; set; }
         public string grol { get; set; }
         public string NSS { get; set; }

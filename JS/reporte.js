@@ -1,4 +1,6 @@
-﻿document.addEventListener('DOMContentLoaded', function () {
+﻿
+// ============= BOTONES ============ // 
+document.addEventListener('DOMContentLoaded', function () {
     cargarMarcas();
     cargarMeses();
 
@@ -110,8 +112,6 @@ function cargarSucursales(marca) {
 
 
 
-
-
 function cargarMeses() {
     fetch('/Reportes/ObtenerMeses')
         .then(response => {
@@ -152,6 +152,46 @@ function cargarMeses() {
             // Opcional: Mostrar mensaje al usuario
         });
 }
+
+
+
+
+
+// ============= CARD'S ============ //
+document.addEventListener("DOMContentLoaded", function () {
+    const tablasHead = document.querySelectorAll(".tabla-mub-head");
+    const tablasBody = document.querySelectorAll(".tabla-mub-body");
+
+    fetch("/Reportes/ObtenerUnidadesPorLinea?mes=7")
+        .then(res => res.json())
+        .then(data => {
+            if (data.length > 0) {
+                const headers = Object.keys(data[0]);
+
+                tablasHead.forEach(head => {
+                    head.innerHTML = "";
+                    headers.forEach(h => {
+                        const th = document.createElement("th");
+                        th.textContent = h;
+                        head.appendChild(th);
+                    });
+                });
+
+                tablasBody.forEach(body => {
+                    body.innerHTML = "";
+                    data.forEach(row => {
+                        const tr = document.createElement("tr");
+                        headers.forEach(h => {
+                            const td = document.createElement("td");
+                            td.textContent = row[h];
+                            tr.appendChild(td);
+                        });
+                        body.appendChild(tr);
+                    });
+                });
+            }
+        });
+});
 
 
 

@@ -1,430 +1,191 @@
-﻿/* ESTILO BASE */
+﻿/* ======== ESTILO BASE ======== */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
-    background-color: #222736;
-    color: white;
-    font-size: 14px;
+    background: #252c3b; /* Gris carbón oscuro */
+    color: #e6e9f0;
+    font-size: 13px;
 }
 
 .Loggo {
-    width: 100%;
     display: flex;
     justify-content: center;
 }
 
-.Loggo img{
-    width: 10%;
-    height: auto;
-    margin: 1%;
-}
+    .Loggo img {
+        width: 8%;
+        height: auto;
+        margin: 1%;
+    }
 
-
-
-
-
-
-/* ESTILO FILTRO - MARCAS - SUCURSALES - MESES */
-/* SECCION 1 */
+/* ======== BOTONES GENÉRICOS ======== */
 .botones-container {
     display: flex;
-    width: 100%;
-    height: 10%;
     flex-direction: column;
-}
-
-.botones-grupo {
-    display: flex;
     width: 100%;
+    gap: 5px;
 }
 
 .botones-cuadro {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    background-color: transparent;
-    border-radius: 8px;
-    width: 100%;
-    justify-content: left;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    width: 100%;
+    border-radius: 8px;
 }
 
     .botones-cuadro p {
-        font-size: 14px;
+        font-size: 13px;
         font-weight: bold;
+        color: #c0c6d4;
     }
+
+.botones-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    width: 100%;
+}
 
 .boton-filtro {
-    padding: 5px 10px;
-    border: 1px solid #222736;
-    border-radius: 6px;
-    background: #f39c12;
-    color: #fff;
-    font-size: 12px;
+    flex: 1 1 auto;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-size: 11.5px;
     cursor: pointer;
-    transition: all 0.2s;
-    margin: 0 5px 5px 0;
+    transition: all 0.25s ease;
     white-space: nowrap;
-    width: 100%;
+    text-align: center;
+    font-weight: 500;
 }
 
-    .boton-filtro:hover {
-        background: #4a5a82;
-    }
-
-/* Botón de marca seleccionado */
-#marcas-container .boton-filtro.active {
-    background: #035ab8;
-    border-color: #007bff;
-    color: white;
-}
-
-/* Otros botones de marca cuando uno está seleccionado */
-#marcas-container .boton-filtro:not(.active) {
-    background: #3e4867;
-    border-color: #3d4a6e;
-    opacity: 0.8;
-}
-
-    #marcas-container .boton-filtro:not(.active):hover {
-        background: #5a6678;
-        opacity: 1;
-    }
-
-
-
-
-
-
-/* SECCION 2 - SUCURSALES */
-#sucursales-container {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-}
-
-    #sucursales-container .botones-grupo {
-        display: flex;
-        width: 100%;
-    }
-
-    #sucursales-container .botones-cuadro {
-        display: flex;
-        justify-content: left;
-        align-items: center;
-        flex-direction: row;
-        background-color: transparent;
-        border-radius: 8px;
-        width: 100%;
-        gap: 10px;
-    }
-
-        #sucursales-container .botones-cuadro p {
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-    #sucursales-container .boton-filtro {
-        padding: 5px 10px;
-        border: 1px solid #2e364e;
-        border-radius: 4px;
-        background: #3d4a6e;
-        color: #fff;
-        font-size: 12px;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin: 0 5px 5px 0;
-        white-space: nowrap;
-        width: 100%;
-    }
-
-        #sucursales-container .boton-filtro:hover {
-            background: #4a5a82;
-        }
-
-        #sucursales-container .boton-filtro.active {
-            background: #035ab8;
-            border-color: #007bff;
-            color: white;
-        }
-
-        #sucursales-container .boton-filtro:not(.active) {
-            background: #4a5a82;
-            border-color: #6c757d;
-            opacity: 0.8;
-        }
-
-            #sucursales-container .boton-filtro:not(.active):hover {
-                background: #5a6678;
-                opacity: 1;
-            }
-
-
-
-
-
-
-
-/* SECCION 3 - MESES */
-#meses-container {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-}
-
-    #meses-container .botones-grupo {
-        display: flex;
-        width: 100%;
-    }
-
-    #meses-container .botones-cuadro {
-        display: flex;
-        justify-content: left;
-        align-items: center;
-        flex-direction: row;
-        background-color: transparent;
-        border-radius: 8px;
-        width: 100%;
-        gap: 10px;
-    }
-
-        #meses-container .botones-cuadro p {
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-    #meses-container .boton-filtro {
-        padding: 5px 10px;
-        border: 1px solid #e0e0e0;
-        border-radius: 4px;
-        background: #3d4a6e;
-        color: #fff;
-        font-size: 12px;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin: 0 5px 5px 0;
-        white-space: nowrap;
-        width: 100%;
-    }
-
-        #meses-container .boton-filtro:hover {
-            background: #4a5a82;
-        }
-
-        #meses-container .boton-filtro.active {
-            background: #035ab8;
-            border-color: #007bff;
-            color: white;
-        }
-
-        #meses-container .boton-filtro:not(.active) {
-            background: #586ca0;
-            border-color: #6c757d;
-            opacity: 0.8;
-        }
-
-            #meses-container .boton-filtro:not(.active):hover {
-                background: #5a6678;
-                opacity: 1;
-            }
-
-/* Responsive diseño para meses */
-@media (max-width: 768px) {
-    #meses-container .boton-filtro {
-        min-width: 60px;
-        padding: 4px 8px;
-        font-size: 12px;
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Tabla de gastos */
-.contenedor-gastos {
-    margin-top: 20px;
-    overflow-x: auto;
-}
-
-.tabla-gastos {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+/* ======== MARCAS ======== */
+#marcas-container .boton-filtro {
+    background: #2d3a4b; /* azul grisáceo */
     color: #ffffff;
+    border-color: #0094ff;
 }
 
-    .tabla-gastos th,
-    .tabla-gastos td {
-        padding: 8px 12px;
-        text-align: center;
-        border-bottom: 1px solid #3d4a6e;
+    #marcas-container .boton-filtro:hover {
+        background: #3e4e63;
     }
 
-    .tabla-gastos th {
-        background-color: #2e364e;
-        font-weight: bold;
-        white-space: nowrap;
+    #marcas-container .boton-filtro.active {
+        background: #234b7a; /* azul marino formal */
+        border-color: #1e3e66;
     }
 
-/* Celdas dinámicas */
-.celda-dinamica {
-    position: relative;
-    line-height: 1.4;
-}
+    #marcas-container .boton-filtro:not(.active) {
+        background: #2d3a4b;
+        color: #d0d5de;
+        opacity: 0.9;
+    }
 
-.dato-principal {
+        #marcas-container .boton-filtro:not(.active):hover {
+            background: #3a4a60;
+        }
+
+/* ======== SUCURSALES ======== */
+#sucursales-container .boton-filtro {
+    background: #2d3a4b; /* azul grisáceo */
     color: #ffffff;
-    display: block;
+    border-color: #0094ff;
 }
 
-/* Variaciones */
-.variacion {
-    font-weight: bold;
-    font-size: 11px;
-    display: block;
-    margin-top: 3px;
+    #sucursales-container .boton-filtro:hover {
+        background: #3e4e63;
+    }
+
+    #sucursales-container .boton-filtro.active {
+        background: #234b7a; /* azul marino formal */
+        border-color: #1e3e66;
+    }
+
+    #sucursales-container .boton-filtro:not(.active) {
+        background: #2f3d4f;
+        color: #d0d5de;
+        opacity: 0.9;
+    }
+
+        #sucursales-container .boton-filtro:not(.active):hover {
+            background: #3a4a60;
+        }
+
+/* ======== MESES ======== */
+#meses-container .boton-filtro {
+    background: #2d3a4b; /* azul grisáceo */
+    color: #ffffff;
+    border-color: #0094ff;
 }
 
-    .variacion.up {
-        color: #27ae60;
+    #meses-container .boton-filtro:hover {
+        background: #3e4e63;
     }
 
-    .variacion.down {
-        color: #c0392b;
+    #meses-container .boton-filtro.active {
+        background: #234b7a; /* azul marino formal */
+        border-color: #1e3e66;
     }
 
-    .variacion.neutral {
-        color: #f39c12;
+    #meses-container .boton-filtro:not(.active) {
+        background: #2f3d4f;
+        color: #d0d5de;
+        opacity: 0.9;
     }
 
-    .variacion.up::before {
-        content: "▲ ";
-        font-size: 10px;
-    }
-
-    .variacion.down::before {
-        content: "▼ ";
-        font-size: 10px;
-    }
-
-    .variacion.neutral::before {
-        content: "▶ ";
-        font-size: 10px;
-    }
-
-/* Animaciones */
-@keyframes fadeInRow {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.tabla-gastos tbody tr {
-    animation: fadeInRow 0.4s ease-out forwards;
-    opacity: 0;
-}
-
-    /* Animación escalonada para filas */
-    .tabla-gastos tbody tr:nth-child(1) {
-        animation-delay: 0.05s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(2) {
-        animation-delay: 0.1s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(3) {
-        animation-delay: 0.15s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(4) {
-        animation-delay: 0.2s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(5) {
-        animation-delay: 0.25s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(6) {
-        animation-delay: 0.3s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(7) {
-        animation-delay: 0.35s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(8) {
-        animation-delay: 0.4s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(9) {
-        animation-delay: 0.45s;
-    }
-
-    .tabla-gastos tbody tr:nth-child(10) {
-        animation-delay: 0.5s;
-    }
-
-/* Scrollbar personalizado */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-::-webkit-scrollbar-track {
-    background: #2A3042;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #3d4a6e;
-    border-radius: 4px;
-}
-
-    ::-webkit-scrollbar-thumb:hover {
-        background: #4a5a8a;
-    }
-
-/* Efectos hover para filas */
-.tabla-gastos tbody tr:hover {
-    background-color: rgba(61, 74, 110, 0.3);
-}
+        #meses-container .boton-filtro:not(.active):hover {
+            background: #3a4a60;
+        }
 
 /* Responsive */
 @media (max-width: 768px) {
-    .filtro-container {
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .filtro-select {
-        min-width: 100%;
-    }
-
-    .tabla-gastos th,
-    .tabla-gastos td {
-        padding: 6px 8px;
-        font-size: 12px;
+    .boton-filtro {
+        min-width: 55px;
+        padding: 3px 6px;
+        font-size: 11px;
     }
 }
+
+/* ======== CARDS ======== */
+.boxcards {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    padding: 10px;
+}
+
+.card {
+    width: 25%;
+    padding: 8px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #252c3b, #2f384a);
+    border: 1.5px solid #3e4e63;
+}
+
+    .card h3 {
+        font-size: 16px;
+        text-align: center;
+        color: #cdd5e0;
+    }
+
+/* ======== TABLA ======== */
+.tabla-MUB {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e0e6f1;
+    font-size: 12px;
+    border-radius: 100px;
+}
+
+    .tabla-MUB thead tr {
+        background: #234b7a; /* azul marino */
+        color: #fff;
+        text-align: left;
+    }
+
+    .tabla-MUB th,
+    .tabla-MUB td {
+        padding: 2px;
+        border-bottom: 1px solid #3d4a63;
+    }

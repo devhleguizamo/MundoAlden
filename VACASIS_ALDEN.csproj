@@ -587,6 +587,8 @@
     <Content Include="IMAGENES\Reservaciones.png" />
     <Content Include="IMAGENES\resguardo_black.png" />
     <Content Include="IMAGENES\resguardo_white.png" />
+    <Content Include="IMAGENES\resumen-negro.png" />
+    <Content Include="IMAGENES\resumen-white.png" />
     <Content Include="IMAGENES\Rexcel_blanco.png" />
     <Content Include="IMAGENES\Rexcel_negro.png" />
     <Content Include="IMAGENES\RM-negro.png" />
