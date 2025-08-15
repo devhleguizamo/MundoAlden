@@ -173,6 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentIndex = 0;
     let interval;
 
+
     function fetchImages() {
         fetch('/Acceso/GetCarreteImages')
             .then(response => {
@@ -180,11 +181,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 return response.json();
             })
             .then(images => {
-                console.log(images); // Debe mostrar el arreglo de rutas completas
+                console.log(images);
 
-                if (!images.length) {
-                    container.innerHTML = "<p style='color:white;'>No hay imágenes disponibles.</p>";
-                    return;
+                // Ocultar modal inmediatamente si no hay imágenes
+                if (!images || images.length === 0) {
+                    modal.classList.add("hidden");
+                    return; // Salir sin hacer nada más
                 }
 
                 container.innerHTML = "";
@@ -208,7 +210,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .catch(error => {
                 console.error("Error al cargar imágenes:", error);
-                container.innerHTML = "<p style='color:white;'>Error al cargar imágenes.</p>";
+                modal.classList.add("hidden"); // También ocultar en caso de error
             });
     }
 

@@ -413,10 +413,6 @@
     <Content Include="IMAGENES\bvdf_white.png" />
     <Content Include="IMAGENES\bvd_black.png" />
     <Content Include="IMAGENES\bvd_white.png" />
-    <Content Include="IMAGENES\carrete\alden41.jpeg" />
-    <Content Include="IMAGENES\carrete\basesfut.png" />
-    <Content Include="IMAGENES\carrete\beneficios.png" />
-    <Content Include="IMAGENES\carrete\tablero.png" />
     <Content Include="IMAGENES\ciudad.jpg" />
     <Content Include="IMAGENES\ciudad2.jpg" />
     <Content Include="IMAGENES\ciudad3.jpg" />
@@ -791,6 +787,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="IMAGENES\carrete\" />
     <Folder Include="NewFolder1\" />
   </ItemGroup>
   <ItemGroup>

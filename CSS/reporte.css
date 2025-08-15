@@ -2,7 +2,7 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
-    background: #252c3b; /* Gris carbón oscuro */
+    background: #091a30;
     color: #e6e9f0;
     font-size: 13px;
 }
@@ -19,10 +19,16 @@ body {
     }
 
 /* ======== BOTONES GENÉRICOS ======== */
+.lg-flt {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
 .botones-container {
     display: flex;
     flex-direction: column;
-    width: 100%;
+    width: 97%;
     gap: 5px;
 }
 
@@ -62,7 +68,7 @@ body {
 
 /* ======== MARCAS ======== */
 #marcas-container .boton-filtro {
-    background: #2d3a4b; /* azul grisáceo */
+    background: #2d3a4b;
     color: #ffffff;
     border-color: #0094ff;
 }
@@ -72,7 +78,7 @@ body {
     }
 
     #marcas-container .boton-filtro.active {
-        background: #234b7a; /* azul marino formal */
+        background: #234b7a;
         border-color: #1e3e66;
     }
 
@@ -88,7 +94,7 @@ body {
 
 /* ======== SUCURSALES ======== */
 #sucursales-container .boton-filtro {
-    background: #2d3a4b; /* azul grisáceo */
+    background: #2d3a4b;
     color: #ffffff;
     border-color: #0094ff;
 }
@@ -98,7 +104,7 @@ body {
     }
 
     #sucursales-container .boton-filtro.active {
-        background: #234b7a; /* azul marino formal */
+        background: #234b7a;
         border-color: #1e3e66;
     }
 
@@ -114,7 +120,7 @@ body {
 
 /* ======== MESES ======== */
 #meses-container .boton-filtro {
-    background: #2d3a4b; /* azul grisáceo */
+    background: #2d3a4b;
     color: #ffffff;
     border-color: #0094ff;
 }
@@ -124,7 +130,7 @@ body {
     }
 
     #meses-container .boton-filtro.active {
-        background: #234b7a; /* azul marino formal */
+        background: #234b7a;
         border-color: #1e3e66;
     }
 
@@ -138,23 +144,62 @@ body {
             background: #3a4a60;
         }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .boton-filtro {
-        min-width: 55px;
-        padding: 3px 6px;
-        font-size: 11px;
-    }
+/* ======== SECCIÓN DE CARDS ======== */
+.seccion-cards {
+    margin: 20px;
+    border-radius: 15px;
+    background: #2a3547;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-/* ======== CARDS ======== */
+.seccion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: #3d4a63;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .seccion-header h2 {
+        margin: 0;
+        color: #cdd5e0;
+        font-size: 18px;
+    }
+
+.toggle-btn {
+    background: transparent;
+    border: none;
+    color: #cdd5e0;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 5px 10px;
+}
+
+    .toggle-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
 .boxcards {
+    padding: 20px;
+    transition: all 0.3s ease;
     display: flex;
     justify-content: space-around;
     gap: 10px;
-    padding: 10px;
 }
 
+.seccion-cards.collapsed .boxcards {
+    display: none;
+}
+
+.seccion-cards.collapsed .toggle-btn i {
+    transform: rotate(180deg);
+}
+
+/* ======== CARDS INDIVIDUALES ======== */
 .card {
     width: 25%;
     padding: 8px;
@@ -163,11 +208,17 @@ body {
     border: 1.5px solid #3e4e63;
 }
 
-    .card h3 {
-        font-size: 16px;
-        text-align: center;
-        color: #cdd5e0;
-    }
+.card-header {
+    padding: 10px;
+    border-bottom: 1px solid #3e4e63;
+}
+
+.card h3 {
+    font-size: 11px;
+    text-align: center;
+    color: #cdd5e0;
+    margin: 0;
+}
 
 /* ======== TABLA ======== */
 .tabla-MUB {
@@ -179,7 +230,7 @@ body {
 }
 
     .tabla-MUB thead tr {
-        background: #234b7a; /* azul marino */
+        background: #234b7a;
         color: #fff;
         text-align: left;
     }
@@ -189,3 +240,29 @@ body {
         padding: 2px;
         border-bottom: 1px solid #3d4a63;
     }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .boton-filtro {
+        min-width: 55px;
+        padding: 3px 6px;
+        font-size: 11px;
+    }
+
+    .boxcards {
+        flex-direction: column;
+    }
+
+    .card {
+        width: 100%;
+    }
+}
+
+
+
+
+/* ========= MINIMIZAR O MAXIMIZAR ======== */
+.seccion-cards.collapsed .boxcards {
+    display: none;
+}
+

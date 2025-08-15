@@ -1,199 +1,533 @@
-﻿
-// ============= BOTONES ============ // 
+﻿// ===== VARIABLES GLOBALES =====
+let marcaSeleccionada = "";
+let sucursalSeleccionada = "";
+let mesSeleccionado = "";
+
+// Mapa de meses a números
+const mapaMeses = {
+    "Enero": 1,
+    "Febrero": 2,
+    "Marzo": 3,
+    "Abril": 4,
+    "Mayo": 5,
+    "Junio": 6,
+    "Julio": 7,
+    "Agosto": 8,
+    "Septiembre": 9,
+    "Octubre": 10,
+    "Noviembre": 11,
+    "Diciembre": 12
+};
+
+// ===== EVENTOS INICIALES =====
 document.addEventListener('DOMContentLoaded', function () {
     cargarMarcas();
     cargarMeses();
+});;
 
-    // Event delegation para los botones de marca
-    document.getElementById('marcas-container').addEventListener('click', function (e) {
-        if (e.target.classList.contains('boton-filtro')) {
-            const boton = e.target;
-            const yaEstaActivo = boton.classList.contains('active');
+// ===== CARGAR MARCAS =====
+function cargarMarcas() {
+    fetch('/Reportes/ObtenerMarcas')
+        .then(res => res.json())
+        .then(data => {
+            const contenedor = document.getElementById('marcas-container');
+            contenedor.innerHTML = "";
 
-            // Si el botón ya estaba activo, lo deseleccionamos
-            if (yaEstaActivo) {
-                boton.classList.remove('active');
-                // Opcional: puedes llamar a una función para limpiar los resultados
-                // limpiarResultados();
-            } else {
-                // Deseleccionar todos primero
-                document.querySelectorAll('#marcas-container .boton-filtro').forEach(btn => {
-                    btn.classList.remove('active');
+            data.forEach(marca => {
+                const btn = document.createElement('button');
+                btn.className = 'boton-filtro';
+                btn.textContent = marca;
+                btn.addEventListener('click', function () {
+                    // Quitar "active" de marcas
+                    document.querySelectorAll('#marcas-container .boton-filtro')
+                        .forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Guardar nueva marca
+                    marcaSeleccionada = marca;
+
+                    // Reiniciar sucursal seleccionada
+                    sucursalSeleccionada = "";
+
+                    // Quitar "active" de sucursales y limpiar contenedor
+                    const contSuc = document.getElementById('sucursales-container');
+                    contSuc.innerHTML = "";
+
+                    // Cargar sucursales nuevas
+                    cargarSucursales(marca);
+
+                    // Aplicar filtros sin sucursal seleccionada
+                    aplicarFiltros();
                 });
+                contenedor.appendChild(btn);
+            });
+        })
+        .catch(err => console.error("Error al cargar marcas:", err));
+}
 
-                // Seleccionar el nuevo
-                boton.classList.add('active');
-                const marcaSeleccionada = boton.textContent.trim();
-                cargarSucursales(marcaSeleccionada);
-            }
+// ===== CARGAR SUCURSALES =====
+function cargarSucursales(marca) {
+    fetch(`/Reportes/ObtenerSucursal?marca=${encodeURIComponent(marca)}`)
+        .then(res => res.json())
+        .then(data => {
+            const contenedor = document.getElementById('sucursales-container');
+            contenedor.innerHTML = "";
+
+            data.forEach(suc => {
+                const btn = document.createElement('button');
+                btn.className = 'boton-filtro';
+                btn.textContent = suc.nombre;
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('#sucursales-container .boton-filtro').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    sucursalSeleccionada = suc.nombre;
+                    aplicarFiltros();
+                });
+                contenedor.appendChild(btn);
+            });
+        })
+        .catch(err => console.error("Error al cargar sucursales:", err));
+}
+
+// ===== CARGAR MESES =====
+function cargarMeses() {
+    fetch('/Reportes/ObtenerMeses')
+        .then(res => res.json())
+        .then(data => {
+            const contenedor = document.getElementById('meses-container');
+            contenedor.innerHTML = "";
+
+            data.forEach(mes => {
+                const btn = document.createElement('button');
+                btn.className = 'boton-filtro';
+                btn.textContent = mes;
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('#meses-container .boton-filtro').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    // Guardar como número usando el mapa
+                    mesSeleccionado = mapaMeses[mes] || mes;
+                    aplicarFiltros();
+                });
+                contenedor.appendChild(btn);
+            });
+        })
+        .catch(err => console.error("Error al cargar meses:", err));
+}
+
+// ===== FUNCIÓN PARA APLICAR FILTROS =====
+const cardsConfig = {
+
+    // ================ VEHICULOS NUEVOS ================
+    // === FILA 1 ===
+    unidades: {
+        endpoint: "/Reportes/ObtenerUnidadesPorLinea",
+        headId: "head-unidades",
+        bodyId: "body-unidades"
+    },
+    mezcla: {
+        endpoint: "/Reportes/ObtenerMezclaUtilidadBruta",
+        headId: "head-mezcla",
+        bodyId: "body-mezcla"
+    },
+    anterior: {
+        endpoint: "/Reportes/ObtenerMezclaMesAñoAnterior",
+        headId: "head-anterior",
+        bodyId: "body-anterior"
+    },
+
+
+    // === FILA 2 ===
+    canalbruta: {
+        endpoint: "/Reportes/canalbruta",
+        headId: "head-canalbruta",
+        bodyId: "body-canalbruta"
+    },
+    canalacumulado: {
+        endpoint: "/Reportes/canalacumulado",
+        headId: "head-canalacumulado",
+        bodyId: "body-canalacumulado"
+    },
+    canalanterior: {
+        endpoint: "/Reportes/canalanterior",
+        headId: "head-canalanterior",
+        bodyId: "body-canalanterior"
+    },
+
+
+    // === FILA 3 ===
+    incentivos: {
+        endpoint: "/Reportes/incentivos",
+        headId: "head-incentivos",
+        bodyId: "body-incentivos"
+    },
+    incentivosacumulado: {
+        endpoint: "/Reportes/incentivosacumulado",
+        headId: "head-incentivosacumulado",
+        bodyId: "body-incentivosacumulado"
+    },
+    incentivosanterior: {
+        endpoint: "/Reportes/incentivosanterior",
+        headId: "head-incentivosanterior",
+        bodyId: "body-incentivosanterior"
+    },
+
+
+    // === FILA 4 ===
+    seguros: {
+        endpoint: "/Reportes/seguros",
+        headId: "head-seguros",
+        bodyId: "body-seguros"
+    },
+    segurosacumulados: {
+        endpoint: "/Reportes/segurosacumulados",
+        headId: "head-segurosacumulados",
+        bodyId: "body-segurosacumulados"
+    },
+    segurosanterior: {
+        endpoint: "/Reportes/segurosanterior",
+        headId: "head-segurosanterior",
+        bodyId: "body-segurosanterior"
+    },
+
+
+    // === FILA 5 ===
+    gastos: {
+        endpoint: "/Reportes/gastos",
+        headId: "head-gastos",
+        bodyId: "body-gastos"
+    },
+    gastosacumulados: {
+        endpoint: "/Reportes/gastosacumulados",
+        headId: "head-gastosacumulados",
+        bodyId: "body-gastosacumulados"
+    },
+    gastosanterior: {
+        endpoint: "/Reportes/gastosanterior",
+        headId: "head-gastosanterior",
+        bodyId: "body-gastosanterior"
+    },
+
+
+
+    // ================ VEHICULOS SEMINUEVOS ================
+    // === FILA 1 ===
+    mezclasemi: {
+        endpoint: "/Reportes/mezclasemi",
+        headId: "head-mezclasemi",
+        bodyId: "body-mezclasemi"
+    },
+    mezclasemiacu: {
+        endpoint: "/Reportes/mezclasemiacu",
+        headId: "head-mezclasemiacu",
+        bodyId: "body-mezclasemiacu"
+    },
+    mezclasemiante: {
+        endpoint: "/Reportes/mezclasemiante",
+        headId: "head-mezclasemiante",
+        bodyId: "body-mezclasemiante"
+    },
+
+
+    // === FILA 2 ===
+    segurosemi: {
+        endpoint: "/Reportes/segurosemi",
+        headId: "head-segurosemi",
+        bodyId: "body-segurosemi"
+    },
+    segurosemiacu: {
+        endpoint: "/Reportes/segurosemiacu",
+        headId: "head-segurosemiacu",
+        bodyId: "body-segurosemiacu"
+    },
+    segurosemiante: {
+        endpoint: "/Reportes/segurosemiante",
+        headId: "head-segurosemiante",
+        bodyId: "body-segurosemiante"
+    },
+
+
+    // === FILA 3 ===
+    gastossemi: {
+        endpoint: "/Reportes/gastossemi",
+        headId: "head-gastossemi",
+        bodyId: "body-gastossemi"
+    },
+    gastossemiacu: {
+        endpoint: "/Reportes/gastossemiacu",
+        headId: "head-gastossemiacu",
+        bodyId: "body-gastossemiacu"
+    },
+    gastossemiante: {
+        endpoint: "/Reportes/gastossemiante",
+        headId: "head-gastossemiante",
+        bodyId: "body-gastossemiante"
+    },
+
+
+
+    // ================ REFACCIONES ================
+    // === FILA 1 ===
+    mezclarefa: {
+        endpoint: "/Reportes/mezclarefa",
+        headId: "head-mezclarefa",
+        bodyId: "body-mezclarefa"
+    },
+    mezclarefaacu: {
+        endpoint: "/Reportes/mezclarefaacu",
+        headId: "head-mezclarefaacu",
+        bodyId: "body-mezclarefaacu"
+    },
+    mezclarefaante: {
+        endpoint: "/Reportes/mezclarefaante",
+        headId: "head-mezclarefaante",
+        bodyId: "body-mezclarefaante"
+    },
+
+
+    // === FILA 2 ===
+    gastosrefa: {
+        endpoint: "/Reportes/gastosrefa",
+        headId: "head-gastosrefa",
+        bodyId: "body-gastosrefa"
+    },
+    gastosrefaacu: {
+        endpoint: "/Reportes/gastosrefaacu",
+        headId: "head-gastosrefaacu",
+        bodyId: "body-gastosrefaacu"
+    },
+    gastosrefaante: {
+        endpoint: "/Reportes/gastosrefaante",
+        headId: "head-gastosrefaante",
+        bodyId: "body-gastosrefaante"
+    },
+
+
+
+    // ================ SERVICIO ================
+    // === FILA 1 ===
+    mezclaserv: {
+        endpoint: "/Reportes/mezclaserv",
+        headId: "head-mezclaserv",
+        bodyId: "body-mezclaserv"
+    },
+    mezclaservacu: {
+        endpoint: "/Reportes/mezclaservacu",
+        headId: "head-mezclaservacu",
+        bodyId: "body-mezclaservacu"
+    },
+    mezclaserviante: {
+        endpoint: "/Reportes/mezclaserviante",
+        headId: "head-mezclaserviante",
+        bodyId: "body-mezclaserviante"
+    },
+
+
+    // === FILA 2 ===
+    gastoservi: {
+        endpoint: "/Reportes/gastoservi",
+        headId: "head-gastoservi",
+        bodyId: "body-gastoservi"
+    },
+    gastoserviacu: {
+        endpoint: "/Reportes/gastoserviacu",
+        headId: "head-gastoserviacu",
+        bodyId: "body-gastoserviacu"
+    },
+    gastoserviante: {
+        endpoint: "/Reportes/gastoserviante",
+        headId: "head-gastoserviante",
+        bodyId: "body-gastoserviante"
+    },
+
+
+
+    // ================ HOJALATERIA Y PINTURA ================
+    // === FILA 1 ===
+    mezclahp: {
+        endpoint: "/Reportes/mezclahp",
+        headId: "head-mezclahp",
+        bodyId: "body-mezclahp"
+    },
+    mezclahpacu: {
+        endpoint: "/Reportes/mezclahpacu",
+        headId: "head-mezclahpacu",
+        bodyId: "body-mezclahpacu"
+    },
+    mezclahpante: {
+        endpoint: "/Reportes/mezclahpante",
+        headId: "head-mezclahpante",
+        bodyId: "body-mezclahpante"
+    },
+
+
+    // === FILA 2 ===
+    gastoshp: {
+        endpoint: "/Reportes/gastoshp",
+        headId: "head-gastoshp",
+        bodyId: "body-gastoshp"
+    },
+    gastoshpacu: {
+        endpoint: "/Reportes/gastoshpacu",
+        headId: "head-gastoshpacu",
+        bodyId: "body-gastoshpacu"
+    },
+    gastoshpante: {
+        endpoint: "/Reportes/gastoshpante",
+        headId: "head-gastoshpante",
+        bodyId: "body-gastoshpante"
+    },
+
+
+
+    // ================ UTILIDAD DE LA OPERACION  ================
+    // === FILA 1 ===
+    uti1: {
+        endpoint: "/Reportes/uti1",
+        headId: "head-uti1",
+        bodyId: "body-uti1"
+    },
+    uti2: {
+        endpoint: "/Reportes/uti2",
+        headId: "head-uti2",
+        bodyId: "body-uti2"
+    },
+    uti3: {
+        endpoint: "/Reportes/uti3",
+        headId: "head-uti3",
+        bodyId: "body-uti3"
+    },
+
+
+    // === FILA 2 ===
+    otrosgastos: {
+        endpoint: "/Reportes/otrosgastos",
+        headId: "head-otrosgastos",
+        bodyId: "body-otrosgastos"
+    },
+    otrosgastosacu: {
+        endpoint: "/Reportes/otrosgastosacu",
+        headId: "head-otrosgastosacu",
+        bodyId: "body-otrosgastosacu"
+    },
+    otrosgastosante: {
+        endpoint: "/Reportes/otrosgastosante",
+        headId: "head-otrosgastosante",
+        bodyId: "body-otrosgastosante"
+    },
+
+
+
+    // ================ UTILIDAD ANTES DE IMPUESTO  ================
+    // === FILA 1 ===
+    costouti: {
+        endpoint: "/Reportes/costouti",
+        headId: "head-costouti",
+        bodyId: "body-costouti"
+    },
+    costoutiacu: {
+        endpoint: "/Reportes/costoutiacu",
+        headId: "head-costoutiacu",
+        bodyId: "body-costoutiacu"
+    },
+    costoutiante: {
+        endpoint: "/Reportes/costoutiante",
+        headId: "head-costoutiante",
+        bodyId: "body-costoutiante"
+    }
+
+};
+
+// Modificar aplicarFiltros para que recorra todas las cards
+function aplicarFiltros() {
+    const params = new URLSearchParams();
+    if (marcaSeleccionada) params.append("marca", marcaSeleccionada);
+    if (sucursalSeleccionada) params.append("sucursal", sucursalSeleccionada);
+    let mesEnviar = mesSeleccionado || (new Date().getMonth() + 1);
+    params.append("mes", mesEnviar);
+
+    const promesas = Object.keys(cardsConfig).map(cardKey => {
+        const cfg = cardsConfig[cardKey];
+        return fetch(`${cfg.endpoint}?${params.toString()}`)
+            .then(res => res.json())
+            .then(data => ({ cfg, data }))
+            .catch(err => {
+                console.error(`Error al cargar ${cardKey}:`, err);
+                return { cfg, data: [] };
+            });
+    });
+
+    Promise.all(promesas).then(resultados => {
+        resultados.forEach(({ cfg, data }) => {
+            renderizarTabla(cfg.headId, cfg.bodyId, data);
+        });
+    });
+}
+
+
+// Función para renderizar UNA tabla
+function renderizarTabla(headId, bodyId, data) {
+    const head = document.getElementById(headId);
+    const body = document.getElementById(bodyId);
+
+    if (!data.length) {
+        head.innerHTML = "";
+        body.innerHTML = "<tr><td colspan='100%'>Sin datos</td></tr>";
+        return;
+    }
+
+    const headers = Object.keys(data[0]);
+    head.innerHTML = headers.map(h => `<th>${h}</th>`).join("");
+
+    body.innerHTML = data.map(row => {
+        return `<tr>${headers.map(h => `<td>${row[h]}</td>`).join("")}</tr>`;
+    }).join("");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Función para alternar secciones de cards
+function toggleSection(header) {
+    const seccion = header.parentElement;
+    seccion.classList.toggle('collapsed');
+
+    const icon = header.querySelector('i');
+    icon.classList.toggle('fa-chevron-down');
+    icon.classList.toggle('fa-chevron-up');
+}
+
+// Opcional: Inicializar todas las secciones como colapsadas al cargar
+document.addEventListener('DOMContentLoaded', function () {
+    const secciones = document.querySelectorAll('.seccion-cards');
+    secciones.forEach(seccion => {
+        seccion.classList.add('collapsed');
+        const icon = seccion.querySelector('.seccion-header i');
+        if (icon) {
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
         }
     });
 });
-function cargarMarcas() {
-    fetch('/Reportes/ObtenerMarcas')
-        .then(response => {
-            if (!response.ok) throw new Error('Error al obtener marcas');
-            return response.json();
-        })
-        .then(data => {
-            const contenedorMarcas = document.getElementById('marcas-container');
-            contenedorMarcas.innerHTML = '';
-
-            // Crear botones con las marcas
-            data.forEach(marca => {
-                const boton = document.createElement('button');
-                boton.className = 'boton-filtro';
-                boton.textContent = marca;
-                contenedorMarcas.appendChild(boton);
-            });
-
-            /* Seleccionar y cargar primera marca si existe
-            if (data.length > 0) {
-                const primeraMarca = data[0].trim();
-                const primerBoton = contenedorMarcas.firstChild;
-                primerBoton.classList.add('active');
-                cargarSucursales(primeraMarca);
-            }
-            */
-        })
-        .catch(error => {
-            console.error('Error al cargar marcas:', error);
-        });
-}
-
-function cargarSucursales(marca) {
-    console.log(`Buscando sucursales para marca: "${marca}"`);
-
-    fetch(`/Reportes/ObtenerSucursal?marca=${encodeURIComponent(marca)}`)
-        .then(response => {
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            return response.json();
-        })
-        .then(data => {
-            if (data.error) throw new Error(data.error);
-
-            const contenedorSucursales = document.getElementById('sucursales-container');
-            contenedorSucursales.innerHTML = '';
-
-            /* Botón "Todas las sucursales"
-            const botonTodas = document.createElement('button');
-            botonTodas.className = 'boton-filtro active'; // Activo por defecto
-            botonTodas.textContent = 'Todas';
-            contenedorSucursales.appendChild(botonTodas);
-            */
-
-            // Agregar cada sucursal como botón
-            data.forEach(sucursal => {
-                const boton = document.createElement('button');
-                boton.className = 'boton-filtro';
-                boton.textContent = sucursal.nombre;
-                contenedorSucursales.appendChild(boton);
-            });
-
-            // Eventos para los botones de sucursal
-            contenedorSucursales.addEventListener('click', function (e) {
-                if (e.target.classList.contains('boton-filtro')) {
-                    document.querySelectorAll('#sucursales-container .boton-filtro').forEach(btn => {
-                        btn.classList.remove('active');
-                    });
-                    e.target.classList.add('active');
-
-                    // Aquí puedes agregar la lógica para filtrar por sucursal
-                    const sucursalSeleccionada = e.target.textContent;
-                    console.log(`Sucursal seleccionada: "${sucursalSeleccionada}"`);
-                }
-            });
-        })
-        .catch(error => {
-            console.error('Error al cargar sucursales:', error);
-            // Mostrar mensaje de error en la interfaz si es necesario
-        });
-}
-
-
-
-function cargarMeses() {
-    fetch('/Reportes/ObtenerMeses')
-        .then(response => {
-            if (!response.ok) throw new Error('Error al obtener meses');
-            return response.json();
-        })
-        .then(data => {
-            const contenedorMeses = document.getElementById('meses-container');
-            contenedorMeses.innerHTML = '';
-
-            // Crear botones para cada mes
-            data.forEach(nombreMes => {
-                const boton = document.createElement('button');
-                boton.className = 'boton-filtro';
-                boton.textContent = nombreMes;
-                contenedorMeses.appendChild(boton);
-            });
-
-            // Evento para selección manual (sin selección inicial)
-            contenedorMeses.addEventListener('click', function (e) {
-                if (e.target.classList.contains('boton-filtro')) {
-                    // Remover selección previa
-                    document.querySelectorAll('#meses-container .boton-filtro').forEach(btn => {
-                        btn.classList.remove('active');
-                    });
-
-                    // Seleccionar el mes clickeado
-                    e.target.classList.add('active');
-
-                    // Aquí puedes usar el mes seleccionado
-                    const mesSeleccionado = e.target.textContent;
-                    console.log('Mes seleccionado:', mesSeleccionado);
-                }
-            });
-        })
-        .catch(error => {
-            console.error('Error al cargar meses:', error);
-            // Opcional: Mostrar mensaje al usuario
-        });
-}
-
-
-
-
-
-// ============= CARD'S ============ //
-document.addEventListener("DOMContentLoaded", function () {
-    const tablasHead = document.querySelectorAll(".tabla-mub-head");
-    const tablasBody = document.querySelectorAll(".tabla-mub-body");
-
-    fetch("/Reportes/ObtenerUnidadesPorLinea?mes=7")
-        .then(res => res.json())
-        .then(data => {
-            if (data.length > 0) {
-                const headers = Object.keys(data[0]);
-
-                tablasHead.forEach(head => {
-                    head.innerHTML = "";
-                    headers.forEach(h => {
-                        const th = document.createElement("th");
-                        th.textContent = h;
-                        head.appendChild(th);
-                    });
-                });
-
-                tablasBody.forEach(body => {
-                    body.innerHTML = "";
-                    data.forEach(row => {
-                        const tr = document.createElement("tr");
-                        headers.forEach(h => {
-                            const td = document.createElement("td");
-                            td.textContent = row[h];
-                            tr.appendChild(td);
-                        });
-                        body.appendChild(tr);
-                    });
-                });
-            }
-        });
-});
-
-
 
 
 

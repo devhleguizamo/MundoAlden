@@ -283,29 +283,54 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
-
-        // ============= INFORMACION DE CARD'S ============ //
-
         [HttpGet]
-        public JsonResult ObtenerUnidadesPorLinea(int mes)
+        public JsonResult ObtenerUnidadesPorLinea(string marca = null, string sucursal = null, string mes = null)
         {
-            mes = 7;
             try
             {
                 List<UnidadesLinea> resultados = new List<UnidadesLinea>();
 
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
-                    string query = @"SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                           FROM [dbo].[Nuevos_unidades_1_1] 
-                           WHERE Mes = @Mes 
-                           GROUP BY Línea 
-                           HAVING SUM(Unidades) + SUM(UBU) <> 0 
-                           ORDER BY Línea";
+                    // Consulta base
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_1] 
+                WHERE 1=1";
+
+                    // Lista de parámetros
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
 
                     SqlCommand command = new SqlCommand(query, connection);
-                    command.Parameters.AddWithValue("@Mes", mes);
+
+                    // Agregar parámetros a la consulta
+                    foreach (var param in parameters)
+                    {
+                        command.Parameters.Add(param);
+                    }
 
                     connection.Open();
                     using (SqlDataReader reader = command.ExecuteReader())
@@ -330,13 +355,3352 @@ namespace VACASIS_ALDEN.Controllers
             }
         }
 
-        // Clase auxiliar para el modelo
+        // Clase auxiliar
         public class UnidadesLinea
         {
             public string Linea { get; set; }
             public int Unidades { get; set; }
             public decimal UBU { get; set; }
         }
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerMezclaUtilidadBruta(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult ObtenerMezclaMesAñoAnterior(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult canalbruta(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult canalacumulado(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult canalanterior(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult incentivos(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult incentivosacumulado(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult incentivosanterior(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult seguros(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult segurosacumulados(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult segurosanterior(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastos(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastosacumulados(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastosanterior(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+        //  ========= VEHICULOS SEMINUEVOS ==========
+
+        [HttpGet]
+        public JsonResult mezclasemi(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclasemiacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclasemiante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult segurosemi(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult segurosemiacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult segurosemiante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastossemi(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastossemiacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastossemiante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+        //  ========= REFACCCIONES ==========
+
+        [HttpGet]
+        public JsonResult mezclarefa(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclarefaacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclarefaante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastosrefa(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastosrefaacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastosrefaante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+        //  ========= REFACCCIONES ==========
+
+        [HttpGet]
+        public JsonResult mezclaserv(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclaservacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclaserviante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastoservi(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastoserviacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastoserviante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+        //  ========= REFACCCIONES ==========
+
+        [HttpGet]
+        public JsonResult mezclahp(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclahpacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult mezclahpante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastoshp(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastoshpacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult gastoshpante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+        //  ========= REFACCCIONES ==========
+
+        [HttpGet]
+        public JsonResult uti1(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult uti2(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult uti3(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult otrosgastos(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult otrosgastosacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult otrosgastosante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+        //  ========= REFACCCIONES ==========
+
+        [HttpGet]
+        public JsonResult costouti(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult costoutiacu(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult costoutiante(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_2] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
 
 
 
