@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
 
 
 
-// Función principal para cargar y mostrar la vista
+// ==== FUNCIÓN PRINCIPAL PARA CARGAR Y MOSTRAR LA VISTA ====
 function cargarVistaDinamica() {
     mostrarCargando();
 
@@ -18,7 +18,7 @@ function cargarVistaDinamica() {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
         },
-        body: JSON.stringify(requestData)  // Envías el VIN en formato JSON
+        body: JSON.stringify(requestData)
     })
         .then(response => {
             if (!response.ok) throw new Error('Error en la respuesta del servidor');
@@ -26,7 +26,9 @@ function cargarVistaDinamica() {
         })
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
-            llenarTabla(data.encabezados, data.registros);
+
+            // Pasamos todo el objeto data para que llenarTabla use encabezados, registros y extras
+            llenarTabla(data);
         })
         .catch(error => {
             mostrarError(error.message);
@@ -36,7 +38,48 @@ function cargarVistaDinamica() {
             ocultarCargando();
         });
 }
-function llenarTabla(encabezados, registros) {
+
+// ==== FUNCIÓN PRINCIPAL PARA CARGAR Y MOSTRAR LA VISTA ====
+function cargarVistaDinamica() {
+    mostrarCargando();
+
+    // Datos que enviarás al servidor (incluyendo el VIN)
+    const requestData = {
+        vin: vin  // Usas la variable global `vin` que ya obtuviste de la URL
+    };
+
+    fetch('/Comisiones/ObtenerVistaDetalle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(requestData)
+    })
+        .then(response => {
+            if (!response.ok) throw new Error('Error en la respuesta del servidor');
+            return response.json();
+        })
+        .then(data => {
+            if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
+
+            // Pasamos todo el objeto data para que llenarTabla use encabezados, registros y extras
+            llenarTabla(data);
+        })
+        .catch(error => {
+            mostrarError(error.message);
+            console.error('Error:', error);
+        })
+        .finally(() => {
+            ocultarCargando();
+        });
+}
+
+// ==== FUNCIÓN PARA LLENAR LA TABLA ====
+function llenarTabla(data) {
+    const encabezados = data.encabezados;
+    const registros = data.registros;
+
     const tabla = document.getElementById('tablaComisiones');
     tabla.innerHTML = ''; // Limpiar tabla completamente
 
@@ -52,6 +95,7 @@ function llenarTabla(encabezados, registros) {
 
     let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
 
+    // === colgroup dinámico ===
     const colgroup = document.createElement('colgroup');
     encabezados.forEach((_, index) => {
         if (index === indiceVIN) return;
@@ -60,6 +104,7 @@ function llenarTabla(encabezados, registros) {
     });
     tabla.appendChild(colgroup);
 
+    // === encabezados de tabla ===
     const thead = document.createElement('thead');
     const trHead = document.createElement('tr');
     encabezados.forEach((encabezado, index) => {
@@ -70,6 +115,7 @@ function llenarTabla(encabezados, registros) {
     });
     thead.appendChild(trHead);
 
+    // === cuerpo de tabla ===
     const tbody = document.createElement('tbody');
     tbody.id = 'tabla-cuerpo';
 
@@ -109,16 +155,23 @@ function llenarTabla(encabezados, registros) {
     tabla.appendChild(thead);
     tabla.appendChild(tbody);
 
-    consultarComision(document.querySelector(".vin").textContent.trim());
-
+    // === totales ===
     const utilidad = totalPrecio - totalCosto - totalGasto;
 
-    // Mostrar los totales en el HTML con formato
     document.querySelector('.gasto').textContent = `$${totalGasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     document.querySelector('.precio').textContent = `$${totalPrecio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     document.querySelector('.costo').textContent = `$${totalCosto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     document.querySelector('.utilidad').textContent = `$${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+    // === extras desde DatosEncabezado ===
+    document.querySelector('.ctl').textContent = data.catalogo || '';
+    document.querySelector('.cln').textContent = data.cliente || '';
+
+    // === ahora sí consultamos la comisión por VIN ===
+    const vinActual = document.querySelector(".vin").textContent.trim();
+    if (vinActual) {
+        consultarComision(vinActual);
+    }
 }
 
 

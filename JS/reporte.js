@@ -65,6 +65,8 @@ function cargarMarcas() {
         .catch(err => console.error("Error al cargar marcas:", err));
 }
 
+
+
 // ===== CARGAR SUCURSALES =====
 function cargarSucursales(marca) {
     fetch(`/Reportes/ObtenerSucursal?marca=${encodeURIComponent(marca)}`)
@@ -88,6 +90,9 @@ function cargarSucursales(marca) {
         })
         .catch(err => console.error("Error al cargar sucursales:", err));
 }
+
+
+
 
 // ===== CARGAR MESES =====
 function cargarMeses() {
@@ -113,6 +118,9 @@ function cargarMeses() {
         })
         .catch(err => console.error("Error al cargar meses:", err));
 }
+
+
+
 
 // ===== FUNCIÓN PARA APLICAR FILTROS =====
 const cardsConfig = {
@@ -433,20 +441,204 @@ const cardsConfig = {
         endpoint: "/Reportes/costoutiante",
         headId: "head-costoutiante",
         bodyId: "body-costoutiante"
+    },
+
+
+
+    // ================ UTILIDAD NETA  ================
+    // === FILA 1 ===
+    impuestos1: {
+        endpoint: "/Reportes/impuestos1",
+        headId: "head-impuestos1",
+        bodyId: "body-impuestos1"
+    },
+    impuestos2: {
+        endpoint: "/Reportes/impuestos2",
+        headId: "head-impuestos2",
+        bodyId: "body-impuestos2"
+    },
+    impuestos3: {
+        endpoint: "/Reportes/impuestos3",
+        headId: "head-impuestos3",
+        bodyId: "body-impuestos3"
+    },
+
+
+
+    // ================ CUADROS DE RESUMEN  ================
+
+    // === VEHICULOS NUEVOS ===
+    acunuevos: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acunuevos",
+        bodyId: "body-acunuevos"
+    },
+    actnuevos: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-actnuevos",
+        bodyId: "body-actnuevos"
+    },
+    amanuevos: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amanuevos",
+        bodyId: "body-amanuevos"
+    },
+
+
+    // === SEMI NUEVOS ===
+    acusemi: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acusemi",
+        bodyId: "body-acusemi"
+    },
+    actsemi: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-actsemi",
+        bodyId: "body-actsemi"
+    },
+    amasemi: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amasemi",
+        bodyId: "body-amasemi"
+    },
+
+
+    // === REFACCIONES ===
+    acurefa: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acurefa",
+        bodyId: "body-acurefa"
+    },
+    actrefa: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-actrefa",
+        bodyId: "body-actrefa"
+    },
+    amarefa: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amarefa",
+        bodyId: "body-amarefa"
+    },
+
+
+    // === SERVICIO ===
+    acuservi: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acuservi",
+        bodyId: "body-acuservi"
+    },
+    actservi: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-actservi",
+        bodyId: "body-actservi"
+    },
+    amaservi: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amaservi",
+        bodyId: "body-amaservi"
+    },
+
+
+    // === HOJALATERIA Y PINTURA ===
+    acuhyp: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acuhyp",
+        bodyId: "body-acuhyp"
+    },
+    acthyp: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acthyp",
+        bodyId: "body-acthyp"
+    },
+    amahyp: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amahyp",
+        bodyId: "body-amahyp"
+    },
+
+
+    // === UTILIDAD DE LA OPERACION ===
+    acuuti: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acuuti",
+        bodyId: "body-acuuti"
+    },
+    actuti: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-actuti",
+        bodyId: "body-actuti"
+    },
+    amauti: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amauti",
+        bodyId: "body-amauti"
+    },
+
+
+    // === UTILIDAD DE LA OPERACION ===
+    acuimpu: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acuimpu",
+        bodyId: "body-acuimpu"
+    },
+    actimpu: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-actimpu",
+        bodyId: "body-actimpu"
+    },
+    amaimpu: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amaimpu",
+        bodyId: "body-amaimpu"
+    },
+
+
+    // === UTILIDAD DE LA OPERACION ===
+    acuneta: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-acuneta",
+        bodyId: "body-acuneta"
+    },
+    actneta: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-actneta",
+        bodyId: "body-actneta"
+    },
+    amaneta: {
+        endpoint: "/Reportes/acunuevos",
+        headId: "head-amaneta",
+        bodyId: "body-amaneta"
     }
 
 };
 
+
+
+
+
+
+
 // Modificar aplicarFiltros para que recorra todas las cards
 function aplicarFiltros() {
+    console.log("Ejecutando aplicarFiltros...");
+    console.log("Marca seleccionada:", marcaSeleccionada);
+    console.log("Sucursal seleccionada:", sucursalSeleccionada);
+    console.log("Mes seleccionado:", mesSeleccionado);
+
     const params = new URLSearchParams();
     if (marcaSeleccionada) params.append("marca", marcaSeleccionada);
     if (sucursalSeleccionada) params.append("sucursal", sucursalSeleccionada);
+
     let mesEnviar = mesSeleccionado || (new Date().getMonth() + 1);
     params.append("mes", mesEnviar);
 
     const promesas = Object.keys(cardsConfig).map(cardKey => {
         const cfg = cardsConfig[cardKey];
+
+        // === Mostrar spinner antes de la carga ===
+        const body = document.getElementById(cfg.bodyId);
+        body.innerHTML = `<tr><td colspan="100%"><div class="spinner"></div></td></tr>`;
+
         return fetch(`${cfg.endpoint}?${params.toString()}`)
             .then(res => res.json())
             .then(data => ({ cfg, data }))
@@ -464,7 +656,7 @@ function aplicarFiltros() {
 }
 
 
-// Función para renderizar UNA tabla
+
 function renderizarTabla(headId, bodyId, data) {
     const head = document.getElementById(headId);
     const body = document.getElementById(bodyId);
@@ -475,13 +667,25 @@ function renderizarTabla(headId, bodyId, data) {
         return;
     }
 
+    // Construir el HTML en memoria (join) en vez de múltiples manipulaciones DOM
     const headers = Object.keys(data[0]);
-    head.innerHTML = headers.map(h => `<th>${h}</th>`).join("");
-
-    body.innerHTML = data.map(row => {
-        return `<tr>${headers.map(h => `<td>${row[h]}</td>`).join("")}</tr>`;
+    const headHtml = headers.map(h => `<th>${h}</th>`).join("");
+    const bodyHtml = data.map(row => {
+        return `<tr>${headers.map(h => `<td>${row[h] ?? ""}</td>`).join("")}</tr>`;
     }).join("");
+
+    // Solo actualizar el DOM una vez
+    head.innerHTML = headHtml;
+    body.innerHTML = bodyHtml;
 }
+
+
+
+// ===== EJECUTAR AL CARGAR LA PÁGINA =====
+document.addEventListener('DOMContentLoaded', function () {
+    aplicarFiltros();
+});
+
 
 
 

@@ -34,6 +34,10 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+        public ActionResult ReporteConsejoR()
+        {
+            return View();
+        }
 
         public ActionResult REPORTES()
         {
@@ -44,6 +48,7 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+
 
 
 
@@ -361,6 +366,7 @@ namespace VACASIS_ALDEN.Controllers
             public string Linea { get; set; }
             public int Unidades { get; set; }
             public decimal UBU { get; set; }
+            
         }
 
 
@@ -376,7 +382,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -442,7 +448,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -507,8 +513,8 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string query = @"
-                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                SELECT Canal, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_2_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -532,9 +538,9 @@ namespace VACASIS_ALDEN.Controllers
                     }
 
                     query += @"
-                GROUP BY Línea 
+                GROUP BY Canal 
                 HAVING SUM(Unidades) + SUM(UBU) <> 0 
-                ORDER BY Línea";
+                ORDER BY Canal";
 
                     SqlCommand command = new SqlCommand(query, connection);
                     foreach (var param in parameters)
@@ -547,7 +553,7 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             resultados.Add(new UnidadesLinea
                             {
-                                Linea = reader["Línea"].ToString(),
+                                Linea = reader["Canal"].ToString(),
                                 Unidades = Convert.ToInt32(reader["Unidades"]),
                                 UBU = Convert.ToDecimal(reader["UBU"])
                             });
@@ -574,7 +580,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -640,7 +646,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -705,8 +711,8 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string query = @"
-                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                SELECT Incentivos, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_3_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -730,7 +736,7 @@ namespace VACASIS_ALDEN.Controllers
                     }
 
                     query += @"
-                GROUP BY Línea 
+                GROUP BY Incentivos 
                 HAVING SUM(Unidades) + SUM(UBU) <> 0 
                 ORDER BY Línea";
 
@@ -745,7 +751,7 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             resultados.Add(new UnidadesLinea
                             {
-                                Linea = reader["Línea"].ToString(),
+                                Linea = reader["Incentivos"].ToString(),
                                 Unidades = Convert.ToInt32(reader["Unidades"]),
                                 UBU = Convert.ToDecimal(reader["UBU"])
                             });
@@ -772,7 +778,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -838,7 +844,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -904,7 +910,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -970,7 +976,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1036,7 +1042,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1102,7 +1108,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1168,7 +1174,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1234,7 +1240,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1305,7 +1311,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1371,7 +1377,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1437,7 +1443,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1503,7 +1509,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1569,7 +1575,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1635,7 +1641,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1701,7 +1707,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1767,7 +1773,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1833,7 +1839,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1904,7 +1910,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -1970,7 +1976,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2036,7 +2042,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2102,7 +2108,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2168,7 +2174,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2234,7 +2240,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2292,7 +2298,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        //  ========= REFACCCIONES ==========
+        //  ========= SERVICIO ==========
 
         [HttpGet]
         public JsonResult mezclaserv(string marca = null, string sucursal = null, string mes = null)
@@ -2305,7 +2311,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2371,7 +2377,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2437,7 +2443,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2503,7 +2509,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2569,7 +2575,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2635,7 +2641,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2694,7 +2700,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        //  ========= REFACCCIONES ==========
+        //  ========= HOJALATERIA Y PINTURA ==========
 
         [HttpGet]
         public JsonResult mezclahp(string marca = null, string sucursal = null, string mes = null)
@@ -2707,7 +2713,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2773,7 +2779,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2839,7 +2845,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2905,7 +2911,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -2971,7 +2977,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3037,7 +3043,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3096,7 +3102,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        //  ========= REFACCCIONES ==========
+        //  ========= UTILIDAD DE LA OPERACION ==========
 
         [HttpGet]
         public JsonResult uti1(string marca = null, string sucursal = null, string mes = null)
@@ -3109,7 +3115,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3175,7 +3181,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3241,7 +3247,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3307,7 +3313,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3373,7 +3379,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3439,7 +3445,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3498,7 +3504,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-        //  ========= REFACCCIONES ==========
+        //  ========= UTILIDAD ANTES DE IMPUESTO ==========
 
         [HttpGet]
         public JsonResult costouti(string marca = null, string sucursal = null, string mes = null)
@@ -3511,7 +3517,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3577,7 +3583,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3643,7 +3649,282 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     string query = @"
                 SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
-                FROM [dbo].[Nuevos_unidades_1_2] 
+                FROM [dbo].[Nuevos_unidades_1_1] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+        //  ========= UTILIDAD NETA ==========
+
+        [HttpGet]
+        public JsonResult impuestos1(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_1] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult impuestos2(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_1] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult impuestos3(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_1] 
+                WHERE 1=1";
+
+                    var parameters = new List<SqlParameter>();
+
+                    if (!string.IsNullOrEmpty(marca))
+                    {
+                        query += " AND Marca = @Marca";
+                        parameters.Add(new SqlParameter("@Marca", marca));
+                    }
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        query += " AND Agencia = @Sucursal";
+                        parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    }
+
+                    if (!string.IsNullOrEmpty(mes))
+                    {
+                        query += " AND Mes = @Mes";
+                        parameters.Add(new SqlParameter("@Mes", mes));
+                    }
+
+                    query += @"
+                GROUP BY Línea 
+                HAVING SUM(Unidades) + SUM(UBU) <> 0 
+                ORDER BY Línea";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    foreach (var param in parameters)
+                        command.Parameters.Add(param);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultados.Add(new UnidadesLinea
+                            {
+                                Linea = reader["Línea"].ToString(),
+                                Unidades = Convert.ToInt32(reader["Unidades"]),
+                                UBU = Convert.ToDecimal(reader["UBU"])
+                            });
+                        }
+                    }
+                }
+
+                return Json(resultados, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult acunuevos(string marca = null, string sucursal = null, string mes = null)
+        {
+            try
+            {
+                var resultados = new List<UnidadesLinea>();
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                SELECT TOP 1 Línea, SUM(Unidades) AS Unidades, SUM(UBU) AS UBU 
+                FROM [dbo].[Nuevos_unidades_1_1] 
                 WHERE 1=1";
 
                     var parameters = new List<SqlParameter>();
@@ -3705,6 +3986,66 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult tablaresumen(string marca, string sucursal, int mes)
+        {
+            var lista = new List<Dictionary<string, object>>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                // === Consulta dinámica a la vista RESUMEN ===
+                string query = @"SELECT * FROM RESUMEN WHERE 1=1";
+
+                if (!string.IsNullOrEmpty(marca))
+                    query += " AND MARCA = @Marca";
+
+                if (!string.IsNullOrEmpty(sucursal))
+                    query += " AND AGENCIA = @Sucursal";
+
+                if (mes > 0)
+                    query += " AND MES = @Mes"; // Asegúrate que en RESUMEN exista una col Mes (o ajustamos el filtro)
+
+                using (SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    if (!string.IsNullOrEmpty(marca))
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                    if (mes > 0)
+                        cmd.Parameters.AddWithValue("@Mes", mes);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var row = new Dictionary<string, object>();
+
+                            // Convertir cada columna en clave-valor dinámico
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                row[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                            }
+
+                            lista.Add(row);
+                        }
+                    }
+                }
+            }
+
+            // Devuelve un JSON como lo espera tu JS
+            return Json(lista, JsonRequestBehavior.AllowGet);
+        }
 
 
 

@@ -511,3 +511,55 @@ button[disabled] {
 .fa-spinner {
     margin-right: 5px;
 }
+
+
+
+
+
+
+
+
+
+
+
+/* Columna ESTATUS */
+.estatus-td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 0 !important;
+}
+
+.estatus {
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+    display: inline-block;
+    line-height: normal;
+    white-space: nowrap;
+    min-width: 100px;
+}
+
+
+/* Estilo general para las celdas */
+#tablaComisiones td {
+    vertical-align: middle !important;
+}
+
+/* Opcional: estilo para la tabla */
+#tablaComisiones {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+
+
+
+
+.estatus.autorizada {
+    background-color: #2ecc71; /* Azul claro */
+}
+
+
+

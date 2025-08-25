@@ -29,6 +29,7 @@ namespace VACASIS_ALDEN.Controllers
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
         private static readonly string _connectionString2 = @"Data Source=10.110.0.5,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
         private static readonly string _connectionString3 = @"Data Source=189.203.198.23;Initial Catalog=AldenBI;User ID=sa;Password=@ld3n";
+        private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
 
         private static readonly string _connectionString2_Prueba = @"Data Source=20.122.118.113,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
 
@@ -102,7 +103,7 @@ namespace VACASIS_ALDEN.Controllers
 
             try
             {
-                using (SqlConnection connection = new SqlConnection(_connectionString))
+                using (SqlConnection connection = new SqlConnection(_connectionString4))
                 {
                     // 1. Primero obtenemos los datos de la vista Comisiones2
                     string nombreVista = "[dbo].[Comisiones2]";
@@ -170,6 +171,9 @@ namespace VACASIS_ALDEN.Controllers
                                         case "ACEPTO":
                                             estadoMostrar = "EN VALIDACION";
                                             break;
+                                        case "PEND-AUTORIZAR":
+                                            estadoMostrar = "EN VALIDACION";
+                                            break;
                                         default:
                                             estadoMostrar = "PENDIENTE";
                                             break;
@@ -232,7 +236,7 @@ namespace VACASIS_ALDEN.Controllers
 
             try
             {
-                using (SqlConnection connection = new SqlConnection(_connectionString))
+                using (SqlConnection connection = new SqlConnection(_connectionString4))
                 {
                     // 1. Obtener datos de la vista Comisiones2
                     string nombreVista = "[dbo].[Comisiones2]";
@@ -379,7 +383,6 @@ namespace VACASIS_ALDEN.Controllers
 
             try
             {
-                // Validar que el VIN no esté vacío
                 if (string.IsNullOrEmpty(vin))
                 {
                     return Json(new
@@ -389,36 +392,54 @@ namespace VACASIS_ALDEN.Controllers
                     }, JsonRequestBehavior.AllowGet);
                 }
 
-                using (SqlConnection connection = new SqlConnection(_connectionString))
+                string catalogo = string.Empty;
+                string cliente = string.Empty;
+
+                using (SqlConnection connection = new SqlConnection(_connectionString4))
                 {
-                    string nombreVista = "[dbo].[ComisionesDetalle]";
-
-                    string query = $"SELECT * FROM {nombreVista} WHERE VIN = @Vin";
-
-                    SqlCommand command = new SqlCommand(query, connection);
-
-                    command.Parameters.AddWithValue("@Vin", vin);
-
                     connection.Open();
 
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        // 1. Obtener encabezados (nombres de columnas)
-                        for (int i = 0; i < reader.FieldCount; i++)
-                        {
-                            encabezados.Add(reader.GetName(i));
-                        }
+                    // ================== 1. Consulta de detalle ==================
+                    string nombreVista = "[dbo].[ComisionesDetalle]";
+                    string queryDetalle = $"SELECT * FROM {nombreVista} WHERE VIN = @Vin";
 
-                        // 2. Obtener registros (datos de las filas)
-                        while (reader.Read())
+                    using (SqlCommand command = new SqlCommand(queryDetalle, connection))
+                    {
+                        command.Parameters.AddWithValue("@Vin", vin);
+
+                        using (SqlDataReader reader = command.ExecuteReader())
                         {
-                            List<string> fila = new List<string>();
                             for (int i = 0; i < reader.FieldCount; i++)
+                                encabezados.Add(reader.GetName(i));
+
+                            while (reader.Read())
                             {
-                                // Manejar valores NULL
-                                fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
+                                List<string> fila = new List<string>();
+                                for (int i = 0; i < reader.FieldCount; i++)
+                                {
+                                    fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
+                                }
+                                registros.Add(fila);
                             }
-                            registros.Add(fila);
+                        }
+                    }
+
+                    // ================== 2. Consulta de encabezado ==================
+                    string queryEncabezado = @"SELECT TOP 1 Catalogo, Cliente 
+                                       FROM [dbo].[DatosEncabezado] 
+                                       WHERE Servicioserie = @Vin";
+
+                    using (SqlCommand cmdEncabezado = new SqlCommand(queryEncabezado, connection))
+                    {
+                        cmdEncabezado.Parameters.AddWithValue("@Vin", vin);
+
+                        using (SqlDataReader readerEnc = cmdEncabezado.ExecuteReader())
+                        {
+                            if (readerEnc.Read())
+                            {
+                                catalogo = readerEnc["Catalogo"]?.ToString() ?? "";
+                                cliente = readerEnc["Cliente"]?.ToString() ?? "";
+                            }
                         }
                     }
                 }
@@ -428,12 +449,13 @@ namespace VACASIS_ALDEN.Controllers
                     success = true,
                     encabezados = encabezados,
                     registros = registros,
-                    totalRegistros = registros.Count
+                    totalRegistros = registros.Count,
+                    catalogo = catalogo,
+                    cliente = cliente
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                // Registrar el error
                 System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
 
                 return Json(new
@@ -449,12 +471,13 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
         [HttpPost]
         public ActionResult EnviarComision(string Comisionista, string VIN, int Comision, DateTime Fecha)
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                using (SqlConnection conn = new SqlConnection(_connectionString4))
                 {
                     conn.Open();
 
@@ -463,7 +486,7 @@ namespace VACASIS_ALDEN.Controllers
                 SELECT ESTATUS 
                 FROM FlujoComisiones 
                 WHERE VIN = @VIN 
-                AND ESTATUS IN ('PENDIENTE', 'ACEPTO')";
+                AND ESTATUS IN ('PENDIENTE', 'ACEPTO', 'PEND-AUTORIZAR')";
 
                     using (SqlCommand checkCmd = new SqlCommand(checkStatusQuery, conn))
                     {
@@ -486,7 +509,7 @@ namespace VACASIS_ALDEN.Controllers
                 SELECT COUNT(1) 
                 FROM FlujoComisiones 
                 WHERE VIN = @VIN 
-                AND ESTATUS = 'RECHAZO'";
+                AND ESTATUS IN ('RECHAZO', 'PEND-AUTORIZAR')";
 
                     using (SqlCommand checkRechazoCmd = new SqlCommand(checkRechazadoQuery, conn))
                     {
@@ -562,7 +585,7 @@ namespace VACASIS_ALDEN.Controllers
 
             try
             {
-                using (SqlConnection connection = new SqlConnection(_connectionString))
+                using (SqlConnection connection = new SqlConnection(_connectionString4))
                 {
                     string nombreVista = "[dbo].[Comisiones2]";
 
@@ -636,7 +659,7 @@ namespace VACASIS_ALDEN.Controllers
             string estatus = null;
             string estatusAut = null;
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString4))
             {
                 conn.Open();
                 string query = "SELECT COMISION, ESTATUS, ESTATUS_AUT FROM FlujoComisiones WHERE VIN = @vin";
@@ -675,7 +698,7 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                using (var conexion = new SqlConnection(_connectionString))
+                using (var conexion = new SqlConnection(_connectionString4))
                 {
                     conexion.Open();
 
@@ -737,7 +760,7 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
-                using (var conexion = new SqlConnection(_connectionString))
+                using (var conexion = new SqlConnection(_connectionString4))
                 {
                     conexion.Open();
 
@@ -788,6 +811,142 @@ namespace VACASIS_ALDEN.Controllers
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "Error en la actualización: " + ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult ObtenerVistaDinamicaNomina()
+        {
+            List<string> encabezados = new List<string>();
+            List<List<string>> registros = new List<List<string>>();
+            Dictionary<string, string> estadosVin = new Dictionary<string, string>();
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString4))
+                {
+                    // 1. Primero obtenemos los datos de la vista Comisiones2
+                    string nombreVista = "[dbo].[ComisionesNomina]";
+                    string query = $"SELECT TOP 30 * FROM {nombreVista}";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        // Obtener índice de la columna VIN
+                        int vinIndex = -1;
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            encabezados.Add(reader.GetName(i));
+                            if (reader.GetName(i).ToUpper() == "VIN")
+                            {
+                                vinIndex = i;
+                            }
+                        }
+
+                        // Obtener registros y recolectar VINs
+                        List<string> vins = new List<string>();
+                        while (reader.Read())
+                        {
+                            List<string> fila = new List<string>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
+                            }
+                            registros.Add(fila);
+
+                            if (vinIndex != -1 && !string.IsNullOrEmpty(fila[vinIndex]))
+                            {
+                                vins.Add(fila[vinIndex]);
+                            }
+                        }
+
+                        // 2. Consultar estados de los VINs en FlujoComisiones
+                        if (vins.Any() && vinIndex != -1)
+                        {
+                            reader.Close(); // Cerrar el primer reader antes de ejecutar la segunda consulta
+
+                            string vinsList = string.Join(",", vins.Select(v => $"'{v.Replace("'", "''")}'"));
+                            string estadoQuery = $"SELECT VIN, Estatus FROM FlujoComisiones WHERE VIN IN ({vinsList}) AND ESTATUS_AUT = 'AUTORIZADA'";
+
+                            SqlCommand estadoCommand = new SqlCommand(estadoQuery, connection);
+                            using (SqlDataReader estadoReader = estadoCommand.ExecuteReader())
+                            {
+                                while (estadoReader.Read())
+                                {
+                                    string vin = estadoReader["VIN"].ToString();
+                                    string estatus = estadoReader.IsDBNull(1) ? "" : estadoReader["Estatus"].ToString();
+
+                                    // Mapear el estatus según las reglas
+                                    string estadoMostrar = "";
+                                    switch (estatus.ToUpper())
+                                    {
+                                       
+                                        case "ACEPTO":
+                                            estadoMostrar = "AUTORIZADA";
+                                            break;
+                                        default:
+                                            estadoMostrar = "PENDIENTE";
+                                            break;
+                                    }
+
+                                    estadosVin[vin] = estadoMostrar;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Agregar el encabezado de Estatus
+                encabezados.Add("Estatus");
+
+                // Agregar el estado a cada registro
+                int vinColumnIndex = encabezados.IndexOf("VIN"); // Asumiendo que la columna se llama exactamente "VIN"
+                if (vinColumnIndex != -1)
+                {
+                    foreach (var registro in registros)
+                    {
+                        string vin = registro[vinColumnIndex];
+                        string estado = estadosVin.ContainsKey(vin) ? estadosVin[vin] : "PENDIENTE";
+                        registro.Add(estado);
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    encabezados = encabezados,
+                    registros = registros,
+                    totalRegistros = registros.Count
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error al cargar los datos de la vista"
+                }, JsonRequestBehavior.AllowGet);
             }
         }
 

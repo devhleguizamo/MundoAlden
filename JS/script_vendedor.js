@@ -1,6 +1,6 @@
 ﻿// Iniciar al cargar la página
 document.addEventListener('DOMContentLoaded', function () {
-    const nombreUsuario = "JANET YAREMI GOMEZ SANCHEZ"; // Reemplaza con tu fuente real de datos
+    const nombreUsuario = "KARLA CARO DEL CASTILLO REYES"; // Reemplaza con tu fuente real de datos
     cargarVistaDinamica(nombreUsuario);
 });
 

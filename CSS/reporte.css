@@ -2,20 +2,40 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
-    background: #091a30;
+    background: linear-gradient(180deg,rgba(34, 39, 54, 1) 12%, rgba(39, 61, 86, 1) 54%, rgba(44, 79, 113, 1) 83%, rgba(49, 101, 145, 1) 100%);
     color: #e6e9f0;
     font-size: 13px;
+}
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 10%;
+    z-index: 100;
+    background: #222736;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1%;
+    border-bottom-left-radius: 50px;
+}
+
+.content-section {
+    padding: 30px 0px 0px; /* Espacio para el header */
+    margin-top: 60px;
 }
 
 .Loggo {
     display: flex;
     justify-content: center;
+    width: 10%;
 }
 
     .Loggo img {
-        width: 8%;
-        height: auto;
-        margin: 1%;
+        width: 100%;
+        height: 20%;
     }
 
 /* ======== BOTONES GENÉRICOS ======== */
@@ -28,22 +48,22 @@ body {
 .botones-container {
     display: flex;
     flex-direction: column;
-    width: 97%;
+    width: 95%;
     gap: 5px;
 }
 
 .botones-cuadro {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
     border-radius: 8px;
 }
 
     .botones-cuadro p {
-        font-size: 13px;
+        font-size: 10px;
         font-weight: bold;
-        color: #c0c6d4;
+        color: #e6e9f0;
     }
 
 .botones-grupo {
@@ -57,100 +77,90 @@ body {
     flex: 1 1 auto;
     padding: 4px 8px;
     border: 1px solid transparent;
-    border-radius: 5px;
-    font-size: 11.5px;
+    border-radius: 8px;
+    font-size: 10px;
     cursor: pointer;
     transition: all 0.25s ease;
     white-space: nowrap;
     text-align: center;
-    font-weight: 500;
 }
 
 /* ======== MARCAS ======== */
 #marcas-container .boton-filtro {
-    background: #2d3a4b;
-    color: #ffffff;
-    border-color: #0094ff;
+    background: #2f3d4f;
+    color: #fff;
+    border: 1px solid #3e5066;
 }
 
     #marcas-container .boton-filtro:hover {
-        background: #3e4e63;
+        background: #3f536e;
+        border-color: #5a7ba2;
     }
 
     #marcas-container .boton-filtro.active {
-        background: #234b7a;
-        border-color: #1e3e66;
+        background: #1f5a89;
+        border-color: #67a6d6;
+        color: #ffffff;
     }
 
     #marcas-container .boton-filtro:not(.active) {
-        background: #2d3a4b;
-        color: #d0d5de;
+        background: #2f3d4f;
         opacity: 0.9;
     }
-
-        #marcas-container .boton-filtro:not(.active):hover {
-            background: #3a4a60;
-        }
 
 /* ======== SUCURSALES ======== */
 #sucursales-container .boton-filtro {
-    background: #2d3a4b;
-    color: #ffffff;
-    border-color: #0094ff;
+    background: #344355;
+    color: #fff;
+    border: 1px solid #46556a;
 }
 
     #sucursales-container .boton-filtro:hover {
-        background: #3e4e63;
+        background: #445670;
+        border-color: #6a8fb2;
     }
 
     #sucursales-container .boton-filtro.active {
-        background: #234b7a;
-        border-color: #1e3e66;
+        background: #1f5a89;
+        border-color: #67a6d6;
+        color: #ffffff;
     }
 
     #sucursales-container .boton-filtro:not(.active) {
-        background: #2f3d4f;
-        color: #d0d5de;
-        opacity: 0.9;
+        background: #344355;
+        opacity: 0.85;
     }
-
-        #sucursales-container .boton-filtro:not(.active):hover {
-            background: #3a4a60;
-        }
 
 /* ======== MESES ======== */
 #meses-container .boton-filtro {
-    background: #2d3a4b;
-    color: #ffffff;
-    border-color: #0094ff;
+    background: #2f3a4a;
+    border: 1px solid #4a627e;
 }
 
     #meses-container .boton-filtro:hover {
-        background: #3e4e63;
+        background: #41536a;
+        border-color: #6f92b8;
     }
 
     #meses-container .boton-filtro.active {
-        background: #234b7a;
-        border-color: #1e3e66;
+        background: #1f5a89;
+        border-color: #67a6d6;
+        color: #ffffff;
     }
 
     #meses-container .boton-filtro:not(.active) {
-        background: #2f3d4f;
-        color: #d0d5de;
+        background: #2f3a4a;
+        color: #fff;
         opacity: 0.9;
     }
-
-        #meses-container .boton-filtro:not(.active):hover {
-            background: #3a4a60;
-        }
 
 /* ======== SECCIÓN DE CARDS ======== */
 .seccion-cards {
     margin: 20px;
     border-radius: 15px;
-    background: #2a3547;
+    background: transparent;
     overflow: hidden;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
 }
 
 .seccion-header {
@@ -158,21 +168,25 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 15px 20px;
-    background: #3d4a63;
+    background: transparent;
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
-    .seccion-header h2 {
-        margin: 0;
-        color: #cdd5e0;
-        font-size: 18px;
-    }
+.listado {
+    width: 170px;
+}
+
+.seccion-header h2 {
+    margin: 0;
+    color: #e2e6ef;
+    font-size: 15px;
+}
 
 .toggle-btn {
     background: transparent;
     border: none;
-    color: #cdd5e0;
+    color: #4e9eff;
     font-size: 16px;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -180,9 +194,10 @@ body {
 }
 
     .toggle-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(78, 158, 255, 0.15);
     }
 
+/* ======== CONTENEDOR DE CARDS ======== */
 .boxcards {
     padding: 20px;
     transition: all 0.3s ease;
@@ -204,9 +219,16 @@ body {
     width: 25%;
     padding: 8px;
     border-radius: 20px;
-    background: linear-gradient(135deg, #252c3b, #2f384a);
+    background: linear-gradient(135deg, #23242f, #2f3342);
     border: 1.5px solid #3e4e63;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    transition: transform 0.2s ease;
 }
+
+    .card:hover {
+        transform: translateY(-3px);
+        border-color: #4e9eff;
+    }
 
 .card-header {
     padding: 10px;
@@ -216,7 +238,7 @@ body {
 .card h3 {
     font-size: 11px;
     text-align: center;
-    color: #cdd5e0;
+    color: #ffb84e;
     margin: 0;
 }
 
@@ -224,24 +246,54 @@ body {
 .tabla-MUB {
     width: 100%;
     border-collapse: collapse;
-    color: #e0e6f1;
-    font-size: 12px;
-    border-radius: 100px;
+    color: #e2e6ef;
+    font-size: 11px;
+    /* Animación para la tabla */
+    animation: tablaAparece 1.2s ease-out forwards;
+    opacity: 0;
 }
 
     .tabla-MUB thead tr {
-        background: #234b7a;
+        background: linear-gradient(90deg, #394052, #4e9eff);
         color: #fff;
         text-align: left;
     }
 
     .tabla-MUB th,
     .tabla-MUB td {
-        padding: 2px;
-        border-bottom: 1px solid #3d4a63;
+        padding: 0px;
+        border-bottom: 1px solid #2b2d3a;
+        /* Animación para las celdas */
+        animation: celdaAparece 1.5s ease-out forwards;
+        opacity: 0;
     }
 
-/* Responsive */
+    /* Retraso progresivo para las filas */
+    .tabla-MUB tbody tr:nth-child(1) td {
+        animation-delay: 0.2s;
+    }
+
+    .tabla-MUB tbody tr:nth-child(2) td {
+        animation-delay: 0.4s;
+    }
+
+    .tabla-MUB tbody tr:nth-child(3) td {
+        animation-delay: 0.6s;
+    }
+
+    .tabla-MUB tbody tr:nth-child(4) td {
+        animation-delay: 0.8s;
+    }
+
+    .tabla-MUB tbody tr:nth-child(5) td {
+        animation-delay: 1.0s;
+    }
+
+    .tabla-MUB tbody tr:nth-child(n+6) td {
+        animation-delay: 1.2s;
+    }
+
+/* ======== Responsive ======== */
 @media (max-width: 768px) {
     .boton-filtro {
         min-width: 55px;
@@ -258,11 +310,194 @@ body {
     }
 }
 
-
-
-
 /* ========= MINIMIZAR O MAXIMIZAR ======== */
 .seccion-cards.collapsed .boxcards {
     display: none;
 }
 
+/* ========= CUADROS DE RESUMEN ======== */
+.card-resumen-resumen {
+    background-color: #344355;
+    border: 1px solid #4e9eff;
+    border-radius: 20px; /* igual que .resumen */
+    margin-bottom: 12px;
+    overflow: hidden;
+    padding: 7px;
+    font-size: 10px; /* tamaño compacto */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease-in-out;
+    /* Animación para las tarjetas de resumen */
+    animation: cardAparece 1.5s ease-out forwards;
+    opacity: 0;
+    transform: translateY(20px);
+    width: 15%;
+}
+
+.card-resumen:hover {
+    transform: translateY(-2px);
+}
+
+/* ==== HEADER DE LA TARJETA ==== */
+.card-header-resumen {
+    padding: .5%;
+}
+
+    .card-header-resumen h3 {
+        font-size: 11px;
+        font-weight: bold;
+        margin: 0;
+        color: #fff;
+    }
+
+/* ==== BODY ==== */
+.card-body-resumen {
+    padding: 0px;
+}
+
+/* ==== TABLA ==== */
+.table-responsive-resumen {
+    overflow-x: auto;
+}
+
+.tabla-MUB-resumen {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px; /* igual que .resumen */
+    color: rgb(0, 148, 255);
+    font-weight: bold;
+    /* Animación para la tabla de resumen */
+    animation: tablaAparece 1.2s ease-out forwards;
+    opacity: 0;
+}
+
+    .tabla-MUB-resumen thead tr {
+        background: transparent; /* parecido a .resumen1 */
+    }
+
+    .tabla-MUB-resumen thead th {
+        font-weight: bold;
+        text-align: center;
+        padding: 3px 10px;
+        font-size: 10px;
+        color: #e2e6ef;
+        border-bottom: none;
+        /* Animación para las celdas del encabezado */
+        animation: celdaAparece 1.5s ease-out forwards;
+        opacity: 0;
+    }
+
+    .tabla-MUB-resumen tbody tr {
+        background-color: transparent; /* se ve como un contenedor único */
+    }
+
+    .tabla-MUB-resumen tbody td {
+        padding: 3px 10px;
+        text-align: center;
+        font-size: 11px;
+        border: none;
+        /* Animación para las celdas del cuerpo */
+        animation: celdaAparece 1.5s ease-out forwards;
+        opacity: 0;
+    }
+
+        /* primera celda = .sec */
+        .tabla-MUB-resumen tbody td:first-child {
+            font-weight: bold;
+            font-size: 11px;
+            text-align: left;
+            color: #4e9eff;
+        }
+
+    /* celdas con números = .cifra */
+    .tabla-MUB-resumen .cifra {
+        font-weight: bold;
+        color: #4e9eff;
+    }
+
+/* ==== SPINNER DE CARGA ==== */
+.spinner {
+    border: 4px solid rgba(255, 255, 255, 0.2);
+    border-top: 4px solid #4e9eff; /* color del círculo */
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1.2s linear infinite;
+    margin: 20px auto;
+}
+
+/* ===== ANIMACIONES PERSONALIZADAS ===== */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Animación de aparición para tablas */
+@keyframes tablaAparece {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Animación de aparición para celdas */
+@keyframes celdaAparece {
+    0% {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    60% {
+        opacity: 0.6;
+        transform: translateX(5px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Animación para tarjetas de resumen */
+@keyframes cardAparece {
+    0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+
+    70% {
+        opacity: 0.7;
+        transform: translateY(-5px) scale(1.02);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Retrasos progresivos para las tarjetas */
+.card:nth-child(1) {
+    animation: cardAparece 1.5s ease-out 0.2s forwards;
+    opacity: 0;
+}
+
+.card:nth-child(2) {
+    animation: cardAparece 1.5s ease-out 0.4s forwards;
+    opacity: 0;
+}
+
+.card:nth-child(3) {
+    animation: cardAparece 1.5s ease-out 0.6s forwards;
+    opacity: 0;
+}
+
+.card:nth-child(4) {
+    animation: cardAparece 1.5s ease-out 0.8s forwards;
+    opacity: 0;
+}

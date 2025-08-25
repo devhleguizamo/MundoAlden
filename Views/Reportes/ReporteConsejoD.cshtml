@@ -6,12 +6,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reporte de Consejo</title>
+    <title>Reporte Consejo Desglose</title>
     <link rel="stylesheet" href="~/CSS/reporte.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
-    <div id="historial-gastos" class="content-section">
+
+    <header>
         <div class="Loggo">
             <img src="~/IMAGENES/AldenLogoBlanco.png" alt="Logo">
         </div>
@@ -38,11 +39,68 @@
                 </div>
             </div>
         </div>
+    </header>
 
-        <!-- ===== VEHICULOS NUEVOS ===== -->
+    <div id="historial-gastos" class="content-section">
+
         <div class="seccion-cards collapsed">
             <div class="seccion-header" onclick="toggleSection(this)">
-                <h2>Vehiculos Nuevos</h2>
+
+                <div class="listado">
+                    <h2>Vehículos Nuevos</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acunuevos">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acunuevos"></tr>
+                                </thead>
+                                <tbody id="body-acunuevos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actnuevos">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actnuevos"></tr>
+                                </thead>
+                                <tbody id="body-actnuevos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amanuevos">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amanuevos"></tr>
+                                </thead>
+                                <tbody id="body-amanuevos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
                 <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
             </div>
 
@@ -324,7 +382,62 @@
         <!-- ===== VEHICULOS SEMINUEVOS ===== -->
         <div class="seccion-cards collapsed">
             <div class="seccion-header" onclick="toggleSection(this)">
-                <h2>Vehiculos Seminuevos</h2>
+                
+                <div class="listado">
+                    <h2>Vehiculos Seminuevos</h2>
+                </div>
+
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acusemi">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acusemi"></tr>
+                                </thead>
+                                <tbody id="body-acusemi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actsemi">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actsemi"></tr>
+                                </thead>
+                                <tbody id="body-actsemi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amasemi">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amasemi"></tr>
+                                </thead>
+                                <tbody id="body-amasemi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
             </div>
 
@@ -492,7 +605,61 @@
         <!-- ===== REFACCIONES ===== -->
         <div class="seccion-cards collapsed">
             <div class="seccion-header" onclick="toggleSection(this)">
-                <h2>Refacciones</h2>
+                
+                <div class="listado">
+                    <h2>Refacciones</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acurefa">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acurefa"></tr>
+                                </thead>
+                                <tbody id="body-acurefa"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actrefa">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actrefa"></tr>
+                                </thead>
+                                <tbody id="body-actrefa"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amarefa">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amarefa"></tr>
+                                </thead>
+                                <tbody id="body-amarefa"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
             </div>
 
@@ -607,7 +774,61 @@
         <!-- ===== SERVICIO ===== -->
         <div class="seccion-cards collapsed">
             <div class="seccion-header" onclick="toggleSection(this)">
-                <h2>Servicio</h2>
+
+                <div class="listado">
+                    <h2>Servicio</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuservi">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuservi"></tr>
+                                </thead>
+                                <tbody id="body-acuservi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actservi">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actservi"></tr>
+                                </thead>
+                                <tbody id="body-actservi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amaservi">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amaservi"></tr>
+                                </thead>
+                                <tbody id="body-amaservi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
             </div>
 
@@ -723,7 +944,61 @@
         <!-- ===== HOJALATERIA Y PINTURA ===== -->
         <div class="seccion-cards collapsed">
             <div class="seccion-header" onclick="toggleSection(this)">
-                <h2>Hojalateria y Pintura</h2>
+                
+                <div class="listado">
+                    <h2>Hojalateria y Pintura</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuhyp">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuhyp"></tr>
+                                </thead>
+                                <tbody id="body-acuhyp"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="acthyp">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acthyp"></tr>
+                                </thead>
+                                <tbody id="body-acthyp"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amahyp">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amahyp"></tr>
+                                </thead>
+                                <tbody id="body-amahyp"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
             </div>
 
@@ -840,7 +1115,61 @@
         <!-- ===== UTILIDAD DE LA OPERACION ===== -->
         <div class="seccion-cards collapsed">
             <div class="seccion-header" onclick="toggleSection(this)">
-                <h2>Utilidad de la Operación</h2>
+
+                <div class="listado">
+                    <h2>Utilidad de la Operación</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuuti">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuuti"></tr>
+                                </thead>
+                                <tbody id="body-acuuti"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actuti">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actuti"></tr>
+                                </thead>
+                                <tbody id="body-actuti"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amauti">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amauti"></tr>
+                                </thead>
+                                <tbody id="body-amauti"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
             </div>
 
@@ -955,11 +1284,64 @@
 
 
 
-
         <!-- ===== UTILIDAD ANTES DE IMPUESTOS ===== -->
         <div class="seccion-cards collapsed">
             <div class="seccion-header" onclick="toggleSection(this)">
-                <h2>Utilidad Antes de Impuestos</h2>
+
+                <div class="listado">
+                    <h2>Utilidad Antes de Impuestos</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuimpu">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuimpu"></tr>
+                                </thead>
+                                <tbody id="body-acuimpu"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actimpu">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actimpu"></tr>
+                                </thead>
+                                <tbody id="body-actimpu"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amaimpu">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amaimpu"></tr>
+                                </thead>
+                                <tbody id="body-amaimpu"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
             </div>
 
@@ -1016,8 +1398,127 @@
 
             </div>
 
+        </div>
+
+
+
+        <!-- ===== UTILIDAD ANTES DE IMPUESTOS ===== -->
+        <div class="seccion-cards collapsed">
+            <div class="seccion-header" onclick="toggleSection(this)">
+
+                <div class="listado">
+                    <h2>Utilidad Neta</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuneta">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuneta"></tr>
+                                </thead>
+                                <tbody id="body-acuneta"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actneta">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actneta"></tr>
+                                </thead>
+                                <tbody id="body-actneta"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amaneta">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amaneta"></tr>
+                                </thead>
+                                <tbody id="body-amaneta"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+            </div>
+
+            <!-- FILA 1 -->
+            <div class="boxcards">
+                <div class="card" data-card="impuestos1">
+                    <div class="card-header">
+                        <h3>Impuestos</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-impuestos1"></tr>
+                                </thead>
+                                <tbody id="body-impuestos1"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" data-card="impuestos2">
+                    <div class="card-header">
+                        <h3>Impuestos</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-impuestos2"></tr>
+                                </thead>
+                                <tbody id="body-impuestos2"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD -->
+                <div class="card" data-card="impuestos3">
+                    <div class="card-header">
+                        <h3>Impuestos</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-impuestos3"></tr>
+                                </thead>
+                                <tbody id="body-impuestos3"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
 
         </div>
+
+
 
 
 
