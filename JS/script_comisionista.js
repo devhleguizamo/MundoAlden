@@ -1,4 +1,6 @@
-﻿// Iniciar al cargar la página
+﻿
+
+// Iniciar al cargar la página
 document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
 
 
@@ -7,12 +9,18 @@ document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
 function cargarVistaDinamica() {
     mostrarCargando();
 
+    const requestData = {
+        marca: window.marca,
+        sucursal: window.sucursal
+    };
+
     fetch('/Comisiones/ObtenerVistaDinamica', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
-        }
+        },
+        body: JSON.stringify(requestData) // <-- Aquí mando marca y sucursal
     })
         .then(response => {
             if (!response.ok) throw new Error('Error en la respuesta del servidor');
@@ -120,7 +128,8 @@ function llenarTabla(encabezados, registros) {
             img.style.cursor = "pointer";
 
             boton.onclick = function () {
-                window.location.href = '/Comisiones/Comisionista_dtll?vin=' + encodeURIComponent(vin);
+                const url = `/Comisiones/Comisionista_dtll?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}&nombre=${encodeURIComponent(window.user)}`;
+                window.location.href = url;
             };
 
             boton.appendChild(img);

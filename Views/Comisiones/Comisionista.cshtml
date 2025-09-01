@@ -34,7 +34,6 @@
 
         <nav class="usuario">
             <ul class="nav_links">
-                
             </ul>
             <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
                 <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
@@ -142,7 +141,23 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 
+    <script>
+        window.user = "@ViewBag.Nombre";
+        window.marca = "@ViewBag.Marca";
+        window.sucursal = "@ViewBag.Sucursal";
+        window.correo = "@ViewBag.Correo";
+
+        console.log("Usuario:", window.user);
+        console.log("Marca:", window.marca);
+        console.log("Sucursal:", window.sucursal);
+        console.log("Correo:", window.correo);
+    </script>
+
+
+
+    <!-- Tu JS externo -->
     <script src="@Url.Content("~/JS/script_comisionista.js")"></script>
-    
+
+
 </body>
 </html>

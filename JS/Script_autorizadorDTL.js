@@ -9,43 +9,9 @@ function cargarVistaDinamica() {
 
     // Datos que enviarás al servidor (incluyendo el VIN)
     const requestData = {
-        vin: vin  // Usas la variable global `vin` que ya obtuviste de la URL
-    };
-
-    fetch('/Comisiones/ObtenerVistaDetalle', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify(requestData)
-    })
-        .then(response => {
-            if (!response.ok) throw new Error('Error en la respuesta del servidor');
-            return response.json();
-        })
-        .then(data => {
-            if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
-
-            // Pasamos todo el objeto data para que llenarTabla use encabezados, registros y extras
-            llenarTabla(data);
-        })
-        .catch(error => {
-            mostrarError(error.message);
-            console.error('Error:', error);
-        })
-        .finally(() => {
-            ocultarCargando();
-        });
-}
-
-// ==== FUNCIÓN PRINCIPAL PARA CARGAR Y MOSTRAR LA VISTA ====
-function cargarVistaDinamica() {
-    mostrarCargando();
-
-    // Datos que enviarás al servidor (incluyendo el VIN)
-    const requestData = {
-        vin: vin  // Usas la variable global `vin` que ya obtuviste de la URL
+        vin: vin,  // Usas la variable global `vin` que ya obtuviste de la URL
+        marca: window.marca,
+        sucursal: window.sucursal
     };
 
     fetch('/Comisiones/ObtenerVistaDetalle', {
@@ -206,7 +172,7 @@ function consultarComision(vin) {
     const btnRechazar = document.querySelector(".estatus_btn .rechazar");
 
     if (vin) {
-        fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}`)
+        fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(marca)}&sucursal=${encodeURIComponent(sucursal)}`)
             .then(response => response.json())
             .then(data => {
                 if (data.encontrado) {
@@ -260,6 +226,11 @@ function consultarComision(vin) {
 }
 
 
+
+
+
+
+
 document.addEventListener("DOMContentLoaded", function () {
     const btnAceptar = document.querySelector(".estatus_btn .aceptar");
     const btnRechazar = document.querySelector(".estatus_btn .rechazar");
@@ -288,24 +259,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 estatus: "ACEPTO",
                 autorizador: autorizador,
                 estatusAut: "AUTORIZADA",
-                fechaAut: fechaActual
+                fechaAut: fechaActual,
+                marca: window.marca,        // ✅ agregado
+                sucursal: window.sucursal   // ✅ agregado
             })
         })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
                     mostrarNotificacionExito();
-                    // No necesitamos desactivar aquí porque ya lo hicimos al inicio
                 } else {
                     alert("Error: " + data.message);
-                    // Reactivar botones si hubo error
-                    botones.forEach(b => b.disabled = false);
+                    botones.forEach(b => b.disabled = false); // reactivar en error
                 }
             })
             .catch(error => {
                 console.error("Error al aceptar comisión:", error);
-                // Reactivar botones si hubo error
-                botones.forEach(b => b.disabled = false);
+                botones.forEach(b => b.disabled = false); // reactivar en error
             });
     });
 
@@ -328,24 +298,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 estatus: "RECHAZO",
                 autorizador: autorizador,
                 estatusAut: "RECHAZADO",
-                fechaAut: fechaActual
+                fechaAut: fechaActual,
+                marca: window.marca,        // ✅ agregado
+                sucursal: window.sucursal   // ✅ agregado
             })
         })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
                     mostrarNotificacionRevision();
-                    // No necesitamos desactivar aquí porque ya lo hicimos al inicio
                 } else {
                     alert("Error: " + data.message);
-                    // Reactivar botones si hubo error
-                    botones.forEach(b => b.disabled = false);
+                    botones.forEach(b => b.disabled = false); // reactivar en error
                 }
             })
             .catch(error => {
                 console.error("Error al rechazar comisión:", error);
-                // Reactivar botones si hubo error
-                botones.forEach(b => b.disabled = false);
+                botones.forEach(b => b.disabled = false); // reactivar en error
             });
     });
 });

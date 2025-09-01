@@ -46,7 +46,7 @@
 
         <div class="filtro">
             <form class="content-filtro" id="">
-                
+
                 <div class="filter-group">
                     <p>EJERCICIO</p>
                     <select class="ejercicio">
@@ -118,6 +118,17 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+    <script>
+        window.user = "@ViewBag.Nombre";
+        window.marca = "@ViewBag.Marca";
+        window.sucursal = "@ViewBag.Sucursal";
+        window.correo = "@ViewBag.Correo";
+
+        console.log("Vendedor:", window.user);
+        console.log("Marca:", window.marca);
+        console.log("Sucursal:", window.sucursal);
+        console.log("Correo:", window.correo);
+    </script>
 
     <script src="@Url.Content("~/JS/script_vendedor.js")"></script>
 

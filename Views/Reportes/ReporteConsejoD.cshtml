@@ -8,7 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reporte Consejo Desglose</title>
     <link rel="stylesheet" href="~/CSS/reporte.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
 
@@ -44,29 +45,13 @@
     <div id="historial-gastos" class="content-section">
 
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
+            <div class="seccion-header" data-seccion="nuevos" onclick="toggleSection(this)">
 
                 <div class="listado">
                     <h2>Vehículos Nuevos</h2>
                 </div>
 
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acunuevos">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acunuevos"></tr>
-                                </thead>
-                                <tbody id="body-acunuevos"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="actnuevos">
                     <div class="card-header-resumen">
@@ -79,6 +64,22 @@
                                     <tr id="head-actnuevos"></tr>
                                 </thead>
                                 <tbody id="body-actnuevos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acunuevos">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acunuevos"></tr>
+                                </thead>
+                                <tbody id="body-acunuevos"></tbody>
                             </table>
                         </div>
                     </div>
@@ -100,8 +101,9 @@
                     </div>
                 </div>
 
-
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -138,10 +140,12 @@
                     </div>
                 </div>
 
-                <!-- CARD -->
                 <div class="card" data-card="anterior">
                     <div class="card-header">
-                        <h3>Mezcla y Utilidad Bruta mismo Mes Año Anterior</h3>
+                        <h3>
+                            Mezcla y Utilidad Bruta mismo Mes Año
+                            Anterior
+                        </h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -196,7 +200,10 @@
                 <!-- CARD -->
                 <div class="card" data-card="canalanterior">
                     <div class="card-header">
-                        <h3>Por Canal y Utilidad Bruta mismo Mes Año Anterior</h3>
+                        <h3>
+                            Por Canal y Utilidad Bruta mismo Mes Año
+                            Anterior
+                        </h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -251,7 +258,10 @@
                 <!-- CARD -->
                 <div class="card" data-card="incentivosanterior">
                     <div class="card-header">
-                        <h3>Incentivos por Desempeño mismo Mes Año Anterior</h3>
+                        <h3>
+                            Incentivos por Desempeño mismo Mes Año
+                            Anterior
+                        </h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -331,11 +341,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastos"></tr>
                                 </thead>
                                 <tbody id="body-gastos"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastos_1"></tr>
+                                </thead>
+                                <tbody id="body-gastos_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastos_2"></tr>
+                                </thead>
+                                <tbody id="body-gastos_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -348,11 +373,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastosacumulados"></tr>
                                 </thead>
                                 <tbody id="body-gastosacumulados"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosacumulados_1"></tr>
+                                </thead>
+                                <tbody id="body-gastosacumulados_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosacumulados_2"></tr>
+                                </thead>
+                                <tbody id="body-gastosacumulados_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -365,11 +405,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastosanterior"></tr>
                                 </thead>
                                 <tbody id="body-gastosanterior"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosanterior_1"></tr>
+                                </thead>
+                                <tbody id="body-gastosanterior_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosanterior_2"></tr>
+                                </thead>
+                                <tbody id="body-gastosanterior_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -381,30 +436,13 @@
 
         <!-- ===== VEHICULOS SEMINUEVOS ===== -->
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
-                
+            <div class="seccion-header" data-seccion="seminuevos" onclick="toggleSection(this)">
+
                 <div class="listado">
                     <h2>Vehiculos Seminuevos</h2>
                 </div>
 
-
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acusemi">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acusemi"></tr>
-                                </thead>
-                                <tbody id="body-acusemi"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="actsemi">
                     <div class="card-header-resumen">
@@ -417,6 +455,22 @@
                                     <tr id="head-actsemi"></tr>
                                 </thead>
                                 <tbody id="body-actsemi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acusemi">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acusemi"></tr>
+                                </thead>
+                                <tbody id="body-acusemi"></tbody>
                             </table>
                         </div>
                     </div>
@@ -438,7 +492,9 @@
                     </div>
                 </div>
 
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -555,11 +611,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastossemi"></tr>
                                 </thead>
                                 <tbody id="body-gastossemi"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastossemi_1"></tr>
+                                </thead>
+                                <tbody id="body-gastossemi_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastossemi_2"></tr>
+                                </thead>
+                                <tbody id="body-gastossemi_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -571,11 +642,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastossemiacu"></tr>
                                 </thead>
                                 <tbody id="body-gastossemiacu"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastossemiacu_1"></tr>
+                                </thead>
+                                <tbody id="body-gastossemiacu_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastossemiacu_2"></tr>
+                                </thead>
+                                <tbody id="body-gastossemiacu_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -588,11 +674,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastossemiante"></tr>
                                 </thead>
                                 <tbody id="body-gastossemiante"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastossemiante_1"></tr>
+                                </thead>
+                                <tbody id="body-gastossemiante_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastossemiante_2"></tr>
+                                </thead>
+                                <tbody id="body-gastossemiante_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -604,29 +705,13 @@
 
         <!-- ===== REFACCIONES ===== -->
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
-                
+            <div class="seccion-header" data-seccion="refacciones" onclick="toggleSection(this)">
+
                 <div class="listado">
                     <h2>Refacciones</h2>
                 </div>
 
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acurefa">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acurefa"></tr>
-                                </thead>
-                                <tbody id="body-acurefa"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="actrefa">
                     <div class="card-header-resumen">
@@ -639,6 +724,22 @@
                                     <tr id="head-actrefa"></tr>
                                 </thead>
                                 <tbody id="body-actrefa"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acurefa">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acurefa"></tr>
+                                </thead>
+                                <tbody id="body-acurefa"></tbody>
                             </table>
                         </div>
                     </div>
@@ -660,7 +761,9 @@
                     </div>
                 </div>
 
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -700,7 +803,10 @@
                 <!-- CARD -->
                 <div class="card" data-card="mezclarefaante">
                     <div class="card-header">
-                        <h3>Mezcla y Utilidad Refacciones mismo Mes Año Anterior</h3>
+                        <h3>
+                            Mezcla y Utilidad Refacciones mismo Mes Año
+                            Anterior
+                        </h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -715,7 +821,6 @@
                 </div>
 
             </div>
-
             <!-- FILA 2 -->
             <div class="boxcards">
                 <div class="card" data-card="gastosrefa">
@@ -724,11 +829,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastosrefa"></tr>
                                 </thead>
                                 <tbody id="body-gastosrefa"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosrefa_1"></tr>
+                                </thead>
+                                <tbody id="body-gastosrefa_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosrefa_2"></tr>
+                                </thead>
+                                <tbody id="body-gastosrefa_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -740,11 +860,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastosrefaacu"></tr>
                                 </thead>
                                 <tbody id="body-gastosrefaacu"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosrefaacu_1"></tr>
+                                </thead>
+                                <tbody id="body-gastosrefaacu_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosrefaacu_2"></tr>
+                                </thead>
+                                <tbody id="body-gastosrefaacu_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -757,11 +892,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastosrefaante"></tr>
                                 </thead>
                                 <tbody id="body-gastosrefaante"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosrefaante_1"></tr>
+                                </thead>
+                                <tbody id="body-gastosrefaante_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastosrefaante_2"></tr>
+                                </thead>
+                                <tbody id="body-gastosrefaante_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -773,29 +923,13 @@
 
         <!-- ===== SERVICIO ===== -->
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
+            <div class="seccion-header" data-seccion="servicio" onclick="toggleSection(this)">
 
                 <div class="listado">
                     <h2>Servicio</h2>
                 </div>
 
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acuservi">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acuservi"></tr>
-                                </thead>
-                                <tbody id="body-acuservi"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="actservi">
                     <div class="card-header-resumen">
@@ -808,6 +942,22 @@
                                     <tr id="head-actservi"></tr>
                                 </thead>
                                 <tbody id="body-actservi"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuservi">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuservi"></tr>
+                                </thead>
+                                <tbody id="body-acuservi"></tbody>
                             </table>
                         </div>
                     </div>
@@ -829,7 +979,9 @@
                     </div>
                 </div>
 
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -869,7 +1021,10 @@
                 <!-- CARD -->
                 <div class="card" data-card="mezclaserviante">
                     <div class="card-header">
-                        <h3>Mezcla y Utilidad Bruta Servicios mismo Mes Año Anterior</h3>
+                        <h3>
+                            Mezcla y Utilidad Bruta Servicios mismo Mes Año
+                            Anterior
+                        </h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -893,11 +1048,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastoservi"></tr>
                                 </thead>
                                 <tbody id="body-gastoservi"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoservi_1"></tr>
+                                </thead>
+                                <tbody id="body-gastoservi_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoservi_2"></tr>
+                                </thead>
+                                <tbody id="body-gastoservia_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -909,11 +1079,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastoserviacu"></tr>
                                 </thead>
                                 <tbody id="body-gastoserviacu"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoserviacu_1"></tr>
+                                </thead>
+                                <tbody id="body-gastoserviacu_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoserviacu_2"></tr>
+                                </thead>
+                                <tbody id="body-gastoserviacu_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -926,11 +1111,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastoserviante"></tr>
                                 </thead>
                                 <tbody id="body-gastoserviante"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoserviante_1"></tr>
+                                </thead>
+                                <tbody id="body-gastoserviante_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoserviante_2"></tr>
+                                </thead>
+                                <tbody id="body-gastoserviante_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -940,32 +1140,15 @@
 
         </div>
 
-
         <!-- ===== HOJALATERIA Y PINTURA ===== -->
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
-                
+            <div class="seccion-header" data-seccion="hyp" onclick="toggleSection(this)">
+
                 <div class="listado">
                     <h2>Hojalateria y Pintura</h2>
                 </div>
 
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acuhyp">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acuhyp"></tr>
-                                </thead>
-                                <tbody id="body-acuhyp"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="acthyp">
                     <div class="card-header-resumen">
@@ -978,6 +1161,22 @@
                                     <tr id="head-acthyp"></tr>
                                 </thead>
                                 <tbody id="body-acthyp"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuhyp">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuhyp"></tr>
+                                </thead>
+                                <tbody id="body-acuhyp"></tbody>
                             </table>
                         </div>
                     </div>
@@ -999,7 +1198,9 @@
                     </div>
                 </div>
 
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -1039,7 +1240,10 @@
                 <!-- CARD -->
                 <div class="card" data-card="mezclahpante">
                     <div class="card-header">
-                        <h3>Mezcla y Utilidad Bruta HyP mismo Mes Año Anterior</h3>
+                        <h3>
+                            Mezcla y Utilidad Bruta HyP mismo Mes Año
+                            Anterior
+                        </h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -1063,11 +1267,26 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastoshp"></tr>
                                 </thead>
                                 <tbody id="body-gastoshp"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoshp_1"></tr>
+                                </thead>
+                                <tbody id="body-gastoshp_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoshp_2"></tr>
+                                </thead>
+                                <tbody id="body-gastoshp_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1078,29 +1297,57 @@
                         <h3>Gastos Acumulados</h3>
                     </div>
                     <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="tabla-MUB">
-                                <thead>
-                                    <tr id="head-gastoshpacu"></tr>
-                                </thead>
-                                <tbody id="body-gastoshpacu"></tbody>
-                            </table>
-                        </div>
+                        <p class="ctgs">1. VARIABLES</p>
+                        <table class="tabla-MUB">
+                            <thead>
+                                <tr id="head-gastoshpacu"></tr>
+                            </thead>
+                            <tbody id="body-gastoshpacu"></tbody>
+                        </table>
+                        <p class="ctgs">2. CONTROLABLES</p>
+                        <table class="tabla-MUB">
+                            <thead>
+                                <tr id="head-gastoshpacu_1"></tr>
+                            </thead>
+                            <tbody id="body-gastoshpacu_1"></tbody>
+                        </table>
+                        <p class="ctgs">3. SIN CATEGORIA</p>
+                        <table class="tabla-MUB">
+                            <thead>
+                                <tr id="head-gastoshpacu_2"></tr>
+                            </thead>
+                            <tbody id="body-gastoshpacu_2"></tbody>
+                        </table>
                     </div>
                 </div>
 
-                <!-- CARD -->
+                <!-- FILA 2 -->
                 <div class="card" data-card="gastoshpante">
                     <div class="card-header">
                         <h3>Gastos mismo Mes Año Anterior</h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
                             <table class="tabla-MUB">
                                 <thead>
                                     <tr id="head-gastoshpante"></tr>
                                 </thead>
                                 <tbody id="body-gastoshpante"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoshpante_1"></tr>
+                                </thead>
+                                <tbody id="body-gastoshpante_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-gastoshpante_2"></tr>
+                                </thead>
+                                <tbody id="body-gastoshpante_2"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1108,35 +1355,19 @@
 
             </div>
 
+
+
         </div>
 
-
-
-        <!-- ===== UTILIDAD DE LA OPERACION ===== -->
+        <!-- ===== GENERAL ===== -->
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
+            <div class="seccion-header" data-seccion="general" onclick="toggleSection(this)">
 
                 <div class="listado">
-                    <h2>Utilidad de la Operación</h2>
+                    <h2>GENERAL</h2>
                 </div>
 
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acuuti">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acuuti"></tr>
-                                </thead>
-                                <tbody id="body-acuuti"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="actuti">
                     <div class="card-header-resumen">
@@ -1149,6 +1380,22 @@
                                     <tr id="head-actuti"></tr>
                                 </thead>
                                 <tbody id="body-actuti"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuuti">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuuti"></tr>
+                                </thead>
+                                <tbody id="body-acuuti"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1170,7 +1417,225 @@
                     </div>
                 </div>
 
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
+            </div>
+
+            <!-- FILA 1 -->
+            <div class="boxcards">
+                <div class="card" data-card="general">
+                    <div class="card-header">
+                        <!--<h3>Mezcla y Utilidad Bruta HyP</h3>-->
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-general"></tr>
+                                </thead>
+                                <tbody id="body-general"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-general_1"></tr>
+                                </thead>
+                                <tbody id="body-general_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-general_2"></tr>
+                                </thead>
+                                <tbody id="body-general_2"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" data-card="generalacumulado">
+                    <div class="card-header">
+                        <!--<h3>Mezcla y Utilidad Bruta HyP Acumulado</h3>-->
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-generalacumulado"></tr>
+                                </thead>
+                                <tbody id="body-generalacumulado"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-generalacumulado_1"></tr>
+                                </thead>
+                                <tbody id="body-generalacumuladoe_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-generalacumulado_2"></tr>
+                                </thead>
+                                <tbody id="body-generalacumulado_2"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD -->
+                <div class="card" data-card="generalanterior">
+                    <div class="card-header">
+                        <!--<h3>Mezcla y Utilidad Bruta HyP mismo Mes Año Anterior</h3>-->
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <p class="ctgs">1. VARIABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-generalanterior"></tr>
+                                </thead>
+                                <tbody id="body-generalanterior"></tbody>
+                            </table>
+                            <p class="ctgs">2. CONTROLABLES</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-generalanterior_1"></tr>
+                                </thead>
+                                <tbody id="body-generalanterior_1"></tbody>
+                            </table>
+                            <p class="ctgs">3. SIN CATEGORIA</p>
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-generalanterior_2"></tr>
+                                </thead>
+                                <tbody id="body-generalanterior_2"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FILA 2 -->
+            <div class="boxcards">
+                <div class="card" data-card="otrosgastos">
+                    <div class="card-header">
+                        <!--<h3>Otros Gastos y Productos</h3>-->
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-otrosgastos"></tr>
+                                </thead>
+                                <tbody id="body-otrosgastos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" data-card="otrosgastosacu">
+                    <div class="card-header">
+                        <h3>Otros Gastos y Productos Acumulado</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-otrosgastosacu"></tr>
+                                </thead>
+                                <tbody id="body-otrosgastosacu"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD -->
+                <div class="card" data-card="otrosgastosante">
+                    <div class="card-header">
+                        <h3>Otros Gastos y Productos mismo Mes Año Anterior</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="tabla-MUB">
+                                <thead>
+                                    <tr id="head-otrosgastosante"></tr>
+                                </thead>
+                                <tbody id="body-otrosgastosante"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ===== UTILIDAD DE LA OPERACION ===== -->
+        <div class="seccion-cards collapsed">
+            <div class="seccion-header" data-seccion="utilidad-operacion" onclick="toggleSection(this)">
+
+                <div class="listado">
+                    <h2>Utilidad de la Operación</h2>
+                </div>
+
+                <!-- ===== CUADROS DE RESUMEN ===== -->
+                <!-- ===== ACTUAL ===== -->
+                <div class="card-resumen-resumen" data-card="actuti">
+                    <div class="card-header-resumen">
+                        <h3>Actual</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-actuti"></tr>
+                                </thead>
+                                <tbody id="body-actuti"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuuti">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuuti"></tr>
+                                </thead>
+                                <tbody id="body-acuuti"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== MES AÑO ANTERIOR ===== -->
+                <div class="card-resumen-resumen" data-card="amauti">
+                    <div class="card-header-resumen">
+                        <h3>Años Mes Anterior</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-amauti"></tr>
+                                </thead>
+                                <tbody id="body-amauti"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -1281,34 +1746,15 @@
 
         </div>
 
-
-
-
         <!-- ===== UTILIDAD ANTES DE IMPUESTOS ===== -->
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
+            <div class="seccion-header" data-seccion="utilidad-impuestos" onclick="toggleSection(this)">
 
                 <div class="listado">
                     <h2>Utilidad Antes de Impuestos</h2>
                 </div>
 
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acuimpu">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acuimpu"></tr>
-                                </thead>
-                                <tbody id="body-acuimpu"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="actimpu">
                     <div class="card-header-resumen">
@@ -1321,6 +1767,22 @@
                                     <tr id="head-actimpu"></tr>
                                 </thead>
                                 <tbody id="body-actimpu"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuimpu">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuimpu"></tr>
+                                </thead>
+                                <tbody id="body-acuimpu"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1342,7 +1804,9 @@
                     </div>
                 </div>
 
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -1382,7 +1846,10 @@
                 <!-- CARD -->
                 <div class="card" data-card="costoutiante">
                     <div class="card-header">
-                        <h3>Costo Integral de Financiamiento mismo Mes Año Anterior</h3>
+                        <h3>
+                            Costo Integral de Financiamiento mismo Mes Año
+                            Anterior
+                        </h3>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -1400,33 +1867,14 @@
 
         </div>
 
-
-
         <!-- ===== UTILIDAD ANTES DE IMPUESTOS ===== -->
         <div class="seccion-cards collapsed">
-            <div class="seccion-header" onclick="toggleSection(this)">
+            <div class="seccion-header" data-seccion="utilidad-neta" onclick="toggleSection(this)">
 
                 <div class="listado">
                     <h2>Utilidad Neta</h2>
                 </div>
-
                 <!-- ===== CUADROS DE RESUMEN ===== -->
-                <!-- ===== ACUMULADO ===== -->
-                <div class="card-resumen-resumen" data-card="acuneta">
-                    <div class="card-header-resumen">
-                        <h3>Acumulado</h3>
-                    </div>
-                    <div class="card-body-resumen">
-                        <div class="table-responsive-resumen">
-                            <table class="tabla-MUB-resumen">
-                                <thead>
-                                    <tr id="head-acuneta"></tr>
-                                </thead>
-                                <tbody id="body-acuneta"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
                 <!-- ===== ACTUAL ===== -->
                 <div class="card-resumen-resumen" data-card="actneta">
                     <div class="card-header-resumen">
@@ -1439,6 +1887,22 @@
                                     <tr id="head-actneta"></tr>
                                 </thead>
                                 <tbody id="body-actneta"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== ACUMULADO ===== -->
+                <div class="card-resumen-resumen" data-card="acuneta">
+                    <div class="card-header-resumen">
+                        <h3>Acumulado</h3>
+                    </div>
+                    <div class="card-body-resumen">
+                        <div class="table-responsive-resumen">
+                            <table class="tabla-MUB-resumen">
+                                <thead>
+                                    <tr id="head-acuneta"></tr>
+                                </thead>
+                                <tbody id="body-acuneta"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1460,7 +1924,9 @@
                     </div>
                 </div>
 
-                <button class="toggle-btn"><i class="fas fa-chevron-up"></i></button>
+                <button class="toggle-btn">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
             </div>
 
             <!-- FILA 1 -->
@@ -1518,11 +1984,8 @@
 
         </div>
 
-
-
-
-
     </div>
+
 
     <script src="~/JS/reporte.js"></script>
 

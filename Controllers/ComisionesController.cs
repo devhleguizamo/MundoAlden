@@ -30,6 +30,7 @@ namespace VACASIS_ALDEN.Controllers
         private static readonly string _connectionString2 = @"Data Source=10.110.0.5,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
         private static readonly string _connectionString3 = @"Data Source=189.203.198.23;Initial Catalog=AldenBI;User ID=sa;Password=@ld3n";
         private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
         private static readonly string _connectionString2_Prueba = @"Data Source=20.122.118.113,1433;User ID=sa_web;Password=fV5YtXnEi*hP;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
 
@@ -45,39 +46,74 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
-        public ActionResult Comisionista()
+        public ActionResult Comisionista(string nombre, string marca, string sucursal, string correo)
         {
-            return View();
-        }
-        public ActionResult Comisionista_dtll()
-        {
-            return View();
-        }
+            ViewBag.Nombre = nombre;
+            ViewBag.Marca = marca;
+            ViewBag.Sucursal = sucursal;
+            ViewBag.Correo = correo;
 
-
-        public ActionResult Vendedor()
-        {
             return View();
         }
-        public ActionResult Vendedor_dtll()
+        public ActionResult Comisionista_dtll(string nombre, string marca, string sucursal, string correo)
         {
-            return View();
-        }
+            ViewBag.Nombre = nombre;
+            ViewBag.Marca = marca;
+            ViewBag.Sucursal = sucursal;
+            ViewBag.Correo = correo;
 
-
-        public ActionResult Autorizador()
-        {
-            return View();
-        }
-        public ActionResult Autorizador_dtll()
-        {
             return View();
         }
 
 
-
-        public ActionResult Nominas()
+        public ActionResult Vendedor(string nombre, string marca, string sucursal, string correo)
         {
+            ViewBag.Nombre = nombre;
+            ViewBag.Marca = marca;
+            ViewBag.Sucursal = sucursal;
+            ViewBag.Correo = correo;
+
+            return View();
+        }
+        public ActionResult Vendedor_dtll(string nombre, string marca, string sucursal, string correo)
+        {
+            ViewBag.Nombre = nombre;
+            ViewBag.Marca = marca;
+            ViewBag.Sucursal = sucursal;
+            ViewBag.Correo = correo;
+
+            return View();
+        }
+
+
+        public ActionResult Autorizador(string nombre, string marca, string sucursal, string correo)
+        {
+            ViewBag.Nombre = nombre;
+            ViewBag.Marca = marca;
+            ViewBag.Sucursal = sucursal;
+            ViewBag.Correo = correo;
+
+            return View();
+        }
+        public ActionResult Autorizador_dtll(string nombre, string marca, string sucursal, string correo)
+        {
+            ViewBag.Nombre = nombre;
+            ViewBag.Marca = marca;
+            ViewBag.Sucursal = sucursal;
+            ViewBag.Correo = correo;
+
+            return View();
+        }
+
+
+
+        public ActionResult Nominas(string nombre, string marca, string sucursal, string correo)
+        {
+            ViewBag.Nombre = nombre;
+            ViewBag.Marca = marca;
+            ViewBag.Sucursal = sucursal;
+            ViewBag.Correo = correo;
+
             return View();
         }
         public ActionResult Nominas_dtll()
@@ -93,9 +129,8 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
-        public ActionResult ObtenerVistaDinamica()
+        public ActionResult ObtenerVistaDinamica(string marca, string sucursal)
         {
             List<string> encabezados = new List<string>();
             List<List<string>> registros = new List<List<string>>();
@@ -103,9 +138,31 @@ namespace VACASIS_ALDEN.Controllers
 
             try
             {
-                using (SqlConnection connection = new SqlConnection(_connectionString4))
+                // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString5; // Tu cadena inicial para obtener la dinámica
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
-                    // 1. Primero obtenemos los datos de la vista Comisiones2
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                            conexion = result.ToString();
+                        else
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                    }
+                }
+
+                // 2️⃣ Usamos la nueva cadena de conexión para toda la lógica que ya tenías
+                using (SqlConnection connection = new SqlConnection(conexion))
+                {
                     string nombreVista = "[dbo].[Comisiones2]";
                     string query = $"SELECT TOP 30 * FROM {nombreVista}";
 
@@ -114,39 +171,30 @@ namespace VACASIS_ALDEN.Controllers
 
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        // Obtener índice de la columna VIN
                         int vinIndex = -1;
                         for (int i = 0; i < reader.FieldCount; i++)
                         {
                             encabezados.Add(reader.GetName(i));
                             if (reader.GetName(i).ToUpper() == "VIN")
-                            {
                                 vinIndex = i;
-                            }
                         }
 
-                        // Obtener registros y recolectar VINs
                         List<string> vins = new List<string>();
                         while (reader.Read())
                         {
                             List<string> fila = new List<string>();
                             for (int i = 0; i < reader.FieldCount; i++)
-                            {
                                 fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
-                            }
+
                             registros.Add(fila);
 
                             if (vinIndex != -1 && !string.IsNullOrEmpty(fila[vinIndex]))
-                            {
                                 vins.Add(fila[vinIndex]);
-                            }
                         }
 
-                        // 2. Consultar estados de los VINs en FlujoComisiones
                         if (vins.Any() && vinIndex != -1)
                         {
-                            reader.Close(); // Cerrar el primer reader antes de ejecutar la segunda consulta
-
+                            reader.Close();
                             string vinsList = string.Join(",", vins.Select(v => $"'{v.Replace("'", "''")}'"));
                             string estadoQuery = $"SELECT VIN, Estatus FROM FlujoComisiones WHERE VIN IN ({vinsList})";
 
@@ -186,11 +234,9 @@ namespace VACASIS_ALDEN.Controllers
                     }
                 }
 
-                // Agregar el encabezado de Estatus
+                // Agregar la columna Estatus
                 encabezados.Add("Estatus");
-
-                // Agregar el estado a cada registro
-                int vinColumnIndex = encabezados.IndexOf("VIN"); // Asumiendo que la columna se llama exactamente "VIN"
+                int vinColumnIndex = encabezados.IndexOf("VIN");
                 if (vinColumnIndex != -1)
                 {
                     foreach (var registro in registros)
@@ -204,8 +250,8 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new
                 {
                     success = true,
-                    encabezados = encabezados,
-                    registros = registros,
+                    encabezados,
+                    registros,
                     totalRegistros = registros.Count
                 }, JsonRequestBehavior.AllowGet);
             }
@@ -215,10 +261,11 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = "Error al cargar los datos de la vista"
+                    message = "Error al cargar los datos de la vista: " + ex.Message
                 }, JsonRequestBehavior.AllowGet);
             }
         }
+
 
 
 
@@ -376,7 +423,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
-        public ActionResult ObtenerVistaDetalle(string vin)
+        public ActionResult ObtenerVistaDetalle(string vin, string marca, string sucursal)
         {
             List<string> encabezados = new List<string>();
             List<List<string>> registros = new List<List<string>>();
@@ -395,11 +442,34 @@ namespace VACASIS_ALDEN.Controllers
                 string catalogo = string.Empty;
                 string cliente = string.Empty;
 
-                using (SqlConnection connection = new SqlConnection(_connectionString4))
+                // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString5; // Tu cadena inicial para obtener la dinámica
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                            conexion = result.ToString();
+                        else
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                    }
+                }
+
+                // 2️⃣ Con la cadena obtenida abrimos la conexión real
+                using (SqlConnection connection = new SqlConnection(conexion))
                 {
                     connection.Open();
 
-                    // ================== 1. Consulta de detalle ==================
+                    // ================== Consulta de detalle ==================
                     string nombreVista = "[dbo].[ComisionesDetalle]";
                     string queryDetalle = $"SELECT * FROM {nombreVista} WHERE VIN = @Vin";
 
@@ -424,7 +494,7 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // ================== 2. Consulta de encabezado ==================
+                    // ================== Consulta de encabezado ==================
                     string queryEncabezado = @"SELECT TOP 1 Catalogo, Cliente 
                                        FROM [dbo].[DatosEncabezado] 
                                        WHERE Servicioserie = @Vin";
@@ -472,28 +542,55 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
         [HttpPost]
-        public ActionResult EnviarComision(string Comisionista, string VIN, int Comision, DateTime Fecha)
+        public ActionResult EnviarComision(string Comisionista, string VIN, int Comision, DateTime Fecha, string Marca, string Sucursal)
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(_connectionString4))
+                // 1️⃣ Obtener la cadena de conexión dinámica según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString5;
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", Marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", Sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            conexion = result.ToString().Trim();
+                        }
+                        else
+                        {
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                        }
+                    }
+                }
+
+                // 2️⃣ Usar la cadena obtenida para trabajar sobre FlujoComisiones
+                using (SqlConnection conn = new SqlConnection(conexion))
                 {
                     conn.Open();
 
-                    // 1. Verificar si el VIN existe en la tabla con estatus PENDIENTE o ACEPTO
+                    // 2.1 Verificar si el VIN existe en la tabla con estatus PENDIENTE o ACEPTO
                     string checkStatusQuery = @"
-                SELECT ESTATUS 
-                FROM FlujoComisiones 
-                WHERE VIN = @VIN 
-                AND ESTATUS IN ('PENDIENTE', 'ACEPTO', 'PEND-AUTORIZAR')";
+                        SELECT ESTATUS 
+                        FROM FlujoComisiones 
+                        WHERE VIN = @VIN 
+                        AND ESTATUS IN ('PENDIENTE', 'ACEPTO', 'PEND-AUTORIZAR')";
 
                     using (SqlCommand checkCmd = new SqlCommand(checkStatusQuery, conn))
                     {
                         checkCmd.Parameters.AddWithValue("@VIN", VIN);
                         var status = checkCmd.ExecuteScalar()?.ToString();
 
-                        // Si existe y está en PENDIENTE/ACEPTO, rechazar
                         if (!string.IsNullOrEmpty(status))
                         {
                             return Json(new
@@ -504,12 +601,12 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // 2. Verificar si existe un registro RECHAZADO para este VIN
+                    // 2.2 Verificar si existe un registro RECHAZADO para este VIN
                     string checkRechazadoQuery = @"
-                SELECT COUNT(1) 
-                FROM FlujoComisiones 
-                WHERE VIN = @VIN 
-                AND ESTATUS IN ('RECHAZO', 'PEND-AUTORIZAR')";
+                        SELECT COUNT(1) 
+                        FROM FlujoComisiones 
+                        WHERE VIN = @VIN 
+                        AND ESTATUS IN ('RECHAZO', 'PEND-AUTORIZAR')";
 
                     using (SqlCommand checkRechazoCmd = new SqlCommand(checkRechazadoQuery, conn))
                     {
@@ -518,15 +615,15 @@ namespace VACASIS_ALDEN.Controllers
 
                         if (existeRechazado)
                         {
-                            // 3. Si existe RECHAZO, hacer UPDATE
+                            // 3️⃣ Si existe RECHAZO → UPDATE
                             string updateQuery = @"
-                        UPDATE FlujoComisiones 
-                        SET COMISION = @Comision, 
-                            FECHA_COMI = @Fecha, 
-                            ESTATUS = 'PENDIENTE',
-                            COMISIONISTA = @Comisionista
-                        WHERE VIN = @VIN 
-                        AND ESTATUS = 'RECHAZO'";
+                                UPDATE FlujoComisiones 
+                                SET COMISION = @Comision, 
+                                    FECHA_COMI = @Fecha, 
+                                    ESTATUS = 'PENDIENTE',
+                                    COMISIONISTA = @Comisionista
+                                WHERE VIN = @VIN 
+                                AND ESTATUS = 'RECHAZO'";
 
                             using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
                             {
@@ -540,11 +637,11 @@ namespace VACASIS_ALDEN.Controllers
                         }
                         else
                         {
-                            // 4. Si no está en PENDIENTE/ACEPTO/RECHAZO, permitir INSERT
+                            // 4️⃣ Si no está en PENDIENTE/ACEPTO/RECHAZO → INSERT
                             string insertQuery = @"
-                        INSERT INTO FlujoComisiones 
-                        (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
-                        VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
+                                INSERT INTO FlujoComisiones 
+                                (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
+                                VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
 
                             using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
                             {
@@ -577,26 +674,54 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
         [HttpPost]
-        public ActionResult ObtenerVistaVendedor(string nombre)
+        public ActionResult ObtenerVistaVendedor(string nombre, string marca, string sucursal)
         {
             List<string> encabezados = new List<string>();
             List<List<string>> registros = new List<List<string>>();
 
             try
             {
-                using (SqlConnection connection = new SqlConnection(_connectionString4))
+                // 1️⃣ Obtener la cadena de conexión según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString5; // cadena inicial para consultar ConfiguracionConexiones
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            conexion = result.ToString().Trim();
+                            
+                        }
+                        else
+                        {
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                        }
+                    }
+                }
+
+                // 2️⃣ Usar la cadena de conexión obtenida
+                using (SqlConnection connection = new SqlConnection(conexion))
                 {
                     string nombreVista = "[dbo].[Comisiones2]";
 
                     string query = $@"
-                                SELECT TOP 30 c.*, 
-                                       ISNULL(f.ESTATUS, '') AS ESTATUS
-                                FROM {nombreVista} c
-                                LEFT JOIN FlujoComisiones f 
-                                    ON c.VIN COLLATE Latin1_General_CI_AS = f.VIN COLLATE Latin1_General_CI_AS
-                                WHERE c.Vendedor = @Nombre";
-
+                SELECT TOP 30 c.*, 
+                       ISNULL(f.ESTATUS, '') AS ESTATUS
+                FROM {nombreVista} c
+                LEFT JOIN FlujoComisiones f 
+                    ON c.VIN COLLATE Latin1_General_CI_AS = f.VIN COLLATE Latin1_General_CI_AS
+                WHERE c.Vendedor = @Nombre";
 
                     SqlCommand command = new SqlCommand(query, connection);
                     command.Parameters.AddWithValue("@Nombre", nombre);
@@ -607,18 +732,14 @@ namespace VACASIS_ALDEN.Controllers
                     {
                         // Obtener nombres de columnas (incluye ESTATUS)
                         for (int i = 0; i < reader.FieldCount; i++)
-                        {
                             encabezados.Add(reader.GetName(i));
-                        }
 
                         // Obtener datos de filas
                         while (reader.Read())
                         {
                             List<string> fila = new List<string>();
                             for (int i = 0; i < reader.FieldCount; i++)
-                            {
                                 fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
-                            }
                             registros.Add(fila);
                         }
                     }
@@ -652,39 +773,87 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
         [HttpGet]
-        public JsonResult ComisionPorVIN(string vin)
+        public JsonResult ComisionPorVIN(string vin, string marca, string sucursal)
         {
             decimal? comision = null;
             string estatus = null;
             string estatusAut = null;
 
-            using (SqlConnection conn = new SqlConnection(_connectionString4))
+            try
             {
-                conn.Open();
-                string query = "SELECT COMISION, ESTATUS, ESTATUS_AUT FROM FlujoComisiones WHERE VIN = @vin";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                // 1️⃣ Obtener la cadena de conexión según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
-                    cmd.Parameters.AddWithValue("@vin", vin);
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones  WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
-                        if (reader.Read())
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
                         {
-                            comision = reader["COMISION"] != DBNull.Value ? (decimal?)Convert.ToDecimal(reader["COMISION"]) : null;
-                            estatus = reader["ESTATUS"] != DBNull.Value ? reader["ESTATUS"].ToString() : null;
-                            estatusAut = reader["ESTATUS_AUT"] != DBNull.Value ? reader["ESTATUS_AUT"].ToString() : null;
+                            conexion = result.ToString().Trim();
+                        }
+                        else
+                        {
+                            return Json(new
+                            {
+                                encontrado = false,
+                                message = "No se encontró cadena de conexión para la marca/sucursal indicada."
+                            }, JsonRequestBehavior.AllowGet);
                         }
                     }
                 }
-            }
 
-            return Json(new
+                // 2️⃣ Usar la cadena obtenida para consultar FlujoComisiones
+                using (SqlConnection conn = new SqlConnection(conexion))
+                {
+                    conn.Open();
+                    string query = @"SELECT COMISION, ESTATUS, ESTATUS_AUT 
+                             FROM FlujoComisiones 
+                             WHERE VIN = @vin";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@vin", vin);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                comision = reader["COMISION"] != DBNull.Value ? (decimal?)Convert.ToDecimal(reader["COMISION"]) : null;
+                                estatus = reader["ESTATUS"] != DBNull.Value ? reader["ESTATUS"].ToString() : null;
+                                estatusAut = reader["ESTATUS_AUT"] != DBNull.Value ? reader["ESTATUS_AUT"].ToString() : null;
+                            }
+                        }
+                    }
+                }
+
+                // 3️⃣ Retorno JSON
+                return Json(new
+                {
+                    encontrado = comision.HasValue,
+                    comision = comision.HasValue ? $"${comision.Value.ToString("F2")}" : "",
+                    estatus = estatus,
+                    estatusAut = estatusAut
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
             {
-                encontrado = comision.HasValue,
-                comision = comision.HasValue ? $"${comision.Value.ToString("F2")}" : "",
-                estatus = estatus,
-                estatusAut = estatusAut
-            }, JsonRequestBehavior.AllowGet);
+                return Json(new
+                {
+                    encontrado = false,
+                    message = "Error al consultar la comisión: " + ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
         }
 
 
@@ -693,18 +862,47 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+
         [HttpPost]
-        public JsonResult ActualizarComision(string vin, DateTime fecha, string estatus)
+        public JsonResult ActualizarComision(string vin, DateTime fecha, string estatus, string marca, string sucursal)
         {
             try
             {
-                using (var conexion = new SqlConnection(_connectionString4))
+                // 1️⃣ Obtener la cadena de conexión según marca y sucursal
+                string conexionString = "";
+                string cadenaInicial = _connectionString5; // cadena inicial para consultar ConfiguracionConexiones
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            conexionString = result.ToString().Trim();
+                            
+                        }
+                        else
+                        {
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                        }
+                    }
+                }
+
+                // 2️⃣ Con la nueva cadena de conexión, abrir la conexión principal
+                using (var conexion = new SqlConnection(conexionString))
                 {
                     conexion.Open();
 
-                    // 1. Obtener el nombre del vendedor desde la vista Comisiones2
+                    // Obtener el nombre del vendedor desde Comisiones2
                     string vendedor = null;
-                    var consultaVendedor = "SELECT Vendedor FROM Comisiones2 WHERE VIN = @vin";
+                    string consultaVendedor = "SELECT Vendedor FROM Comisiones2 WHERE VIN = @vin";
                     using (var cmd = new SqlCommand(consultaVendedor, conexion))
                     {
                         cmd.Parameters.AddWithValue("@vin", vin);
@@ -717,10 +915,10 @@ namespace VACASIS_ALDEN.Controllers
                         return Json(new { success = false, message = "Vendedor no encontrado para el VIN proporcionado." });
                     }
 
-                    // 2. Actualizar la tabla FlujoComisiones
-                    var updateQuery = @"
-                        UPDATE FlujoComisiones SET VENDEDOR = @vendedor, ESTATUS = @estatus, 
-                                FECHA_VEND = @fecha WHERE VIN = @vin";
+                    // Actualizar FlujoComisiones
+                    string updateQuery = @"
+                    UPDATE FlujoComisiones SET VENDEDOR = @vendedor, ESTATUS = @estatus, 
+                            FECHA_VEND = @fecha WHERE VIN = @vin";
 
                     using (var cmd = new SqlCommand(updateQuery, conexion))
                     {
@@ -732,13 +930,9 @@ namespace VACASIS_ALDEN.Controllers
                         int filasAfectadas = cmd.ExecuteNonQuery();
 
                         if (filasAfectadas > 0)
-                        {
                             return Json(new { success = true, message = "Actualización realizada con éxito." });
-                        }
                         else
-                        {
                             return Json(new { success = false, message = "No se encontró el VIN en FlujoComisiones para actualizar." });
-                        }
                     }
                 }
             }
@@ -755,19 +949,47 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
-        public JsonResult ActualizarComision2(string vin, DateTime fecha, string estatus,
-                                    string autorizador, string estatusAut, DateTime fechaAut)
+        public JsonResult ActualizarComision2(string vin, DateTime fecha, string estatus, 
+                                        string autorizador, string estatusAut, DateTime fechaAut,
+                                        string marca, string sucursal)
         {
             try
             {
-                using (var conexion = new SqlConnection(_connectionString4))
-                {
-                    conexion.Open();
+                // ================== 1. Obtener la cadena dinámica ==================
+                string conexion = "";
+                string cadenaInicial = _connectionString5; // cadena maestra de configuración
 
-                    // 1. Obtener el nombre del vendedor desde la vista Comisiones2
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            conexion = result.ToString().Trim();
+                        }
+                        else
+                        {
+                            return Json(new { success = false, message = "No se encontró cadena de conexión para la marca/sucursal indicada." });
+                        }
+                    }
+                }
+
+                // ================== 2. Conectarse con la cadena dinámica ==================
+                using (var conn = new SqlConnection(conexion))
+                {
+                    conn.Open();
+
+                    // 2.1. Obtener el nombre del vendedor desde la vista Comisiones2
                     string vendedor = null;
                     var consultaVendedor = "SELECT Vendedor FROM Comisiones2 WHERE VIN = @vin";
-                    using (var cmd = new SqlCommand(consultaVendedor, conexion))
+                    using (var cmd = new SqlCommand(consultaVendedor, conn))
                     {
                         cmd.Parameters.AddWithValue("@vin", vin);
                         var resultado = cmd.ExecuteScalar();
@@ -779,13 +1001,17 @@ namespace VACASIS_ALDEN.Controllers
                         return Json(new { success = false, message = "Vendedor no encontrado para el VIN proporcionado." });
                     }
 
-                    // 2. Actualizar la tabla FlujoComisiones con los nuevos campos
-                    var updateQuery = @"UPDATE FlujoComisiones SET VENDEDOR = @vendedor, ESTATUS = @estatus, 
-                                                FECHA_VEND = @fecha, AUTORIZADOR = @autorizador, ESTATUS_AUT = @estatusAut,
-                                                FECHA_AUT = @fechaAut
-                                        WHERE VIN = @vin";  
+                    // 2.2. Actualizar la tabla FlujoComisiones
+                    var updateQuery = @"UPDATE FlujoComisiones 
+                                SET VENDEDOR = @vendedor, 
+                                    ESTATUS = @estatus, 
+                                    FECHA_VEND = @fecha, 
+                                    AUTORIZADOR = @autorizador, 
+                                    ESTATUS_AUT = @estatusAut,
+                                    FECHA_AUT = @fechaAut
+                                WHERE VIN = @vin";
 
-                    using (var cmd = new SqlCommand(updateQuery, conexion))
+                    using (var cmd = new SqlCommand(updateQuery, conn))
                     {
                         cmd.Parameters.AddWithValue("@vendedor", vendedor);
                         cmd.Parameters.AddWithValue("@estatus", estatus);
@@ -822,6 +1048,133 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpPost]
+        public ActionResult ObtenerVistaDinamicaAutorizador(string marca, string sucursal)
+        {
+            List<string> encabezados = new List<string>();
+            List<List<string>> registros = new List<List<string>>();
+            Dictionary<string, string> estadosVin = new Dictionary<string, string>();
+
+            try
+            {
+                // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString5; // Tu cadena inicial para obtener la dinámica
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                            conexion = result.ToString();
+                        else
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                    }
+                }
+
+                // 2️⃣ Usamos la nueva cadena de conexión para toda la lógica que ya tenías
+                using (SqlConnection connection = new SqlConnection(conexion))
+                {
+                    string nombreVista = "[dbo].[Comisiones2]";
+                    string query = $"SELECT TOP 30 * FROM {nombreVista}";
+
+                    SqlCommand command = new SqlCommand(query, connection);
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        int vinIndex = -1;
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            encabezados.Add(reader.GetName(i));
+                            if (reader.GetName(i).ToUpper() == "VIN")
+                                vinIndex = i;
+                        }
+
+                        List<string> vins = new List<string>();
+                        while (reader.Read())
+                        {
+                            List<string> fila = new List<string>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                                fila.Add(reader.IsDBNull(i) ? string.Empty : reader[i].ToString());
+
+                            registros.Add(fila);
+
+                            if (vinIndex != -1 && !string.IsNullOrEmpty(fila[vinIndex]))
+                                vins.Add(fila[vinIndex]);
+                        }
+
+                        if (vins.Any() && vinIndex != -1)
+                        {
+                            reader.Close();
+                            string vinsList = string.Join(",", vins.Select(v => $"'{v.Replace("'", "''")}'"));
+                            string estadoQuery = $"SELECT VIN, ESTATUS_AUT FROM FlujoComisiones WHERE VIN IN ({vinsList})";
+
+                            SqlCommand estadoCommand = new SqlCommand(estadoQuery, connection);
+                            using (SqlDataReader estadoReader = estadoCommand.ExecuteReader())
+                            {
+                                while (estadoReader.Read())
+                                {
+                                    string vin = estadoReader["VIN"].ToString();
+                                    string estatus = estadoReader.IsDBNull(1) ? "" : estadoReader["ESTATUS_AUT"].ToString();
+
+                                    // Mapear el estatus según las reglas
+                                    string estadoMostrar = "";
+                                    switch (estatus.ToUpper())
+                                    {
+                                        case "AUTORIZADA":
+                                            estadoMostrar = "AUTORIZADA";
+                                            break;
+                                        default:
+                                            estadoMostrar = "PENDIENTE";
+                                            break;
+                                    }
+
+                                    estadosVin[vin] = estadoMostrar;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Agregar la columna Estatus
+                encabezados.Add("Estatus");
+                int vinColumnIndex = encabezados.IndexOf("VIN");
+                if (vinColumnIndex != -1)
+                {
+                    foreach (var registro in registros)
+                    {
+                        string vin = registro[vinColumnIndex];
+                        string estado = estadosVin.ContainsKey(vin) ? estadosVin[vin] : "PENDIENTE";
+                        registro.Add(estado);
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    encabezados,
+                    registros,
+                    totalRegistros = registros.Count
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error al cargar los datos de la vista: " + ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
 
@@ -947,6 +1300,53 @@ namespace VACASIS_ALDEN.Controllers
                     success = false,
                     message = "Error al cargar los datos de la vista"
                 }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+        [HttpGet]
+        public JsonResult AccesoComisiones(string correo)
+        {
+            try
+            {
+                using (var conexion = new SqlConnection(_connectionString))
+                {
+                    conexion.Open();
+                    var query = @"SELECT Accs_Comisionista, Accs_Vendedor, Accs_Autorizador, Accs_Nominas 
+                          FROM USUARIOS 
+                          WHERE Correo = @Correo";
+
+                    var comando = new SqlCommand(query, conexion);
+                    comando.Parameters.AddWithValue("@Correo", correo);
+
+                    using (var lector = comando.ExecuteReader())
+                    {
+                        if (lector.Read())
+                        {
+                            var accesos = new
+                            {
+                                AccesoComi = lector["Accs_Comisionista"].ToString(),
+                                AccesoVen = lector["Accs_Vendedor"].ToString(),
+                                AccesoAut = lector["Accs_Autorizador"].ToString(),
+                                AccesoNomi = lector["Accs_Nominas"].ToString()
+                            };
+
+                            return Json(accesos, JsonRequestBehavior.AllowGet);
+                        }
+                        else
+                        {
+                            return Json(new { error = true, mensaje = "Usuario no encontrado" }, JsonRequestBehavior.AllowGet);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = true, mensaje = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
 

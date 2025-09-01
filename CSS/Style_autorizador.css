@@ -564,7 +564,7 @@ button[disabled] {
     font-size: 11px;
 }
 
-.estatus.en-revision {
+.estatus.en-validacion {
     background-color: #ff6a00;
     font-size: 11px;
 }

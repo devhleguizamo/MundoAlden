@@ -1,6 +1,6 @@
 ﻿// Iniciar al cargar la página
 document.addEventListener('DOMContentLoaded', function () {
-    const nombreUsuario = "KARLA CARO DEL CASTILLO REYES"; // Reemplaza con tu fuente real de datos
+    var nombreUsuario = window.user; // Reemplaza con tu fuente real de datos
     cargarVistaDinamica(nombreUsuario);
 });
 
@@ -13,7 +13,11 @@ function cargarVistaDinamica(nombre) {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
         },
-        body: JSON.stringify({ nombre: nombre })
+        body: JSON.stringify({
+            nombre: nombre,
+            marca: window.marca,
+            sucursal: window.sucursal
+        })
     })
         .then(response => {
             if (!response.ok) throw new Error('Error en la respuesta del servidor');
@@ -31,6 +35,7 @@ function cargarVistaDinamica(nombre) {
             ocultarCargando();
         });
 }
+
 
 function llenarTabla(encabezados, registros) {
     const tabla = document.getElementById('tablaComisiones');
@@ -151,7 +156,8 @@ function llenarTabla(encabezados, registros) {
             img.style.cursor = "pointer";
 
             boton.onclick = function () {
-                window.location.href = '/Comisiones/Vendedor_dtll?vin=' + encodeURIComponent(vin);
+                const url = `/Comisiones/Vendedor_dtll?vin=${encodeURIComponent(vin)}&nombre=${encodeURIComponent(window.user)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`;
+                window.location.href = url;
             };
 
             boton.appendChild(img);

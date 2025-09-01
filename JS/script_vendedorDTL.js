@@ -9,7 +9,9 @@ function cargarVistaDinamica() {
 
     // Datos que enviarás al servidor (incluyendo el VIN)
     const requestData = {
-        vin: vin  // Usas la variable global `vin` que ya obtuviste de la URL
+        vin: vin,  // Usas la variable global `vin` que ya obtuviste de la URL
+        marca: window.marca,
+        sucursal: window.sucursal
     };
 
     fetch('/Comisiones/ObtenerVistaDetalle', {
@@ -179,7 +181,8 @@ function consultarComision(vin) {
     const iconoAcepto = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAADK0lEQVR4nO2Z20tUURTGd2rQ9SW0xx6S0gokiDLGvcenblA9VfTSexe72n/UlV69UCmoEJI0ouSMZy9DIVGcs/aUhaOGETvWnJmYQWeas885M0eYBQvmes7vW/tb+zLDWC2cWB1k2k2ysMVqTUCVY9uPQH5sS+htLyAC9kku8YkA9ebA+ym9663U9X1O0mN6jd7jEh9zmWxjYYiIpfYLUE85oCVA6VyyHmvLzP+MkJggwZ1xe1/FwTuHdINTbfxeAOVGQDY5YCpq4UO6Zu76awPsUHqQDa8PsMP+w0vVKqSa2ArGRIDICZFqnE/j0Sz8LPVMepB99VVE1FJXOaiVUiDeElf6P1yx8xufRsIXeC7VLQ74Ozh4lckoJP/0jl7Tvo6AU/ng4UWeiHejl9Ef+AQeERJ/BgF6Om6XslOa+s0TPM0M/2tY0zw2vqh39EjdPDZf6nOx61rXGwugRSdIeJadnUqJ4IAPjODPTS7t5aCU3/CtsYUCeNZjZZ4XsxOtE0aLXRRUd9CVZwTfa+mW2ELp70p85FoAB5wKBTxkBMTdwctkW2jgIWulmdTxijXvmXhSNw7PZnaidb2F4Cbwwm0zc1CvjeETtm7og6L7IRN4kbGRelm2ACHVpKmAxqHZovDMFB6czZ6bETCePhv6Nlsml2QpY2tKZZcvQKpfxgL6i9uHrOVBwJobAeumN2oanisqoGlkrjIChFRoeqP2hK139m+2Eb1G71XEQsLjBo5AqdpkGcqDI3O6fdoDPGQy5kbAK4838z25xBdlC6BDdrWBxWYL3StbQMeXbyeqDgyF6fpww0F9DlH1J1zBh81GHOz7RgcaL9Opj9W3Ty0u7mEmISDVVW0BXKo7zDToQC0AP1Wv+viRaV3HvERkxm7mEn9UvvK4zCHpz8+KHRIvCcCNygnADWHZF5ifwQFvVkYEbkQl3vAV/p8IaV8M0k5c4rKYSZ1nQUa2J8aCaFjul+fLmZ24VHdpjvZedZUUlrrtebYxCVpgaJU0OkNntuyprrPz87tZGCJiqRbaMXLA57R356CWOKh0Npec9QSf0cjRPzHV5q1FLZgTfwH6FFJQp3HE8AAAAABJRU5ErkJggg==" alt="time--v1">';
 
     if (vin) {
-        fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}`)
+        fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(marca)}&sucursal=${encodeURIComponent(sucursal)}`)
+
             .then(response => response.json())
             .then(data => {
                 if (data.encontrado) {
@@ -247,7 +250,9 @@ document.addEventListener("DOMContentLoaded", function () {
             body: JSON.stringify({
                 vin: vin,
                 fecha: fechaActual,
-                estatus: "PEND-AUTORIZAR"
+                estatus: "PEND-AUTORIZAR",
+                marca: window.marca,
+                sucursal: window.sucursal
             })
         })
             .then(response => response.json())
@@ -276,7 +281,9 @@ document.addEventListener("DOMContentLoaded", function () {
             body: JSON.stringify({
                 vin: vin,
                 fecha: fechaActual,
-                estatus: "RECHAZO"
+                estatus: "RECHAZO",
+                marca: window.marca,
+                sucursal: window.sucursal
             })
         })
             .then(response => response.json())

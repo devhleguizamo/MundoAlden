@@ -15,7 +15,7 @@
     if (gusuario != null)
     {
         // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
-        string consultaNombre = "SELECT Nombre, Puesto FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+        string consultaNombre = "SELECT Nombre, Puesto, Empresa, Sucursal FROM USUARIOS WHERE Correo = @Correo";
 
         // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
@@ -27,7 +27,7 @@
             using (SqlCommand command = new SqlCommand(consultaNombre, connection))
             {
                 // Asigna el parámetro @user con el nombre de usuario actual
-                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
 
                 // Ejecuta la consulta y obtiene los resultados
                 using (SqlDataReader reader = command.ExecuteReader())
@@ -37,6 +37,8 @@
                     {
                         gusuario.Nombre = reader["Nombre"].ToString();
                         gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.Empresa = reader["Empresa"].ToString();
+                        gusuario.Sucursal = reader["Sucursal"].ToString();
                     }
                 }
             }
@@ -84,7 +86,7 @@
         */
         string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI," +
             "Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT, " +
-            "Accs_RConsj, Accs_DGK, Accs_PLP, Accs_AdmUser, Accs_CDF, Accs_FUT, Accs_DATA FROM USUARIOS WHERE Correo = @Correo";
+            "Accs_RConsj, Accs_DGK, Accs_PLP, Accs_AdmUser, Accs_CDF, Accs_FUT, Accs_DATA, Accs_Comi FROM USUARIOS WHERE Correo = @Correo";
 
 
 
@@ -124,7 +126,7 @@
                         gusuario.Accs_CDF = reader["Accs_CDF"].ToString();
                         gusuario.Accs_FUT = reader["Accs_FUT"].ToString();
                         gusuario.Accs_DATA = reader["Accs_DATA"].ToString();
-
+                        gusuario.Accs_Comi = reader["Accs_Comi"].ToString();
 
                     }
                 }
@@ -232,13 +234,13 @@
                     </div>
                 </div>
                 <!--
-                <div class="card next3--card" data-acceso="Accs_Fis">
-                    <div class="card-body">
-                        <h2>DATA - REPORTE FISCAL</h2>
-                        <p>Generación de reportes fiscales.</p>
-                    </div>
-                </div>
-                -->
+    <div class="card next3--card" data-acceso="Accs_Fis">
+        <div class="card-body">
+            <h2>DATA - REPORTE FISCAL</h2>
+            <p>Generación de reportes fiscales.</p>
+        </div>
+    </div>
+    -->
                 <div class="card next4--card" data-acceso="Accs_BI">
                     <div class="card-body">
                         <h2>REPORTES BI</h2>
@@ -276,13 +278,13 @@
                     </div>
                 </div>
                 <!--
-                <div class="card next10--card" data-acceso="Accs_RConsj">
-                    <div class="card-body">
-                        <h2>DATA - REPORTE DE CONSEJO</h2>
-                        <p></p>
-                    </div>
-                </div>
-                -->
+    <div class="card next10--card" data-acceso="Accs_RConsj">
+        <div class="card-body">
+            <h2>DATA - REPORTE DE CONSEJO</h2>
+            <p></p>
+        </div>
+    </div>
+    -->
                 <div class="card next11--card" data-acceso="Accs_DGK">
                     <div class="card-body">
                         <h2>DEALER GEEK</h2>
@@ -290,13 +292,13 @@
                     </div>
                 </div>
                 <!--
-                <div class="card next12--card" data-acceso="Accs_PLP">
-                    <div class="card-body">
-                        <h2>DATA - PLAN PISO</h2>
-                        <p></p>
-                    </div>
-                </div>
-                -->
+    <div class="card next12--card" data-acceso="Accs_PLP">
+        <div class="card-body">
+            <h2>DATA - PLAN PISO</h2>
+            <p></p>
+        </div>
+    </div>
+    -->
                 <div class="card next13--card" data-acceso="Accs_AdmUser">
                     <div class="card-body">
                         <h2>ADMINISTRADOR USUARIOS</h2>
@@ -321,7 +323,12 @@
                         <p></p>
                     </div>
                 </div>
-
+                <div class="card next17--card" data-acceso="Accs_Comi">
+                    <div class="card-body">
+                        <h2>COMISIONES</h2>
+                        <p>Gestión y Cálculo de Comisiones de Ventas</p>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -444,7 +451,8 @@
             Accs_AdmUser: "@gusuario.Accs_AdmUser",
             Accs_CDF: "@gusuario.Accs_CDF",
             Accs_FUT: "@gusuario.Accs_FUT",
-            Accs_DATA: "@gusuario.Accs_DATA"
+            Accs_DATA: "@gusuario.Accs_DATA",
+            Accs_Comi: "@gusuario.Accs_Comi"
         };
 
 
@@ -928,6 +936,77 @@
         });
 
     });
+
+
+
+    // COMISIONES
+    document.addEventListener('DOMContentLoaded', function() {
+
+        var comi = document.querySelector('.next17--card');
+        var user = "@gusuario.Nombre";
+        var marca = "@gusuario.Empresa";
+        var sucursal = "@gusuario.Sucursal";
+        var correo = "@gusuario.Correo";
+
+        comi.addEventListener('click', function () {
+
+            fetch(`/Comisiones/AccesoComisiones?correo=${encodeURIComponent(correo)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        console.error('Error:', data.mensaje);
+                        alert('Error a verificar accesos a comisiones: ' + data.mensaje);
+                        return;
+                    }
+
+                    var AccesoComi = data.AccesoComi;
+                    var AccesoVen = data.AccesoVen;
+                    var AccesoAut = data.AccesoAut;
+                    var AccesoNomi = data.AccesoNomi;
+
+                    // Continuar con tus condiciones if
+                    if (AccesoComi == 'ACCESO') {
+                        window.location.href = '@Url.Action("Comisionista", "Comisiones")'
+                        + '?nombre=' + encodeURIComponent(user)
+                        + '&marca=' + encodeURIComponent(marca)
+                        + '&sucursal=' + encodeURIComponent(sucursal)
+                        + '&correo=' + encodeURIComponent(correo);
+                    }
+
+                    // Puedes agregar más condiciones para los otros accesos
+                    if (AccesoVen == 'ACCESO') {
+                        window.location.href = '@Url.Action("Vendedor", "Comisiones")'
+                        + '?nombre=' + encodeURIComponent(user)
+                        + '&marca=' + encodeURIComponent(marca)
+                        + '&sucursal=' + encodeURIComponent(sucursal)
+                        + '&correo=' + encodeURIComponent(correo);
+                    }
+
+                    if (AccesoAut == 'ACCESO') {
+                        window.location.href = '@Url.Action("Autorizador", "Comisiones")'
+                        + '?nombre=' + encodeURIComponent(user)
+                        + '&marca=' + encodeURIComponent(marca)
+                        + '&sucursal=' + encodeURIComponent(sucursal)
+                        + '&correo=' + encodeURIComponent(correo);
+                    }
+
+                    if (AccesoNomi == 'ACCESO') {
+                        window.location.href = '@Url.Action("Nominas", "Comisiones")'
+                        + '?nombre=' + encodeURIComponent(user)
+                        + '&marca=' + encodeURIComponent(marca)
+                        + '&sucursal=' + encodeURIComponent(sucursal)
+                        + '&correo=' + encodeURIComponent(correo);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al obtener los accesos:', error);
+                    alert('Error al conectar con el servidor');
+                });
+        });
+
+    });
+
+
 
 
 

@@ -1,503 +1,807 @@
-﻿/* ======== ESTILO BASE ======== */
+﻿/* ===== VARIABLES Y CONFIGURACIÓN GENERAL ===== */
+:root {
+    --dark-bg: #121212;
+    --dark-card: #1e1e1e;
+    --dark-header: #1a1a1a;
+    --dark-border: #333333;
+    --dark-text: #e0e0e0;
+    --dark-text-secondary: #a0a0a0;
+    --accent: #ff6b35;
+    --accent-hover: #ff8c5a;
+    --primary: #2c5282;
+    --primary-light: #3a6cb3;
+    --success: #38a169;
+    --warning: #d69e2e;
+    --danger: #e53e3e;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    --shadow-hover: 0 4px 15px rgba(0, 0, 0, 0.4);
+    --radius: 8px;
+    --transition: all 0.2s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    margin: 0;
-    background: linear-gradient(180deg,rgba(34, 39, 54, 1) 12%, rgba(39, 61, 86, 1) 54%, rgba(44, 79, 113, 1) 83%, rgba(49, 101, 145, 1) 100%);
-    color: #e6e9f0;
+    background: var(--dark-bg);
+    color: var(--dark-text);
+    min-height: 100vh;
     font-size: 13px;
+    width: 100vw;
 }
 
+/* ===== HEADER ===== */
 header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 10%;
-    z-index: 100;
-    background: #222736;
+    background: linear-gradient(135deg, var(--dark-header) 0%, #151515 100%);
+    color: var(--dark-text);
+    padding: 0.5rem 1rem;
+    box-shadow: var(--shadow);
+    z-index: 1000; /* Aumentado para mayor seguridad */
     display: flex;
-    justify-content: center;
     align-items: center;
-    padding: 1%;
-    border-bottom-left-radius: 50px;
-}
-
-.content-section {
-    padding: 30px 0px 0px; /* Espacio para el header */
-    margin-top: 60px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--dark-border);
+    width: 100%;
+    gap: 1rem;
+    position: fixed; /* ¡NUEVO: Header fijo! */
+    top: 0; /* Pegado arriba */
+    left: 0; /* Pegado a la izquierda */
 }
 
 .Loggo {
     display: flex;
-    justify-content: center;
-    width: 10%;
+    align-items: center;
 }
 
     .Loggo img {
-        width: 100%;
-        height: 20%;
+        height: 32px;
+        transition: var(--transition);
+        filter: brightness(0.9);
     }
 
-/* ======== BOTONES GENÉRICOS ======== */
 .lg-flt {
     width: 100%;
-    display: flex;
     justify-content: center;
 }
 
 .botones-container {
-    display: flex;
-    flex-direction: column;
-    width: 95%;
-    gap: 5px;
+    gap: 0.6rem;
 }
 
 .botones-cuadro {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    border-radius: 8px;
+    padding: .2rem;
 }
-
-    .botones-cuadro p {
-        font-size: 10px;
-        font-weight: bold;
-        color: #e6e9f0;
-    }
 
 .botones-grupo {
     display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    width: 100%;
+    gap: 0.3rem;
 }
 
-.boton-filtro {
-    flex: 1 1 auto;
-    padding: 4px 8px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    font-size: 10px;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    white-space: nowrap;
-    text-align: center;
+    .botones-grupo button {
+        background: rgba(60, 60, 60, 0.7);
+        border: 1px solid var(--dark-border);
+        color: var(--dark-text);
+        padding: 0.20rem 0.75rem;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: var(--transition);
+        font-weight: 500;
+        backdrop-filter: blur(5px);
+        font-size: 10.2px;
+        width: 150%;
+    }
+
+        .botones-grupo button:hover {
+            background: rgba(80, 80, 80, 0.8);
+            transform: translateY(-1px);
+            border-color: var(--accent);
+        }
+
+        .botones-grupo button.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-hover);
+        }
+
+/* ===== CONTENIDO PRINCIPAL ===== */
+#historial-gastos {
+    padding: 1.2rem;
+    max-width: 98%;
+    margin: 0 auto;
+    padding-top: 8.5%;/* ¡IMPORTANTE: Espacio para el header fijo */
 }
 
-/* ======== MARCAS ======== */
-#marcas-container .boton-filtro {
-    background: #2f3d4f;
-    color: #fff;
-    border: 1px solid #3e5066;
-}
-
-    #marcas-container .boton-filtro:hover {
-        background: #3f536e;
-        border-color: #5a7ba2;
-    }
-
-    #marcas-container .boton-filtro.active {
-        background: #1f5a89;
-        border-color: #67a6d6;
-        color: #ffffff;
-    }
-
-    #marcas-container .boton-filtro:not(.active) {
-        background: #2f3d4f;
-        opacity: 0.9;
-    }
-
-/* ======== SUCURSALES ======== */
-#sucursales-container .boton-filtro {
-    background: #344355;
-    color: #fff;
-    border: 1px solid #46556a;
-}
-
-    #sucursales-container .boton-filtro:hover {
-        background: #445670;
-        border-color: #6a8fb2;
-    }
-
-    #sucursales-container .boton-filtro.active {
-        background: #1f5a89;
-        border-color: #67a6d6;
-        color: #ffffff;
-    }
-
-    #sucursales-container .boton-filtro:not(.active) {
-        background: #344355;
-        opacity: 0.85;
-    }
-
-/* ======== MESES ======== */
-#meses-container .boton-filtro {
-    background: #2f3a4a;
-    border: 1px solid #4a627e;
-}
-
-    #meses-container .boton-filtro:hover {
-        background: #41536a;
-        border-color: #6f92b8;
-    }
-
-    #meses-container .boton-filtro.active {
-        background: #1f5a89;
-        border-color: #67a6d6;
-        color: #ffffff;
-    }
-
-    #meses-container .boton-filtro:not(.active) {
-        background: #2f3a4a;
-        color: #fff;
-        opacity: 0.9;
-    }
-
-/* ======== SECCIÓN DE CARDS ======== */
+/* ===== SECCIONES COLAPSABLES ===== */
 .seccion-cards {
-    margin: 20px;
-    border-radius: 15px;
-    background: transparent;
+    background: var(--dark-card);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
     overflow: hidden;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+    transition: var(--transition);
+    border: 1px solid var(--dark-border);
 }
 
+    .seccion-cards.collapsed .boxcards {
+        display: none;
+    }
+
+/* ===== SECCIONES COMPACTAS GENERALES ===== */
 .seccion-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 20px;
-    background: transparent;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    padding: 0.6rem 1rem !important;
+    min-height: auto !important;
 }
 
 .listado {
-    width: 170px;
+    width: 150px
 }
 
-.seccion-header h2 {
-    margin: 0;
-    color: #e2e6ef;
-    font-size: 15px;
+.seccion-header .listado h2 {
+    font-size: 1rem !important;
+    margin: 0 !important;
 }
 
 .toggle-btn {
-    background: transparent;
-    border: none;
-    color: #4e9eff;
-    font-size: 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--dark-text);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: all 0.3s ease;
-    padding: 5px 10px;
+    transition: var(--transition);
+    font-size: 12px;
 }
 
     .toggle-btn:hover {
-        background: rgba(78, 158, 255, 0.15);
+        background: rgba(255, 255, 255, 0.2);
+        transform: rotate(180deg);
+        color: #fff;
     }
 
-/* ======== CONTENEDOR DE CARDS ======== */
+/* ===== TARJETAS DE RESUMEN (DENTRO DEL HEADER) ===== */
+.card-resumen-resumen {
+    min-width: 180px;
+    margin: 0.3rem;
+    background: var(--dark-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: var(--transition);
+    border: 1px solid var(--dark-border);
+}
+
+    .card-resumen-resumen:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--accent);
+    }
+
+.card-header-resumen {
+    background: #2d3748;
+    color: #fff;
+    padding: 0.1rem 0.4rem;
+    border-bottom: 1px solid var(--dark-border);
+}
+
+    .card-header-resumen h3 {
+        font-size: 0.6rem;
+        font-weight: 600;
+    }
+
+.card-body-resumen {
+    padding: 0.7rem;
+    background: #252525;
+}
+
+/* Tablas de resumen específicas */
+.tabla-MUB-resumen {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.3rem 0;
+    background: #2d2d2d;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 11px;
+}
+
+    .tabla-MUB-resumen th,
+    .tabla-MUB-resumen td {
+        padding: 0.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--dark-border);
+        color: var(--dark-text);
+    }
+
+    .tabla-MUB-resumen th {
+        background: #2d3748;
+        font-weight: 600;
+        color: #fff;
+        position: sticky;
+        top: 0;
+        font-size: 11px;
+    }
+
+    .tabla-MUB-resumen tr:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+/* ===== TARJETAS PRINCIPALES (FUERA DEL HEADER) ===== */
 .boxcards {
-    padding: 20px;
-    transition: all 0.3s ease;
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.6rem;
     justify-content: space-around;
-    gap: 10px;
 }
 
-.seccion-cards.collapsed .boxcards {
-    display: none;
-}
-
-.seccion-cards.collapsed .toggle-btn i {
-    transform: rotate(180deg);
-}
-
-/* ======== CARDS INDIVIDUALES ======== */
 .card {
-    width: 25%;
-    padding: 8px;
-    border-radius: 20px;
-    background: linear-gradient(135deg, #23242f, #2f3342);
-    border: 1.5px solid #3e4e63;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
-    transition: transform 0.2s ease;
+    flex: 0 1.5 auto;
+    max-width: 27%;
+    background: var(--dark-card);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
 }
 
     .card:hover {
-        transform: translateY(-3px);
-        border-color: #4e9eff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--accent);
     }
 
 .card-header {
-    padding: 10px;
-    border-bottom: 1px solid #3e4e63;
+    background: #2d3748;
+    padding: 0.5rem 0.8rem;
 }
 
-.card h3 {
-    font-size: 11px;
-    text-align: center;
-    color: #ffb84e;
-    margin: 0;
+    .card-header h3 {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #fff;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+.card-body {
+    padding: 0.4rem;
+    background: #252525;
 }
 
-/* ======== TABLA ======== */
+/* Tablas principales */
 .tabla-MUB {
     width: 100%;
     border-collapse: collapse;
-    color: #e2e6ef;
-    font-size: 11px;
-    /* Animación para la tabla */
-    animation: tablaAparece 1.2s ease-out forwards;
-    opacity: 0;
+    margin: 0.2rem 0;
+    background: #2d2d2d;
+    border-radius: 5px;
+    overflow: hidden;
+    font-size: 10px;
+    table-layout: fixed;
 }
-
-    .tabla-MUB thead tr {
-        background: linear-gradient(90deg, #394052, #4e9eff);
-        color: #fff;
-        text-align: left;
-    }
 
     .tabla-MUB th,
     .tabla-MUB td {
-        padding: 0px;
-        border-bottom: 1px solid #2b2d3a;
-        /* Animación para las celdas */
-        animation: celdaAparece 1.5s ease-out forwards;
-        opacity: 0;
+        padding: 0.15rem 0.15rem;
+        border-bottom: 1px solid var(--dark-border);
+        color: #d0d0d0;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    /* Retraso progresivo para las filas */
-    .tabla-MUB tbody tr:nth-child(1) td {
-        animation-delay: 0.2s;
+        /* Centrar segunda y tercera columna */
+        .tabla-MUB th:nth-child(2),
+        .tabla-MUB td:nth-child(2),
+        .tabla-MUB th:nth-child(3),
+        .tabla-MUB td:nth-child(3) {
+            text-align: center;
+        }
+
+        /* Primera columna alineada a la izquierda */
+        .tabla-MUB th:first-child,
+        .tabla-MUB td:first-child {
+            text-align: left;
+        }
+
+        /* Última columna alineada al centro (si es necesario) */
+        .tabla-MUB th:last-child,
+        .tabla-MUB td:last-child {
+            text-align: center;
+        }
+
+    .tabla-MUB th {
+        background: #2d3748;
+        font-weight: 600;
+        color: #fff;
+        position: sticky;
+        top: 0;
+        font-size: 10px;
     }
 
-    .tabla-MUB tbody tr:nth-child(2) td {
-        animation-delay: 0.4s;
+    .tabla-MUB tr:hover {
+        background-color: rgba(255, 255, 255, 0.05);
     }
 
-    .tabla-MUB tbody tr:nth-child(3) td {
-        animation-delay: 0.6s;
+    /* Resaltar el último registro */
+    .tabla-MUB tr:last-child {
+        background-color: rgba(255, 107, 53, 0.15) !important;
+        font-weight: 600;
+        border-top: 2px solid var(--accent);
     }
 
-    .tabla-MUB tbody tr:nth-child(4) td {
-        animation-delay: 0.8s;
-    }
+        .tabla-MUB tr:last-child td {
+            color: #fff;
+            font-weight: 700;
+        }
 
-    .tabla-MUB tbody tr:nth-child(5) td {
-        animation-delay: 1.0s;
-    }
+        /* Efecto adicional para el último registro al hover */
+        .tabla-MUB tr:last-child:hover {
+            background-color: rgba(255, 107, 53, 0.25) !important;
+        }
 
-    .tabla-MUB tbody tr:nth-child(n+6) td {
-        animation-delay: 1.2s;
-    }
+.ctgs {
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0.4rem 0 0.2rem 0;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--accent);
+    font-size: 10px;
+}
 
-/* ======== Responsive ======== */
+/* ===== RESPONSIVO ===== */
+@media (max-width: 1200px) {
+    .card {
+        max-width: 45%;
+    }
+}
+
 @media (max-width: 768px) {
-    .boton-filtro {
-        min-width: 55px;
-        padding: 3px 6px;
-        font-size: 11px;
+    .card {
+        max-width: 100%;
+        flex: 0 0 auto;
+    }
+
+    .tabla-MUB th:nth-child(2),
+    .tabla-MUB td:nth-child(2),
+    .tabla-MUB th:nth-child(3),
+    .tabla-MUB td:nth-child(3) {
+        text-align: center;
+        padding: 0.15rem 0.1rem;
+    }
+}
+/* ===== VERSIÓN COMPACTA ===== */
+.card-resumen-resumen.compact {
+    width: calc(33.333% - 0.4rem);
+    min-width: 180px;
+    margin: 0.2rem;
+}
+
+.card-header-resumen.compact {
+    padding: 0.4rem 0.6rem;
+}
+
+    .card-header-resumen.compact h3 {
+        font-size: 0.8rem;
+        margin: 0;
+    }
+
+.card-body-resumen.compact {
+    padding: 0.5rem;
+}
+
+.tabla-MUB-resumen.compact {
+    font-size: 10px;
+}
+
+    .tabla-MUB-resumen.compact th,
+    .tabla-MUB-resumen.compact td {
+        padding: 0.3rem;
+    }
+
+/* Tarjetas principales compactas */
+.boxcards.compact {
+    gap: 0.8rem;
+    padding: 0.8rem;
+}
+
+.card.compact {
+    min-width: 200px;
+}
+
+.card-header.compact {
+    padding: 0.5rem 0.8rem;
+}
+
+    .card-header.compact h3 {
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+.card-body.compact {
+    padding: 0.7rem;
+}
+
+.tabla-MUB.compact {
+    font-size: 10px;
+}
+
+    .tabla-MUB.compact th,
+    .tabla-MUB.compact td {
+        padding: 0.35rem;
+    }
+
+.ctgs.compact {
+    margin: 0.5rem 0 0.2rem 0;
+    padding-bottom: 0.2rem;
+    font-size: 10px;
+}
+
+/* ===== RESPONSIVO ===== */
+@media (max-width: 1200px) {
+    .card-resumen-resumen {
+        width: calc(50% - 0.6rem);
+    }
+
+        .card-resumen-resumen.compact {
+            width: calc(50% - 0.4rem);
+        }
+}
+
+@media (max-width: 992px) {
+    header {
+        flex-direction: column;
+        gap: 0.7rem;
+        padding: 0.7rem;
+    }
+
+    .botones-container {
+        justify-content: center;
+    }
+
+    .seccion-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.7rem;
+    }
+
+    .card-resumen-resumen {
+        width: 100%;
+        margin: 0.3rem 0;
+    }
+}
+
+@media (max-width: 768px) {
+    #historial-gastos {
+        padding: 0.8rem;
     }
 
     .boxcards {
         flex-direction: column;
+        gap: 0.8rem;
+        padding: 0.8rem;
     }
 
     .card {
+        min-width: 100%;
+    }
+
+    .botones-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .botones-cuadro {
         width: 100%;
     }
-}
 
-/* ========= MINIMIZAR O MAXIMIZAR ======== */
-.seccion-cards.collapsed .boxcards {
-    display: none;
-}
-
-/* ========= CUADROS DE RESUMEN ======== */
-.card-resumen-resumen {
-    background-color: #344355;
-    border: 1px solid #4e9eff;
-    border-radius: 20px; /* igual que .resumen */
-    margin-bottom: 12px;
-    overflow: hidden;
-    padding: 7px;
-    font-size: 10px; /* tamaño compacto */
-    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-    transition: transform 0.2s ease-in-out;
-    /* Animación para las tarjetas de resumen */
-    animation: cardAparece 1.5s ease-out forwards;
-    opacity: 0;
-    transform: translateY(20px);
-    width: 15%;
-}
-
-.card-resumen:hover {
-    transform: translateY(-2px);
-}
-
-/* ==== HEADER DE LA TARJETA ==== */
-.card-header-resumen {
-    padding: .5%;
-}
-
-    .card-header-resumen h3 {
-        font-size: 11px;
-        font-weight: bold;
-        margin: 0;
-        color: #fff;
+    .botones-grupo {
+        justify-content: center;
     }
 
-/* ==== BODY ==== */
-.card-body-resumen {
-    padding: 0px;
-}
-
-/* ==== TABLA ==== */
-.table-responsive-resumen {
-    overflow-x: auto;
-}
-
-.tabla-MUB-resumen {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 10px; /* igual que .resumen */
-    color: rgb(0, 148, 255);
-    font-weight: bold;
-    /* Animación para la tabla de resumen */
-    animation: tablaAparece 1.2s ease-out forwards;
-    opacity: 0;
-}
-
-    .tabla-MUB-resumen thead tr {
-        background: transparent; /* parecido a .resumen1 */
+    .card-resumen-resumen.compact {
+        width: 100%;
+        margin: 0.2rem 0;
     }
 
-    .tabla-MUB-resumen thead th {
-        font-weight: bold;
-        text-align: center;
-        padding: 3px 10px;
+    .card.compact {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .Loggo img {
+        height: 28px;
+    }
+
+    .listado h2 {
+        font-size: 1rem;
+    }
+
+    .card-header h3 {
+        font-size: 0.85rem;
+    }
+
+    .tabla-MUB th, .tabla-MUB-resumen th,
+    .tabla-MUB td, .tabla-MUB-resumen td {
+        padding: 0.4rem;
         font-size: 10px;
-        color: #e2e6ef;
-        border-bottom: none;
-        /* Animación para las celdas del encabezado */
-        animation: celdaAparece 1.5s ease-out forwards;
-        opacity: 0;
     }
 
-    .tabla-MUB-resumen tbody tr {
-        background-color: transparent; /* se ve como un contenedor único */
+    body {
+        font-size: 12px;
+    }
+}
+
+
+/* ===== AJUSTES RESPONSIVOS PARA HEADER FIJO ===== */
+@media (max-width: 992px) {
+    header {
+        position: fixed; /* Mantener fijo en móviles también */
+        flex-direction: column;
+        gap: 0.7rem;
+        padding: 0.7rem;
+        height: auto; /* Altura automática para móviles */
     }
 
-    .tabla-MUB-resumen tbody td {
-        padding: 3px 10px;
-        text-align: center;
-        font-size: 11px;
-        border: none;
-        /* Animación para las celdas del cuerpo */
-        animation: celdaAparece 1.5s ease-out forwards;
-        opacity: 0;
+    #historial-gastos {
+        padding-top: 120px; /* Más espacio en móviles por header más alto */
+    }
+}
+
+/* ===== ESTADOS Y UTILIDADES ===== */
+.positive {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.negative {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.neutral {
+    color: var(--dark-text-secondary);
+}
+
+.highlight {
+    background-color: rgba(255, 107, 53, 0.15);
+    font-weight: 600;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+/* ===== SCROLL PERSONALIZADO ===== */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #2d2d2d;
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 8px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent);
     }
 
-        /* primera celda = .sec */
-        .tabla-MUB-resumen tbody td:first-child {
-            font-weight: bold;
-            font-size: 11px;
-            text-align: left;
-            color: #4e9eff;
-        }
+/* ===== EFECTO DE BRILLO EN ELEMENTOS INTERACTIVOS ===== */
+.card:hover, .botones-grupo button:hover, .seccion-header:hover {
+    box-shadow: 0 0 10px rgba(255, 107, 53, 0.2);
+}
 
-    /* celdas con números = .cifra */
-    .tabla-MUB-resumen .cifra {
-        font-weight: bold;
-        color: #4e9eff;
-    }
+/* ===== MEJORAS DE CONTRASTE ===== */
+.card-header-resumen, .card-header {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
 
-/* ==== SPINNER DE CARGA ==== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ===== EFECTO DE CARGANDO (SPINNER) ===== */
 .spinner {
-    border: 4px solid rgba(255, 255, 255, 0.2);
-    border-top: 4px solid #4e9eff; /* color del círculo */
-    border-radius: 50%;
     width: 30px;
     height: 30px;
-    animation: spin 1.2s linear infinite;
-    margin: 20px auto;
+    margin: 1rem auto;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top: 3px solid var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
 }
 
-/* ===== ANIMACIONES PERSONALIZADAS ===== */
 @keyframes spin {
-    to {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
         transform: rotate(360deg);
     }
 }
 
-/* Animación de aparición para tablas */
-@keyframes tablaAparece {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
+/* ===== VARIANTES DEL SPINNER ===== */
+/* Spinner más pequeño */
+.spinner.small {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+    margin: 0.5rem auto;
+}
+
+/* Spinner más grande */
+.spinner.large {
+    width: 40px;
+    height: 40px;
+    border-width: 4px;
+    margin: 2rem auto;
+}
+
+/* Spinner con colores alternativos */
+.spinner.primary {
+    border-top-color: var(--primary);
+}
+
+.spinner.success {
+    border-top-color: var(--success);
+}
+
+.spinner.warning {
+    border-top-color: var(--warning);
+}
+
+.spinner.danger {
+    border-top-color: var(--danger);
+}
+
+/* ===== EFECTO DE FONDO CARGANDO ===== */
+.loading-overlay {
+    position: relative;
+}
+
+    .loading-overlay::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(30, 30, 30, 0.7);
+        backdrop-filter: blur(2px);
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    .loading-overlay::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-top: 3px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        z-index: 11;
+    }
+
+/* ===== ESTILOS PARA EL TEXTO DE CARGA ===== */
+.loading-text {
+    text-align: center;
+    color: var(--dark-text-secondary);
+    font-style: italic;
+    margin: 1rem 0;
+    padding: 0.5rem;
+}
+
+    .loading-text::after {
+        content: '...';
+        animation: dots 1.5s steps(4, end) infinite;
+    }
+
+@keyframes dots {
+    0%, 20% {
+        content: '.';
+    }
+
+    40% {
+        content: '..';
+    }
+
+    60%, 100% {
+        content: '...';
     }
 }
 
-/* Animación de aparición para celdas */
-@keyframes celdaAparece {
-    0% {
-        opacity: 0;
-        transform: translateX(-20px);
-    }
-
-    60% {
-        opacity: 0.6;
-        transform: translateX(5px);
-    }
-
-    100% {
-        opacity: 1;
-        transform: translateX(0);
-    }
+/* ===== ESTADO DE CARGA PARA LAS TABLAS ===== */
+.table-loading {
+    opacity: 0.7;
+    pointer-events: none;
 }
 
-/* Animación para tarjetas de resumen */
-@keyframes cardAparece {
-    0% {
-        opacity: 0;
-        transform: translateY(30px) scale(0.95);
+    .table-loading tr {
+        animation: pulse 2s infinite;
     }
 
-    70% {
+@keyframes pulse {
+    0%, 100% {
         opacity: 0.7;
-        transform: translateY(-5px) scale(1.02);
     }
 
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
+    50% {
+        opacity: 0.4;
     }
 }
 
-/* Retrasos progresivos para las tarjetas */
-.card:nth-child(1) {
-    animation: cardAparece 1.5s ease-out 0.2s forwards;
-    opacity: 0;
+/* ===== MEJORA VISUAL PARA EL SPINNER EN TABLAS ===== */
+.tabla-MUB .spinner {
+    margin: 2rem auto;
 }
 
-.card:nth-child(2) {
-    animation: cardAparece 1.5s ease-out 0.4s forwards;
-    opacity: 0;
+.tabla-MUB tr td[colspan] {
+    text-align: center;
+    padding: 2rem 1rem;
+    background: rgba(45, 45, 45, 0.5);
 }
 
-.card:nth-child(3) {
-    animation: cardAparece 1.5s ease-out 0.6s forwards;
-    opacity: 0;
-}
+/* ===== RESPONSIVO PARA EL SPINNER ===== */
+@media (max-width: 768px) {
+    .spinner {
+        width: 25px;
+        height: 25px;
+        margin: 0.8rem auto;
+    }
 
-.card:nth-child(4) {
-    animation: cardAparece 1.5s ease-out 0.8s forwards;
-    opacity: 0;
+        .spinner.small {
+            width: 18px;
+            height: 18px;
+        }
+
+        .spinner.large {
+            width: 35px;
+            height: 35px;
+        }
 }

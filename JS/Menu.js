@@ -12,7 +12,8 @@
         Accs_PLP: gusuario.Accs_PLP === "ACCESO",
         Accs_CDF: gusuario.Accs_CDF === "ACCESO",
         Accs_AdmUser: gusuario.Accs_AdmUser === "ACCESO",
-        Accs_DATA: gusuario.Accs_DATA === "ACCESO"
+        Accs_DATA: gusuario.Accs_DATA === "ACCESO",
+        Accs_Comi: gusuario.Accs_Comi === "ACCESO"
 
     };
 

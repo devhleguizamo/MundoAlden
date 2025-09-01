@@ -128,6 +128,17 @@
 
     <script src="@Url.Content("~/JS/script_autorizadorDTL.js")"></script>
     <script>
+
+        window.user = "@ViewBag.Nombre";
+        window.marca = "@ViewBag.Marca";
+        window.sucursal = "@ViewBag.Sucursal";
+        window.correo = "@ViewBag.Correo";
+
+        console.log("Vendedor:", window.user);
+        console.log("Marca:", window.marca);
+        console.log("Sucursal:", window.sucursal);
+        console.log("Correo:", window.correo);
+
         // Función para obtener parámetros de la URL
         function getQueryParam(name) {
             const urlParams = new URLSearchParams(window.location.search);

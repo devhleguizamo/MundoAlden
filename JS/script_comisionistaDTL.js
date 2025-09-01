@@ -9,7 +9,9 @@ function cargarVistaDinamica() {
 
     // Datos que enviarás al servidor (incluyendo el VIN)
     const requestData = {
-        vin: vin  // Usas la variable global `vin` que ya obtuviste de la URL
+        vin: vin,  // Usas la variable global `vin` que ya obtuviste de la URL
+        marca: window.marca,
+        sucursal: window.sucursal
     };
 
     fetch('/Comisiones/ObtenerVistaDetalle', {
@@ -161,7 +163,7 @@ function mostrarError(mensaje) {
 
 
 document.addEventListener("DOMContentLoaded", () => {
-    window.comisionista = "KEVIN ADAHIR MARTINEZ JIMENEZ";
+    window.comisionista = window.user;
 
     const btnCalcular = document.getElementById('btnCalcular');
     const btnAceptar = document.querySelector('.aceptar');
@@ -197,11 +199,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const comision = parseInt(comisionTexto) || 0;
         const fecha = new Date().toISOString();
 
+        // ✅ Tomamos marca y sucursal del objeto global
+        const marca = window.marca || '';
+        const sucursal = window.sucursal || '';
+
         const formData = new URLSearchParams();
         formData.append("Comisionista", comisionista);
         formData.append("VIN", vin);
         formData.append("Comision", comision);
         formData.append("Fecha", fecha);
+
+        // ✅ Agregamos marca y sucursal
+        formData.append("Marca", marca);
+        formData.append("Sucursal", sucursal);
 
         try {
             const response = await fetch('/Comisiones/EnviarComision', {
@@ -230,6 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
             mostrarNotificacionError('Error de conexión: ' + error.message);
         }
     });
+
 
     // Función para mostrar notificación de éxito
     function mostrarNotificacionExito() {
