@@ -370,6 +370,43 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
+document.querySelectorAll('.excel-icon').forEach(icon => {
+    icon.addEventListener('click', function (e) {
+        e.preventDefault();
+
+        const palabraFija = this.getAttribute('data-word');
+
+        // Obtener año actual
+        const anioSeleccionado = new Date().getFullYear();
+
+        // Si mesSeleccionado no tiene valor, usar el mes actual (0=Enero, +1 para 1-12)
+        const mes = mesSeleccionado && mesSeleccionado !== "" ? mesSeleccionado : (new Date().getMonth() + 1);
+
+        const url = `/Reportes/ExportarExcel?baseName=${encodeURIComponent(palabraFija)}&marca=${encodeURIComponent(marcaSeleccionada)}&sucursal=${encodeURIComponent(sucursalSeleccionada)}&mes=${encodeURIComponent(mes)}&anio=${encodeURIComponent(anioSeleccionado)}`;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert("Error: " + data.error);
+                    return;
+                }
+
+                // Crear workbook
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(data);
+                XLSX.utils.book_append_sheet(wb, ws, "Reporte");
+
+                // Descargar Excel
+                XLSX.writeFile(wb, `Reporte_${palabraFija}_${anioSeleccionado}.xlsx`);
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Ocurrió un error al generar el Excel");
+            });
+    });
+});
+
 
 
 

@@ -131,7 +131,7 @@ namespace VACASIS_ALDEN.Controllers
 
         [HttpPost]
         public ActionResult ObtenerVistaDinamica(string marca, string sucursal)
-        {
+       {
             List<string> encabezados = new List<string>();
             List<List<string>> registros = new List<List<string>>();
             Dictionary<string, string> estadosVin = new Dictionary<string, string>();

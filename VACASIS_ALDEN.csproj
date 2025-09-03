@@ -437,6 +437,8 @@
     <Content Include="IMAGENES\dvr.png" />
     <Content Include="IMAGENES\ERI-negro.png" />
     <Content Include="IMAGENES\ERI-white.png" />
+    <Content Include="IMAGENES\ERM-negro.png" />
+    <Content Include="IMAGENES\ERN-white.png" />
     <Content Include="IMAGENES\etiquetadora.png" />
     <Content Include="IMAGENES\fis.jpg" />
     <Content Include="IMAGENES\Fiscal.png" />
