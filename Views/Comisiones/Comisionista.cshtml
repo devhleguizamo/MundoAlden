@@ -132,6 +132,43 @@
 
 
 
+        <div class="mi-modal-overlay" id="modalOverlay">
+            <div class="mi-modal">
+                <div class="mi-modal-header">
+                    <h2>Compartir Comisión</h2>
+                    <button class="close-btn" id="closeModal">&times;</button>
+                </div>
+                <div class="mi-modal-body">
+                    <!-- DETALLES DE LA COMISIÓN -->
+                    <div class="detalle-comision">
+                        <h3>Detalle de la Comisión</h3>
+                        <p id="detalleComision">Aquí se cargarán los datos de la comisión</p>
+                    </div>
+
+                    <!-- Vendedores -->
+                    <div class="vendedores-container">
+                        <h3>Distribución de Comisión</h3>
+                        <div class="vendedores-header">
+                            <!--<span>Concepto</span>-->
+                            <span>Vendedor</span>
+                            <span>Porcentaje</span>
+                            <span>Importe</span>
+                            <span>Acción</span>
+                        </div>
+                        <div id="vendedoresList"></div>
+                        <button type="button" id="agregarVendedor" class="btn-agregar">Agregar Vendedor Adicional</button>
+                    </div>
+                </div>
+                <div class="mi-modal-footer">
+                    <button id="guardarComision" class="btn-guardar">Guardar Distribución</button>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
 
     </div>
 

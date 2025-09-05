@@ -1,9 +1,10 @@
-﻿
+﻿// ======================= VARIABLES GLOBALES =======================
+let conceptosDisponibles = [];
+let vendedoresDisponibles = [];
+let vendedorPrincipal = window.user || "";
 
-// Iniciar al cargar la página
+// ======================= INICIAR VISTA =======================
 document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
-
-
 
 // Función principal para cargar y mostrar la vista
 function cargarVistaDinamica() {
@@ -20,7 +21,7 @@ function cargarVistaDinamica() {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
         },
-        body: JSON.stringify(requestData) // <-- Aquí mando marca y sucursal
+        body: JSON.stringify(requestData)
     })
         .then(response => {
             if (!response.ok) throw new Error('Error en la respuesta del servidor');
@@ -28,8 +29,6 @@ function cargarVistaDinamica() {
         })
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
-
-            // Llenar la tabla con los datos dinámicos
             llenarTabla(data.encabezados, data.registros);
         })
         .catch(error => {
@@ -41,33 +40,29 @@ function cargarVistaDinamica() {
         });
 }
 
-// Función para llenar la tabla con los datos
+// ======================= TABLA =======================
 function llenarTabla(encabezados, registros) {
     const tabla = document.getElementById('tablaComisiones');
-    tabla.innerHTML = ''; // Limpiar tabla completamente
+    tabla.innerHTML = '';
 
-    // Buscar los índices de las columnas importantes
     const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
     const indiceEstatus = encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
+    const indiceVendedor = encabezados.findIndex(enc => enc.toUpperCase() === 'VENDEDOR'); // 👈 buscamos columna vendedor
 
     if (indiceVIN === -1) {
         console.error('No se encontró la columna VIN en los encabezados.');
         return;
     }
 
-    // Crear colgroup dinámico
+    // colgroup dinámico
     const colgroup = document.createElement('colgroup');
-    encabezados.forEach(() => {
-        const col = document.createElement('col');
-        colgroup.appendChild(col);
-    });
-
-    // Col extra para ícono
-    const extraCol = document.createElement('col');
-    colgroup.appendChild(extraCol);
+    encabezados.forEach(() => colgroup.appendChild(document.createElement('col')));
+    colgroup.appendChild(document.createElement('col')); // Detalle
+    colgroup.appendChild(document.createElement('col')); // Compartir
+    colgroup.appendChild(document.createElement('col')); // Acción
     tabla.appendChild(colgroup);
 
-    // Crear thead
+    // thead
     const thead = document.createElement('thead');
     const trHead = document.createElement('tr');
     encabezados.forEach(encabezado => {
@@ -76,19 +71,22 @@ function llenarTabla(encabezados, registros) {
         trHead.appendChild(th);
     });
 
-    const thDetalle = document.createElement('th');
-    thDetalle.textContent = 'Detalle';
-    trHead.appendChild(thDetalle);
+    ['Detalle', 'Compartir', 'Acción'].forEach(texto => {
+        const th = document.createElement('th');
+        th.textContent = texto;
+        trHead.appendChild(th);
+    });
+
     thead.appendChild(trHead);
 
-    // Crear tbody
+    // tbody
     const tbody = document.createElement('tbody');
     tbody.id = 'tabla-cuerpo';
 
     if (registros.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = encabezados.length + 1;
+        td.colSpan = encabezados.length + 3;
         td.textContent = 'No se encontraron registros';
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -96,11 +94,8 @@ function llenarTabla(encabezados, registros) {
         registros.forEach(registro => {
             const tr = document.createElement('tr');
 
-            // Procesar cada celda del registro
             registro.forEach((valor, index) => {
                 const td = document.createElement('td');
-
-                // Si es la columna de estatus, aplicar clases especiales
                 if (index === indiceEstatus) {
                     td.className = 'estatus-td';
                     const spanEstatus = document.createElement('span');
@@ -110,31 +105,63 @@ function llenarTabla(encabezados, registros) {
                 } else {
                     td.textContent = valor || '';
                 }
-
                 tr.appendChild(td);
             });
 
             const vin = registro[indiceVIN];
+            const vendedor = indiceVendedor !== -1 ? registro[indiceVendedor] : ""; // 👈 obtenemos el vendedor
 
-            // Crear celda con ícono
-            const tdIcono = document.createElement('td');
-            const boton = document.createElement('button');
-            boton.className = 'btn btn-link p-0';
-
+            // Botón Detalle
+            const tdDetalle = document.createElement('td');
+            const botonDetalle = document.createElement('button');
+            botonDetalle.className = 'btn btn-link p-0';
             const img = document.createElement('img');
-            img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAD40lEQVR4nO3Zy0/UQBwH8Po4+peYdECjiTEEkUi8GS/GgzGYeJQDFyC+sh7UlAMawIi2QHyAIhAjKuryNoKGl09Ag4q8BN2syIq4CMx8TbvozgK7W9tpjQmTzK38+vvs/GamzEjSSltpKy1u2+bBWllDNtFoF1HpT6Ix8F3W6J09lVjz+/mEYmwnKvUvfi7ib1Q6JnmwWnIleZU2x0pG7zmNyCtsR05eG3JSr9KueM8vIEocR8gqcuIlsruKQetmKOpkKGxnyG5g2FwaH0DcQBhls/Cyw03AvbdAbT9Q8wao7gMqehjKXjBcesZQzCHOPGbIbWU4+ZDB08xwpIEhqy4qotQxBF/zDR+AxgHA+y6EuGUBEWMkSh1B8C95NAS0DEYi/nYk+Hg7y11A8C94MgLbCD5e5n0XEHzwjlFERZgtJz5eVp0LCD5w9xhiIsyMRGJxOF52vQsIPujzcdhGpF41t7yS0AbZKRTQ8xmmELHKKavePIBoDEIBr30wjaiJg0gtiywn4gag3w9hCLObnSQS8O4L/hphd7OTRAIGJmAJYWezk0QChibhCoI4BRgJwBUEcQrw8RtcQRCnAONTcAVBnAL4puEKInFhf5A1OisU4P8BVxDpNQwJKp0nKs0VCpgIQjgi4z7DxhKGrZcZdlUyZHoZijr0kaAnbCe/GDA5A+GITSVLPx+2XGI4eBdVwgGBGQhHZHqjfBOplMkajgoFTP2EI4gHb4HyV8CxFiCZ/9xWKSMa9goDfJ+FYwjvwpyo7IVxTMMhPq0/h3VCANOzsIS43gPjnEifpHriZhDJ3EjIKg4JAQTnYAmx71Y4xo1ecyNxrBn8KNQJAczMwxIi6XI4RtuQuXIqfxkGyBodFQKYnYclxAZuqdTng5k5UdvPjYBGZ4QA5igsIVLKwjH0RM1M7Oo+B0ZgnsISIv1OOEZRt7nV6VQrB1CpVwyAwRLiQnc4mbRrDL2+2IjmQSDFiVWI6gALCH0ib+MSSr8dHdE2DOPEgluBxoXtAzrAKqKyD0jgYu24xnC+K1Qyfb5Q2eS3A9v55EPl02TrhI4/XtcTtYM42xGJIJoLlyD8BcfFp6FE7Y4EX05kmZ58hSHpSuQ1leWzUjNXTNG6/mtneBm+BpfOCf3HOHCbGUus/v+AXjr7axgKOoDOj6iQgFWyRotsI/RLPqLRFqsIY/cdxYVAEMpkEMpEEIp/GopvGsrYFJTRAJThAJShSSgDEzj+3o+0Py8XiTCuWVXaudw1a9RufNPTm7YmIQQh/mnzYLU+kSMQGi2Q/qvmiUTIKv0u/XfNYyDyiUqDskpP/+t0hLRfrgRtRolH8E8AAAAASUVORK5CYII=";
+            img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmH...";
             img.alt = "Ver detalle";
             img.style.width = "24px";
             img.style.cursor = "pointer";
-
-            boton.onclick = function () {
+            botonDetalle.onclick = function () {
                 const url = `/Comisiones/Comisionista_dtll?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}&nombre=${encodeURIComponent(window.user)}`;
                 window.location.href = url;
             };
+            botonDetalle.appendChild(img);
+            tdDetalle.appendChild(botonDetalle);
 
-            boton.appendChild(img);
-            tdIcono.appendChild(boton);
-            tr.appendChild(tdIcono);
+            // Botón Compartir
+            const tdCompartir = document.createElement('td');
+            const btnCompartir = document.createElement('button');
+            btnCompartir.className = 'btn-icon';
+            btnCompartir.onclick = function () {
+                document.getElementById('modalOverlay').style.display = 'flex';
+                cargarConceptosYVendedores(vin);
+                obtenerUtilidadVIN(vin);
+
+                // 👇 limpiar y poner al vendedor principal
+                const vendedoresList = document.getElementById('vendedoresList');
+                vendedoresList.innerHTML = '';
+                if (vendedor) {
+                    agregarFilaVendedorPrincipal(vendedor);
+                }
+            };
+            const imgCompartir = document.createElement('img');
+            imgCompartir.src = "https://img.icons8.com/external-those-icons-flat-those-icons/24/external-Users-users-those-icons-flat-those-icons.png";
+            imgCompartir.alt = "Compartir";
+            btnCompartir.appendChild(imgCompartir);
+            tdCompartir.appendChild(btnCompartir);
+
+            // Botón Acción
+            const tdAccion = document.createElement('td');
+            const btnAccion = document.createElement('button');
+            btnAccion.textContent = '⚡';
+            btnAccion.className = 'btn btn-secondary';
+            btnAccion.onclick = function () {
+                alert(`Acción ejecutada para VIN: ${vin}`);
+            };
+            tdAccion.appendChild(btnAccion);
+
+            tr.appendChild(tdDetalle);
+            tr.appendChild(tdCompartir);
+            tr.appendChild(tdAccion);
 
             tbody.appendChild(tr);
         });
@@ -145,20 +172,282 @@ function llenarTabla(encabezados, registros) {
 }
 
 
+// ======================= MODAL =======================
+document.getElementById('closeModal').onclick = () => {
+    document.getElementById('modalOverlay').style.display = 'none';
+};
+document.getElementById('modalOverlay').onclick = (e) => {
+    if (e.target.id === 'modalOverlay') {
+        document.getElementById('modalOverlay').style.display = 'none';
+    }
+};
+
+// ======================= MANEJO VENDEDORES =======================
+//const vendedoresList = document.getElementById('vendedoresList');
+//document.getElementById('agregarVendedor').addEventListener('click', () => {
+//    const div = document.createElement('div');
+//    div.className = 'vendedor-row';
+//    div.innerHTML = `
+//        ${crearSelectConceptos()}
+//        ${crearSelectVendedores(obtenerVendedoresSeleccionados())}
+//        <input type="number" step="0.01" placeholder="%" class="porcentaje">
+//        <input type="number" step="0.01" placeholder="Importe" class="importe">
+//        <button type="button" class="btn-eliminar">x</button>
+//    `;
+//    vendedoresList.appendChild(div);
+//    div.querySelector('.btn-eliminar').addEventListener('click', () => div.remove());
+//});
+// SI SE LLEVA A UTILIZAR EL CONCEPTO, DESCOMENTAR EL BLOQUE DE ARRIBA Y COMENTAR EL DE ABAJO
+const vendedoresList = document.getElementById('vendedoresList');
+document.getElementById('agregarVendedor').addEventListener('click', () => {
+    const div = document.createElement('div');
+    div.className = 'vendedor-row';
+    div.innerHTML = `
+        ${crearSelectVendedores(obtenerVendedoresSeleccionados())}
+        <input type="number" step="0.01" placeholder="%" class="porcentaje">
+        <input type="number" step="0.01" placeholder="Importe" class="importe">
+        <button type="button" class="btn-eliminar">x</button>
+    `;
+    vendedoresList.appendChild(div);
+    div.querySelector('.btn-eliminar').addEventListener('click', () => div.remove());
+});
+
+// ======================= OBTENER UTILIDAD =======================
+function obtenerUtilidadVIN(vin) {
+    const detalleComision = document.getElementById('detalleComision');
+    if (detalleComision) detalleComision.innerHTML = 'Cargando utilidad...';
+
+    const requestData = { vin, marca: window.marca, sucursal: window.sucursal };
+
+    fetch('/Comisiones/ObtenerVistaDetalle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(requestData)
+    })
+        .then(response => {
+            if (!response.ok) throw new Error('Error en la respuesta del servidor');
+            return response.json();
+        })
+        .then(data => {
+            if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
+            const utilidad = calcularUtilidadDesdeData(data);
+            mostrarDetallesEnModal(vin, utilidad, window.user || '');
+        })
+        .catch(error => {
+            console.error('Error al obtener utilidad:', error);
+            if (detalleComision) {
+                detalleComision.innerHTML = `
+                    <strong>VIN:</strong> ${vin}<br>
+                    <strong>Utilidad:</strong> Error al cargar
+                `;
+            }
+        });
+}
 
 
-// Funciones auxiliares
+function calcularUtilidadDesdeData(data) {
+    const encabezados = data.encabezados;
+    const registros = data.registros;
+
+    const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
+    const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
+    const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
+
+    let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
+    registros.forEach(registro => {
+        if (indiceGASTO !== -1) totalGasto += parseFloat(registro[indiceGASTO]) || 0;
+        if (indicePRECIO !== -1) totalPrecio += parseFloat(registro[indicePRECIO]) || 0;
+        if (indiceCOSTO !== -1) totalCosto += parseFloat(registro[indiceCOSTO]) || 0;
+    });
+
+    return totalPrecio - totalCosto - totalGasto;
+}
+
+function mostrarDetallesEnModal(vin, utilidad, vendedor) {
+    const detalleComision = document.getElementById('detalleComision');
+    if (detalleComision) {
+        detalleComision.innerHTML = `
+            <strong>VIN:</strong> ${vin}<br>
+            <strong>Vendedor:</strong> ${vendedor}<br>
+            <strong>Utilidad:</strong> ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        `;
+    }
+}
+
+// ======================= CARGAR CONCEPTOS Y VENDEDORES =======================
+function cargarConceptosYVendedores(vin) {
+    // Cargar conceptos según VIN
+    //fetch(`/Comisiones/ObtenerConceptosComisiones?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`)
+    //    .then(r => r.json())
+    //    .then(data => {
+    //        if (data.success) conceptosDisponibles = data.conceptos;
+    //    })
+    //    .catch(err => console.error('Error conceptos:', err));
+
+    // Cargar vendedores
+    fetch(`/Comisiones/ObtenerVendedores?marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) vendedoresDisponibles = data.vendedores;
+        })
+        .catch(err => console.error('Error vendedores:', err));
+}
+
+// ======================= CREAR SELECTS =======================
+//function crearSelectConceptos() {
+//    let options = '<option value="">Seleccionar concepto</option>';
+//    conceptosDisponibles.forEach(concepto => {
+//        options += `<option value="${concepto.id}">${concepto.concepto}</option>`;
+//    });
+//    return `<select class="concepto">${options}</select>`;
+//}
+
+function crearSelectVendedores(vendedoresExcluidos = []) {
+    let options = '<option value="">Seleccionar vendedor</option>';
+    vendedoresDisponibles.forEach(vendedor => {
+        if (!vendedoresExcluidos.includes(vendedor.nombre)) {
+            options += `<option value="${vendedor.id}">${vendedor.nombre}</option>`;
+        }
+    });
+    return `<select class="nombre">${options}</select>`;
+}
+
+//function agregarFilaVendedorPrincipal(vendedor) {
+//    const div = document.createElement('div');
+//    div.className = 'vendedor-row vendedor-principal';
+//    div.innerHTML = `
+//        ${crearSelectConceptos()}
+//        <input type="text" value="${vendedor}" class="nombre" readonly style="background-color: #f0f0f0;">
+//        <input type="number" step="0.01" placeholder="%" class="porcentaje">
+//        <input type="number" step="0.01" placeholder="Importe" class="importe">
+//        <span class="vendedor-principal-label">Principal</span>
+//    `;
+//    vendedoresList.appendChild(div);
+//}
+// SI SE NECESITA EL CONCEPTO , DESCOMENTAR LA FUNCIÓN DE ARRIBA Y COMENTAR ESTE DE ABAJO
+function agregarFilaVendedorPrincipal(vendedor) {
+    const div = document.createElement('div');
+    div.className = 'vendedor-row vendedor-principal';
+    div.innerHTML = `
+        <input type="text" value="${vendedor}" class="nombre" readonly style="background-color: #f0f0f0;">
+        <input type="number" step="0.01" placeholder="%" class="porcentaje">
+        <input type="number" step="0.01" placeholder="Importe" class="importe">
+        <span class="vendedor-principal-label">Principal</span>
+    `;
+    vendedoresList.appendChild(div);
+}
+
+function obtenerVendedoresSeleccionados() {
+    const selects = vendedoresList.querySelectorAll('.nombre');
+    const seleccionados = [vendedorPrincipal]; // incluir principal
+
+    selects.forEach(select => {
+        if (select.tagName === 'SELECT' && select.value) {
+            const textoSeleccionado = select.options[select.selectedIndex].text;
+            if (textoSeleccionado && textoSeleccionado !== 'Seleccionar vendedor') {
+                seleccionados.push(textoSeleccionado);
+            }
+        }
+    });
+
+    return seleccionados;
+}
+
+// ======================= AUXILIARES =======================
 function mostrarCargando() {
     const contenedor = document.querySelector('.tabla');
     contenedor.innerHTML = '<div class="cargando">Cargando vista...</div>';
 }
-
 function ocultarCargando() {
     const cargando = document.querySelector('.cargando');
     if (cargando) cargando.remove();
 }
-
 function mostrarError(mensaje) {
     const contenedor = document.querySelector('.tabla');
     contenedor.innerHTML = `<div class="error">${mensaje}</div>`;
 }
+
+
+
+
+
+
+
+
+// ======================= BOTÓN GUARDAR COMISIÓN =======================
+document.getElementById('guardarComision').addEventListener('click', () => {
+    const vin = document.getElementById('detalleComision')
+        .querySelector('strong').textContent.split(':')[1].trim();
+
+    const detalleComisionTexto = document.getElementById('detalleComision').innerText;
+    const utilidadMatch = detalleComisionTexto.match(/Utilidad:\s*([\d,.]+)/);
+    const utilidad = utilidadMatch ? parseFloat(utilidadMatch[1].replace(/,/g, '')) : 0;
+
+    const fechaComision = new Date().toISOString(); // Fecha actual
+    const vendedoresRows = document.querySelectorAll('#vendedoresList .vendedor-row');
+
+    if (vendedoresRows.length === 0) {
+        alert('No hay vendedores con datos válidos.');
+        return;
+    }
+
+    let pendientes = vendedoresRows.length; // Contador de respuestas
+    let errores = [];
+
+    vendedoresRows.forEach(row => {
+        const nombreInput = row.querySelector('.nombre');
+        const porcentajeInput = row.querySelector('.porcentaje');
+        const importeInput = row.querySelector('.importe');
+
+        const nombre = nombreInput ? nombreInput.value.trim() : '';
+        const porcentaje = porcentajeInput ? parseFloat(porcentajeInput.value) || 0 : 0;
+        const importe = importeInput ? parseFloat(importeInput.value) || 0 : 0;
+
+        if (!nombre) {
+            pendientes--;
+            return; // Ignorar si no hay nombre
+        }
+
+        const comision = (utilidad * (porcentaje / 100)) + importe;
+
+        // POST individual para cada vendedor
+        fetch('/Comisiones/GuardarDistribucion', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                Comisionista: nombre,
+                VIN: vin,
+                Comision: comision,
+                Fecha: fechaComision,
+                Marca: window.marca || '',
+                Sucursal: window.sucursal || '',
+                Importe: importe,
+                Porcentaje: porcentaje
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                pendientes--;
+                if (!data.success) errores.push(`Vendedor ${nombre}: ${data.message}`);
+
+                if (pendientes === 0) {
+                    if (errores.length === 0) {
+                        alert('Distribución guardada correctamente.');
+                        document.getElementById('modalOverlay').style.display = 'none';
+                    } else {
+                        alert('Algunos errores ocurrieron:\n' + errores.join('\n'));
+                    }
+                }
+            })
+            .catch(err => {
+                pendientes--;
+                errores.push(`Vendedor ${nombre}: Error en la petición`);
+                if (pendientes === 0) {
+                    alert('Algunos errores ocurrieron:\n' + errores.join('\n'));
+                }
+            });
+    });
+});

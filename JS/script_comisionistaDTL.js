@@ -198,6 +198,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const comisionTexto = document.querySelector('.calc').textContent.replace('$', '').replace(/,/g, '');
         const comision = parseInt(comisionTexto) || 0;
         const fecha = new Date().toISOString();
+        // ✅ CORRECCIÓN: Capturar valores de los inputs en lugar de elementos de texto
+        const importe = parseFloat(inputImporte.value) || 0;
+        const porcentaje = parseFloat(inputPorcentaje.value) || 0;
+
 
         // ✅ Tomamos marca y sucursal del objeto global
         const marca = window.marca || '';
@@ -208,6 +212,8 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("VIN", vin);
         formData.append("Comision", comision);
         formData.append("Fecha", fecha);
+        formData.append("Importe", importe);
+        formData.append("Porcentaje", porcentaje);
 
         // ✅ Agregamos marca y sucursal
         formData.append("Marca", marca);

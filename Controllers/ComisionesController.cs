@@ -131,7 +131,7 @@ namespace VACASIS_ALDEN.Controllers
 
         [HttpPost]
         public ActionResult ObtenerVistaDinamica(string marca, string sucursal)
-       {
+        {
             List<string> encabezados = new List<string>();
             List<List<string>> registros = new List<List<string>>();
             Dictionary<string, string> estadosVin = new Dictionary<string, string>();
@@ -160,11 +160,11 @@ namespace VACASIS_ALDEN.Controllers
                     }
                 }
 
-                // 2️⃣ Usamos la nueva cadena de conexión para toda la lógica que ya tenías
+                // 2️ Usamos la nueva cadena de conexión para toda la lógica que ya tenías
                 using (SqlConnection connection = new SqlConnection(conexion))
                 {
                     string nombreVista = "[dbo].[Comisiones2]";
-                    string query = $"SELECT TOP 30 * FROM {nombreVista}";
+                    string query = $"SELECT * FROM {nombreVista} ORDER BY PERIODO DESC";
 
                     SqlCommand command = new SqlCommand(query, connection);
                     connection.Open();
@@ -544,7 +544,7 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
-        public ActionResult EnviarComision(string Comisionista, string VIN, int Comision, DateTime Fecha, string Marca, string Sucursal)
+        public ActionResult EnviarComision(string Comisionista, string VIN, int Comision, DateTime Fecha, string Marca, string Sucursal, int Importe, int Porcentaje)
         {
             try
             {
@@ -574,7 +574,7 @@ namespace VACASIS_ALDEN.Controllers
                     }
                 }
 
-                // 2️⃣ Usar la cadena obtenida para trabajar sobre FlujoComisiones
+                // 2️ Usar la cadena obtenida para trabajar sobre FlujoComisiones
                 using (SqlConnection conn = new SqlConnection(conexion))
                 {
                     conn.Open();
@@ -618,7 +618,9 @@ namespace VACASIS_ALDEN.Controllers
                             // 3️⃣ Si existe RECHAZO → UPDATE
                             string updateQuery = @"
                                 UPDATE FlujoComisiones 
-                                SET COMISION = @Comision, 
+                                SET COMISION = @Comision,
+                                    IMPORTE = @Importe,
+                                    PORCENTAJE = @Porcentaje,
                                     FECHA_COMI = @Fecha, 
                                     ESTATUS = 'PENDIENTE',
                                     COMISIONISTA = @Comisionista
@@ -628,6 +630,8 @@ namespace VACASIS_ALDEN.Controllers
                             using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
                             {
                                 cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                                cmd.Parameters.AddWithValue("@Importe", Importe);
+                                cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
                                 cmd.Parameters.AddWithValue("@VIN", VIN);
                                 cmd.Parameters.AddWithValue("@Comision", Comision);
                                 cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
@@ -640,12 +644,14 @@ namespace VACASIS_ALDEN.Controllers
                             // 4️⃣ Si no está en PENDIENTE/ACEPTO/RECHAZO → INSERT
                             string insertQuery = @"
                                 INSERT INTO FlujoComisiones 
-                                (COMISIONISTA, VIN, COMISION, FECHA_COMI, ESTATUS)
-                                VALUES (@Comisionista, @VIN, @Comision, @Fecha, 'PENDIENTE')";
+                                (COMISIONISTA, IMPORTE, PORCENTAJE, VIN, COMISION, FECHA_COMI, ESTATUS)
+                                VALUES (@Comisionista, @Importe, @Porcentaje, @VIN, @Comision, @Fecha, 'PENDIENTE')";
 
                             using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
                             {
                                 cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                                cmd.Parameters.AddWithValue("@Importe", Importe);
+                                cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
                                 cmd.Parameters.AddWithValue("@VIN", VIN);
                                 cmd.Parameters.AddWithValue("@Comision", Comision);
                                 cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
@@ -1350,6 +1356,292 @@ namespace VACASIS_ALDEN.Controllers
             }
         }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        private string ObtenerCadenaConexion(string marca, string sucursal)
+        {
+            string cadenaConexion = "";
+            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones
+
+            using (SqlConnection conn = new SqlConnection(cadenaInicial))
+            {
+                conn.Open();
+                string query = @"SELECT CADENA 
+                         FROM Conexiones 
+                         WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Marca", marca);
+                    cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                    var result = cmd.ExecuteScalar();
+                    if (result != null)
+                        cadenaConexion = result.ToString();
+                    else
+                        throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                }
+            }
+
+            return cadenaConexion;
+        }
+
+        [HttpPost]
+        public JsonResult ObtenerVendedorVIN(string vin, string marca, string sucursal)
+        {
+            try
+            {
+                string conexion = ObtenerCadenaConexion(marca, sucursal);
+
+                using (var conn = new SqlConnection(conexion))
+                {
+                    conn.Open();
+                    var query = @"SELECT Vendedor FROM [dbo].[Comisiones2] WHERE VIN = @VIN";
+                    var comando = new SqlCommand(query, conn);
+                    comando.Parameters.AddWithValue("@VIN", vin);
+
+                    var vendedor = comando.ExecuteScalar()?.ToString();
+
+                    if (!string.IsNullOrEmpty(vendedor))
+                        return Json(new { success = true, vendedor = vendedor }, JsonRequestBehavior.AllowGet);
+                    else
+                        return Json(new { success = false, mensaje = "No se encontró vendedor para este VIN" }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpGet]
+        public JsonResult ObtenerConceptosComisiones(string marca, string sucursal, string vin)
+        {
+            try
+            {
+                string conexion = ObtenerCadenaConexion(marca, sucursal);
+
+                using (var conn = new SqlConnection(conexion))
+                {
+                    conn.Open();
+                    var query = @"SELECT DISTINCT Concepto 
+                          FROM [dbo].[ConceptoXVin] 
+                          WHERE VIN = @VIN
+                          ORDER BY Concepto";
+
+                    var comando = new SqlCommand(query, conn);
+                    comando.Parameters.AddWithValue("@VIN", vin);
+
+                    var conceptos = new List<object>();
+                    using (var lector = comando.ExecuteReader())
+                    {
+                        while (lector.Read())
+                        {
+                            conceptos.Add(new
+                            {
+                                concepto = lector["Concepto"].ToString()
+                            });
+                        }
+                    }
+
+                    return Json(new { success = true, conceptos }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+        [HttpGet]
+        public JsonResult ObtenerVendedores(string marca, string sucursal)
+        {
+            try
+            {
+                string conexion = ObtenerCadenaConexion(marca, sucursal);
+
+                using (var conn = new SqlConnection(conexion))
+                {
+                    conn.Open();
+                    var query = @"SELECT Vendedor 
+                          FROM [dbo].[Vendedores] 
+                          ORDER BY Vendedor";
+
+                    var comando = new SqlCommand(query, conn);
+
+                    var vendedores = new List<object>();
+                    using (var lector = comando.ExecuteReader())
+                    {
+                        while (lector.Read())
+                        {
+                            vendedores.Add(new
+                            {
+                                nombre = lector["Vendedor"].ToString()
+                            });
+                        }
+                    }
+
+                    return Json(new { success = true, vendedores }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, mensaje = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+        [HttpPost]
+        public ActionResult GuardarDistribucion(string Comisionista, string VIN, decimal Comision, DateTime Fecha,
+                                            string Marca, string Sucursal, decimal Importe, decimal Porcentaje)
+        {
+            try
+            {
+                // 1️⃣ Obtener la cadena de conexión dinámica según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", Marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", Sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            conexion = result.ToString().Trim();
+                        }
+                        else
+                        {
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                        }
+                    }
+                }
+
+                // 2️⃣ Usar la cadena obtenida para trabajar sobre FlujoComisiones
+                using (SqlConnection conn = new SqlConnection(conexion))
+                {
+                    conn.Open();
+
+                    // 2.1 Verificar si existe registro PENDIENTE / ACEPTO / PEND-AUTORIZAR
+                    string checkStatusQuery = @"
+                        SELECT ESTATUS 
+                        FROM FlujoComisiones 
+                        WHERE VIN = @VIN 
+                        AND ESTATUS IN ('PENDIENTE', 'ACEPTO', 'PEND-AUTORIZAR')";
+
+                    using (SqlCommand checkCmd = new SqlCommand(checkStatusQuery, conn))
+                    {
+                        checkCmd.Parameters.AddWithValue("@VIN", VIN);
+                        var status = checkCmd.ExecuteScalar()?.ToString();
+
+                        if (!string.IsNullOrEmpty(status))
+                        {
+                            return Json(new
+                            {
+                                success = false,
+                                message = $"Ya existe una comisión en revisión o aprobada para el VIN {VIN}"
+                            });
+                        }
+                    }
+
+                    // 2.2 Verificar si existe un registro RECHAZO
+                    string checkRechazadoQuery = @"
+                        SELECT COUNT(1) 
+                        FROM FlujoComisiones 
+                        WHERE VIN = @VIN 
+                        AND ESTATUS IN ('RECHAZO', 'PEND-AUTORIZAR')";
+
+                    using (SqlCommand checkRechazoCmd = new SqlCommand(checkRechazadoQuery, conn))
+                    {
+                        checkRechazoCmd.Parameters.AddWithValue("@VIN", VIN);
+                        bool existeRechazado = (int)checkRechazoCmd.ExecuteScalar() > 0;
+
+                        if (existeRechazado)
+                        {
+                            // 3️⃣ Si existe RECHAZO → UPDATE
+                            string updateQuery = @"
+                                UPDATE FlujoComisiones 
+                                SET COMISION = @Comision,
+                                    IMPORTE = @Importe,
+                                    PORCENTAJE = @Porcentaje,
+                                    FECHA_COMI = @Fecha, 
+                                    ESTATUS = 'PENDIENTE',
+                                    COMISIONISTA = @Comisionista
+                                WHERE VIN = @VIN 
+                                AND ESTATUS = 'RECHAZO'";
+
+                            using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                                cmd.Parameters.AddWithValue("@Importe", Importe);
+                                cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
+                                cmd.Parameters.AddWithValue("@VIN", VIN);
+                                cmd.Parameters.AddWithValue("@Comision", Comision);
+                                cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        else
+                        {
+                            // 4️⃣ Si no está en PENDIENTE/ACEPTO/RECHAZO → INSERT
+                            string insertQuery = @"
+                        INSERT INTO FlujoComisiones 
+                        (COMISIONISTA, IMPORTE, PORCENTAJE, VIN, COMISION, FECHA_COMI, ESTATUS)
+                        VALUES (@Comisionista, @Importe, @Porcentaje, @VIN, @Comision, @Fecha, 'PENDIENTE')";
+
+                            using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                                cmd.Parameters.AddWithValue("@Importe", Importe);
+                                cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
+                                cmd.Parameters.AddWithValue("@VIN", VIN);
+                                cmd.Parameters.AddWithValue("@Comision", Comision);
+                                cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                    }
+
+                    return Json(new { success = true, message = "Comisión guardada correctamente." });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Error al guardar en base de datos: " + ex.Message
+                });
+            }
+        }
 
 
 
