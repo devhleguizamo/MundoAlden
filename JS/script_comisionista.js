@@ -1,4 +1,80 @@
-﻿// ======================= VARIABLES GLOBALES =======================
+﻿document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        // ⚡ Pasamos marca y sucursal desde variables globales
+        const response = await fetch(`/Comisiones/ObtenerFiltros?marca=${window.marca}&sucursal=${window.sucursal}`);
+        if (!response.ok) throw new Error("Error al obtener datos de filtros");
+
+        const data = await response.json();
+
+        // ===== Llenar VENDEDOR =====
+        const vendedorSelect = document.querySelector(".vendedor");
+        vendedorSelect.innerHTML = '<option value="">Todos</option>';
+        data.vendedores.forEach(vend => {
+            vendedorSelect.innerHTML += `<option value="${vend}">${vend}</option>`;
+        });
+
+        //// ===== Llenar ESTATUS =====
+        //const estatusSelect = document.querySelector(".estatus");
+        //estatusSelect.innerHTML = '<option value="todos">Todos</option>';
+        //data.estatus.forEach(est => {
+        //    estatusSelect.innerHTML += `<option value="${est}">${est}</option>`;
+        //});
+
+    } catch (error) {
+        console.error("Error cargando filtros:", error);
+    }
+});
+
+
+//  = = = FUNCION PARA APLICAR FILTRO  = = = 
+document.getElementById("filtroForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    mostrarCargando();
+
+    const requestData = {
+        marca: window.marca,
+        sucursal: window.sucursal,
+        vendedor: document.querySelector(".vendedor").value,
+        ejercicio: document.querySelector(".ejercicio").value,
+        periodo: document.querySelector(".periodo").value,
+        vin: document.querySelector(".vin").value.trim(),
+        estatus: document.querySelector(".estatus").value
+    };
+
+    try {
+        const response = await fetch('/Comisiones/ObtenerVistaDinamica', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(requestData)
+        });
+
+        if (!response.ok) throw new Error("Error al obtener la tabla filtrada");
+
+        const data = await response.json();
+        if (!data.success) throw new Error(data.message || "Error en los datos");
+
+        llenarTabla(data.encabezados, data.registros);
+    } catch (error) {
+        console.error("Error aplicando filtro:", error);
+        mostrarError(error.message);
+    } finally {
+        ocultarCargando();
+    }
+});
+
+
+
+
+
+
+
+
+
+// ======================= VARIABLES GLOBALES =======================
 let conceptosDisponibles = [];
 let vendedoresDisponibles = [];
 let vendedorPrincipal = window.user || "";
@@ -45,9 +121,18 @@ function llenarTabla(encabezados, registros) {
     const tabla = document.getElementById('tablaComisiones');
     tabla.innerHTML = '';
 
+    // Obtener índices de todas las columnas necesarias
     const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
     const indiceEstatus = encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
-    const indiceVendedor = encabezados.findIndex(enc => enc.toUpperCase() === 'VENDEDOR'); // 👈 buscamos columna vendedor
+    const indiceVendedor = encabezados.findIndex(enc => enc.toUpperCase() === 'VENDEDOR');
+    const indiceEmpresa = encabezados.findIndex(enc => enc.toUpperCase() === 'EMPRESA');
+    const indiceSucursal = encabezados.findIndex(enc => enc.toUpperCase() === 'SUCURSAL');
+    const indiceEjercicio = encabezados.findIndex(enc => enc.toUpperCase() === 'EJERCICIO');
+    const indicePeriodo = encabezados.findIndex(enc => enc.toUpperCase() === 'PERIODO');
+    const indiceProceso = encabezados.findIndex(enc => enc.toUpperCase() === 'PROCESO');
+    const indiceMovimiento = encabezados.findIndex(enc => enc.toUpperCase() === 'MOVIMIENTO');
+    const indiceFolio = encabezados.findIndex(enc => enc.toUpperCase() === 'FOLIO');
+    const indiceConcepto = encabezados.findIndex(enc => enc.toUpperCase() === 'CONCEPTO');
 
     if (indiceVIN === -1) {
         console.error('No se encontró la columna VIN en los encabezados.');
@@ -109,14 +194,27 @@ function llenarTabla(encabezados, registros) {
             });
 
             const vin = registro[indiceVIN];
-            const vendedor = indiceVendedor !== -1 ? registro[indiceVendedor] : ""; // 👈 obtenemos el vendedor
+            const vendedor = indiceVendedor !== -1 ? registro[indiceVendedor] : "";
+
+            // Obtener todos los datos adicionales del registro
+            const datosAdicionales = {
+                empresa: indiceEmpresa !== -1 ? registro[indiceEmpresa] : "",
+                sucursalRegistro: indiceSucursal !== -1 ? registro[indiceSucursal] : "",
+                ejercicio: indiceEjercicio !== -1 ? registro[indiceEjercicio] : "",
+                periodo: indicePeriodo !== -1 ? registro[indicePeriodo] : "",
+                proceso: indiceProceso !== -1 ? registro[indiceProceso] : "",
+                movimiento: indiceMovimiento !== -1 ? registro[indiceMovimiento] : "",
+                folio: indiceFolio !== -1 ? registro[indiceFolio] : "",
+                concepto: indiceConcepto !== -1 ? registro[indiceConcepto] : "",
+                vendedor: vendedor // Agregar el vendedor principal también
+            };
 
             // Botón Detalle
             const tdDetalle = document.createElement('td');
             const botonDetalle = document.createElement('button');
             botonDetalle.className = 'btn btn-link p-0';
             const img = document.createElement('img');
-            img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmH...";
+            img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAD40lEQVR4nO3Zy0/UQBwH8Po4+peYdECjiTEEkUi8GS/GgzGYeJQDFyC+sh7UlAMawIi2QHyAIhAjKuryNoKGl09Ag4q8BN2syIq4CMx8TbvozgK7W9tpjQmTzK38+vvs/GamzEjSSltpKy1u2+bBWllDNtFoF1HpT6Ix8F3W6J09lVjz+/mEYmwnKvUvfi7ib1Q6JnmwWnIleZU2x0pG7zmNyCtsR05eG3JSr9KueM8vIEocR8gqcuIlsruKQetmKOpkKGxnyG5g2FwaH0DcQBhls/Cyw03AvbdAbT9Q8wao7gMqehjKXjBcesZQzCHOPGbIbWU4+ZDB08xwpIEhqy4qotQxBF/zDR+AxgHA+y6EuGUBEWMkSh1B8C95NAS0DEYi/nYk+Hg7y11A8C94MgLbCD5e5n0XEHzwjlFERZgtJz5eVp0LCD5w9xhiIsyMRGJxOF52vQsIPujzcdhGpF41t7yS0AbZKRTQ8xmmELHKKavePIBoDEIBr30wjaiJg0gtiywn4gag3w9hCLObnSQS8O4L/hphd7OTRAIGJmAJYWezk0QChibhCoI4BRgJwBUEcQrw8RtcQRCnAONTcAVBnAL4puEKInFhf5A1OisU4P8BVxDpNQwJKp0nKs0VCpgIQjgi4z7DxhKGrZcZdlUyZHoZijr0kaAnbCe/GDA5A+GITSVLPx+2XGI4eBdVwgGBGQhHZHqjfBOplMkajgoFTP2EI4gHb4HyV8CxFiCZ/9xWKSMa9goDfJ+FYwjvwpyo7IVxTMMhPq0/h3VCANOzsIS43gPjnEifpHriZhDJ3EjIKg4JAQTnYAmx71Y4xo1ecyNxrBn8KNQJAczMwxIi6XI4RtuQuXIqfxkGyBodFQKYnYclxAZuqdTng5k5UdvPjYBGZ4QA5igsIVLKwjH0RM1M7Oo+B0ZgnsISIv1OOEZRt7nV6VQrB1CpVwyAwRLiQnc4mbRrDL2+2IjmQSDFiVWI6gALCH0ib+MSSr8dHdE2DOPEgluBxoXtAzrAKqKyD0jgYu24xnC+K1Qyfb5Q2eS3A9v55EPl02TrhI4/XtcTtYM42xGJIJoLlyD8BcfFp6FE7Y4EX05kmZ58hSHpSuQ1leWzUjNXTNG6/mtneBm+BpfOCf3HOHCbGUus/v+AXjr7axgKOoDOj6iQgFWyRotsI/RLPqLRFqsIY/cdxYVAEMpkEMpEEIp/GopvGsrYFJTRAJThAJShSSgDEzj+3o+0Py8XiTCuWVXaudw1a9RufNPTm7YmIQQh/mnzYLU+kSMQGi2Q/qvmiUTIKv0u/XfNYyDyiUqDskpP/+t0hLRfrgRtRolH8E8AAAAASUVORK5CYII=";
             img.alt = "Ver detalle";
             img.style.width = "24px";
             img.style.cursor = "pointer";
@@ -127,14 +225,18 @@ function llenarTabla(encabezados, registros) {
             botonDetalle.appendChild(img);
             tdDetalle.appendChild(botonDetalle);
 
-            // Botón Compartir
+            // Botón Compartir - modificar el onclick para pasar los datos adicionales
             const tdCompartir = document.createElement('td');
             const btnCompartir = document.createElement('button');
             btnCompartir.className = 'btn-icon';
             btnCompartir.onclick = function () {
                 document.getElementById('modalOverlay').style.display = 'flex';
                 cargarConceptosYVendedores(vin);
-                obtenerUtilidadVIN(vin);
+
+                // Guardar los datos adicionales en el modal para usarlos después
+                document.getElementById('modalOverlay').dataset.datosAdicionales = JSON.stringify(datosAdicionales);
+
+                obtenerUtilidadVIN(vin, datosAdicionales);
 
                 // 👇 limpiar y poner al vendedor principal
                 const vendedoresList = document.getElementById('vendedoresList');
@@ -171,7 +273,6 @@ function llenarTabla(encabezados, registros) {
     tabla.appendChild(tbody);
 }
 
-
 // ======================= MODAL =======================
 document.getElementById('closeModal').onclick = () => {
     document.getElementById('modalOverlay').style.display = 'none';
@@ -183,21 +284,6 @@ document.getElementById('modalOverlay').onclick = (e) => {
 };
 
 // ======================= MANEJO VENDEDORES =======================
-//const vendedoresList = document.getElementById('vendedoresList');
-//document.getElementById('agregarVendedor').addEventListener('click', () => {
-//    const div = document.createElement('div');
-//    div.className = 'vendedor-row';
-//    div.innerHTML = `
-//        ${crearSelectConceptos()}
-//        ${crearSelectVendedores(obtenerVendedoresSeleccionados())}
-//        <input type="number" step="0.01" placeholder="%" class="porcentaje">
-//        <input type="number" step="0.01" placeholder="Importe" class="importe">
-//        <button type="button" class="btn-eliminar">x</button>
-//    `;
-//    vendedoresList.appendChild(div);
-//    div.querySelector('.btn-eliminar').addEventListener('click', () => div.remove());
-//});
-// SI SE LLEVA A UTILIZAR EL CONCEPTO, DESCOMENTAR EL BLOQUE DE ARRIBA Y COMENTAR EL DE ABAJO
 const vendedoresList = document.getElementById('vendedoresList');
 document.getElementById('agregarVendedor').addEventListener('click', () => {
     const div = document.createElement('div');
@@ -213,11 +299,19 @@ document.getElementById('agregarVendedor').addEventListener('click', () => {
 });
 
 // ======================= OBTENER UTILIDAD =======================
-function obtenerUtilidadVIN(vin) {
+function obtenerUtilidadVIN(vin, datosAdicionales = {}) {
     const detalleComision = document.getElementById('detalleComision');
     if (detalleComision) detalleComision.innerHTML = 'Cargando utilidad...';
 
-    const requestData = { vin, marca: window.marca, sucursal: window.sucursal };
+    const requestData = {
+        vin,
+        marca: window.marca,
+        sucursal: window.sucursal,
+        empresa: datosAdicionales.empresa,
+        ejercicio: datosAdicionales.ejercicio,
+        periodo: datosAdicionales.periodo,
+        proceso: datosAdicionales.proceso
+    };
 
     fetch('/Comisiones/ObtenerVistaDetalle', {
         method: 'POST',
@@ -234,7 +328,11 @@ function obtenerUtilidadVIN(vin) {
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
             const utilidad = calcularUtilidadDesdeData(data);
-            mostrarDetallesEnModal(vin, utilidad, window.user || '');
+
+            // Obtener vendedor principal del modal
+            const vendedorPrincipalModal = vendedoresList.querySelector('.vendedor-principal .nombre')?.value || window.user || '';
+
+            mostrarDetallesEnModal(vin, utilidad, vendedorPrincipalModal, datosAdicionales);
         })
         .catch(error => {
             console.error('Error al obtener utilidad:', error);
@@ -246,7 +344,6 @@ function obtenerUtilidadVIN(vin) {
             }
         });
 }
-
 
 function calcularUtilidadDesdeData(data) {
     const encabezados = data.encabezados;
@@ -266,27 +363,28 @@ function calcularUtilidadDesdeData(data) {
     return totalPrecio - totalCosto - totalGasto;
 }
 
-function mostrarDetallesEnModal(vin, utilidad, vendedor) {
+function mostrarDetallesEnModal(vin, utilidad, vendedor, datosAdicionales = {}) {
     const detalleComision = document.getElementById('detalleComision');
     if (detalleComision) {
         detalleComision.innerHTML = `
             <strong>VIN:</strong> ${vin}<br>
             <strong>Vendedor:</strong> ${vendedor}<br>
+            <strong>Sucursal:</strong> ${datosAdicionales.sucursalRegistro || ''}<br>
             <strong>Utilidad:</strong> ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         `;
+
+        // Guardar los datos completos en el modal para usarlos al guardar
+        document.getElementById('modalOverlay').dataset.datosCompletos = JSON.stringify({
+            ...datosAdicionales,
+            vin,
+            vendedor,
+            utilidad
+        });
     }
 }
 
 // ======================= CARGAR CONCEPTOS Y VENDEDORES =======================
 function cargarConceptosYVendedores(vin) {
-    // Cargar conceptos según VIN
-    //fetch(`/Comisiones/ObtenerConceptosComisiones?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`)
-    //    .then(r => r.json())
-    //    .then(data => {
-    //        if (data.success) conceptosDisponibles = data.conceptos;
-    //    })
-    //    .catch(err => console.error('Error conceptos:', err));
-
     // Cargar vendedores
     fetch(`/Comisiones/ObtenerVendedores?marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`)
         .then(r => r.json())
@@ -297,14 +395,6 @@ function cargarConceptosYVendedores(vin) {
 }
 
 // ======================= CREAR SELECTS =======================
-//function crearSelectConceptos() {
-//    let options = '<option value="">Seleccionar concepto</option>';
-//    conceptosDisponibles.forEach(concepto => {
-//        options += `<option value="${concepto.id}">${concepto.concepto}</option>`;
-//    });
-//    return `<select class="concepto">${options}</select>`;
-//}
-
 function crearSelectVendedores(vendedoresExcluidos = []) {
     let options = '<option value="">Seleccionar vendedor</option>';
     vendedoresDisponibles.forEach(vendedor => {
@@ -315,19 +405,6 @@ function crearSelectVendedores(vendedoresExcluidos = []) {
     return `<select class="nombre">${options}</select>`;
 }
 
-//function agregarFilaVendedorPrincipal(vendedor) {
-//    const div = document.createElement('div');
-//    div.className = 'vendedor-row vendedor-principal';
-//    div.innerHTML = `
-//        ${crearSelectConceptos()}
-//        <input type="text" value="${vendedor}" class="nombre" readonly style="background-color: #f0f0f0;">
-//        <input type="number" step="0.01" placeholder="%" class="porcentaje">
-//        <input type="number" step="0.01" placeholder="Importe" class="importe">
-//        <span class="vendedor-principal-label">Principal</span>
-//    `;
-//    vendedoresList.appendChild(div);
-//}
-// SI SE NECESITA EL CONCEPTO , DESCOMENTAR LA FUNCIÓN DE ARRIBA Y COMENTAR ESTE DE ABAJO
 function agregarFilaVendedorPrincipal(vendedor) {
     const div = document.createElement('div');
     div.className = 'vendedor-row vendedor-principal';
@@ -375,79 +452,328 @@ function mostrarError(mensaje) {
 
 
 
-
-
-// ======================= BOTÓN GUARDAR COMISIÓN =======================
+// ======================= BOTÓN GUARDAR COMISIÓN (MODIFICADO CON VENTANAS EMERGENTES) =======================
 document.getElementById('guardarComision').addEventListener('click', () => {
-    const vin = document.getElementById('detalleComision')
-        .querySelector('strong').textContent.split(':')[1].trim();
+    // Obtener elementos de estado (solo para el spinner)
+    const estadoProceso = document.getElementById('estadoProceso');
+    const spinnerContainer = document.getElementById('spinnerContainer');
+    const guardarBtn = document.getElementById('guardarComision');
 
-    const detalleComisionTexto = document.getElementById('detalleComision').innerText;
-    const utilidadMatch = detalleComisionTexto.match(/Utilidad:\s*([\d,.]+)/);
-    const utilidad = utilidadMatch ? parseFloat(utilidadMatch[1].replace(/,/g, '')) : 0;
+    // Mostrar spinner de carga
+    spinnerContainer.style.display = 'block';
+    estadoProceso.style.display = 'block';
 
-    const fechaComision = new Date().toISOString(); // Fecha actual
-    const vendedoresRows = document.querySelectorAll('#vendedoresList .vendedor-row');
+    // Deshabilitar botón durante el proceso
+    guardarBtn.disabled = true;
 
-    if (vendedoresRows.length === 0) {
-        alert('No hay vendedores con datos válidos.');
+    // Obtener todos los datos del modal
+    const datosCompletos = JSON.parse(document.getElementById('modalOverlay').dataset.datosCompletos || '{}');
+    const {
+        vin,
+        vendedor: vendedorPrincipal,
+        utilidad,
+        empresa,
+        sucursalRegistro,
+        ejercicio,
+        periodo,
+        proceso,
+        movimiento,
+        folio,
+        concepto
+    } = datosCompletos;
+
+    if (!vin) {
+        ocultarSpinner(estadoProceso, guardarBtn);
+        mostrarErrorPopup('No se pudo obtener el VIN.');
         return;
     }
 
-    let pendientes = vendedoresRows.length; // Contador de respuestas
+    const fechaComision = new Date().toISOString();
+    const vendedoresRows = document.querySelectorAll('#vendedoresList .vendedor-row');
+
+    if (vendedoresRows.length === 0) {
+        ocultarSpinner(estadoProceso, guardarBtn);
+        mostrarErrorPopup('No hay vendedores con datos válidos.');
+        return;
+    }
+
+    let pendientes = vendedoresRows.length;
     let errores = [];
 
-    vendedoresRows.forEach(row => {
+    vendedoresRows.forEach((row, index) => {
         const nombreInput = row.querySelector('.nombre');
         const porcentajeInput = row.querySelector('.porcentaje');
         const importeInput = row.querySelector('.importe');
 
-        const nombre = nombreInput ? nombreInput.value.trim() : '';
+        let nombre = '';
+
+        if (nombreInput) {
+            if (nombreInput.tagName === 'INPUT') {
+                // Es el vendedor principal (input readonly)
+                nombre = nombreInput.value.trim();
+            } else if (nombreInput.tagName === 'SELECT') {
+                // Es un vendedor adicional (select)
+                if (nombreInput.selectedIndex > 0) {
+                    nombre = nombreInput.options[nombreInput.selectedIndex].text.trim();
+                }
+            }
+        }
+
         const porcentaje = porcentajeInput ? parseFloat(porcentajeInput.value) || 0 : 0;
         const importe = importeInput ? parseFloat(importeInput.value) || 0 : 0;
 
-        if (!nombre) {
+        if (!nombre || nombre === 'Seleccionar vendedor') {
             pendientes--;
-            return; // Ignorar si no hay nombre
+            if (pendientes === 0 && errores.length > 0) {
+                ocultarSpinner(estadoProceso, guardarBtn);
+                mostrarErrorPopup('Algunos errores ocurrieron:\n' + errores.join('\n'));
+            } else if (pendientes === 0) {
+                ocultarSpinner(estadoProceso, guardarBtn);
+                mostrarExitoPopup();
+                document.getElementById('modalOverlay').style.display = 'none';
+            }
+            return;
         }
 
         const comision = (utilidad * (porcentaje / 100)) + importe;
 
-        // POST individual para cada vendedor
+        // POST con todos los datos adicionales para ambas tablas
         fetch('/Comisiones/GuardarDistribucion', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
-                Comisionista: nombre,
+                Comisionista: window.user,   // Usuario que ejecuta
+                Vendedor: nombre,            // 👈 El vendedor real de cada fila
                 VIN: vin,
                 Comision: comision,
                 Fecha: fechaComision,
                 Marca: window.marca || '',
                 Sucursal: window.sucursal || '',
                 Importe: importe,
-                Porcentaje: porcentaje
+                Porcentaje: porcentaje,
+                Empresa: empresa || '',
+                SucursalRegistro: sucursalRegistro || '',
+                Ejercicio: ejercicio || '',
+                Periodo: periodo || '',
+                Proceso: proceso || '',
+                Movimiento: movimiento || '',
+                Folio: folio || '',
+                Concepto: concepto || '',
+                VendedorPrincipal: vendedorPrincipal || ''
             })
         })
             .then(response => response.json())
             .then(data => {
                 pendientes--;
-                if (!data.success) errores.push(`Vendedor ${nombre}: ${data.message}`);
+                if (!data.success) {
+                    errores.push(`Vendedor ${nombre}: ${data.message}`);
+                }
 
                 if (pendientes === 0) {
+                    ocultarSpinner(estadoProceso, guardarBtn);
                     if (errores.length === 0) {
-                        alert('Distribución guardada correctamente.');
+                        mostrarExitoPopup();
                         document.getElementById('modalOverlay').style.display = 'none';
                     } else {
-                        alert('Algunos errores ocurrieron:\n' + errores.join('\n'));
+                        mostrarErrorPopup('Algunos errores ocurrieron:\n' + errores.join('\n'));
                     }
                 }
             })
             .catch(err => {
                 pendientes--;
-                errores.push(`Vendedor ${nombre}: Error en la petición`);
+                errores.push(`Vendedor ${nombre}: Error en la petición - ${err.message}`);
+                console.error(`Error para vendedor ${nombre}:`, err);
+
                 if (pendientes === 0) {
-                    alert('Algunos errores ocurrieron:\n' + errores.join('\n'));
+                    ocultarSpinner(estadoProceso, guardarBtn);
+                    mostrarErrorPopup('Algunos errores ocurrieron:\n' + errores.join('\n'));
                 }
             });
     });
 });
+
+// Función para ocultar el spinner
+function ocultarSpinner(estadoProceso, guardarBtn) {
+    estadoProceso.style.display = 'none';
+    guardarBtn.disabled = false;
+}
+
+// Función para mostrar ventana emergente de éxito
+function mostrarExitoPopup() {
+    // Crear overlay para la ventana emergente
+    const popupOverlay = document.createElement('div');
+    popupOverlay.className = 'popup-overlay';
+    popupOverlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+    `;
+
+    // Crear ventana emergente
+    const popup = document.createElement('div');
+    popup.className = 'success-popup';
+    popup.style.cssText = `
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        max-width: 400px;
+        width: 80%;
+    `;
+
+    // Contenido de la ventana emergente
+    popup.innerHTML = `
+        <div style="color: #2ecc71; font-size: 40px; margin-bottom: 15px;">✓</div>
+        <h3 style="margin: 0 0 15px; color: #2ecc71;">Éxito</h3>
+        <p style="margin: 0 0 20px;">Distribución guardada correctamente</p>
+        <button id="cerrarPopup" style="
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        ">Aceptar</button>
+    `;
+
+    // Agregar al DOM
+    popupOverlay.appendChild(popup);
+    document.body.appendChild(popupOverlay);
+
+    // Configurar evento para cerrar
+    document.getElementById('cerrarPopup').addEventListener('click', function () {
+        document.body.removeChild(popupOverlay);
+    });
+
+    // Cerrar automáticamente después de 3 segundos
+    setTimeout(() => {
+        if (document.body.contains(popupOverlay)) {
+            document.body.removeChild(popupOverlay);
+        }
+    }, 3000);
+}
+
+// Función para mostrar ventana emergente de error
+function mostrarErrorPopup(mensaje) {
+    // Crear overlay para la ventana emergente
+    const popupOverlay = document.createElement('div');
+    popupOverlay.className = 'popup-overlay';
+    popupOverlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+    `;
+
+    // Crear ventana emergente
+    const popup = document.createElement('div');
+    popup.className = 'error-popup';
+    popup.style.cssText = `
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 80%;
+    `;
+
+    // Contenido de la ventana emergente
+    popup.innerHTML = `
+        <div style="color: #e74c3c; font-size: 40px; margin-bottom: 15px;">✗</div>
+        <h3 style="margin: 0 0 15px; color: #e74c3c;">Error</h3>
+        <p style="margin: 0 0 20px; white-space: pre-line;">${mensaje}</p>
+        <button id="cerrarErrorPopup" style="
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        ">Aceptar</button>
+    `;
+
+    // Agregar al DOM
+    popupOverlay.appendChild(popup);
+    document.body.appendChild(popupOverlay);
+
+    // Configurar evento para cerrar
+    document.getElementById('cerrarErrorPopup').addEventListener('click', function () {
+        document.body.removeChild(popupOverlay);
+    });
+}
+
+
+
+
+
+
+
+
+
+
+// Función para mostrar estado de éxito
+function mostrarExito(estadoProceso, spinnerContainer, successContainer, guardarBtn) {
+    spinnerContainer.style.display = 'none';
+    successContainer.style.display = 'block';
+
+    // Ocultar después de 2 segundos y cerrar modal
+    setTimeout(() => {
+        estadoProceso.style.display = 'none';
+        document.getElementById('modalOverlay').style.display = 'none';
+        guardarBtn.disabled = false;
+    }, 2000);
+}
+
+// Función para mostrar estado de error
+function mostrarError(mensaje, estadoProceso, spinnerContainer, errorContainer, errorMessage, guardarBtn) {
+    spinnerContainer.style.display = 'none';
+    errorContainer.style.display = 'block';
+    errorMessage.textContent = mensaje;
+
+    // Habilitar botón nuevamente
+    guardarBtn.disabled = false;
+
+    // Ocultar mensaje de error después de 5 segundos
+    setTimeout(() => {
+        estadoProceso.style.display = 'none';
+    }, 5000);
+}
+
+
+
+// ======================= FUNCIÓN AUXILIAR PARA DEBUGGING =======================
+function debugearVendedores() {
+    const vendedoresRows = document.querySelectorAll('#vendedoresList .vendedor-row');
+    console.log('=== DEBUG VENDEDORES ===');
+    vendedoresRows.forEach((row, index) => {
+        const nombreInput = row.querySelector('.nombre');
+        const porcentajeInput = row.querySelector('.porcentaje');
+        const importeInput = row.querySelector('.importe');
+
+        console.log(`Fila ${index + 1}:`, {
+            elementoNombre: nombreInput?.tagName,
+            valorNombre: nombreInput?.value || nombreInput?.options?.[nombreInput?.selectedIndex]?.text,
+            porcentaje: porcentajeInput?.value,
+            importe: importeInput?.value,
+            esReadonly: nombreInput?.readOnly
+        });
+    });
+    console.log('=== FIN DEBUG ===');
+}

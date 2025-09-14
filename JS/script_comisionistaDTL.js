@@ -1,15 +1,16 @@
-﻿// Iniciar al cargar la página
+﻿// Variables globales para totales y ajuste por checkboxes
+let totalGastoGlobal = 0, totalPrecioGlobal = 0, totalCostoGlobal = 0;
+let ajusteGastos = 0;
+
+// Iniciar al cargar la página
 document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
-
-
 
 // ==== FUNCIÓN PRINCIPAL PARA CARGAR Y MOSTRAR LA VISTA ====
 function cargarVistaDinamica() {
     mostrarCargando();
 
-    // Datos que enviarás al servidor (incluyendo el VIN)
     const requestData = {
-        vin: vin,  // Usas la variable global `vin` que ya obtuviste de la URL
+        vin: vin,
         marca: window.marca,
         sucursal: window.sucursal
     };
@@ -29,8 +30,13 @@ function cargarVistaDinamica() {
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
 
-            // Pasamos todo el objeto data para que llenarTabla use encabezados, registros y extras
-            llenarTabla(data);
+            // Llenar ambas tablas
+            llenarTabla(data.encabezados, data.registros, "tablaComisiones", true);
+            llenarTabla(data.encabezadosInfo, data.registrosInfo, "tablaComisionesInformativo", false);
+
+            // Extras de encabezado
+            document.querySelector('.ctl').textContent = data.catalogo || '';
+            document.querySelector('.cln').textContent = data.cliente || '';
         })
         .catch(error => {
             mostrarError(error.message);
@@ -41,38 +47,37 @@ function cargarVistaDinamica() {
         });
 }
 
-// ==== FUNCIÓN PARA LLENAR LA TABLA ====
-function llenarTabla(data) {
-    const encabezados = data.encabezados;
-    const registros = data.registros;
-
-    const tabla = document.getElementById('tablaComisiones');
-    tabla.innerHTML = ''; // Limpiar tabla completamente
+// ==== FUNCIÓN PARA LLENAR UNA TABLA GENÉRICA ====
+function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
+    const tabla = document.getElementById(tablaId);
+    tabla.innerHTML = '';
 
     const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
     const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
     const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
     const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
 
-    if (indiceVIN === -1) {
-        console.error('No se encontró la columna VIN en los encabezados.');
-        return;
-    }
-
     let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
 
     // === colgroup dinámico ===
     const colgroup = document.createElement('colgroup');
+    if (tablaId === "tablaComisionesInformativo") {
+        colgroup.appendChild(document.createElement('col')); // columna para checkbox
+    }
     encabezados.forEach((_, index) => {
         if (index === indiceVIN) return;
-        const col = document.createElement('col');
-        colgroup.appendChild(col);
+        colgroup.appendChild(document.createElement('col'));
     });
     tabla.appendChild(colgroup);
 
-    // === encabezados de tabla ===
+    // === encabezados ===
     const thead = document.createElement('thead');
     const trHead = document.createElement('tr');
+    if (tablaId === "tablaComisionesInformativo") {
+        const thCheck = document.createElement('th');
+        thCheck.textContent = "Aplicar";
+        trHead.appendChild(thCheck);
+    }
     encabezados.forEach((encabezado, index) => {
         if (index === indiceVIN) return;
         const th = document.createElement('th');
@@ -81,14 +86,14 @@ function llenarTabla(data) {
     });
     thead.appendChild(trHead);
 
-    // === cuerpo de tabla ===
+    // === cuerpo ===
     const tbody = document.createElement('tbody');
-    tbody.id = 'tabla-cuerpo';
+    tbody.id = tablaId + '-cuerpo';
 
     if (registros.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = encabezados.length - 1;
+        td.colSpan = tablaId === "tablaComisionesInformativo" ? encabezados.length : encabezados.length - 1;
         td.textContent = 'No se encontraron registros';
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -96,18 +101,36 @@ function llenarTabla(data) {
         registros.forEach((registro, filaIndex) => {
             const tr = document.createElement('tr');
 
+            // ✅ Checkbox para tabla informativa
+            if (tablaId === "tablaComisionesInformativo") {
+                const tdCheck = document.createElement('td');
+                const check = document.createElement('input');
+                check.type = "checkbox";
+                check.dataset.gasto = parseFloat(registro[indiceGASTO]) || 0;
+                check.addEventListener("change", function () {
+                    const gasto = parseFloat(this.dataset.gasto) || 0;
+                    if (this.checked) ajusteGastos += gasto;
+                    else ajusteGastos -= gasto;
+                    recalcularUtilidad();
+                });
+                tdCheck.appendChild(check);
+                tr.appendChild(tdCheck);
+            }
+
             registro.forEach((valor, index) => {
                 if (index === indiceVIN) {
-                    if (filaIndex === 0) {
+                    if (filaIndex === 0 && tablaId === "tablaComisiones") {
                         document.querySelector('.vin').textContent = valor || '';
                     }
                     return;
                 }
 
-                const numValor = parseFloat(valor) || 0;
-                if (index === indiceGASTO) totalGasto += numValor;
-                if (index === indicePRECIO) totalPrecio += numValor;
-                if (index === indiceCOSTO) totalCosto += numValor;
+                if (calcularTotales) {
+                    const numValor = parseFloat(valor) || 0;
+                    if (index === indiceGASTO) totalGasto += numValor;
+                    if (index === indicePRECIO) totalPrecio += numValor;
+                    if (index === indiceCOSTO) totalCosto += numValor;
+                }
 
                 const td = document.createElement('td');
                 td.textContent = valor || '';
@@ -121,17 +144,24 @@ function llenarTabla(data) {
     tabla.appendChild(thead);
     tabla.appendChild(tbody);
 
-    // === totales ===
-    const utilidad = totalPrecio - totalCosto - totalGasto;
+    // Totales para tabla principal
+    if (calcularTotales) {
+        totalGastoGlobal = totalGasto;
+        totalPrecioGlobal = totalPrecio;
+        totalCostoGlobal = totalCosto;
 
-    document.querySelector('.gasto').textContent = `$${totalGasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    document.querySelector('.precio').textContent = `$${totalPrecio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    document.querySelector('.costo').textContent = `$${totalCosto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        recalcularUtilidad();
+    }
+}
+
+// ==== recalcular utilidad dinámica ====
+function recalcularUtilidad() {
+    const utilidad = totalPrecioGlobal - totalCostoGlobal - totalGastoGlobal - ajusteGastos;
+
+    document.querySelector('.gasto').textContent = `$${totalGastoGlobal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.precio').textContent = `$${totalPrecioGlobal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.querySelector('.costo').textContent = `$${totalCostoGlobal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     document.querySelector('.utilidad').textContent = `$${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-    // === extras desde DatosEncabezado ===
-    document.querySelector('.ctl').textContent = data.catalogo || '';
-    document.querySelector('.cln').textContent = data.cliente || '';
 }
 
 
@@ -140,7 +170,12 @@ function llenarTabla(data) {
 
 
 
-// Funciones auxiliares
+
+
+
+
+
+// ==== Funciones auxiliares ====
 function mostrarCargando() {
     const contenedor = document.querySelector('.tabla');
     contenedor.innerHTML = '<div class="cargando">Cargando vista...</div>';
@@ -155,7 +190,6 @@ function mostrarError(mensaje) {
     const contenedor = document.querySelector('.tabla');
     contenedor.innerHTML = `<div class="error">${mensaje}</div>`;
 }
-
 
 
 

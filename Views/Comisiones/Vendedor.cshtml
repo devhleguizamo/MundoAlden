@@ -45,41 +45,54 @@
     <div class="main">
 
         <div class="filtro">
-            <form class="content-filtro" id="">
+            <form class="content-filtro" id="filtroForm">
 
+                <!--<div class="filter-group">
+                    <p>VENDEDOR</p>
+                    <select class="vendedor">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                    -->
                 <div class="filter-group">
                     <p>EJERCICIO</p>
                     <select class="ejercicio">
-                        <option value="2023">2023</option>
-                        <option value="2024" selected>2024</option>
-                        <option value="2025">2025</option>
+                        <option value="">Todos</option>
+                        <option value="2024">2024</option>
+                        <option value="2025" selected>2025</option>
                     </select>
                 </div>
-
                 <div class="filter-group">
                     <p>PERIODO</p>
                     <select class="periodo">
+                        <option value="">Todos</option>
                         <option value="1">Enero</option>
                         <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
                         <option value="12">Diciembre</option>
                     </select>
                 </div>
-
                 <div class="filter-group">
                     <p>VIN</p>
                     <input type="text" class="vin" placeholder="Ingrese VIN" id="vinInput">
                 </div>
-
                 <div class="filter-group">
                     <p>ESTATUS</p>
                     <select class="estatus">
-                        <option value="todos">Todos</option>
-                        <option value="activo">Activo</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="cerrado">Cerrado</option>
+                        <option value="todos">TODOS</option>
+                        <option value="RECHAZO">REVISIÓN</option>
+                        <option value="PEND-AUTORIZAR">PEND-AUTORIZAR</option>
+                        <option value="">EN ESPERA</option>
                     </select>
                 </div>
-
                 <div class="filter-group btn-filtro">
                     <button type="submit" class="btn-filtrar">Filtrar</button>
                 </div>

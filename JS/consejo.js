@@ -28,6 +28,8 @@
         // Enviar los datos al backend
         const response = await fetch(`/Acceso/ExcelCarterasConsejo?empresa=${encodeURIComponent(empresa)}&ejercicio=${encodeURIComponent(ejercicio)}&periodo=${encodeURIComponent(periodo)}`);
 
+        console.log("Respuesta del servidor:", response);
+
         clearInterval(interval);
         progressBar.style.width = '100%';
 
@@ -36,6 +38,9 @@
         }
 
         const blob = await response.blob();
+
+        console.log("Blob recibido:", blob);
+
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;

@@ -32,54 +32,49 @@
             <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
         </div>
 
-        <nav class="usuario">
-            <ul class="nav_links">
-            </ul>
-            <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
-                <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
-            </button>
-        </nav>
+        <div class="logo">
+            <p class="agente">ADMINSITRATIVO</p>
+        </div>
+
+
     </div>
 
 
     <div class="main">
-
+        
         <div class="filtro">
-            <form class="content-filtro" id="">
-                <div class="filter-group">
-                    <p>SUCURSAL</p>
-                    <select class="sucursal">
-                        <option value="">Seleccionar</option>
-                        <option value="suc1">Sucursal Norte</option>
-                        <option value="suc2">Sucursal Sur</option>
-                        <option value="suc3">Sucursal Centro</option>
-                    </select>
-                </div>
-
+            <form class="content-filtro" id="filtroForm">
+                
                 <div class="filter-group">
                     <p>VENDEDOR</p>
                     <select class="vendedor">
                         <option value="">Todos</option>
-                        <option value="ven1">Juan Pérez</option>
-                        <option value="ven2">María García</option>
-                        <option value="ven3">Carlos López</option>
                     </select>
                 </div>
 
                 <div class="filter-group">
                     <p>EJERCICIO</p>
                     <select class="ejercicio">
-                        <option value="2023">2023</option>
-                        <option value="2024" selected>2024</option>
-                        <option value="2025">2025</option>
+                        <option value="" selected>TODOS</option>
+                        <option value="2025" selected>2025</option>
                     </select>
                 </div>
 
                 <div class="filter-group">
                     <p>PERIODO</p>
                     <select class="periodo">
+                        <option placejolder="Mes" value="">TODOS</option>
                         <option value="1">Enero</option>
                         <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
                         <option value="12">Diciembre</option>
                     </select>
                 </div>
@@ -92,10 +87,11 @@
                 <div class="filter-group">
                     <p>ESTATUS</p>
                     <select class="estatus">
-                        <option value="todos">Todos</option>
-                        <option value="activo">Activo</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="cerrado">Cerrado</option>
+                        <option value="Todos">TODOS</option>
+                        <option value="PENDIENTE">PENDIENTE</option>
+                        <option value="RECHAZO">REVISIÓN</option>
+                        <option value="PEND-AUTORIZAR">PEND-AUTORIZAR</option>
+                        <option value="DEFAULT">EN ESPERA</option>
                     </select>
                 </div>
 
@@ -104,6 +100,7 @@
                 </div>
             </form>
         </div>
+
 
 
 
@@ -158,6 +155,17 @@
                         <div id="vendedoresList"></div>
                         <button type="button" id="agregarVendedor" class="btn-agregar">Agregar Vendedor Adicional</button>
                     </div>
+
+                    <!-- ESTADO DEL PROCESO (SOLO SPINNER) -->
+                    <div id="estadoProceso" class="estado-proceso" style="display: none;">
+                        <div class="estado-contenido">
+                            <div class="spinner-container" id="spinnerContainer">
+                                <div class="spinner"></div>
+                                <p>Procesando, por favor espere...</p>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
                 <div class="mi-modal-footer">
                     <button id="guardarComision" class="btn-guardar">Guardar Distribución</button>

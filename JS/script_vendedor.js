@@ -1,7 +1,71 @@
-﻿// Iniciar al cargar la página
-document.addEventListener('DOMContentLoaded', function () {
-    var nombreUsuario = window.user; // Reemplaza con tu fuente real de datos
+﻿document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        // ⚡ Pasamos marca y sucursal desde variables globales
+        const response = await fetch(`/Comisiones/ObtenerFiltros?marca=${window.marca}&sucursal=${window.sucursal}`);
+        if (!response.ok) throw new Error("Error al obtener datos de filtros");
+
+        const data = await response.json();
+
+        //// ===== Llenar VENDEDOR =====
+        //const vendedorSelect = document.querySelector(".vendedor");
+        //vendedorSelect.innerHTML = '<option value="">Todos</option>';
+        //data.vendedores.forEach(vend => {
+        //    vendedorSelect.innerHTML += `<option value="${vend}">${vend}</option>`;
+        //});
+
+        // Seleccionar el vendedor actual por defecto
+        if (window.user) {
+            vendedorSelect.value = window.user;
+        }
+
+    } catch (error) {
+        console.error("Error cargando filtros:", error);
+    }
+
+    // Cargar datos iniciales
+    var nombreUsuario = window.user;
     cargarVistaDinamica(nombreUsuario);
+});
+
+//  = = = FUNCIÓN PARA APLICAR FILTRO  = = = 
+document.getElementById("filtroForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    mostrarCargando();
+
+    const requestData = {
+        nombre: window.user, // Si no selecciona vendedor, usa el usuario actual
+        marca: window.marca,
+        sucursal: window.sucursal,
+        ejercicio: document.querySelector(".ejercicio").value,
+        periodo: document.querySelector(".periodo").value,
+        vin: document.querySelector(".vin").value.trim(),
+        estatus: document.querySelector(".estatus").value
+    };
+
+    try {
+        // Usar el mismo método que existe: ObtenerVistaVendedor
+        const response = await fetch('/Comisiones/ObtenerVistaVendedor', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(requestData)
+        });
+
+        if (!response.ok) throw new Error("Error al obtener la tabla filtrada");
+
+        const data = await response.json();
+        if (!data.success) throw new Error(data.message || "Error en los datos");
+
+        llenarTabla(data.encabezados, data.registros);
+    } catch (error) {
+        console.error("Error aplicando filtro:", error);
+        mostrarError(error.message);
+    } finally {
+        ocultarCargando();
+    }
 });
 
 function cargarVistaDinamica(nombre) {
@@ -35,7 +99,6 @@ function cargarVistaDinamica(nombre) {
             ocultarCargando();
         });
 }
-
 
 function llenarTabla(encabezados, registros) {
     const tabla = document.getElementById('tablaComisiones');
@@ -114,9 +177,6 @@ function llenarTabla(encabezados, registros) {
                         estatusLower = 'revision'; // actualizar para que coincida con clase CSS
                     }
 
-                    // Asignar texto visible
-                    estatusSpan.textContent = textoEstatus;
-
                     // Asignar texto visible (modificado para cambiar "acepto" por "AUTORIZADO")
                     if (estatusLower.includes('acepto')) {
                         textoEstatus = 'AUTORIZADA'; // Cambiamos el texto aquí
@@ -131,15 +191,12 @@ function llenarTabla(encabezados, registros) {
                         estatusSpan.classList.add('pend-autorizar');
                     }
 
-                    estatusSpan.textContent = textoEstatus; // Asignamos el texto final (que ahora puede ser "AUTORIZADO")
-
-
+                    estatusSpan.textContent = textoEstatus; // Asignamos el texto final
 
                     td.appendChild(estatusSpan);
                 } else {
                     td.textContent = valor || '';
                 }
-
 
                 tr.appendChild(td);
             });
