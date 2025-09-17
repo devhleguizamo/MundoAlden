@@ -209,17 +209,22 @@ function llenarTabla(encabezados, registros) {
                 vendedor: vendedor // Agregar el vendedor principal también
             };
 
-            // Botón Detalle
+            // Botón Detalle - MODIFICADO para incluir MOVIMIENTO, FOLIO y CONCEPTO
             const tdDetalle = document.createElement('td');
             const botonDetalle = document.createElement('button');
             botonDetalle.className = 'btn btn-link p-0';
             const img = document.createElement('img');
-            img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAD40lEQVR4nO3Zy0/UQBwH8Po4+peYdECjiTEEkUi8GS/GgzGYeJQDFyC+sh7UlAMawIi2QHyAIhAjKuryNoKGl09Ag4q8BN2syIq4CMx8TbvozgK7W9tpjQmTzK38+vvs/GamzEjSSltpKy1u2+bBWllDNtFoF1HpT6Ix8F3W6J09lVjz+/mEYmwnKvUvfi7ib1Q6JnmwWnIleZU2x0pG7zmNyCtsR05eG3JSr9KueM8vIEocR8gqcuIlsruKQetmKOpkKGxnyG5g2FwaH0DcQBhls/Cyw03AvbdAbT9Q8wao7gMqehjKXjBcesZQzCHOPGbIbWU4+ZDB08xwpIEhqy4qotQxBF/zDR+AxgHA+y6EuGUBEWMkSh1B8C95NAS0DEYi/nYk+Hg7y11A8C94MgLbCD5e5n0XEHzwjlFERZgtJz5eVp0LCD5w9xhiIsyMRGJxOF52vQsIPujzcdhGpF41t7yS0AbZKRTQ8xmmELHKKavePIBoDEIBr30wjaiJg0gtiywn4gag3w9hCLObnSQS8O4L/hphd7OTRAIGJmAJYWezk0QChibhCoI4BRgJwBUEcQrw8RtcQRCnAONTcAVBnAL4puEKInFhf5A1OisU4P8BVxDpNQwJKp0nKs0VCpgIQjgi4z7DxhKGrZcZdlUyZHoZijr0kaAnbCe/GDA5A+GITSVLPx+2XGI4eBdVwgGBGQhHZHqjfBOplMkajgoFTP2EI4gHb4HyV8CxFiCZ/9xWKSMa9goDfJ+FYwjvwpyo7IVxTMMhPq0/h3VCANOzsIS43gPjnEifpHriZhDJ3EjIKg4JAQTnYAmx71Y4xo1ecyNxrBn8KNQJAczMwxIi6XI4RtuQuXIqfxkGyBodFQKYnYclxAZuqdTng5k5UdvPjYBGZ4QA5igsIVLKwjH0RM1M7Oo+B0ZgnsISIv1OOEZRt7nV6VQrB1CpVwyAwRLiQnc4mbRrDL2+2IjmQSDFiVWI6gALCH0ib+MSSr8dHdE2DOPEgluBxoXtAzrAKqKyD0jgYu24xnC+K1Qyfb5Q2eS3A9v55EPl02TrhI4/XtcTtYM42xGJIJoLlyD8BcfFp6FE7Y4EX05kmZ58hSHpSuQ1leWzUjNXTNG6/mtneBm+BpfOCf3HOHCbGUus/v+AXjr7axgKOoDOj6iQgFWyRotsI/RLPqLRFqsIY/cdxYVAEMpkEMpEEIp/GopvGsrYFJTRAJThAJShSSgDEzj+3o+0Py8XiTCuWVXaudw1a9RufNPTm7YmIQQh/mnzYLU+kSMQGi2Q/qvmiUTIKv0u/XfNYyDyiUqDskpP/+t0hLRfrgRtRolH8E8AAAAASUVORK5CYII=";
+            img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAD40lEQVR4nO3Zy0/UQBwH8Po4+peYdECjiTEEkUi8GS/GgzGYeJQDFyC+sh7UlAMawIi2QHyAIhAjKuryNoKGl09Ag4q8BN2syIq4CMx8TbvozgK7W9tpjQmTzK38+vvs/GamzEjSSltpKy1u2+bBWllDNtFoF1HpT6Ix8F3W6J09lVjz+/mEYmwnKvUvfi7ib1Q6JnmwWnIleZU2x0pG7zmNyCtsR05eG3JSr9KueM8vIEocR8gqcuIlsruKQetmKOpkKGxnyG5g2FwaH0DcQBhls/Cyw03AvbdAbT9Q8wao7gMqehjKXjBcesZQzCHOPGbIbWU4+ZDB08xwpIEhqy4qotQxBF/zDR+AxgHA+y6EuGUBEWMkSh1B8C95NAS0DEYi/nYk+Hg7y11A8C94MgLbCD5e5n0XEHzwjlFERZgtJz5eVp0LCD5w9xhiIsyMRGJxOF52vQsIPujzcdhGpF41t7yS0AbZKRTQ8xmmELHKKavePIBoDEIBr30wjaiJg0gtiywn4gag3w9hCLObnSQS8O4L/hphd7OTRAIGJmAJYWezk0QChibhCoI4BRgJwBUEcQrw8RtcQRCnAONTcAVBnAL4puEKInFhf5A1OisU4P8BVxDpNQwJKp0nKs0VCpgIQjgi4z7DxhKGrZcZdlUyZHoZijr0kaAnbCe/GDA5A+GITSVLPx+2XGI4eBdVwgGBGQhHZHqjfBOplMkajgoFTP2EI4gHb4HyV8CxFiCZ/9xWKSMa9goDfJ+FYwjvwpyo7IVxTMMhPq0/h3VCANOzsIS43gPjnEifpHriZhDJ3EjIKg4JAQTnYAmx71Y4RtuQuXIqfxkGyBodFQKYnYclxAZuqdTng5k5UdvPjYBGZ4QA5igsIVLKwjH0RM1M7Oo+B0ZgnsISIv1OOEZRt7nV6VQrB1CpVwyAwRLiQnc4mbRrDL2+2IjmQSDFiVWI6gALCH0ib+MSSr8dHdE2DOPEgluBxoXtAzrAKqKyD0jgYu24xnC+K1Qyfb5Q2eS3A9v55EPl02TrhI4/XtcTtYM42xGJIJoLlyD8BcfFp6FE7Y4EX05kmZ58hSHpSuQ1leWzUjNXTNG6/mtneBm+BpfOCf3HOHCbGUus/v+AXjr7axgKOoDOj6iQgFWyRotsI/RLPqLRFqsIY/cdxYVAEMpkEMpEEIp/GopvGsrYFJTRAJThAJShSSgDEzj+3o+0Py8XiTCuWVXaudw1a9RufNPTm7YmIQQh/mnzYLU+kSMQGi2Q/qvmiUTIKv0u/XfNYyDyiUqDskpP/+t0hLRfrgRtRolH8E8AAAAASUVORK5CYII=";
             img.alt = "Ver detalle";
             img.style.width = "24px";
             img.style.cursor = "pointer";
             botonDetalle.onclick = function () {
-                const url = `/Comisiones/Comisionista_dtll?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}&nombre=${encodeURIComponent(window.user)}`;
+                // 👇 MODIFICADO: Ahora incluye MOVIMIENTO, FOLIO y CONCEPTO en la URL
+                const movimiento = datosAdicionales.movimiento || '';
+                const folio = datosAdicionales.folio || '';
+                const concepto = datosAdicionales.concepto || '';
+
+                const url = `/Comisiones/Comisionista_dtll?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}&nombre=${encodeURIComponent(window.user)}&vendedor=${encodeURIComponent(vendedor)}&movimiento=${encodeURIComponent(movimiento)}&folio=${encodeURIComponent(folio)}&concepto=${encodeURIComponent(concepto)}`;
                 window.location.href = url;
             };
             botonDetalle.appendChild(img);
@@ -452,21 +457,16 @@ function mostrarError(mensaje) {
 
 
 
-// ======================= BOTÓN GUARDAR COMISIÓN (MODIFICADO CON VENTANAS EMERGENTES) =======================
+// ======================= BOTÓN GUARDAR COMISIÓN (MODIFICADO CON RESUMEN) =======================
 document.getElementById('guardarComision').addEventListener('click', () => {
-    // Obtener elementos de estado (solo para el spinner)
     const estadoProceso = document.getElementById('estadoProceso');
     const spinnerContainer = document.getElementById('spinnerContainer');
     const guardarBtn = document.getElementById('guardarComision');
 
-    // Mostrar spinner de carga
     spinnerContainer.style.display = 'block';
     estadoProceso.style.display = 'block';
-
-    // Deshabilitar botón durante el proceso
     guardarBtn.disabled = true;
 
-    // Obtener todos los datos del modal
     const datosCompletos = JSON.parse(document.getElementById('modalOverlay').dataset.datosCompletos || '{}');
     const {
         vin,
@@ -499,8 +499,9 @@ document.getElementById('guardarComision').addEventListener('click', () => {
 
     let pendientes = vendedoresRows.length;
     let errores = [];
+    let exitos = []; // 👈 Nuevo arreglo para los registros exitosos
 
-    vendedoresRows.forEach((row, index) => {
+    vendedoresRows.forEach((row) => {
         const nombreInput = row.querySelector('.nombre');
         const porcentajeInput = row.querySelector('.porcentaje');
         const importeInput = row.querySelector('.importe');
@@ -509,10 +510,8 @@ document.getElementById('guardarComision').addEventListener('click', () => {
 
         if (nombreInput) {
             if (nombreInput.tagName === 'INPUT') {
-                // Es el vendedor principal (input readonly)
                 nombre = nombreInput.value.trim();
             } else if (nombreInput.tagName === 'SELECT') {
-                // Es un vendedor adicional (select)
                 if (nombreInput.selectedIndex > 0) {
                     nombre = nombreInput.options[nombreInput.selectedIndex].text.trim();
                 }
@@ -524,26 +523,18 @@ document.getElementById('guardarComision').addEventListener('click', () => {
 
         if (!nombre || nombre === 'Seleccionar vendedor') {
             pendientes--;
-            if (pendientes === 0 && errores.length > 0) {
-                ocultarSpinner(estadoProceso, guardarBtn);
-                mostrarErrorPopup('Algunos errores ocurrieron:\n' + errores.join('\n'));
-            } else if (pendientes === 0) {
-                ocultarSpinner(estadoProceso, guardarBtn);
-                mostrarExitoPopup();
-                document.getElementById('modalOverlay').style.display = 'none';
-            }
+            if (pendientes === 0) finalizarProceso();
             return;
         }
 
         const comision = (utilidad * (porcentaje / 100)) + importe;
 
-        // POST con todos los datos adicionales para ambas tablas
         fetch('/Comisiones/GuardarDistribucion', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
-                Comisionista: window.user,   // Usuario que ejecuta
-                Vendedor: nombre,            // 👈 El vendedor real de cada fila
+                Comisionista: window.user,
+                Vendedor: nombre,
                 VIN: vin,
                 Comision: comision,
                 Fecha: fechaComision,
@@ -566,31 +557,41 @@ document.getElementById('guardarComision').addEventListener('click', () => {
             .then(data => {
                 pendientes--;
                 if (!data.success) {
-                    errores.push(`Vendedor ${nombre}: ${data.message}`);
+                    errores.push(`❌ Vendedor ${nombre}: ${data.message}`);
+                } else {
+                    exitos.push(`✅ Vendedor ${nombre}: Guardado correctamente`);
                 }
-
-                if (pendientes === 0) {
-                    ocultarSpinner(estadoProceso, guardarBtn);
-                    if (errores.length === 0) {
-                        mostrarExitoPopup();
-                        document.getElementById('modalOverlay').style.display = 'none';
-                    } else {
-                        mostrarErrorPopup('Algunos errores ocurrieron:\n' + errores.join('\n'));
-                    }
-                }
+                if (pendientes === 0) finalizarProceso();
             })
             .catch(err => {
                 pendientes--;
-                errores.push(`Vendedor ${nombre}: Error en la petición - ${err.message}`);
-                console.error(`Error para vendedor ${nombre}:`, err);
-
-                if (pendientes === 0) {
-                    ocultarSpinner(estadoProceso, guardarBtn);
-                    mostrarErrorPopup('Algunos errores ocurrieron:\n' + errores.join('\n'));
-                }
+                errores.push(`❌ Vendedor ${nombre}: Error en la petición - ${err.message}`);
+                if (pendientes === 0) finalizarProceso();
             });
     });
+
+    function finalizarProceso() {
+        ocultarSpinner(estadoProceso, guardarBtn);
+
+        if (errores.length === 0) {
+            // Todos OK
+            mostrarExitoPopup(exitos.join('\n'));
+            document.getElementById('modalOverlay').style.display = 'none';
+        } else if (exitos.length === 0) {
+            // Todos fallaron
+            mostrarErrorPopup('Ningún registro fue insertado:\n' + errores.join('\n'));
+        } else {
+            // Mixto
+            mostrarErrorPopup(
+                '⚠️ Algunos registros tuvieron problemas:\n\n' +
+                'EXITOSOS:\n' + exitos.join('\n') + '\n\n' +
+                'ERRORES:\n' + errores.join('\n')
+            );
+        }
+    }
 });
+
+
 
 // Función para ocultar el spinner
 function ocultarSpinner(estadoProceso, guardarBtn) {

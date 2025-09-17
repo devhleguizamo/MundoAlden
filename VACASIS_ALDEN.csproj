@@ -686,6 +686,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Views\Acceso\trigger_Cambio_Password.sql" />
+    <Content Include="Views\Comisiones\Trigger_FlujoComisiones_Notificaciones.sql" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
