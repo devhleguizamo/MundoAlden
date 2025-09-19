@@ -950,6 +950,7 @@
 
         comi.addEventListener('click', function () {
 
+            //fetch(`/Comisiones/AccesoComisiones?correo=${encodeURIComponent(correo)}&marca=${encodeURIComponent(marca)}&sucursal=${encodeURIComponent(sucursal)}`)
             fetch(`/Comisiones/AccesoComisiones?correo=${encodeURIComponent(correo)}`)
                 .then(response => response.json())
                 .then(data => {

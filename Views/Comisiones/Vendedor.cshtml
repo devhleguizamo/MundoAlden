@@ -32,13 +32,9 @@
             <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
         </div>
 
-        <nav class="usuario">
-            <ul class="nav_links">
-            </ul>
-            <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn">
-                <i class="fa-solid fa-door-open fa-2xl" style="color: #ffffff;"></i>
-            </button>
-        </nav>
+        <div class="logo">
+            <p class="agente">VENDEDOR</p>
+        </div>
     </div>
 
 
@@ -97,6 +93,8 @@
                     <button type="submit" class="btn-filtrar">Filtrar</button>
                 </div>
             </form>
+            <!-- 🔹 Contadores de estatus -->
+            <div id="estatusCounters" class="estatus-counters"></div>
         </div>
 
 

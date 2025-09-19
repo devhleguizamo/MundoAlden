@@ -33,18 +33,17 @@
         </div>
 
         <div class="logo">
-            <p class="agente">ADMINSITRATIVO</p>
+            <p class="agente">ADMINISTRATIVO</p>
         </div>
-
 
     </div>
 
 
     <div class="main">
-        
+
         <div class="filtro">
             <form class="content-filtro" id="filtroForm">
-                
+
                 <div class="filter-group">
                     <p>VENDEDOR</p>
                     <select class="vendedor">
@@ -88,10 +87,10 @@
                     <p>ESTATUS</p>
                     <select class="estatus">
                         <option value="Todos">TODOS</option>
-                        <option value="PENDIENTE">PENDIENTE</option>
+                        <option value="PENDIENTE">ENVIADA</option>
                         <option value="RECHAZO">REVISIÓN</option>
                         <option value="PEND-AUTORIZAR">PEND-AUTORIZAR</option>
-                        <option value="DEFAULT">EN ESPERA</option>
+                        <option value="DEFAULT">PENDIENTE</option>
                     </select>
                 </div>
 
@@ -99,6 +98,8 @@
                     <button type="submit" class="btn-filtrar">Filtrar</button>
                 </div>
             </form>
+            <!-- 🔹 Contadores de estatus -->
+            <div id="estatusCounters" class="estatus-counters"></div>
         </div>
 
 
@@ -172,6 +173,46 @@
                 </div>
             </div>
         </div>
+
+
+
+
+        <div class="mi-modal-overlay" id="modalAjusteOverlay">
+            <div class="mi-modal">
+                <div class="mi-modal-header">
+                    <h2>Ajuste de Comisión</h2>
+                    <button class="close-btn" id="closeAjusteModal">&times;</button>
+                </div>
+                <div class="mi-modal-body">
+                    <!-- DETALLES DEL AJUSTE -->
+                    <div class="detalle-comision">
+                        <h3>Detalle del Ajuste</h3>
+                        <p id="detalleAjuste">Aquí se cargarán los datos del ajuste</p>
+                    </div>
+
+                    <!-- Ajuste de porcentaje e importe -->
+                    <div class="vendedores-container">
+                        <h3>Ajuste de Distribución</h3>
+                        <div class="vendedores-header">
+                            <span>Vendedor</span>
+                            <span>Porcentaje</span>
+                            <span>Importe</span>
+                        </div>
+                        <div id="vendedorAjuste">
+                            <span id="nombreVendedor"></span>
+                            <input type="number" id="porcentajeAjuste" placeholder="%" min="0" max="100">
+                            <input type="number" id="importeAjuste" placeholder="$" min="0" step="0.01">
+                        </div>
+                    </div>
+                </div>
+                <div class="mi-modal-footer">
+                    <button id="guardarAjuste" class="btn-guardar">Guardar Ajuste</button>
+                </div>
+            </div>
+        </div>
+
+
+
 
 
 

@@ -96,11 +96,33 @@ body {
 }
 
 
+.agente {
+    font-family: 'Arial', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+    text-align: center;
+}
 
 
-/* Estilos para FILTRO - Versión compacta */
+
+
+
+
+
+
+/* ================= FILTRO COMPACTO ================= */
 .filtro {
-    justify-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
 }
 
 .content-filtro {
@@ -109,83 +131,73 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 10px;
-    max-width: 1000px;
-    padding: 8px;
-    margin: 10px 0;
-    border-radius: 15px;
+    gap: 6px;
+    max-width: 900px;
+    padding: 6px;
+    margin: 8px 0;
+    border-radius: 12px;
 }
 
 .filter-group {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    min-width: 100px;
+    gap: 2px;
+    min-width: 90px;
 }
 
     .filter-group p {
         margin: 0;
-        color: white;
+        color: #fff;
         font-weight: bold;
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .filter-group select,
     .filter-group input {
-        padding: 6px 10px;
+        padding: 4px 8px;
         border: none;
-        border-radius: 8px;
+        border-radius: 6px;
         width: 100%;
-        font-size: 12px;
+        font-size: 11px;
     }
 
 .btn-filtrar {
-    padding: 7px 18px;
+    padding: 5px 12px;
     background: #27ae60;
-    color: white;
+    color: #fff;
     border: none;
-    border-radius: 5px;
+    border-radius: 4px;
     cursor: pointer;
+    font-size: 11px;
     transition: all 0.2s ease;
-    font-size: 12px;
 }
 
     .btn-filtrar:hover {
         background-color: #219653;
-        box-shadow: 0 3px 6px rgba(39, 174, 96, 0.3);
+        box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
     }
 
-
-
-
-
+/* ================= TABLA COMPACTA ================= */
 .tabla {
     width: 100%;
-    max-height: 80vh; /* en lugar de 500px */
-    overflow-y: auto;
-    overflow-x: auto;
-    margin: 10px 0;
+    max-height: 70vh;
+    overflow: auto;
+    margin: 8px 0;
     background: #f8f9fa;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
 }
 
-    /* Table */
     .tabla table {
         width: 100%;
         border-collapse: collapse;
         text-align: center;
-        font-size: 14px;
+        font-size: 13px;
         color: #495057;
         white-space: nowrap;
+        table-layout: auto;
     }
 
-    .tabla table {
-        table-layout: auto; /* para que las columnas puedan cambiar de tamaño */
-    }
-
-
-    /* Table Header */
     .tabla thead {
         background: #002c42;
         color: #fff;
@@ -196,65 +208,72 @@ body {
     }
 
         .tabla thead th {
-            padding: 10px;
-            font-size: 12px;
-            background: #002c42; /* Repetir color para sticky */
-        }
-
-        /* Contenedor del encabezado para posicionar el handle */
-        .tabla thead th {
+            padding: 8px;
+            font-size: 11px;
             position: relative;
-            user-select: none; /* Evitar selección de texto mientras se arrastra */
+            user-select: none;
         }
 
-            /* Handle para redimensionar: un pequeño div al borde derecho */
             .tabla thead th .resize-handle {
                 position: absolute;
                 right: 0;
                 top: 0;
-                width: 5px;
+                width: 4px;
                 height: 100%;
                 cursor: col-resize;
-                user-select: none;
             }
 
-
-    /* Table Body Rows */
     .tabla tbody tr {
-        transition: background 0.3s ease;
+        transition: background 0.2s ease;
     }
 
         .tabla tbody tr:hover {
-            background: rgba(0, 180, 216, 0.1);
+            background: rgba(0, 180, 216, 0.08);
         }
 
-    /* Table Cells */
     .tabla tbody td {
-        padding: 10px;
+        padding: 6px;
         border-bottom: 1px solid #e4e4e4;
-        font-size: 13px;
-        white-space: normal; /* permite que el texto haga salto de línea si es necesario */
+        font-size: 12px;
+        white-space: normal;
     }
 
-
-        /* Status Styling */
+        /* ================= ESTATUS ================= */
         .tabla tbody td p {
             margin: 0;
             font-weight: 600;
             text-transform: uppercase;
+            font-size: 11px;
         }
 
             .tabla tbody td p[color="#04d804"] {
-                color: #04d804; /* Green for "PUNTUAL" */
+                color: #04d804;
             }
-
+            /* verde */
             .tabla tbody td p[color="#888"] {
-                color: #888; /* Gray for "REGISTRO INCOMPLETO" */
+                color: #888;
             }
-
+            /* gris */
             .tabla tbody td p[color="#d82404"] {
-                color: #d82404; /* Red for "RETARDO" */
+                color: #d82404;
             }
+/* rojo */
+
+/* ================= CONTADORES DE ESTATUS COMPACTOS ================= */
+.contadores-estatus-compacto {
+    display: flex;
+    gap: 3px;
+    margin-left: 8px;
+}
+
+    .contadores-estatus-compacto .chip {
+        display: inline-block;
+        font-size: 10px;
+        padding: 2px 5px;
+        border-radius: 10px;
+        color: #fff;
+        font-weight: bold;
+    }
 
 
 

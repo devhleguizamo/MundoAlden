@@ -67,7 +67,62 @@ document.getElementById("filtroForm").addEventListener("submit", async (e) => {
         ocultarCargando();
     }
 });
+// ===================== CONTADORES DE ESTATUS =====================
+function actualizarContadoresEstatus(registros, indiceEstatus) {
+    const contadores = {
+        ENVIADA: 0,
+        "REVISIÓN": 0,
+        "EN VALIDACION": 0,
+        PENDIENTE: 0
+    };
 
+    registros.forEach(registro => {
+        let estatus = registro[indiceEstatus] ? registro[indiceEstatus].trim().toUpperCase() : 'PENDIENTE';
+        if (estatus.includes('RECHAZO') || estatus.includes('REVISION')) estatus = 'REVISIÓN';
+        else if (estatus.includes('ACEPTO')) estatus = 'ENVIADA';
+        else if (estatus.includes('PEND-AUTORIZAR')) estatus = 'EN VALIDACION';
+        else if (estatus.includes('PENDIENTE') || estatus === '') estatus = 'PENDIENTE';
+
+        if (contadores[estatus] !== undefined) contadores[estatus]++;
+    });
+
+    let contenedor = document.getElementById("estatusCounters");
+    if (!contenedor) {
+        contenedor = document.createElement("div");
+        contenedor.id = "estatusCounters";
+        contenedor.className = "estatus-counters";
+        document.querySelector(".filtro").appendChild(contenedor);
+    }
+
+    contenedor.innerHTML = `
+        <span class="chip enviada">ENVIADA: ${contadores.ENVIADA}</span>
+        <span class="chip revision">REVISIÓN: ${contadores["REVISIÓN"]}</span>
+        <span class="chip validacion">EN VALIDACION: ${contadores["EN VALIDACION"]}</span>
+        <span class="chip pendiente">PENDIENTE: ${contadores.PENDIENTE}</span>
+    `;
+
+    const estilos = [
+        { clase: "enviada", color: "#4caf50" },
+        { clase: "revision", color: "#f44336" },
+        { clase: "validacion", color: "#ff9800" },
+        { clase: "pendiente", color: "#9e9e9e" }
+    ];
+
+    estilos.forEach(e => {
+        const chip = contenedor.querySelector(`.${e.clase}`);
+        if (chip) {
+            chip.style.display = "inline-block";
+            chip.style.fontSize = "12px";
+            chip.style.padding = "2px 6px";
+            chip.style.marginRight = "4px";
+            chip.style.borderRadius = "12px";
+            chip.style.color = "#fff";
+            chip.style.backgroundColor = e.color;
+        }
+    });
+}
+
+// ===================== CARGAR VISTA DINÁMICA =====================
 function cargarVistaDinamica(nombre) {
     mostrarCargando();
 
@@ -90,6 +145,10 @@ function cargarVistaDinamica(nombre) {
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
             llenarTabla(data.encabezados, data.registros);
+
+            // Actualizar contadores
+            const indiceEstatus = data.encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
+            if (indiceEstatus !== -1) actualizarContadoresEstatus(data.registros, indiceEstatus);
         })
         .catch(error => {
             mostrarError(error.message);
@@ -100,17 +159,20 @@ function cargarVistaDinamica(nombre) {
         });
 }
 
+// ===================== LLENAR TABLA =====================
 function llenarTabla(encabezados, registros) {
     const tabla = document.getElementById('tablaComisiones');
     tabla.innerHTML = '';
 
     const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
+    const indiceEstatus = encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
+
     if (indiceVIN === -1) {
         console.error('No se encontró la columna VIN en los encabezados.');
         return;
     }
 
-    let indiceEstatus = encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
+    // Mover ESTATUS al final
     if (indiceEstatus > -1 && indiceEstatus !== encabezados.length - 1) {
         const estatusEnc = encabezados.splice(indiceEstatus, 1)[0];
         encabezados.push(estatusEnc);
@@ -118,12 +180,8 @@ function llenarTabla(encabezados, registros) {
 
     // Crear colgroup
     const colgroup = document.createElement('colgroup');
-    encabezados.forEach(() => {
-        const col = document.createElement('col');
-        colgroup.appendChild(col);
-    });
-    const extraCol = document.createElement('col');
-    colgroup.appendChild(extraCol);
+    encabezados.forEach(() => colgroup.appendChild(document.createElement('col')));
+    colgroup.appendChild(document.createElement('col')); // Botón detalle
     tabla.appendChild(colgroup);
 
     // Crear thead
@@ -153,47 +211,36 @@ function llenarTabla(encabezados, registros) {
     } else {
         registros.forEach(registro => {
             const tr = document.createElement('tr');
-
             const vin = registro[indiceVIN];
-            const estatusValor = registro.pop(); // ESTATUS como última columna
-            registro.splice(encabezados.length - 1, 0, estatusValor); // Insertar antes del botón
 
             registro.forEach((valor, index) => {
                 const td = document.createElement('td');
 
-                if (index === encabezados.length - 1) {
-                    td.textContent = ''; // vacía porque usaremos span
-                    td.classList.add('estatus-td'); // para centrar con flexbox
+                if (index === indiceEstatus) {
+                    td.className = 'estatus-td';
+                    const span = document.createElement('span');
+                    span.className = 'estatus';
 
-                    const estatusSpan = document.createElement('span');
-                    estatusSpan.classList.add('estatus');
+                    // Determinar clase sin afectar estilos CSS existentes
+                    let texto = valor ? valor.trim() : 'PENDIENTE';
+                    const cls = texto.toLowerCase();
 
-                    let textoEstatus = valor && valor.trim() !== '' ? valor : 'En espera';
-                    let estatusLower = textoEstatus.toLowerCase();
-
-                    // Reemplazar texto si incluye "rechazo"
-                    if (estatusLower.includes('rechazo')) {
-                        textoEstatus = 'Revisión';
-                        estatusLower = 'revision'; // actualizar para que coincida con clase CSS
+                    if (cls.includes('rechazo') || cls.includes('revision')) {
+                        span.classList.add('revision');
+                        texto = 'REVISIÓN';
+                    } else if (cls.includes('acepto')) {
+                        span.classList.add('acepto');
+                        texto = 'ENVIADA';
+                    } else if (cls.includes('pend-autorizar')) {
+                        span.classList.add('pend-autorizar');
+                        texto = 'EN VALIDACION';
+                    } else {
+                        span.classList.add('pendiente');
+                        texto = 'PENDIENTE';
                     }
 
-                    // Asignar texto visible (modificado para cambiar "acepto" por "AUTORIZADO")
-                    if (estatusLower.includes('acepto')) {
-                        textoEstatus = 'AUTORIZADA'; // Cambiamos el texto aquí
-                        estatusSpan.classList.add('acepto'); // La clase CSS sigue siendo 'acepto' (para mantener estilos)
-                    } else if (estatusLower.includes('pendiente')) {
-                        estatusSpan.classList.add('pendiente');
-                    } else if (estatusLower.includes('revision')) {
-                        estatusSpan.classList.add('revision');
-                    } else if (estatusLower.includes('espera')) {
-                        estatusSpan.classList.add('espera');
-                    } else if (estatusLower.includes('pend-autorizar')) {
-                        estatusSpan.classList.add('pend-autorizar');
-                    }
-
-                    estatusSpan.textContent = textoEstatus; // Asignamos el texto final
-
-                    td.appendChild(estatusSpan);
+                    span.textContent = texto;
+                    td.appendChild(span);
                 } else {
                     td.textContent = valor || '';
                 }
@@ -201,25 +248,22 @@ function llenarTabla(encabezados, registros) {
                 tr.appendChild(td);
             });
 
-            // Celda botón "Ver detalle"
-            const tdIcono = document.createElement('td');
-            const boton = document.createElement('button');
-            boton.className = 'btn btn-link p-0';
-
+            // Botón detalle
+            const tdBoton = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-link p-0';
             const img = document.createElement('img');
             img.src = "https://img.icons8.com/pulsar-gradient/48/view-file.png";
             img.alt = "Ver detalle";
             img.style.width = "24px";
             img.style.cursor = "pointer";
-
-            boton.onclick = function () {
+            btn.onclick = () => {
                 const url = `/Comisiones/Vendedor_dtll?vin=${encodeURIComponent(vin)}&nombre=${encodeURIComponent(window.user)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`;
                 window.location.href = url;
             };
-
-            boton.appendChild(img);
-            tdIcono.appendChild(boton);
-            tr.appendChild(tdIcono);
+            btn.appendChild(img);
+            tdBoton.appendChild(btn);
+            tr.appendChild(tdBoton);
 
             tbody.appendChild(tr);
         });

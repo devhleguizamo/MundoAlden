@@ -211,17 +211,28 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
                     return;
                 }
 
-                if (calcularTotales) {
+                const td = document.createElement('td');
+
+                // Convertir a número solo si es GASTO, PRECIO o COSTO
+                if ([indiceGASTO, indicePRECIO, indiceCOSTO].includes(index)) {
                     const numValor = parseFloat(valor) || 0;
-                    if (index === indiceGASTO) totalGasto += numValor;
-                    if (index === indicePRECIO) totalPrecio += numValor;
-                    if (index === indiceCOSTO) totalCosto += numValor;
+
+                    // Sumar a totales si corresponde
+                    if (calcularTotales) {
+                        if (index === indiceGASTO) totalGasto += numValor;
+                        if (index === indicePRECIO) totalPrecio += numValor;
+                        if (index === indiceCOSTO) totalCosto += numValor;
+                    }
+
+                    // Mostrar con formato monetario
+                    td.textContent = `$${numValor.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                } else {
+                    td.textContent = valor || '';
                 }
 
-                const td = document.createElement('td');
-                td.textContent = valor || '';
                 tr.appendChild(td);
             });
+
 
             tbody.appendChild(tr);
         });
@@ -311,6 +322,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const folio = window.folio || new URLSearchParams(window.location.search).get('folio') || '';
         const concepto = window.concepto || new URLSearchParams(window.location.search).get('concepto') || '';
 
+        // ✅ CALCULAR LA UTILIDAD ACTUAL
+        const utilidadTexto = document.querySelector('.utilidad').textContent.replace('$', '').replace(/,/g, '');
+        const utilidad = parseFloat(utilidadTexto) || 0;
+
         const formData = new URLSearchParams();
         formData.append("Comisionista", comisionista);
         formData.append("VIN", vin);
@@ -325,6 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("folio", folio);
         formData.append("concepto", concepto);
         formData.append("RegistrosSeleccionados", JSON.stringify(registrosSeleccionados));
+        formData.append("Utilidad", utilidad);
 
         try {
             const response = await fetch('/Comisiones/EnviarComision', {

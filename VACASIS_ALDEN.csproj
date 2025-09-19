@@ -267,6 +267,7 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AccesoController.cs" />
     <Compile Include="Controllers\AdmController.cs" />
+    <Compile Include="Controllers\AutorizacionesController.cs" />
     <Compile Include="Controllers\ComisionesController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
@@ -372,6 +373,7 @@
     <Content Include="CSS\Style_asis_corpo.css" />
     <Content Include="CSS\Style_asis_gh.css" />
     <Content Include="CSS\Style_asis_jefe.css" />
+    <Content Include="CSS\Style_Autorizaciones.css" />
     <Content Include="CSS\Style_autorizador.css" />
     <Content Include="CSS\Style_autorizadorDTL.css" />
     <Content Include="CSS\Style_Bitacora.css" />
@@ -617,6 +619,7 @@
     <Content Include="JS\reporte.js" />
     <Content Include="JS\reporteResumen.js" />
     <Content Include="JS\Resumen.js" />
+    <Content Include="JS\script_autorizaciones.js" />
     <Content Include="JS\script_autorizador.js" />
     <Content Include="JS\lanzamiento.js" />
     <Content Include="JS\Menu.js" />
@@ -790,6 +793,7 @@
     <Content Include="Views\Reportes\ReporteConsejoD.cshtml" />
     <Content Include="Views\Reportes\LapPC.cshtml" />
     <Content Include="Views\Reportes\ReporteConsejoR.cshtml" />
+    <Content Include="Views\Autorizaciones\Autorizaciones.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

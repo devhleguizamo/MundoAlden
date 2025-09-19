@@ -129,7 +129,7 @@ function llenarTabla(encabezados, registros) {
     const indiceSucursal = encabezados.findIndex(enc => enc.toUpperCase() === 'SUCURSAL');
     const indiceEjercicio = encabezados.findIndex(enc => enc.toUpperCase() === 'EJERCICIO');
     const indicePeriodo = encabezados.findIndex(enc => enc.toUpperCase() === 'PERIODO');
-    const indiceProceso = encabezados.findIndex(enc => enc.toUpperCase() === 'PROCESO');
+    const indiceProceso = encabezados.findIndex(enc => enc.toUpperCase() === 'PROCESO'); // 👈 se oculta
     const indiceMovimiento = encabezados.findIndex(enc => enc.toUpperCase() === 'MOVIMIENTO');
     const indiceFolio = encabezados.findIndex(enc => enc.toUpperCase() === 'FOLIO');
     const indiceConcepto = encabezados.findIndex(enc => enc.toUpperCase() === 'CONCEPTO');
@@ -139,24 +139,28 @@ function llenarTabla(encabezados, registros) {
         return;
     }
 
-    // colgroup dinámico
+    // colgroup dinámico (ocultamos PROCESO)
     const colgroup = document.createElement('colgroup');
-    encabezados.forEach(() => colgroup.appendChild(document.createElement('col')));
+    encabezados.forEach((_, index) => {
+        if (index === indiceProceso) return; // 👈 excluir PROCESO
+        colgroup.appendChild(document.createElement('col'));
+    });
     colgroup.appendChild(document.createElement('col')); // Detalle
     colgroup.appendChild(document.createElement('col')); // Compartir
-    colgroup.appendChild(document.createElement('col')); // Acción
+    colgroup.appendChild(document.createElement('col')); // Ajuste
     tabla.appendChild(colgroup);
 
-    // thead
+    // thead (ocultamos PROCESO)
     const thead = document.createElement('thead');
     const trHead = document.createElement('tr');
-    encabezados.forEach(encabezado => {
+    encabezados.forEach((encabezado, index) => {
+        if (index === indiceProceso) return; // 👈 excluir PROCESO
         const th = document.createElement('th');
         th.textContent = encabezado;
         trHead.appendChild(th);
     });
 
-    ['Detalle', 'Compartir', 'Acción'].forEach(texto => {
+    ['Detalle', 'Compartir', 'Ajuste'].forEach(texto => {
         const th = document.createElement('th');
         th.textContent = texto;
         trHead.appendChild(th);
@@ -168,10 +172,18 @@ function llenarTabla(encabezados, registros) {
     const tbody = document.createElement('tbody');
     tbody.id = 'tabla-cuerpo';
 
+    // === Contadores de estatus ===
+    const contadores = {
+        ENVIADA: 0,
+        "REVISIÓN": 0,
+        "EN VALIDACION": 0,
+        PENDIENTE: 0
+    };
+
     if (registros.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = encabezados.length + 3;
+        td.colSpan = (encabezados.length - 1) + 3; // 👈 -1 porque ocultamos PROCESO
         td.textContent = 'No se encontraron registros';
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -180,6 +192,8 @@ function llenarTabla(encabezados, registros) {
             const tr = document.createElement('tr');
 
             registro.forEach((valor, index) => {
+                if (index === indiceProceso) return; // 👈 ocultar PROCESO
+
                 const td = document.createElement('td');
                 if (index === indiceEstatus) {
                     td.className = 'estatus-td';
@@ -187,6 +201,11 @@ function llenarTabla(encabezados, registros) {
                     spanEstatus.className = `estatus ${valor.toLowerCase().replace(' ', '-')}`;
                     spanEstatus.textContent = valor;
                     td.appendChild(spanEstatus);
+
+                    // Contadores
+                    if (contadores.hasOwnProperty(valor.toUpperCase())) {
+                        contadores[valor.toUpperCase()]++;
+                    }
                 } else {
                     td.textContent = valor || '';
                 }
@@ -196,30 +215,29 @@ function llenarTabla(encabezados, registros) {
             const vin = registro[indiceVIN];
             const vendedor = indiceVendedor !== -1 ? registro[indiceVendedor] : "";
 
-            // Obtener todos los datos adicionales del registro
+            // Datos adicionales (sí conserva PROCESO aunque esté oculto)
             const datosAdicionales = {
                 empresa: indiceEmpresa !== -1 ? registro[indiceEmpresa] : "",
                 sucursalRegistro: indiceSucursal !== -1 ? registro[indiceSucursal] : "",
                 ejercicio: indiceEjercicio !== -1 ? registro[indiceEjercicio] : "",
                 periodo: indicePeriodo !== -1 ? registro[indicePeriodo] : "",
-                proceso: indiceProceso !== -1 ? registro[indiceProceso] : "",
+                proceso: indiceProceso !== -1 ? registro[indiceProceso] : "", // 👈 se mantiene para lógica
                 movimiento: indiceMovimiento !== -1 ? registro[indiceMovimiento] : "",
                 folio: indiceFolio !== -1 ? registro[indiceFolio] : "",
                 concepto: indiceConcepto !== -1 ? registro[indiceConcepto] : "",
-                vendedor: vendedor // Agregar el vendedor principal también
+                vendedor: vendedor
             };
 
-            // Botón Detalle - MODIFICADO para incluir MOVIMIENTO, FOLIO y CONCEPTO
+            // === Botón Detalle ===
             const tdDetalle = document.createElement('td');
             const botonDetalle = document.createElement('button');
             botonDetalle.className = 'btn btn-link p-0';
             const img = document.createElement('img');
-            img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAD40lEQVR4nO3Zy0/UQBwH8Po4+peYdECjiTEEkUi8GS/GgzGYeJQDFyC+sh7UlAMawIi2QHyAIhAjKuryNoKGl09Ag4q8BN2syIq4CMx8TbvozgK7W9tpjQmTzK38+vvs/GamzEjSSltpKy1u2+bBWllDNtFoF1HpT6Ix8F3W6J09lVjz+/mEYmwnKvUvfi7ib1Q6JnmwWnIleZU2x0pG7zmNyCtsR05eG3JSr9KueM8vIEocR8gqcuIlsruKQetmKOpkKGxnyG5g2FwaH0DcQBhls/Cyw03AvbdAbT9Q8wao7gMqehjKXjBcesZQzCHOPGbIbWU4+ZDB08xwpIEhqy4qotQxBF/zDR+AxgHA+y6EuGUBEWMkSh1B8C95NAS0DEYi/nYk+Hg7y11A8C94MgLbCD5e5n0XEHzwjlFERZgtJz5eVp0LCD5w9xhiIsyMRGJxOF52vQsIPujzcdhGpF41t7yS0AbZKRTQ8xmmELHKKavePIBoDEIBr30wjaiJg0gtiywn4gag3w9hCLObnSQS8O4L/hphd7OTRAIGJmAJYWezk0QChibhCoI4BRgJwBUEcQrw8RtcQRCnAONTcAVBnAL4puEKInFhf5A1OisU4P8BVxDpNQwJKp0nKs0VCpgIQjgi4z7DxhKGrZcZdlUyZHoZijr0kaAnbCe/GDA5A+GITSVLPx+2XGI4eBdVwgGBGQhHZHqjfBOplMkajgoFTP2EI4gHb4HyV8CxFiCZ/9xWKSMa9goDfJ+FYwjvwpyo7IVxTMMhPq0/h3VCANOzsIS43gPjnEifpHriZhDJ3EjIKg4JAQTnYAmx71Y4RtuQuXIqfxkGyBodFQKYnYclxAZuqdTng5k5UdvPjYBGZ4QA5igsIVLKwjH0RM1M7Oo+B0ZgnsISIv1OOEZRt7nV6VQrB1CpVwyAwRLiQnc4mbRrDL2+2IjmQSDFiVWI6gALCH0ib+MSSr8dHdE2DOPEgluBxoXtAzrAKqKyD0jgYu24xnC+K1Qyfb5Q2eS3A9v55EPl02TrhI4/XtcTtYM42xGJIJoLlyD8BcfFp6FE7Y4EX05kmZ58hSHpSuQ1leWzUjNXTNG6/mtneBm+BpfOCf3HOHCbGUus/v+AXjr7axgKOoDOj6iQgFWyRotsI/RLPqLRFqsIY/cdxYVAEMpkEMpEEIp/GopvGsrYFJTRAJThAJShSSgDEzj+3o+0Py8XiTCuWVXaudw1a9RufNPTm7YmIQQh/mnzYLU+kSMQGi2Q/qvmiUTIKv0u/XfNYyDyiUqDskpP/+t0hLRfrgRtRolH8E8AAAAASUVORK5CYII=";
+            img.src = "https://img.icons8.com/pulsar-gradient/48/view-file.png";
             img.alt = "Ver detalle";
             img.style.width = "24px";
             img.style.cursor = "pointer";
             botonDetalle.onclick = function () {
-                // 👇 MODIFICADO: Ahora incluye MOVIMIENTO, FOLIO y CONCEPTO en la URL
                 const movimiento = datosAdicionales.movimiento || '';
                 const folio = datosAdicionales.folio || '';
                 const concepto = datosAdicionales.concepto || '';
@@ -230,45 +248,79 @@ function llenarTabla(encabezados, registros) {
             botonDetalle.appendChild(img);
             tdDetalle.appendChild(botonDetalle);
 
-            // Botón Compartir - modificar el onclick para pasar los datos adicionales
+            // === Botón Compartir ===
             const tdCompartir = document.createElement('td');
             const btnCompartir = document.createElement('button');
             btnCompartir.className = 'btn-icon';
+            btnCompartir.style.cssText = `
+                border: none;
+                outline: none;
+                background: none;
+                background-color: transparent;
+                cursor: pointer;
+                padding: 2px 3px;
+                margin: 0;
+                border-radius: 4px;
+                transition: background-color 0.2s ease;
+            `;
+
+            btnCompartir.addEventListener('mouseenter', function () {
+                this.style.backgroundColor = '#ffeb3b';
+            });
+            btnCompartir.addEventListener('mouseleave', function () {
+                this.style.backgroundColor = 'transparent';
+            });
+            btnCompartir.addEventListener('mousedown', function () {
+                this.style.backgroundColor = '#ffd600';
+            });
+            btnCompartir.addEventListener('mouseup', function () {
+                this.style.backgroundColor = '#ffeb3b';
+            });
+
             btnCompartir.onclick = function () {
-                document.getElementById('modalOverlay').style.display = 'flex';
                 cargarConceptosYVendedores(vin);
-
-                // Guardar los datos adicionales en el modal para usarlos después
                 document.getElementById('modalOverlay').dataset.datosAdicionales = JSON.stringify(datosAdicionales);
-
                 obtenerUtilidadVIN(vin, datosAdicionales);
 
-                // 👇 limpiar y poner al vendedor principal
                 const vendedoresList = document.getElementById('vendedoresList');
                 vendedoresList.innerHTML = '';
                 if (vendedor) {
                     agregarFilaVendedorPrincipal(vendedor);
                 }
             };
+
             const imgCompartir = document.createElement('img');
             imgCompartir.src = "https://img.icons8.com/external-those-icons-flat-those-icons/24/external-Users-users-those-icons-flat-those-icons.png";
             imgCompartir.alt = "Compartir";
             btnCompartir.appendChild(imgCompartir);
             tdCompartir.appendChild(btnCompartir);
 
-            // Botón Acción
-            const tdAccion = document.createElement('td');
-            const btnAccion = document.createElement('button');
-            btnAccion.textContent = '⚡';
-            btnAccion.className = 'btn btn-secondary';
-            btnAccion.onclick = function () {
-                alert(`Acción ejecutada para VIN: ${vin}`);
+            // === Botón Ajuste ===
+            const tdAjuste = document.createElement('td');
+            const btnAjuste = document.createElement('button');
+            btnAjuste.className = 'btn btn-secondary';
+
+            const imgAjuste = document.createElement('img');
+            imgAjuste.src = "https://img.icons8.com/color/48/services--v1.png";
+            imgAjuste.alt = "Ajuste";
+            imgAjuste.style.width = '24px';
+            imgAjuste.style.height = '24px';
+
+            btnAjuste.appendChild(imgAjuste);
+            btnAjuste.onclick = function () {
+                validarAjusteComision(vin, datosAdicionales.folio, vendedor, datosAdicionales, window.marca, window.sucursal);
             };
-            tdAccion.appendChild(btnAccion);
+
+            btnAjuste.style.border = 'none';
+            btnAjuste.style.outline = 'none';
+            btnAjuste.style.background = 'transparent';
+            btnAjuste.style.cursor = 'pointer';
+
+            tdAjuste.appendChild(btnAjuste);
 
             tr.appendChild(tdDetalle);
             tr.appendChild(tdCompartir);
-            tr.appendChild(tdAccion);
+            tr.appendChild(tdAjuste);
 
             tbody.appendChild(tr);
         });
@@ -276,7 +328,52 @@ function llenarTabla(encabezados, registros) {
 
     tabla.appendChild(thead);
     tabla.appendChild(tbody);
+
+    // === Mostrar contadores de estatus junto al filtro ===
+    actualizarContadoresEstatus(contadores);
 }
+
+// Función para actualizar los contadores en el DOM (versión compacta)
+function actualizarContadoresEstatus(contadores) {
+    let contenedor = document.getElementById("contadoresEstatus");
+
+    if (!contenedor) {
+        contenedor = document.createElement("div");
+        contenedor.id = "contadoresEstatus";
+        contenedor.className = "contadores-estatus-compacto";
+        document.querySelector(".filtro").appendChild(contenedor);
+    }
+
+    contenedor.innerHTML = `
+        <span class="chip enviada">ENVIADA: ${contadores.ENVIADA}</span>
+        <span class="chip revision">REVISIÓN: ${contadores["REVISIÓN"]}</span>
+        <span class="chip validacion">EN VALIDACION: ${contadores["EN VALIDACION"]}</span>
+        <span class="chip pendiente">PENDIENTE: ${contadores.PENDIENTE}</span>
+    `;
+
+    // Estilos inline para chips compactos (también puedes mover a CSS)
+    contenedor.querySelectorAll(".chip").forEach(chip => {
+        chip.style.display = "inline-block";
+        chip.style.fontSize = "12px";
+        chip.style.padding = "2px 6px";
+        chip.style.marginRight = "4px";
+        chip.style.borderRadius = "12px";
+        chip.style.color = "#fff";
+    });
+
+    contenedor.querySelector(".enviada").style.backgroundColor = "#4caf50"; // verde
+    contenedor.querySelector(".revision").style.backgroundColor = "#f44336"; // rojo
+    contenedor.querySelector(".validacion").style.backgroundColor = "#ff9800"; // naranja
+    contenedor.querySelector(".pendiente").style.backgroundColor = "#9e9e9e"; // gris
+}
+
+
+
+
+
+
+
+
 
 // ======================= MODAL =======================
 document.getElementById('closeModal').onclick = () => {
@@ -315,7 +412,8 @@ function obtenerUtilidadVIN(vin, datosAdicionales = {}) {
         empresa: datosAdicionales.empresa,
         ejercicio: datosAdicionales.ejercicio,
         periodo: datosAdicionales.periodo,
-        proceso: datosAdicionales.proceso
+        proceso: datosAdicionales.proceso,
+        folio: datosAdicionales.folio
     };
 
     fetch('/Comisiones/ObtenerVistaDetalle', {
@@ -332,12 +430,22 @@ function obtenerUtilidadVIN(vin, datosAdicionales = {}) {
         })
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
-            const utilidad = calcularUtilidadDesdeData(data);
 
-            // Obtener vendedor principal del modal
-            const vendedorPrincipalModal = vendedoresList.querySelector('.vendedor-principal .nombre')?.value || window.user || '';
+            const utilidad = data.utilidadExistente; // ← puede venir null o decimal
+
+            if (utilidad === null) {
+                mostrarMensajeNoUtilidad();
+                if (detalleComision) detalleComision.innerHTML = "";
+                return; // ← aquí se corta y NO abre el modal
+            }
+
+            // Solo se abre si existe utilidad
+            const vendedorPrincipalModal =
+                vendedoresList.querySelector('.vendedor-principal .nombre')?.value ||
+                window.user || '';
 
             mostrarDetallesEnModal(vin, utilidad, vendedorPrincipalModal, datosAdicionales);
+            document.getElementById('modalOverlay').style.display = 'flex';
         })
         .catch(error => {
             console.error('Error al obtener utilidad:', error);
@@ -350,43 +458,83 @@ function obtenerUtilidadVIN(vin, datosAdicionales = {}) {
         });
 }
 
-function calcularUtilidadDesdeData(data) {
-    const encabezados = data.encabezados;
-    const registros = data.registros;
-
-    const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
-    const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
-    const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
-
-    let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
-    registros.forEach(registro => {
-        if (indiceGASTO !== -1) totalGasto += parseFloat(registro[indiceGASTO]) || 0;
-        if (indicePRECIO !== -1) totalPrecio += parseFloat(registro[indicePRECIO]) || 0;
-        if (indiceCOSTO !== -1) totalCosto += parseFloat(registro[indiceCOSTO]) || 0;
-    });
-
-    return totalPrecio - totalCosto - totalGasto;
-}
-
 function mostrarDetallesEnModal(vin, utilidad, vendedor, datosAdicionales = {}) {
     const detalleComision = document.getElementById('detalleComision');
-    if (detalleComision) {
-        detalleComision.innerHTML = `
-            <strong>VIN:</strong> ${vin}<br>
-            <strong>Vendedor:</strong> ${vendedor}<br>
-            <strong>Sucursal:</strong> ${datosAdicionales.sucursalRegistro || ''}<br>
-            <strong>Utilidad:</strong> ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-        `;
+    if (!detalleComision) return;
 
-        // Guardar los datos completos en el modal para usarlos al guardar
-        document.getElementById('modalOverlay').dataset.datosCompletos = JSON.stringify({
-            ...datosAdicionales,
-            vin,
-            vendedor,
-            utilidad
-        });
-    }
+    // Llenar contenido del modal
+    detalleComision.innerHTML = `
+        <strong>VIN:</strong> ${vin}<br>
+        <strong>Vendedor:</strong> ${vendedor}<br>
+        <strong>Sucursal:</strong> ${datosAdicionales.sucursalRegistro || ''}<br>
+        <strong>Utilidad:</strong> ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+    `;
+
+    // Guardar los datos completos en el modal
+    document.getElementById('modalOverlay').dataset.datosCompletos = JSON.stringify({
+        ...datosAdicionales,
+        vin,
+        vendedor,
+        utilidad
+    });
+
+    // Abrir modal
+    document.getElementById('modalOverlay').style.display = 'flex';
 }
+
+
+
+// ======================= MENSAJE SIN UTILIDAD =======================
+function mostrarMensajeNoUtilidad() {
+    const existente = document.getElementById('mensajeNoUtilidad');
+    if (existente) existente.remove();
+
+    const mensaje = document.createElement('div');
+    mensaje.id = 'mensajeNoUtilidad';
+    mensaje.innerHTML = `
+        <div class="mensaje-container">
+            <p>No existe una utilidad calculada</p>
+        </div>
+    `;
+    document.body.appendChild(mensaje);
+
+    // Desaparece automáticamente a los 3s
+    setTimeout(() => mensaje.remove(), 3000);
+}
+
+// ======================= ESTILO MENSAJE =======================
+const style = document.createElement('style');
+style.textContent = `
+    #mensajeNoUtilidad {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        padding: 15px 20px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        color: #333;
+        z-index: 2000;
+        animation: fadeInOut 3s ease forwards;
+    }
+
+    #mensajeNoUtilidad p {
+        margin: 0;
+        font-weight: 500;
+    }
+
+    @keyframes fadeInOut {
+        0% { opacity: 0; transform: translateY(-10px); }
+        10% { opacity: 1; transform: translateY(0); }
+        90% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-10px); }
+    }
+`;
+document.head.appendChild(style);
+
 
 // ======================= CARGAR CONCEPTOS Y VENDEDORES =======================
 function cargarConceptosYVendedores(vin) {
@@ -536,6 +684,7 @@ document.getElementById('guardarComision').addEventListener('click', () => {
                 Comisionista: window.user,
                 Vendedor: nombre,
                 VIN: vin,
+                utilidad: utilidad || 0,
                 Comision: comision,
                 Fecha: fechaComision,
                 Marca: window.marca || '',
@@ -778,3 +927,244 @@ function debugearVendedores() {
     });
     console.log('=== FIN DEBUG ===');
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function validarAjusteComision(vin, folio, vendedor, datosAdicionales = {}, marca, sucursal) {
+    fetch('/Comisiones/ValidarAjusteComision', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ vin, folio, vendedor, marca, sucursal })
+    })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) {
+                mostrarMensajeAjuste(data.message || "Comisión en proceso");
+                return;
+            }
+            mostrarModalAjuste(data, datosAdicionales);
+        })
+        .catch(err => {
+            console.error("Error en validación ajuste:", err);
+            mostrarMensajeAjuste("Error al validar ajuste");
+        });
+}
+
+function mostrarModalAjuste(data, datosAdicionales = {}) {
+    const detalleAjuste = document.getElementById('detalleAjuste');
+    if (!detalleAjuste) return;
+
+    let utilidad = 0;
+    if (data.utilidad !== undefined && data.utilidad !== null && !isNaN(data.utilidad)) {
+        utilidad = Number(data.utilidad);
+    }
+
+    detalleAjuste.innerHTML = `
+        <strong>VIN:</strong> ${data.vin}<br>
+        <strong>Sucursal:</strong> ${window.sucursal}<br>
+        <strong>Utilidad:</strong> ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+    `;
+
+    // Mostrar el nombre del vendedor principal
+    document.getElementById('nombreVendedor').textContent = data.vendedor || datosAdicionales.vendedor || '';
+
+    // Opcional: limpiar inputs
+    document.getElementById('porcentajeAjuste').value = '';
+    document.getElementById('importeAjuste').value = '';
+
+    // 🔥 CLAVE: Guardar todos los datos necesarios en el dataset del modal
+    const modalAjuste = document.getElementById('modalAjusteOverlay');
+    modalAjuste.dataset.datosAjuste = JSON.stringify({
+        vin: data.vin,
+        folio: data.folio || datosAdicionales.folio,
+        vendedor: data.vendedor || datosAdicionales.vendedor,
+        movimiento: data.movimiento || datosAdicionales.movimiento,
+        concepto: data.concepto || datosAdicionales.concepto,
+        marca: data.marca || datosAdicionales.marca || window.marca,
+        sucursal: data.sucursal || datosAdicionales.sucursal || window.sucursal,
+        utilidad: utilidad,
+        comision: data.comision || datosAdicionales.comision || 0,
+        empresa: data.empresa || datosAdicionales.empresa,
+        sucursalRegistro: data.sucursalRegistro || datosAdicionales.sucursalRegistro,
+        ejercicio: data.ejercicio || datosAdicionales.ejercicio,
+        periodo: data.periodo || datosAdicionales.periodo,
+        proceso: data.proceso || datosAdicionales.proceso
+    });
+
+    modalAjuste.style.display = 'flex';
+}
+
+// Eventos de cierre del modal
+document.getElementById('closeAjusteModal').onclick = () => {
+    document.getElementById('modalAjusteOverlay').style.display = 'none';
+};
+
+document.getElementById('modalAjusteOverlay').onclick = (e) => {
+    if (e.target.id === 'modalAjusteOverlay') {
+        document.getElementById('modalAjusteOverlay').style.display = 'none';
+    }
+};
+
+// 🔥 FUNCIÓN PARA MENSAJES DE ÉXITO (Verde)
+function mostrarMensajeExito(mensaje) {
+    const div = document.createElement('div');
+    div.className = "mensaje-ajuste mensaje-exito";
+    div.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #4CAF50;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 5px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        z-index: 10000;
+        font-family: Arial, sans-serif;
+        max-width: 300px;
+    `;
+    div.innerHTML = `<p style="margin: 0;">${mensaje}</p>`;
+    document.body.appendChild(div);
+
+    setTimeout(() => div.remove(), 3000);
+}
+
+// 🔥 FUNCIÓN PARA MENSAJES DE ERROR (Rojo)
+function mostrarMensajeError(mensaje) {
+    const div = document.createElement('div');
+    div.className = "mensaje-ajuste mensaje-error";
+    div.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #f44336;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 5px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        z-index: 10000;
+        font-family: Arial, sans-serif;
+        max-width: 300px;
+    `;
+    div.innerHTML = `<p style="margin: 0;">${mensaje}</p>`;
+    document.body.appendChild(div);
+
+    setTimeout(() => div.remove(), 3000);
+}
+
+// 🔥 FUNCIÓN GENÉRICA (mantener por compatibilidad)
+function mostrarMensajeAjuste(mensaje) {
+    mostrarMensajeError(mensaje); // Por defecto, los mensajes genéricos son de error
+}
+
+// 🔥 FUNCIÓN CORREGIDA: Ahora recupera datos del dataset del modal y calcula correctamente la comisión
+document.getElementById('guardarAjuste').onclick = () => {
+    const porcentaje = parseFloat(document.getElementById('porcentajeAjuste').value) || 0;
+    const importe = parseFloat(document.getElementById('importeAjuste').value) || 0;
+    const vendedor = document.getElementById('nombreVendedor').textContent;
+
+    // 🔥 CLAVE: Recuperar datos del dataset del modal (igual que en guardarComision)
+    const modalAjuste = document.getElementById('modalAjusteOverlay');
+    const datosAjuste = JSON.parse(modalAjuste.dataset.datosAjuste || '{}');
+
+    // Validar que tenemos los datos necesarios
+    if (!datosAjuste.vin) {
+        mostrarMensajeError("Error: No se encontró la información del VIN");
+        return;
+    }
+
+    if (!vendedor || vendedor.trim() === '') {
+        mostrarMensajeError("Error: No se encontró información del vendedor");
+        return;
+    }
+
+    if (porcentaje === 0 && importe === 0) {
+        mostrarMensajeError("Error: Debe ingresar un porcentaje o importe de ajuste");
+        return;
+    }
+
+    // 🔥 CÁLCULO CORRECTO DE LA COMISIÓN (igual que en guardarComision)
+    const utilidad = datosAjuste.utilidad || 0;
+    const comisionCalculada = (utilidad * (porcentaje / 100)) + importe;
+
+    // Datos para enviar
+    const datosEnvio = {
+        VIN: datosAjuste.vin,
+        Folio: datosAjuste.folio,
+        Vendedor: vendedor,
+        Movimiento: datosAjuste.movimiento,
+        Concepto: datosAjuste.concepto,
+        Marca: datosAjuste.marca,
+        Sucursal: datosAjuste.sucursal,
+        Porcentaje: porcentaje,
+        Importe: importe,
+        Comision: comisionCalculada, // 🔥 Usar la comisión calculada, no la original
+        Fecha: new Date().toISOString(),
+        Comisionista: window.user,
+        RegistrosSeleccionados: null,
+        utilidad: utilidad,
+        // Campos adicionales si los necesitas
+        Empresa: datosAjuste.empresa,
+        SucursalRegistro: datosAjuste.sucursalRegistro,
+        Ejercicio: datosAjuste.ejercicio,
+        Periodo: datosAjuste.periodo,
+        Proceso: datosAjuste.proceso
+    };
+
+    console.log('Datos que se enviarán:', datosEnvio); // Para debug
+    console.log('Cálculo de comisión:', {
+        utilidad: utilidad,
+        porcentaje: porcentaje,
+        importe: importe,
+        comisionCalculada: comisionCalculada
+    });
+
+    fetch('/Comisiones/EnviarComision', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datosEnvio)
+    })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                mostrarMensajeExito("Ajuste guardado correctamente"); // 🔥 Mensaje de éxito
+                document.getElementById('modalAjusteOverlay').style.display = 'none';
+            } else {
+                mostrarMensajeError(data.message || "Error al guardar ajuste"); // 🔥 Mensaje de error
+            }
+        })
+        .catch(err => {
+            console.error("Error al enviar ajuste:", err);
+            mostrarMensajeError("Error al guardar ajuste"); // 🔥 Mensaje de error
+        });
+};
