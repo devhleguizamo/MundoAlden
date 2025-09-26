@@ -1,40 +1,17 @@
 ﻿document.addEventListener("DOMContentLoaded", async () => {
-    try {
-        // ⚡ Pasamos marca y sucursal desde variables globales
-        const response = await fetch(`/Comisiones/ObtenerFiltros?marca=${window.marca}&sucursal=${window.sucursal}`);
-        if (!response.ok) throw new Error("Error al obtener datos de filtros");
-
-        const data = await response.json();
-
-        //// ===== Llenar VENDEDOR =====
-        //const vendedorSelect = document.querySelector(".vendedor");
-        //vendedorSelect.innerHTML = '<option value="">Todos</option>';
-        //data.vendedores.forEach(vend => {
-        //    vendedorSelect.innerHTML += `<option value="${vend}">${vend}</option>`;
-        //});
-
-        // Seleccionar el vendedor actual por defecto
-        if (window.user) {
-            vendedorSelect.value = window.user;
-        }
-
-    } catch (error) {
-        console.error("Error cargando filtros:", error);
-    }
-
     // Cargar datos iniciales
     var nombreUsuario = window.user;
     cargarVistaDinamica(nombreUsuario);
 });
 
-//  = = = FUNCIÓN PARA APLICAR FILTRO  = = = 
+// = = = FUNCIÓN PARA APLICAR FILTRO  = = =
 document.getElementById("filtroForm").addEventListener("submit", async (e) => {
     e.preventDefault();
 
     mostrarCargando();
 
     const requestData = {
-        nombre: window.user, // Si no selecciona vendedor, usa el usuario actual
+        nombre: window.user,
         marca: window.marca,
         sucursal: window.sucursal,
         ejercicio: document.querySelector(".ejercicio").value,
@@ -44,7 +21,6 @@ document.getElementById("filtroForm").addEventListener("submit", async (e) => {
     };
 
     try {
-        // Usar el mismo método que existe: ObtenerVistaVendedor
         const response = await fetch('/Comisiones/ObtenerVistaVendedor', {
             method: 'POST',
             headers: {
@@ -60,6 +36,9 @@ document.getElementById("filtroForm").addEventListener("submit", async (e) => {
         if (!data.success) throw new Error(data.message || "Error en los datos");
 
         llenarTabla(data.encabezados, data.registros);
+
+        const indiceEstatus = data.encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
+        if (indiceEstatus !== -1) actualizarContadoresEstatus(data.registros, indiceEstatus);
     } catch (error) {
         console.error("Error aplicando filtro:", error);
         mostrarError(error.message);
@@ -67,21 +46,31 @@ document.getElementById("filtroForm").addEventListener("submit", async (e) => {
         ocultarCargando();
     }
 });
+
+// ===================== FUNCIÓN AUXILIAR PARA NORMALIZAR =====================
+function normalizarTexto(texto) {
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // quita tildes
+}
+
 // ===================== CONTADORES DE ESTATUS =====================
 function actualizarContadoresEstatus(registros, indiceEstatus) {
     const contadores = {
-        ENVIADA: 0,
+        "ENVIADA": 0,
+        "PENDIENTE": 0,
         "REVISIÓN": 0,
-        "EN VALIDACION": 0,
-        PENDIENTE: 0
+        "EN ESPERA": 0,
+        "EN VALIDACION": 0
     };
 
     registros.forEach(registro => {
-        let estatus = registro[indiceEstatus] ? registro[indiceEstatus].trim().toUpperCase() : 'PENDIENTE';
-        if (estatus.includes('RECHAZO') || estatus.includes('REVISION')) estatus = 'REVISIÓN';
-        else if (estatus.includes('ACEPTO')) estatus = 'ENVIADA';
-        else if (estatus.includes('PEND-AUTORIZAR')) estatus = 'EN VALIDACION';
-        else if (estatus.includes('PENDIENTE') || estatus === '') estatus = 'PENDIENTE';
+        let estatus = registro[indiceEstatus] ? registro[indiceEstatus].trim().toUpperCase() : 'EN ESPERA';
+        estatus = normalizarTexto(estatus);
+
+        if (estatus.includes("RECHAZO") || estatus.includes("REVISION")) estatus = "REVISIÓN";
+        else if (estatus.includes("ACEPTO")) estatus = "ENVIADA";
+        else if (estatus.includes("PEND-AUTORIZAR")) estatus = "EN VALIDACION";
+        else if (estatus.includes("PENDIENTE")) estatus = "PENDIENTE";
+        else estatus = "EN ESPERA";
 
         if (contadores[estatus] !== undefined) contadores[estatus]++;
     });
@@ -95,30 +84,19 @@ function actualizarContadoresEstatus(registros, indiceEstatus) {
     }
 
     contenedor.innerHTML = `
-        <span class="chip enviada">ENVIADA: ${contadores.ENVIADA}</span>
-        <span class="chip revision">REVISIÓN: ${contadores["REVISIÓN"]}</span>
-        <span class="chip validacion">EN VALIDACION: ${contadores["EN VALIDACION"]}</span>
-        <span class="chip pendiente">PENDIENTE: ${contadores.PENDIENTE}</span>
+        <span class="chip estatus acepto">VALIDADA: ${contadores["ENVIADA"]}</span>
+        <span class="chip estatus pendiente">PENDIENTE: ${contadores["PENDIENTE"]}</span>
+        <span class="chip estatus revision">REVISIÓN: ${contadores["REVISIÓN"]}</span>
+        <span class="chip estatus vacio">EN ESPERA: ${contadores["EN ESPERA"]}</span>
+        <span class="chip estatus pend-autorizar">EN VALIDACION: ${contadores["EN VALIDACION"]}</span>
     `;
 
-    const estilos = [
-        { clase: "enviada", color: "#4caf50" },
-        { clase: "revision", color: "#f44336" },
-        { clase: "validacion", color: "#ff9800" },
-        { clase: "pendiente", color: "#9e9e9e" }
-    ];
-
-    estilos.forEach(e => {
-        const chip = contenedor.querySelector(`.${e.clase}`);
-        if (chip) {
-            chip.style.display = "inline-block";
-            chip.style.fontSize = "12px";
-            chip.style.padding = "2px 6px";
-            chip.style.marginRight = "4px";
-            chip.style.borderRadius = "12px";
-            chip.style.color = "#fff";
-            chip.style.backgroundColor = e.color;
-        }
+    contenedor.querySelectorAll(".chip").forEach(chip => {
+        chip.style.display = "inline-block";
+        chip.style.fontSize = "12px";
+        chip.style.padding = "2px 6px";
+        chip.style.marginRight = "4px";
+        chip.style.borderRadius = "12px";
     });
 }
 
@@ -146,7 +124,6 @@ function cargarVistaDinamica(nombre) {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
             llenarTabla(data.encabezados, data.registros);
 
-            // Actualizar contadores
             const indiceEstatus = data.encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
             if (indiceEstatus !== -1) actualizarContadoresEstatus(data.registros, indiceEstatus);
         })
@@ -165,26 +142,27 @@ function llenarTabla(encabezados, registros) {
     tabla.innerHTML = '';
 
     const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
+    const indiceFOLIO = encabezados.findIndex(enc => enc.toUpperCase() === 'FOLIO');
     const indiceEstatus = encabezados.findIndex(enc => enc.toUpperCase() === 'ESTATUS');
+    const indiceVendedor = encabezados.findIndex(enc => enc.toUpperCase() === 'VENDEDOR');
+    const indiceMovimiento = encabezados.findIndex(enc => enc.toUpperCase() === 'MOVIMIENTO');
+    const indiceConcepto = encabezados.findIndex(enc => enc.toUpperCase() === 'CONCEPTO');
 
-    if (indiceVIN === -1) {
-        console.error('No se encontró la columna VIN en los encabezados.');
+    if (indiceVIN === -1 || indiceFOLIO === -1) {
+        console.error('No se encontró VIN o FOLIO en los encabezados.');
         return;
     }
 
-    // Mover ESTATUS al final
     if (indiceEstatus > -1 && indiceEstatus !== encabezados.length - 1) {
         const estatusEnc = encabezados.splice(indiceEstatus, 1)[0];
         encabezados.push(estatusEnc);
     }
 
-    // Crear colgroup
     const colgroup = document.createElement('colgroup');
     encabezados.forEach(() => colgroup.appendChild(document.createElement('col')));
-    colgroup.appendChild(document.createElement('col')); // Botón detalle
+    colgroup.appendChild(document.createElement('col'));
     tabla.appendChild(colgroup);
 
-    // Crear thead
     const thead = document.createElement('thead');
     const trHead = document.createElement('tr');
     encabezados.forEach(encabezado => {
@@ -197,7 +175,6 @@ function llenarTabla(encabezados, registros) {
     trHead.appendChild(thDetalle);
     thead.appendChild(trHead);
 
-    // Crear tbody
     const tbody = document.createElement('tbody');
     tbody.id = 'tabla-cuerpo';
 
@@ -212,6 +189,10 @@ function llenarTabla(encabezados, registros) {
         registros.forEach(registro => {
             const tr = document.createElement('tr');
             const vin = registro[indiceVIN];
+            const folio = registro[indiceFOLIO];
+            const vendedor = indiceVendedor !== -1 ? registro[indiceVendedor] : "";
+            const movimiento = indiceMovimiento !== -1 ? registro[indiceMovimiento] : "";
+            const concepto = indiceConcepto !== -1 ? registro[indiceConcepto] : "";
 
             registro.forEach((valor, index) => {
                 const td = document.createElement('td');
@@ -221,22 +202,24 @@ function llenarTabla(encabezados, registros) {
                     const span = document.createElement('span');
                     span.className = 'estatus';
 
-                    // Determinar clase sin afectar estilos CSS existentes
-                    let texto = valor ? valor.trim() : 'PENDIENTE';
-                    const cls = texto.toLowerCase();
+                    let texto = valor ? valor.trim() : '';
+                    const cls = normalizarTexto(texto.toLowerCase());
 
                     if (cls.includes('rechazo') || cls.includes('revision')) {
                         span.classList.add('revision');
                         texto = 'REVISIÓN';
                     } else if (cls.includes('acepto')) {
                         span.classList.add('acepto');
-                        texto = 'ENVIADA';
+                        texto = 'VALIDADA';
                     } else if (cls.includes('pend-autorizar')) {
                         span.classList.add('pend-autorizar');
                         texto = 'EN VALIDACION';
-                    } else {
+                    } else if (cls.includes('pendiente')) {
                         span.classList.add('pendiente');
                         texto = 'PENDIENTE';
+                    } else {
+                        span.classList.add('vacio');
+                        texto = 'EN ESPERA';
                     }
 
                     span.textContent = texto;
@@ -248,7 +231,6 @@ function llenarTabla(encabezados, registros) {
                 tr.appendChild(td);
             });
 
-            // Botón detalle
             const tdBoton = document.createElement('td');
             const btn = document.createElement('button');
             btn.className = 'btn btn-link p-0';
@@ -257,10 +239,12 @@ function llenarTabla(encabezados, registros) {
             img.alt = "Ver detalle";
             img.style.width = "24px";
             img.style.cursor = "pointer";
+
             btn.onclick = () => {
-                const url = `/Comisiones/Vendedor_dtll?vin=${encodeURIComponent(vin)}&nombre=${encodeURIComponent(window.user)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`;
+                const url = `/Comisiones/Vendedor_dtll?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}&nombre=${encodeURIComponent(window.user)}&vendedor=${encodeURIComponent(vendedor)}&movimiento=${encodeURIComponent(movimiento)}&folio=${encodeURIComponent(folio)}&concepto=${encodeURIComponent(concepto)}`;
                 window.location.href = url;
             };
+
             btn.appendChild(img);
             tdBoton.appendChild(btn);
             tr.appendChild(tdBoton);
@@ -273,12 +257,7 @@ function llenarTabla(encabezados, registros) {
     tabla.appendChild(tbody);
 }
 
-
-
-
-
-
-// Funciones auxiliares
+// ===================== FUNCIONES AUXILIARES =====================
 function mostrarCargando() {
     const contenedor = document.querySelector('.tabla');
     contenedor.innerHTML = '<div class="cargando">Cargando vista...</div>';

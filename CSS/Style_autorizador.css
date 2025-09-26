@@ -1,4 +1,5 @@
-﻿@font-face {
+﻿/* ===== FUENTES ===== */
+@font-face {
     font-family: 'Avenir Book';
     src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Black.woff') format('woff'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
     font-weight: normal;
@@ -7,23 +8,27 @@
 
 * {
     font-family: 'Avenir Book';
-}
-
-
-* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s;
 }
 
 body {
-    background-color: #006da4; /* Light greyish blue */
+    background-color: #006da4;
     font-size: 16px;
     line-height: 1.5;
     overflow-x: hidden;
 }
 
-/* Fixed Header */
+.main {
+    margin-top: 80px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== HEADER ===== */
+/* ===== HEADER ===== */
 .header {
     position: fixed;
     top: 0;
@@ -37,18 +42,13 @@ body {
     z-index: 1000;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     color: #ffffff;
-    height: 70px; /* Define la altura del header */
+    height: 70px;
 }
 
     .header .logo img {
         width: 150px;
         height: auto;
     }
-
-.main {
-    margin-top: 80px; /* ligeramente más alto que el header */
-}
-
 
 .usuario {
     display: flex;
@@ -69,15 +69,15 @@ body {
 
         .nav_links li .user {
             font-weight: 500;
-            color: #007bff; /* Blue color for user name */
+            color: #007bff;
         }
 
         .nav_links li:hover {
-            color: cornflowerblue; /* Darker blue on hover */
+            color: cornflowerblue;
         }
 
 .btn {
-    background-color: transparent; /* Primary blue button */
+    background-color: transparent;
     border: none;
     padding: 12px 18px;
     color: #ffffff;
@@ -88,104 +88,152 @@ body {
 }
 
     .btn:hover {
-        background-color: #0056b3; /* Darker blue on hover */
+        background-color: #0056b3;
     }
 
-.line {
-    color: chartreuse;
+.agente {
+    font-family: 'Arial', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+    text-align: center;
 }
 
 
-
-
-/* Estilos para FILTRO - Versión compacta */
+/* ===== FILTRO COMPACTO ===== */
 .filtro {
-    justify-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
 }
 
 .content-filtro {
-    background: #002c42;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 10px;
-    max-width: 1000px;
-    padding: 8px;
-    margin: 10px 0;
-    border-radius: 15px;
+    gap: 5px;
+    max-width: 900px;
+    padding: 4px 6px;
+    margin: 5px 0;
+    border-radius: 8px;
+    background-color: #002c42;
 }
 
 .filter-group {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    min-width: 100px;
+    gap: 2px;
+    min-width: 80px;
 }
 
     .filter-group p {
         margin: 0;
-        color: white;
-        font-weight: bold;
-        font-size: 12px;
+        color: #fff;
+        font-weight: 700;
+        font-size: 11px;
+        text-align: center;
     }
 
     .filter-group select,
     .filter-group input {
-        padding: 6px 10px;
-        border: none;
-        border-radius: 8px;
         width: 100%;
-        font-size: 12px;
+        padding: 4px 6px;
+        font-size: 11px;
+        border: none;
+        border-radius: 4px;
+        background: #fff;
+        color: black;
+        cursor: pointer;
     }
 
-.btn-filtrar {
-    padding: 7px 18px;
-    background: #27ae60;
-    color: white;
-    border: none;
-    border-radius: 5px;
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(39,174,96,.4);
+            transform: translateY(-1px);
+        }
+
+        .filter-group input::placeholder {
+            color: #95a5a6;
+            font-size: 10px;
+        }
+
+.btn-filtro {
+    display: flex;
+    gap: 4px;
+}
+
+.btn-filtrar,
+.btn-limpiar {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    color: #fff;
     cursor: pointer;
-    transition: all 0.2s ease;
-    font-size: 12px;
+    transition: .2s;
+    border: none;
+}
+
+.btn-filtrar {
+    background: #27ae60;
 }
 
     .btn-filtrar:hover {
         background-color: #219653;
-        box-shadow: 0 3px 6px rgba(39, 174, 96, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(39,174,96,.3);
     }
 
-
-
-
-
-.tabla {
-    width: 100%;
-    max-height: 80vh; /* en lugar de 500px */
-    overflow-y: auto;
-    overflow-x: auto;
-    margin: 10px 0;
-    background: #f8f9fa;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+.btn-limpiar {
+    background: #e74c3c;
 }
 
-    /* Table */
+    .btn-limpiar:hover {
+        background: #c0392b;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(231,76,60,.3);
+    }
+
+    .btn-filtrar:disabled,
+    .btn-limpiar:disabled {
+        background: #7f8c8d;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+/* ===== TABLA COMPACTA ===== */
+.tabla {
+    width: 100%;
+    max-height: 80vh;
+    overflow: auto;
+    margin: 8px 0;
+    background: #f8f9fa;
+    box-shadow: 0 3px 8px rgba(0,0,0,.1);
+    border-radius: 5px;
+    border: 1px solid #e2e8f0;
+}
+
     .tabla table {
         width: 100%;
         border-collapse: collapse;
         text-align: center;
-        font-size: 14px;
+        font-size: 12px;
         color: #495057;
         white-space: nowrap;
     }
 
-    .tabla table {
-        table-layout: auto; /* para que las columnas puedan cambiar de tamaño */
-    }
-
-
-    /* Table Header */
     .tabla thead {
         background: #002c42;
         color: #fff;
@@ -196,353 +244,47 @@ body {
     }
 
         .tabla thead th {
-            padding: 10px;
-            font-size: 12px;
-            background: #002c42; /* Repetir color para sticky */
-        }
-
-        /* Contenedor del encabezado para posicionar el handle */
-        .tabla thead th {
+            padding: 6px;
+            font-size: 11px;
+            background: #002c42;
             position: relative;
-            user-select: none; /* Evitar selección de texto mientras se arrastra */
+            user-select: none;
+            font-weight: 600;
         }
 
-            /* Handle para redimensionar: un pequeño div al borde derecho */
-            .tabla thead th .resize-handle {
-                position: absolute;
-                right: 0;
-                top: 0;
-                width: 5px;
-                height: 100%;
-                cursor: col-resize;
-                user-select: none;
-            }
-
-
-    /* Table Body Rows */
     .tabla tbody tr {
-        transition: background 0.3s ease;
+        transition: background .3s ease;
     }
 
         .tabla tbody tr:hover {
-            background: rgba(0, 180, 216, 0.1);
+            background: rgba(0,180,216,.1);
         }
 
-    /* Table Cells */
     .tabla tbody td {
-        padding: 10px;
+        padding: 6px;
         border-bottom: 1px solid #e4e4e4;
-        font-size: 13px;
-        white-space: normal; /* permite que el texto haga salto de línea si es necesario */
+        font-size: 12px;
+        vertical-align: middle !important;
+        white-space: normal;
     }
 
-
-        /* Status Styling */
-        .tabla tbody td p {
-            margin: 0;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-            .tabla tbody td p[color="#04d804"] {
-                color: #04d804; /* Green for "PUNTUAL" */
-            }
-
-            .tabla tbody td p[color="#888"] {
-                color: #888; /* Gray for "REGISTRO INCOMPLETO" */
-            }
-
-            .tabla tbody td p[color="#d82404"] {
-                color: #d82404; /* Red for "RETARDO" */
-            }
-
-
-
-
-
-
-/* Estilos para el modal mejorado */
-.modal-editar {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(5px);
-    animation: fadeIn 0.3s ease-in-out;
-}
-
-.modal-editar-content {
-    background-color: #fff;
-    margin: 2% auto;
-    width: 90%;
-    max-width: 700px;
-    max-height: 90vh;
-    border-radius: 10px;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    animation: slideDown 0.3s ease-in-out;
-}
-
-.modal-editar-header {
-    padding: 20px;
-    background-color: #2c3e50;
-    color: white;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-    .modal-editar-header h2 {
-        margin: 0;
-        font-size: 1.5rem;
-    }
-
-.modal-editar-body {
-    padding: 20px;
-    overflow-y: auto;
-    flex-grow: 1;
-}
-
-.campos-dinamicos-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-.form-group {
-    margin-bottom: 15px;
-}
-
-    .form-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 600;
-        color: #34495e;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid #ddd;
-        border-radius: 6px;
-        box-sizing: border-box;
-        font-size: 14px;
-        transition: border 0.3s;
-    }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            border-color: #3498db;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
-        }
-
-.modal-editar-footer {
-    padding: 15px 20px;
-    background-color: #f8f9fa;
-    border-top: 1px solid #eee;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
-.btn-guardar {
-    background-color: #27ae60;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    transition: background-color 0.3s;
-}
-
-    .btn-guardar:hover {
-        background-color: #2ecc71;
-    }
-
-.btn-cancelar {
-    background-color: #e74c3c;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    transition: background-color 0.3s;
-}
-
-    .btn-cancelar:hover {
-        background-color: #c0392b;
-    }
-
-.modal-editar-close {
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: color 0.3s;
-}
-
-    .modal-editar-close:hover {
-        color: #ecf0f1;
-    }
-
-/* Animaciones */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes slideDown {
-    from {
-        transform: translateY(-20px);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-/* Scroll personalizado */
-.modal-editar-body::-webkit-scrollbar {
-    width: 8px;
-}
-
-.modal-editar-body::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 4px;
-}
-
-.modal-editar-body::-webkit-scrollbar-thumb {
-    background: #bdc3c7;
-    border-radius: 4px;
-}
-
-    .modal-editar-body::-webkit-scrollbar-thumb:hover {
-        background: #95a5a6;
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Estilos para notificaciones */
-.notification {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    padding: 15px 25px;
-    border-radius: 5px;
-    color: white;
-    z-index: 1001;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-    animation: slideIn 0.3s ease-out;
-}
-
-    .notification.success {
-        background-color: #27ae60;
-    }
-
-    .notification.error {
-        background-color: #e74c3c;
-    }
-
-    .notification.fade-out {
-        animation: fadeOut 0.5s ease-out;
-    }
-
-@keyframes slideIn {
-    from {
-        transform: translateX(100%);
-    }
-
-    to {
-        transform: translateX(0);
-    }
-}
-
-@keyframes fadeOut {
-    from {
-        opacity: 1;
-    }
-
-    to {
-        opacity: 0;
-    }
-}
-
-/* Estilos para estado de carga */
-button[disabled] {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-.fa-spinner {
-    margin-right: 5px;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-/* Estilos para la celda de estatus */
+/* ===== ESTILOS DE ESTATUS ===== */
 .estatus-td {
     text-align: center;
-    vertical-align: middle;
-    padding: 4px !important;
-    position: relative;
+    padding: 0 !important;
 }
 
-.contenedor-estatus {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-}
 
+
+
+
+
+
+/* Estilos existentes para estatus */
 .estatus {
     font-weight: bold;
     padding: 4px 10px;
     border-radius: 12px;
-    color: white;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -550,6 +292,8 @@ button[disabled] {
     min-width: 80px;
     box-sizing: border-box;
     line-height: normal;
+    font-size: 11px;
+    color: #fff; /* Texto blanco por defecto */
 }
 
 .estatus-icono {
@@ -557,34 +301,153 @@ button[disabled] {
     font-size: 0.9em;
 }
 
-/* Estados específicos */
-.estatus.pendiente {
-    background-color: #edda44f2;
-    color: #212529;
-    font-size: 11px;
+/* ESTATUS DEFINIDOS */
+.estatus.pend-autorizar {
+    background-color: #ff9800; /* Naranja */
 }
 
-.estatus.en-validacion {
-    background-color: #ff6a00;
-    font-size: 11px;
+.estatus.en-revision {
+    background-color: #8e44ad; /* Morado */
 }
 
 .estatus.autorizada {
-    background-color: #28a745;
-    font-size: 11px;
-}
-
-.estatus.en-proceso {
-    background-color: #17a2b8;
-    font-size: 11px;
+    background-color: #2ecc71; /* Verde */
 }
 
 .estatus.rechazada {
-    background-color: #dc3545;
-    font-size: 11px;
+    background-color: #e74c3c; /* Rojo */
 }
 
-/* Asegurar alineación vertical en toda la tabla */
-#tablaComisiones td {
-    vertical-align: middle !important;
+.estatus.sin-comision {
+    background-color: #7f8c8d; /* Gris oscuro */
+}
+
+/* Botón limpiar filtros más pequeño */
+#limpiarFiltros {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    border-radius: 4px !important;
+    margin-left: 8px !important;
+    min-height: auto !important;
+    height: auto !important;
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+    #limpiarFiltros:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+        transform: translateY(-1px);
+    }
+
+
+/* Estilos adicionales para mejor presentación */
+.cargando {
+    text-align: center;
+    padding: 20px;
+    font-size: 16px;
+    color: #6c757d;
+}
+
+.error {
+    text-align: center;
+    padding: 20px;
+    font-size: 16px;
+    color: #dc3545;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+/* Responsive para contadores */
+@media (max-width: 768px) {
+    .estatus-counters {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .chip {
+        justify-content: space-between;
+        width: 100%;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ===== CONTADORES DE ESTATUS ===== */
+.contadores-estatus-compacto {
+    display: flex;
+    gap: 3px;
+    margin-left: 8px;
+}
+
+    .contadores-estatus-compacto .chip {
+        display: inline-block;
+        font-size: 10px;
+        padding: 2px 5px;
+        border-radius: 10px;
+        color: #fff;
+        font-weight: bold;
+    }
+
+/* ===== MODALES ===== */
+.modal-editar,
+.mi-modal-overlay {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.modal-editar-content,
+.mi-modal {
+    background-color: #fff;
+    margin: 2% auto;
+    width: 90%;
+    max-width: 700px;
+    max-height: 90vh;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideDown 0.3s ease-in-out;
+}
+
+/* ===== ANIMACIONES ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-20px);
+        opacity: 0
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1
+    }
 }

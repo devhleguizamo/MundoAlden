@@ -1,27 +1,58 @@
 ﻿document.addEventListener("DOMContentLoaded", async () => {
     try {
         // ⚡ Pasamos marca y sucursal desde variables globales
+        console.log("Marca:", window.marca, "Sucursal:", window.sucursal);
+
         const response = await fetch(`/Comisiones/ObtenerFiltros?marca=${window.marca}&sucursal=${window.sucursal}`);
         if (!response.ok) throw new Error("Error al obtener datos de filtros");
 
         const data = await response.json();
+        console.log("Respuesta filtros:", data);
+
+        // 🚨 Validar si el servidor respondió con error
+        if (data.error) {
+            alert("No se pudieron cargar los filtros: " + data.error);
+            console.error("Error del servidor:", data.error);
+            return;
+        }
 
         // ===== Llenar VENDEDOR =====
         const vendedorSelect = document.querySelector(".vendedor");
-        vendedorSelect.innerHTML = '<option value="">Todos</option>';
-        data.vendedores.forEach(vend => {
-            vendedorSelect.innerHTML += `<option value="${vend}">${vend}</option>`;
-        });
+        if (vendedorSelect) {
+            vendedorSelect.innerHTML = '<option value="">Todos</option>';
 
-        //// ===== Llenar ESTATUS =====
-        //const estatusSelect = document.querySelector(".estatus");
-        //estatusSelect.innerHTML = '<option value="todos">Todos</option>';
-        //data.estatus.forEach(est => {
-        //    estatusSelect.innerHTML += `<option value="${est}">${est}</option>`;
-        //});
+            if (Array.isArray(data.vendedores)) {
+                data.vendedores.forEach(vend => {
+                    vendedorSelect.innerHTML += `<option value="${vend}">${vend}</option>`;
+                });
+            } else {
+                console.warn("No se recibieron vendedores en la respuesta.");
+            }
+        } else {
+            console.warn("No se encontró el select .vendedor en el DOM.");
+        }
+
+        // ===== Llenar ESTATUS ===== (descomentar si lo usas)
+        /*
+        const estatusSelect = document.querySelector(".estatus");
+        if (estatusSelect) {
+            estatusSelect.innerHTML = '<option value="todos">Todos</option>';
+
+            if (Array.isArray(data.estatus)) {
+                data.estatus.forEach(est => {
+                    estatusSelect.innerHTML += `<option value="${est}">${est}</option>`;
+                });
+            } else {
+                console.warn("No se recibieron estatus en la respuesta.");
+            }
+        } else {
+            console.warn("No se encontró el select .estatus en el DOM.");
+        }
+        */
 
     } catch (error) {
         console.error("Error cargando filtros:", error);
+        alert("Ocurrió un error al cargar los filtros. Revisa la consola para más detalles.");
     }
 });
 
@@ -65,14 +96,6 @@ document.getElementById("filtroForm").addEventListener("submit", async (e) => {
         ocultarCargando();
     }
 });
-
-
-
-
-
-
-
-
 
 // ======================= VARIABLES GLOBALES =======================
 let conceptosDisponibles = [];
@@ -174,11 +197,17 @@ function llenarTabla(encabezados, registros) {
 
     // === Contadores de estatus ===
     const contadores = {
+        ACEPTO: 0,
+        PENDIENTE: 0,
+        REVISION: 0,
+        VACIO: 0,
+        ESPERA: 0,
+        "PEND-AUTORIZAR": 0,
         ENVIADA: 0,
-        "REVISIÓN": 0,
-        "EN VALIDACION": 0,
-        PENDIENTE: 0
+        REVALIDAR: 0,
+        "EN VALIDACION": 0
     };
+
 
     if (registros.length === 0) {
         const tr = document.createElement('tr');
@@ -333,7 +362,7 @@ function llenarTabla(encabezados, registros) {
     actualizarContadoresEstatus(contadores);
 }
 
-// Función para actualizar los contadores en el DOM (versión compacta)
+// Función para actualizar los contadores en el DOM
 function actualizarContadoresEstatus(contadores) {
     let contenedor = document.getElementById("contadoresEstatus");
 
@@ -345,35 +374,21 @@ function actualizarContadoresEstatus(contadores) {
     }
 
     contenedor.innerHTML = `
-        <span class="chip enviada">ENVIADA: ${contadores.ENVIADA}</span>
-        <span class="chip revision">REVISIÓN: ${contadores["REVISIÓN"]}</span>
-        <span class="chip validacion">EN VALIDACION: ${contadores["EN VALIDACION"]}</span>
-        <span class="chip pendiente">PENDIENTE: ${contadores.PENDIENTE}</span>
+        <span class="chip estatus pendiente">PENDIENTE: ${contadores.PENDIENTE}</span>
+        <span class="chip estatus enviada">ENVIADA: ${contadores.ENVIADA}</span>
+        <span class="chip estatus revalidar">REVALIDAR: ${contadores.REVALIDAR}</span>
+        <span class="chip estatus en-validacion">VALIDACIÓN: ${contadores["EN VALIDACION"]}</span>
     `;
 
-    // Estilos inline para chips compactos (también puedes mover a CSS)
+    // Estilos básicos de los chips
     contenedor.querySelectorAll(".chip").forEach(chip => {
         chip.style.display = "inline-block";
         chip.style.fontSize = "12px";
         chip.style.padding = "2px 6px";
         chip.style.marginRight = "4px";
         chip.style.borderRadius = "12px";
-        chip.style.color = "#fff";
     });
-
-    contenedor.querySelector(".enviada").style.backgroundColor = "#4caf50"; // verde
-    contenedor.querySelector(".revision").style.backgroundColor = "#f44336"; // rojo
-    contenedor.querySelector(".validacion").style.backgroundColor = "#ff9800"; // naranja
-    contenedor.querySelector(".pendiente").style.backgroundColor = "#9e9e9e"; // gris
 }
-
-
-
-
-
-
-
-
 
 // ======================= MODAL =======================
 document.getElementById('closeModal').onclick = () => {
@@ -385,8 +400,10 @@ document.getElementById('modalOverlay').onclick = (e) => {
     }
 };
 
-// ======================= MANEJO VENDEDORES =======================
+// ======================= MANEJO VENDEDORES (MEJORADO) =======================
 const vendedoresList = document.getElementById('vendedoresList');
+
+// Función mejorada para agregar vendedor con cálculo en tiempo real
 document.getElementById('agregarVendedor').addEventListener('click', () => {
     const div = document.createElement('div');
     div.className = 'vendedor-row';
@@ -397,8 +414,64 @@ document.getElementById('agregarVendedor').addEventListener('click', () => {
         <button type="button" class="btn-eliminar">x</button>
     `;
     vendedoresList.appendChild(div);
+
+    // ⚡ NUEVO: Agregar cálculo en tiempo real para el modal de compartir
+    const porcentajeInput = div.querySelector('.porcentaje');
+    const importeInput = div.querySelector('.importe');
+
+    [porcentajeInput, importeInput].forEach(input => {
+        input.addEventListener('input', () => calcularComisionCompartir(div));
+        input.addEventListener('keyup', () => calcularComisionCompartir(div));
+        input.addEventListener('change', () => calcularComisionCompartir(div));
+    });
+
     div.querySelector('.btn-eliminar').addEventListener('click', () => div.remove());
 });
+
+// ======================= CÁLCULO TIEMPO REAL MODAL COMPARTIR =======================
+function calcularComisionCompartir(row) {
+    const porcentajeInput = row.querySelector('.porcentaje');
+    const importeInput = row.querySelector('.importe');
+
+    if (!porcentajeInput || !importeInput) return;
+
+    // Obtener la utilidad del modal principal
+    const datosCompletos = JSON.parse(document.getElementById('modalOverlay').dataset.datosCompletos || '{}');
+    const utilidad = datosCompletos.utilidad || 0;
+
+    const porcentaje = parseFloat(porcentajeInput.value) || 0;
+    const importe = parseFloat(importeInput.value) || 0;
+
+    // Manejar utilidades negativas para el cálculo de comisión
+    const utilidadParaCalculo = Math.abs(utilidad); // Convertir a positiva
+    const comisionBase = (utilidadParaCalculo * (porcentaje / 100)) + importe;
+    const comision = utilidad < 0 ? -comisionBase : comisionBase; // Aplicar signo original;
+
+    // Mostrar la comisión calculada en la fila
+    let spanComision = row.querySelector('.comision-calculada');
+    if (!spanComision) {
+        spanComision = document.createElement('span');
+        spanComision.className = 'comision-calculada';
+        spanComision.style.cssText = `
+            display: inline-block;
+            margin-left: 10px;
+            padding: 2px 8px;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        `;
+        importeInput.parentNode.appendChild(spanComision);
+    }
+
+    if (porcentaje > 0 || importe > 0) {  // ← CAMBIO PRINCIPAL AQUÍ
+        spanComision.textContent = `Comisión: $${comision.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        spanComision.style.display = 'inline-block';
+    } else {
+        spanComision.style.display = 'none';
+    }
+}
 
 // ======================= OBTENER UTILIDAD =======================
 function obtenerUtilidadVIN(vin, datosAdicionales = {}) {
@@ -439,12 +512,8 @@ function obtenerUtilidadVIN(vin, datosAdicionales = {}) {
                 return; // ← aquí se corta y NO abre el modal
             }
 
-            // Solo se abre si existe utilidad
-            const vendedorPrincipalModal =
-                vendedoresList.querySelector('.vendedor-principal .nombre')?.value ||
-                window.user || '';
-
-            mostrarDetallesEnModal(vin, utilidad, vendedorPrincipalModal, datosAdicionales);
+            // Solo se abre si existe utilidad - SIN vendedor principal
+            mostrarDetallesEnModal(vin, utilidad, datosAdicionales);
             document.getElementById('modalOverlay').style.display = 'flex';
         })
         .catch(error => {
@@ -458,14 +527,16 @@ function obtenerUtilidadVIN(vin, datosAdicionales = {}) {
         });
 }
 
-function mostrarDetallesEnModal(vin, utilidad, vendedor, datosAdicionales = {}) {
+function mostrarDetallesEnModal(vin, utilidad, datosAdicionales = {}) {
     const detalleComision = document.getElementById('detalleComision');
     if (!detalleComision) return;
 
-    // Llenar contenido del modal
+    // Limpiar lista de vendedores al abrir el modal
+    vendedoresList.innerHTML = '';
+
+    // Llenar contenido del modal - SIN mostrar vendedor
     detalleComision.innerHTML = `
         <strong>VIN:</strong> ${vin}<br>
-        <strong>Vendedor:</strong> ${vendedor}<br>
         <strong>Sucursal:</strong> ${datosAdicionales.sucursalRegistro || ''}<br>
         <strong>Utilidad:</strong> ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
     `;
@@ -474,15 +545,12 @@ function mostrarDetallesEnModal(vin, utilidad, vendedor, datosAdicionales = {}) 
     document.getElementById('modalOverlay').dataset.datosCompletos = JSON.stringify({
         ...datosAdicionales,
         vin,
-        vendedor,
         utilidad
     });
 
     // Abrir modal
     document.getElementById('modalOverlay').style.display = 'flex';
 }
-
-
 
 // ======================= MENSAJE SIN UTILIDAD =======================
 function mostrarMensajeNoUtilidad() {
@@ -535,7 +603,6 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
-
 // ======================= CARGAR CONCEPTOS Y VENDEDORES =======================
 function cargarConceptosYVendedores(vin) {
     // Cargar vendedores
@@ -558,21 +625,12 @@ function crearSelectVendedores(vendedoresExcluidos = []) {
     return `<select class="nombre">${options}</select>`;
 }
 
-function agregarFilaVendedorPrincipal(vendedor) {
-    const div = document.createElement('div');
-    div.className = 'vendedor-row vendedor-principal';
-    div.innerHTML = `
-        <input type="text" value="${vendedor}" class="nombre" readonly style="background-color: #f0f0f0;">
-        <input type="number" step="0.01" placeholder="%" class="porcentaje">
-        <input type="number" step="0.01" placeholder="Importe" class="importe">
-        <span class="vendedor-principal-label">Principal</span>
-    `;
-    vendedoresList.appendChild(div);
-}
+// ======================= FUNCIÓN ELIMINADA =======================
+// Se eliminó agregarFilaVendedorPrincipal() ya que no se usa
 
 function obtenerVendedoresSeleccionados() {
     const selects = vendedoresList.querySelectorAll('.nombre');
-    const seleccionados = [vendedorPrincipal]; // incluir principal
+    const seleccionados = [];
 
     selects.forEach(select => {
         if (select.tagName === 'SELECT' && select.value) {
@@ -600,12 +658,7 @@ function mostrarError(mensaje) {
     contenedor.innerHTML = `<div class="error">${mensaje}</div>`;
 }
 
-
-
-
-
-
-// ======================= BOTÓN GUARDAR COMISIÓN (MODIFICADO CON RESUMEN) =======================
+// ======================= BOTÓN GUARDAR COMISIÓN (MODIFICADO) =======================
 document.getElementById('guardarComision').addEventListener('click', () => {
     const estadoProceso = document.getElementById('estadoProceso');
     const spinnerContainer = document.getElementById('spinnerContainer');
@@ -618,7 +671,6 @@ document.getElementById('guardarComision').addEventListener('click', () => {
     const datosCompletos = JSON.parse(document.getElementById('modalOverlay').dataset.datosCompletos || '{}');
     const {
         vin,
-        vendedor: vendedorPrincipal,
         utilidad,
         empresa,
         sucursalRegistro,
@@ -647,7 +699,7 @@ document.getElementById('guardarComision').addEventListener('click', () => {
 
     let pendientes = vendedoresRows.length;
     let errores = [];
-    let exitos = []; // 👈 Nuevo arreglo para los registros exitosos
+    let exitos = [];
 
     vendedoresRows.forEach((row) => {
         const nombreInput = row.querySelector('.nombre');
@@ -657,9 +709,7 @@ document.getElementById('guardarComision').addEventListener('click', () => {
         let nombre = '';
 
         if (nombreInput) {
-            if (nombreInput.tagName === 'INPUT') {
-                nombre = nombreInput.value.trim();
-            } else if (nombreInput.tagName === 'SELECT') {
+            if (nombreInput.tagName === 'SELECT') {
                 if (nombreInput.selectedIndex > 0) {
                     nombre = nombreInput.options[nombreInput.selectedIndex].text.trim();
                 }
@@ -675,7 +725,10 @@ document.getElementById('guardarComision').addEventListener('click', () => {
             return;
         }
 
-        const comision = (utilidad * (porcentaje / 100)) + importe;
+        // Manejar utilidades negativas para el cálculo de comisión
+        const utilidadParaCalculo = Math.abs(utilidad); // Convertir a positiva
+        const comisionBase = (utilidadParaCalculo * (porcentaje / 100)) + importe;
+        const comision = utilidad < 0 ? -comisionBase : comisionBase; // Aplicar signo original
 
         fetch('/Comisiones/GuardarDistribucion', {
             method: 'POST',
@@ -699,7 +752,7 @@ document.getElementById('guardarComision').addEventListener('click', () => {
                 Movimiento: movimiento || '',
                 Folio: folio || '',
                 Concepto: concepto || '',
-                VendedorPrincipal: vendedorPrincipal || ''
+                VendedorPrincipal: '' // Ya no hay vendedor principal
             })
         })
             .then(response => response.json())
@@ -739,8 +792,6 @@ document.getElementById('guardarComision').addEventListener('click', () => {
         }
     }
 });
-
-
 
 // Función para ocultar el spinner
 function ocultarSpinner(estadoProceso, guardarBtn) {
@@ -869,15 +920,6 @@ function mostrarErrorPopup(mensaje) {
     });
 }
 
-
-
-
-
-
-
-
-
-
 // Función para mostrar estado de éxito
 function mostrarExito(estadoProceso, spinnerContainer, successContainer, guardarBtn) {
     spinnerContainer.style.display = 'none';
@@ -906,8 +948,6 @@ function mostrarError(mensaje, estadoProceso, spinnerContainer, errorContainer, 
     }, 5000);
 }
 
-
-
 // ======================= FUNCIÓN AUXILIAR PARA DEBUGGING =======================
 function debugearVendedores() {
     const vendedoresRows = document.querySelectorAll('#vendedoresList .vendedor-row');
@@ -928,35 +968,7 @@ function debugearVendedores() {
     console.log('=== FIN DEBUG ===');
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// ======================= FUNCIONES DE AJUSTE DE COMISIÓN =======================
 
 function validarAjusteComision(vin, folio, vendedor, datosAdicionales = {}, marca, sucursal) {
     fetch('/Comisiones/ValidarAjusteComision', {
@@ -981,6 +993,7 @@ function validarAjusteComision(vin, folio, vendedor, datosAdicionales = {}, marc
         });
 }
 
+// ======================= MODAL DE AJUSTE CON CÁLCULO TIEMPO REAL =======================
 function mostrarModalAjuste(data, datosAdicionales = {}) {
     const detalleAjuste = document.getElementById('detalleAjuste');
     if (!detalleAjuste) return;
@@ -999,11 +1012,17 @@ function mostrarModalAjuste(data, datosAdicionales = {}) {
     // Mostrar el nombre del vendedor principal
     document.getElementById('nombreVendedor').textContent = data.vendedor || datosAdicionales.vendedor || '';
 
-    // Opcional: limpiar inputs
+    // Limpiar inputs
     document.getElementById('porcentajeAjuste').value = '';
     document.getElementById('importeAjuste').value = '';
 
-    // 🔥 CLAVE: Guardar todos los datos necesarios en el dataset del modal
+    // Limpiar visualización de comisión anterior si existe
+    const comisionAnterior = document.getElementById('comisionCalculadaAjuste');
+    if (comisionAnterior) {
+        comisionAnterior.remove();
+    }
+
+    // Guardar todos los datos necesarios en el dataset del modal
     const modalAjuste = document.getElementById('modalAjusteOverlay');
     modalAjuste.dataset.datosAjuste = JSON.stringify({
         vin: data.vin,
@@ -1023,6 +1042,119 @@ function mostrarModalAjuste(data, datosAdicionales = {}) {
     });
 
     modalAjuste.style.display = 'flex';
+
+    // ⚡ IMPORTANTE: Inicializar el cálculo en tiempo real después de mostrar el modal
+    setTimeout(() => {
+        inicializarCalculoTiempoRealAjuste();
+    }, 100);
+}
+
+// ======================= CÁLCULO TIEMPO REAL PARA MODAL DE AJUSTE =======================
+function calcularComisionTiempoRealAjuste() {
+    const porcentajeInput = document.getElementById('porcentajeAjuste');
+    const importeInput = document.getElementById('importeAjuste');
+    const modalAjuste = document.getElementById('modalAjusteOverlay');
+
+    // Obtener la utilidad guardada en el modal
+    const datosAjuste = JSON.parse(modalAjuste.dataset.datosAjuste || '{}');
+    const utilidad = datosAjuste.utilidad || 0;
+
+    // Obtener valores actuales
+    const porcentaje = parseFloat(porcentajeInput.value) || 0;
+    const importe = parseFloat(importeInput.value) || 0;
+
+    // Calcular comisión
+    // Manejar utilidades negativas para el cálculo de comisión
+    const utilidadParaCalculo = Math.abs(utilidad); // Convertir a positiva
+    const comisionBase = (utilidadParaCalculo * (porcentaje / 100)) + importe;
+    const comisionCalculada = utilidad < 0 ? -comisionBase : comisionBase; // Aplicar signo original
+
+    // Mostrar el resultado
+    actualizarVisualizacionComisionAjuste(comisionCalculada, utilidad, porcentaje, importe);
+}
+
+function actualizarVisualizacionComisionAjuste(comision, utilidad, porcentaje, importe) {
+    let contenedorComision = document.getElementById('comisionCalculadaAjuste');
+
+    // Si no existe el contenedor, lo creamos
+    if (!contenedorComision) {
+        contenedorComision = document.createElement('div');
+        contenedorComision.id = 'comisionCalculadaAjuste';
+        contenedorComision.style.cssText = `
+            background-color: #f8f9fa;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: Arial, sans-serif;
+        `;
+
+        // Insertar después del último input
+        const importeInput = document.getElementById('importeAjuste');
+        importeInput.parentNode.insertBefore(contenedorComision, importeInput.nextSibling);
+    }
+
+    // Crear el desglose del cálculo
+    let desglose = '';
+    if (porcentaje > 0 && importe > 0) {
+        desglose = `
+            <div style="font-size: 12px; color: #6c757d; margin-top: 8px;">
+                <strong>Desglose:</strong><br>
+                • Porcentaje: ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2 })} × ${porcentaje}% = ${(utilidad * (porcentaje / 100)).toLocaleString('en-US', { minimumFractionDigits: 2 })}<br>
+                • Importe fijo: ${importe.toLocaleString('en-US', { minimumFractionDigits: 2 })}<br>
+                • Total: ${(utilidad * (porcentaje / 100)).toLocaleString('en-US', { minimumFractionDigits: 2 })} + ${importe.toLocaleString('en-US', { minimumFractionDigits: 2 })} = ${comision.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            </div>
+        `;
+    } else if (porcentaje > 0) {
+        desglose = `
+            <div style="font-size: 12px; color: #6c757d; margin-top: 8px;">
+                <strong>Cálculo:</strong> ${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2 })} × ${porcentaje}% = ${comision.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            </div>
+        `;
+    } else if (importe > 0) {
+        desglose = `
+            <div style="font-size: 12px; color: #6c757d; margin-top: 8px;">
+                <strong>Importe fijo:</strong> ${comision.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            </div>
+        `;
+    }
+
+    // Actualizar el contenido
+    contenedorComision.innerHTML = `
+        <div style="text-align: center;">
+            <h4 style="margin: 0 0 10px 0; color: #007bff;">Comisión Calculada</h4>
+            <div style="font-size: 24px; font-weight: bold; color: #28a745;">
+                ${comision.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </div>
+            ${desglose}
+        </div>
+    `;
+
+    // Si la comisión es 0, ocultar el contenedor
+    if (comision === 0) {
+        contenedorComision.style.display = 'none';
+    } else {
+        contenedorComision.style.display = 'block';
+    }
+}
+
+function inicializarCalculoTiempoRealAjuste() {
+    const porcentajeInput = document.getElementById('porcentajeAjuste');
+    const importeInput = document.getElementById('importeAjuste');
+
+    if (porcentajeInput) {
+        // Eventos para detectar cambios en tiempo real
+        porcentajeInput.addEventListener('input', calcularComisionTiempoRealAjuste);
+        porcentajeInput.addEventListener('keyup', calcularComisionTiempoRealAjuste);
+        porcentajeInput.addEventListener('change', calcularComisionTiempoRealAjuste);
+    }
+
+    if (importeInput) {
+        // Eventos para detectar cambios en tiempo real
+        importeInput.addEventListener('input', calcularComisionTiempoRealAjuste);
+        importeInput.addEventListener('keyup', calcularComisionTiempoRealAjuste);
+        importeInput.addEventListener('change', calcularComisionTiempoRealAjuste);
+    }
 }
 
 // Eventos de cierre del modal
@@ -1036,7 +1168,9 @@ document.getElementById('modalAjusteOverlay').onclick = (e) => {
     }
 };
 
-// 🔥 FUNCIÓN PARA MENSAJES DE ÉXITO (Verde)
+// ======================= FUNCIONES DE MENSAJES =======================
+
+// Función para mensajes de éxito (Verde)
 function mostrarMensajeExito(mensaje) {
     const div = document.createElement('div');
     div.className = "mensaje-ajuste mensaje-exito";
@@ -1059,7 +1193,7 @@ function mostrarMensajeExito(mensaje) {
     setTimeout(() => div.remove(), 3000);
 }
 
-// 🔥 FUNCIÓN PARA MENSAJES DE ERROR (Rojo)
+// Función para mensajes de error (Rojo)
 function mostrarMensajeError(mensaje) {
     const div = document.createElement('div');
     div.className = "mensaje-ajuste mensaje-error";
@@ -1082,18 +1216,18 @@ function mostrarMensajeError(mensaje) {
     setTimeout(() => div.remove(), 3000);
 }
 
-// 🔥 FUNCIÓN GENÉRICA (mantener por compatibilidad)
+// Función genérica (mantener por compatibilidad)
 function mostrarMensajeAjuste(mensaje) {
     mostrarMensajeError(mensaje); // Por defecto, los mensajes genéricos son de error
 }
 
-// 🔥 FUNCIÓN CORREGIDA: Ahora recupera datos del dataset del modal y calcula correctamente la comisión
+// ======================= GUARDAR AJUSTE CON CÁLCULO CORRECTO =======================
 document.getElementById('guardarAjuste').onclick = () => {
     const porcentaje = parseFloat(document.getElementById('porcentajeAjuste').value) || 0;
     const importe = parseFloat(document.getElementById('importeAjuste').value) || 0;
     const vendedor = document.getElementById('nombreVendedor').textContent;
 
-    // 🔥 CLAVE: Recuperar datos del dataset del modal (igual que en guardarComision)
+    // Recuperar datos del dataset del modal (igual que en guardarComision)
     const modalAjuste = document.getElementById('modalAjusteOverlay');
     const datosAjuste = JSON.parse(modalAjuste.dataset.datosAjuste || '{}');
 
@@ -1113,9 +1247,13 @@ document.getElementById('guardarAjuste').onclick = () => {
         return;
     }
 
-    // 🔥 CÁLCULO CORRECTO DE LA COMISIÓN (igual que en guardarComision)
+    // Cálculo correcto de la comisión (igual que en guardarComision)
     const utilidad = datosAjuste.utilidad || 0;
-    const comisionCalculada = (utilidad * (porcentaje / 100)) + importe;
+
+    // Manejar utilidades negativas para el cálculo de comisión
+    const utilidadParaCalculo = Math.abs(utilidad); // Convertir a positiva
+    const comisionBase = (utilidadParaCalculo * (porcentaje / 100)) + importe;
+    const comisionCalculada = utilidad < 0 ? -comisionBase : comisionBase; // Aplicar signo original
 
     // Datos para enviar
     const datosEnvio = {
@@ -1128,7 +1266,7 @@ document.getElementById('guardarAjuste').onclick = () => {
         Sucursal: datosAjuste.sucursal,
         Porcentaje: porcentaje,
         Importe: importe,
-        Comision: comisionCalculada, // 🔥 Usar la comisión calculada, no la original
+        Comision: comisionCalculada, // Usar la comisión calculada, no la original
         Fecha: new Date().toISOString(),
         Comisionista: window.user,
         RegistrosSeleccionados: null,
@@ -1138,7 +1276,8 @@ document.getElementById('guardarAjuste').onclick = () => {
         SucursalRegistro: datosAjuste.sucursalRegistro,
         Ejercicio: datosAjuste.ejercicio,
         Periodo: datosAjuste.periodo,
-        Proceso: datosAjuste.proceso
+        Proceso: datosAjuste.proceso,
+        Ajuste: true // Indica que es un ajuste
     };
 
     console.log('Datos que se enviarán:', datosEnvio); // Para debug
@@ -1157,14 +1296,14 @@ document.getElementById('guardarAjuste').onclick = () => {
         .then(r => r.json())
         .then(data => {
             if (data.success) {
-                mostrarMensajeExito("Ajuste guardado correctamente"); // 🔥 Mensaje de éxito
+                mostrarMensajeExito("Ajuste guardado correctamente"); // Mensaje de éxito
                 document.getElementById('modalAjusteOverlay').style.display = 'none';
             } else {
-                mostrarMensajeError(data.message || "Error al guardar ajuste"); // 🔥 Mensaje de error
+                mostrarMensajeError(data.message || "Error al guardar ajuste"); // Mensaje de error
             }
         })
         .catch(err => {
             console.error("Error al enviar ajuste:", err);
-            mostrarMensajeError("Error al guardar ajuste"); // 🔥 Mensaje de error
+            mostrarMensajeError("Error al guardar ajuste"); // Mensaje de error
         });
 };

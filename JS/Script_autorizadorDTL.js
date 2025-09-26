@@ -1,17 +1,34 @@
-﻿// Iniciar al cargar la página
+﻿// Variables globales para registros aplicados
+let registrosAplicados = [];
+
+// Iniciar al cargar la página
 document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
-
-
 
 // ==== FUNCIÓN PRINCIPAL PARA CARGAR Y MOSTRAR LA VISTA ====
 function cargarVistaDinamica() {
     mostrarCargando();
 
-    // Datos que enviarás al servidor (incluyendo el VIN)
+    // Obtener parámetros de la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const vin = urlParams.get('vin') || '';
+    const vendedor = urlParams.get('vendedor') || '';
+    const movimiento = urlParams.get('movimiento') || '';
+    const folio = urlParams.get('folio') || '';
+    const concepto = urlParams.get('concepto') || '';
+
+    // ✅ Asignar folio a window.folio
+    window.folio = folio;
+
+    // Datos que enviarás al servidor (incluyendo todos los parámetros)
     const requestData = {
-        vin: vin,  // Usas la variable global `vin` que ya obtuviste de la URL
+        vin: vin,
         marca: window.marca,
-        sucursal: window.sucursal
+        sucursal: window.sucursal,
+        vendedor: vendedor,
+        movimiento: movimiento,
+        folio: folio,
+        concepto: concepto,
+        nombre: window.user // También incluir el nombre del usuario si es necesario
     };
 
     fetch('/Comisiones/ObtenerVistaDetalle', {
@@ -29,8 +46,14 @@ function cargarVistaDinamica() {
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
 
-            // Pasamos todo el objeto data para que llenarTabla use encabezados, registros y extras
+            // ✅ Almacenar registros ya aplicados para verificación
+            registrosAplicados = data.registrosAplicados || [];
+
+            // ✅ Llenar la tabla principal
             llenarTabla(data);
+
+            // ✅ Llenar la tabla informativa con checkboxes
+            llenarTablaInformativa(data.encabezadosInfo, data.registrosInfo);
         })
         .catch(error => {
             mostrarError(error.message);
@@ -41,7 +64,14 @@ function cargarVistaDinamica() {
         });
 }
 
-// ==== FUNCIÓN PARA LLENAR LA TABLA ====
+// ==== FUNCIÓN PARA VERIFICAR SI UN REGISTRO YA ESTÁ APLICADO ====
+function estaRegistroAplicado(vin, folio) {
+    return registrosAplicados.some(registro =>
+        registro.VIN === vin && registro.FOLIO === folio
+    );
+}
+
+// ==== FUNCIÓN PARA LLENAR LA TABLA PRINCIPAL ====
 function llenarTabla(data) {
     const encabezados = data.encabezados;
     const registros = data.registros;
@@ -50,6 +80,7 @@ function llenarTabla(data) {
     tabla.innerHTML = ''; // Limpiar tabla completamente
 
     const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
+    const indiceFOLIO = encabezados.findIndex(enc => enc.toUpperCase() === 'FOLIO');
     const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
     const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
     const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
@@ -110,7 +141,12 @@ function llenarTabla(data) {
                 if (index === indiceCOSTO) totalCosto += numValor;
 
                 const td = document.createElement('td');
-                td.textContent = valor || '';
+                // Formato monetario solo para las columnas de dinero
+                if ([indiceGASTO, indicePRECIO, indiceCOSTO].includes(index)) {
+                    td.textContent = `$${numValor.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                } else {
+                    td.textContent = valor || '';
+                }
                 tr.appendChild(td);
             });
 
@@ -136,16 +172,106 @@ function llenarTabla(data) {
     // === ahora sí consultamos la comisión por VIN ===
     const vinActual = document.querySelector(".vin").textContent.trim();
     if (vinActual) {
-        consultarComision(vinActual);
+        consultarComision(vinActual); // Muestra la comisión existente o mensaje si no hay
     }
 }
 
+// ==== FUNCIÓN PARA LLENAR LA TABLA INFORMATIVA CON CHECKBOXES ====
+function llenarTablaInformativa(encabezados, registros) {
+    const tabla = document.getElementById('tablaComisionesInformativo');
+    tabla.innerHTML = '';
+
+    const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
+    const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
+    const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
+    const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
+    const indiceFOLIO = encabezados.findIndex(enc => enc.toUpperCase() === 'FOLIO');
+
+    // === colgroup dinámico ===
+    const colgroup = document.createElement('colgroup');
+    colgroup.appendChild(document.createElement('col')); // checkbox
+    encabezados.forEach((_, index) => {
+        if (index === indiceVIN) return;
+        colgroup.appendChild(document.createElement('col'));
+    });
+    tabla.appendChild(colgroup);
+
+    // === encabezados ===
+    const thead = document.createElement('thead');
+    const trHead = document.createElement('tr');
+    const thCheck = document.createElement('th');
+    thCheck.textContent = "Aplicar";
+    trHead.appendChild(thCheck);
+    encabezados.forEach((encabezado, index) => {
+        if (index === indiceVIN) return;
+        const th = document.createElement('th');
+        th.textContent = encabezado;
+        trHead.appendChild(th);
+    });
+    thead.appendChild(trHead);
+
+    // === cuerpo ===
+    const tbody = document.createElement('tbody');
+    tbody.id = 'tablaComisionesInformativo-cuerpo';
+
+    if (registros.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = encabezados.length;
+        td.textContent = 'No se encontraron registros informativos';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+    } else {
+        registros.forEach((registro) => {
+            const tr = document.createElement('tr');
+
+            // Checkbox
+            const tdCheck = document.createElement('td');
+            const check = document.createElement('input');
+            check.type = "checkbox";
+            check.dataset.gasto = parseFloat(registro[indiceGASTO]) || 0;
+
+            const vinActual = registro[indiceVIN] || '';
+            const folioActual = registro[indiceFOLIO] || '';
+            const yaAplicado = estaRegistroAplicado(vinActual, folioActual);
+
+            if (yaAplicado) {
+                check.checked = true;
+                tr.style.backgroundColor = '#d6f7d6';
+                tr.style.border = '2px solid #4caf50';
+                tr.style.fontWeight = 'bold';
+                check.style.accentColor = '#4caf50';
+            } else {
+                check.disabled = true;
+                check.title = "No disponible para aplicar";
+            }
+
+            tdCheck.appendChild(check);
+            tr.appendChild(tdCheck);
+
+            // resto de columnas
+            registro.forEach((valor, index) => {
+                if (index === indiceVIN) return;
+                const td = document.createElement('td');
+                if ([indiceGASTO, indicePRECIO, indiceCOSTO].includes(index)) {
+                    const numValor = parseFloat(valor) || 0;
+                    td.textContent = `$${numValor.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                } else {
+                    td.textContent = valor || '';
+                }
+                tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    tabla.appendChild(thead);
+    tabla.appendChild(tbody);
+}
 
 
-
-
-
-// Funciones auxiliares
+// ==== FUNCIONES AUXILIARES ====
 function mostrarCargando() {
     const contenedor = document.querySelector('.tabla');
     contenedor.innerHTML = '<div class="cargando">Cargando vista...</div>';
@@ -161,10 +287,7 @@ function mostrarError(mensaje) {
     contenedor.innerHTML = `<div class="error">${mensaje}</div>`;
 }
 
-
-
-
-
+// ==== FUNCIÓN PARA CONSULTAR COMISIÓN ====
 function consultarComision(vin) {
     const calcElement = document.querySelector(".calc");
     const estatusBtnContainer = document.querySelector(".estatus_btn");
@@ -172,44 +295,44 @@ function consultarComision(vin) {
     const btnRechazar = document.querySelector(".estatus_btn .rechazar");
 
     if (vin) {
-        fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}&marca=${encodeURIComponent(marca)}&sucursal=${encodeURIComponent(sucursal)}`)
+        fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}&folio=${encodeURIComponent(window.folio)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`)
             .then(response => response.json())
             .then(data => {
-                if (data.encontrado) {
-                    calcElement.textContent = data.comision; // Muestra "$123.45"
-
-                    // Ocultar botones por defecto
-                    btnAceptar.style.display = 'none';
-                    btnRechazar.style.display = 'none';
-
-                    // Verificar el estado de autorización
-                    if (data.estatusAut === "AUTORIZADA") {
-                        estatusBtnContainer.innerHTML = `
-                            <div class="estado-autorizado">
-                                <img src="https://img.icons8.com/color/48/checked--v1.png" alt="Autorizado">
-                                <span>Comisión Autorizada.</span>
-                            </div>
-                        `;
-                    }
-                    else if (data.estatusAut === "RECHAZADA") {
-                        estatusBtnContainer.innerHTML = `
-                            <div class="estado-rechazado">
-                                <img src="https://img.icons8.com/fluency/48/info.png" alt="Rechazado">
-                                <span>Comisión en Revisión</span>
-                            </div>
-                        `;
-                    }
-                    else {
-                        // Mostrar botones si no hay estado de autorización
-                        btnAceptar.style.display = 'inline-block';
-                        btnRechazar.style.display = 'inline-block';
-                        btnAceptar.disabled = false;
-                        btnRechazar.disabled = false;
-                    }
+                // Si hay comisión existente
+                if (data.encontrado && data.comision) {
+                    calcElement.textContent = data.comision; // Muestra la comisión existente
                 } else {
+                    // Si no hay comisión, mostrar mensaje
                     calcElement.textContent = 'No hay comisión emitida';
-                    btnAceptar.disabled = true;
-                    btnRechazar.disabled = true;
+                }
+
+                // Ocultar botones por defecto
+                btnAceptar.style.display = 'none';
+                btnRechazar.style.display = 'none';
+
+                // Mostrar estado según autorización
+                if (data.estatusAut === "AUTORIZADA") {
+                    estatusBtnContainer.innerHTML = `
+                        <div class="estado-autorizado">
+                            <img src="https://img.icons8.com/color/48/checked--v1.png" alt="Autorizado">
+                            <span>Comisión Autorizada.</span>
+                        </div>
+                    `;
+                }
+                else if (data.estatusAut === "RECHAZADA") {
+                    estatusBtnContainer.innerHTML = `
+                        <div class="estado-rechazado">
+                            <img src="https://img.icons8.com/fluency/48/info.png" alt="Rechazado">
+                            <span>Comisión en Revisión</span>
+                        </div>
+                    `;
+                }
+                else {
+                    // Mostrar botones si no hay estado de autorización
+                    btnAceptar.style.display = 'inline-block';
+                    btnRechazar.style.display = 'inline-block';
+                    btnAceptar.disabled = false;
+                    btnRechazar.disabled = false;
                 }
             })
             .catch(error => {
@@ -231,6 +354,9 @@ function consultarComision(vin) {
 
 
 
+
+
+// ==== EVENT LISTENERS PARA BOTONES DE ACEPTAR/RECHAZAR ====
 document.addEventListener("DOMContentLoaded", function () {
     const btnAceptar = document.querySelector(".estatus_btn .aceptar");
     const btnRechazar = document.querySelector(".estatus_btn .rechazar");
@@ -243,7 +369,7 @@ document.addEventListener("DOMContentLoaded", function () {
     btnAceptar.addEventListener("click", function () {
         const vin = document.querySelector(".vin").textContent.trim();
         const fechaActual = new Date().toISOString();
-        const autorizador = window.comisionista = 'HUGO LEGUIZAMO RIVERA';
+        const autorizador = 'HUGO LEGUIZAMO RIVERA';
 
         // Desactivar botones inmediatamente al hacer clic
         desactivarBotones();
@@ -260,8 +386,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 autorizador: autorizador,
                 estatusAut: "AUTORIZADA",
                 fechaAut: fechaActual,
-                marca: window.marca,        // ✅ agregado
-                sucursal: window.sucursal   // ✅ agregado
+                marca: window.marca,
+                sucursal: window.sucursal,
+                folio: window.folio
             })
         })
             .then(response => response.json())
@@ -275,6 +402,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .catch(error => {
                 console.error("Error al aceptar comisión:", error);
+                alert("Error al procesar la solicitud");
                 botones.forEach(b => b.disabled = false); // reactivar en error
             });
     });
@@ -282,7 +410,7 @@ document.addEventListener("DOMContentLoaded", function () {
     btnRechazar.addEventListener("click", function () {
         const vin = document.querySelector(".vin").textContent.trim();
         const fechaActual = new Date().toISOString();
-        const autorizador = window.comisionista = 'HUGO LEGUIZAMO RIVERA';
+        const autorizador = 'HUGO LEGUIZAMO RIVERA';
 
         // Desactivar botones inmediatamente al hacer clic
         desactivarBotones();
@@ -299,8 +427,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 autorizador: autorizador,
                 estatusAut: "RECHAZADO",
                 fechaAut: fechaActual,
-                marca: window.marca,        // ✅ agregado
-                sucursal: window.sucursal   // ✅ agregado
+                marca: window.marca,
+                sucursal: window.sucursal,
+                folio: window.folio
             })
         })
             .then(response => response.json())
@@ -314,31 +443,28 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .catch(error => {
                 console.error("Error al rechazar comisión:", error);
+                alert("Error al procesar la solicitud");
                 botones.forEach(b => b.disabled = false); // reactivar en error
             });
     });
 });
 
-
-
-
-
-
-
-
-
+// ==== FUNCIONES PARA MOSTRAR NOTIFICACIONES ====
 function mostrarNotificacionExito() {
     const noti = document.getElementById('notificacion-exito');
-    noti.classList.add('visible');
+    if (noti) {
+        noti.classList.add('visible');
 
-    setTimeout(() => {
-        noti.classList.remove('visible');
-    }, 3000); // Oculta después de 3 segundos
+        setTimeout(() => {
+            noti.classList.remove('visible');
+        }, 3000); // Oculta después de 3 segundos
+    }
 }
+
 function mostrarNotificacionRevision() {
     const notificacion = document.createElement('div');
     notificacion.id = 'notificacion-revision';
-    notificacion.innerHTML = '<span>ℹ️</span> ¡Comision rechazada con exito!';
+    notificacion.innerHTML = '<span>ℹ️</span> ¡Comisión rechazada con éxito!';
     document.body.appendChild(notificacion);
 
     // Mostrar notificación
@@ -350,4 +476,3 @@ function mostrarNotificacionRevision() {
         setTimeout(() => notificacion.remove(), 300);
     }, 5000);
 }
-

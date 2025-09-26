@@ -319,6 +319,21 @@ body {
 
 
 
+/* Títulos de sección compactos */
+.titulos {
+    margin: 5px 0 10px 20px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .titulos p {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1a365d;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+    }
 
 /* Tabla con scroll interno (versión corregida) */
 .tabla {

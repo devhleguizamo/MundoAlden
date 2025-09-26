@@ -4,8 +4,124 @@ let ajusteGastos = 0;
 let registrosSeleccionados = [];
 let registrosAplicados = []; // Nueva variable para almacenar registros ya aplicados
 
+let saldoGlobal = "";
+let situacionGlobal = "";
+
 // Iniciar al cargar la página
 document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
+
+// ==== FUNCIÓN PARA VALIDAR SI SE PUEDE CALCULAR COMISIÓN ====
+function validarCalculoComision() {
+    // Convertir saldoGlobal a número para comparación
+    const saldoNumerico = parseFloat(String(saldoGlobal).replace(/\$|,/g, '')) || 0;
+    const situacionTexto = String(situacionGlobal).toLowerCase().trim();
+
+    // La comisión se puede calcular si el saldo es 0 Y la situación es "entregada"
+    const puedeCalcular = saldoNumerico === 0 && situacionTexto === "entregada";
+
+    return puedeCalcular;
+}
+
+// ==== FUNCIÓN PARA HABILITAR/DESHABILITAR CONTROLES ====
+function actualizarEstadoControles() {
+    const puedeCalcular = validarCalculoComision();
+
+    // Elementos a controlar
+    const btnCalcular = document.getElementById('btnCalcular');
+    const btnAceptar = document.querySelector('.aceptar');
+    const inputPorcentaje = document.querySelector('input[name="porcentaje"]');
+    const inputImporte = document.querySelector('input[name="importe"]');
+
+    if (puedeCalcular) {
+        // Habilitar controles
+        if (btnCalcular) btnCalcular.disabled = false;
+        if (inputPorcentaje) inputPorcentaje.disabled = false;
+        if (inputImporte) inputImporte.disabled = false;
+    } else {
+        // Deshabilitar controles
+        if (btnCalcular) btnCalcular.disabled = true;
+        if (btnAceptar) btnAceptar.disabled = true;
+        if (inputPorcentaje) inputPorcentaje.disabled = true;
+        if (inputImporte) inputImporte.disabled = true;
+
+        // Limpiar el campo de cálculo
+        const calcElem = document.querySelector('.calc');
+        if (calcElem) calcElem.textContent = '';
+
+        // Mostrar mensaje informativo
+        mostrarMensajeValidacion();
+    }
+}
+
+// ==== FUNCIÓN PARA MOSTRAR MENSAJE DE VALIDACIÓN ====
+function mostrarMensajeValidacion() {
+    const saldoNumerico = parseFloat(String(saldoGlobal).replace(/\$|,/g, '')) || 0;
+    const situacionTexto = String(situacionGlobal).toLowerCase().trim();
+
+    let mensaje = '';
+
+    if (saldoNumerico !== 0 && situacionTexto !== "entregada") {
+        mensaje = 'No se puede calcular comisión: El saldo debe ser $0.00 y la situación debe ser "Entregada".';
+    } else if (saldoNumerico !== 0) {
+        mensaje = 'No se puede calcular comisión: El saldo debe ser $0.00.';
+    } else if (situacionTexto !== "entregada") {
+        mensaje = 'No se puede calcular comisión: La situación debe ser "Entregada".';
+    }
+
+    // Buscar si ya existe un mensaje de validación
+    let mensajeExistente = document.querySelector('.mensaje-validacion');
+
+    if (mensaje) {
+        if (!mensajeExistente) {
+            mensajeExistente = document.createElement('div');
+            mensajeExistente.className = 'mensaje-validacion';
+            mensajeExistente.style.cssText = `
+                background-color: #fff3cd !important;
+                color: #856404 !important;
+                border: 1px solid #ffeaa7 !important;
+                padding: 10px !important;
+                margin: 10px 0 !important;
+                border-radius: 4px !important;
+                font-size: 14px !important;
+                display: block !important;
+                width: auto !important;
+                white-space: normal !important;
+                word-wrap: break-word !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                text-align: left !important;
+                line-height: 1.4 !important;
+                box-sizing: border-box !important;
+            `;
+
+            // Insertar después del div "datoscln"
+            const datosclnDiv = document.getElementById('datoscln');
+            if (datosclnDiv && datosclnDiv.parentNode) {
+                const siguienteElemento = datosclnDiv.nextElementSibling;
+                if (siguienteElemento) {
+                    datosclnDiv.parentNode.insertBefore(mensajeExistente, siguienteElemento);
+                } else {
+                    datosclnDiv.parentNode.appendChild(mensajeExistente);
+                }
+            } else {
+                // Fallback: insertar en el contenedor .info si existe
+                const infoContainer = document.querySelector('.info');
+                if (infoContainer) {
+                    infoContainer.appendChild(mensajeExistente);
+                } else {
+                    // Último recurso: insertar en el body
+                    document.body.appendChild(mensajeExistente);
+                }
+            }
+        }
+        mensajeExistente.textContent = mensaje;
+    } else {
+        // Remover mensaje si las condiciones se cumplen
+        if (mensajeExistente) {
+            mensajeExistente.remove();
+        }
+    }
+}
 
 // ==== FUNCIÓN PRINCIPAL PARA CARGAR Y MOSTRAR LA VISTA ====
 function cargarVistaDinamica() {
@@ -42,7 +158,19 @@ function cargarVistaDinamica() {
             // Extras de encabezado
             document.querySelector('.ctl').textContent = data.catalogo || '';
             document.querySelector('.cln').textContent = data.cliente || '';
+
+            // 🔹 Nuevos datos globales
+            saldoGlobal = data.saldo || '';
+            situacionGlobal = data.situacion || '';
+
+            // Pintar en el HTML
+            document.querySelector('.sld').textContent = saldoGlobal;
+            document.querySelector('.stn').textContent = situacionGlobal;
+
+            // ✅ VALIDAR ESTADO DE CONTROLES DESPUÉS DE CARGAR DATOS
+            actualizarEstadoControles();
         })
+
         .catch(error => {
             mostrarError(error.message);
             console.error('Error:', error);
@@ -53,9 +181,11 @@ function cargarVistaDinamica() {
 }
 
 // ==== FUNCIÓN PARA VERIFICAR SI UN REGISTRO YA ESTÁ APLICADO ====
-function estaRegistroAplicado(vin, folio) {
+function estaRegistroAplicado(vin, folio, renglon) {
     return registrosAplicados.some(registro =>
-        registro.VIN === vin && registro.FOLIO === folio
+        registro.VIN === vin &&
+        registro.FOLIO === folio &&
+        registro.RENGLON === renglon
     );
 }
 
@@ -74,6 +204,8 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
     const indiceCONCEPTO = encabezados.findIndex(enc => enc.toUpperCase() === 'CONCEPTO');
     const indiceORIGEN = encabezados.findIndex(enc => enc.toUpperCase() === 'ORIGEN');
     const indiceFECHA = encabezados.findIndex(enc => enc.toUpperCase() === 'FECHA');
+
+    const indiceRENGLON = encabezados.findIndex(enc => enc.toUpperCase() === 'RENGLON');
 
     let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
 
@@ -129,7 +261,8 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
                 // ✅ NUEVA FUNCIONALIDAD: Verificar si el registro ya está aplicado
                 const vinActual = registro[indiceVIN] || '';
                 const folioActual = registro[indiceFOLIO] || '';
-                const yaAplicado = estaRegistroAplicado(vinActual, folioActual);
+                const renglonActual = registro[indiceRENGLON] || '';
+                const yaAplicado = estaRegistroAplicado(vinActual, folioActual, renglonActual);
 
                 if (yaAplicado) {
                     check.checked = true;
@@ -156,7 +289,8 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
                         Fecha: registro[indiceFECHA] || "",
                         Gasto: registro[indiceGASTO] || 0,
                         Precio: registro[indicePRECIO] || 0,
-                        Costo: registro[indiceCOSTO] || 0
+                        Costo: registro[indiceCOSTO] || 0,
+                        Renglon: registro[indiceRENGLON] || "" // ← AGREGAR RENGLON
                     };
                     registrosSeleccionados.push(filaObj);
                 }
@@ -177,7 +311,8 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
                         Fecha: registro[indiceFECHA] || "",
                         Gasto: registro[indiceGASTO] || 0,
                         Precio: registro[indicePRECIO] || 0,
-                        Costo: registro[indiceCOSTO] || 0
+                        Costo: registro[indiceCOSTO] || 0,
+                        Renglon: registro[indiceRENGLON] || "" // ← AGREGAR RENGLON
                     };
 
                     const gastoNum = parseFloat(String(filaObj.Gasto).replace(/\$|,/g, '')) || 0;
@@ -287,17 +422,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const utilidadElem = document.querySelector('.utilidad');
     const calcElem = document.querySelector('.calc');
 
-    // Función para calcular la comisión
+    // Función para calcular la comisión (MODIFICADA CON VALIDACIÓN)
     btnCalcular.addEventListener('click', () => {
+        // ✅ VALIDAR ANTES DE CALCULAR
+        if (!validarCalculoComision()) {
+            mostrarNotificacionError('No se puede calcular la comisión. Verifique el saldo y la situación.');
+            return;
+        }
+
         const utilidadTexto = utilidadElem.textContent.replace('$', '').replace(/,/g, '');
         const utilidad = parseFloat(utilidadTexto) || 0;
 
         const porcentaje = parseFloat(inputPorcentaje.value) || 0;
         const importe = parseFloat(inputImporte.value) || 0;
 
-        const resultado = utilidad * (porcentaje / 100) + importe;
+        // Manejar utilidades negativas para el cálculo de comisión
+        const utilidadParaCalculo = Math.abs(utilidad); // Convertir a positiva
+        const comisionBase = utilidadParaCalculo * (porcentaje / 100) + importe;
+        const resultado = utilidad < 0 ? -comisionBase : comisionBase; // Aplicar signo original
 
-        if (!isNaN(resultado) && resultado > 0) {
+        if (!isNaN(resultado) && resultado !== 0) { // Permitir tanto positivos como negativos
             calcElem.textContent = `$${resultado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             btnAceptar.disabled = false;
         } else {
@@ -306,8 +450,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Función para enviar la comisión (MODIFICADA)
+    // Función para enviar la comisión (MODIFICADA CON VALIDACIÓN)
     document.querySelector('.aceptar').addEventListener('click', async () => {
+        // ✅ VALIDAR ANTES DE ENVIAR
+        if (!validarCalculoComision()) {
+            mostrarNotificacionError('No se puede enviar la comisión. Verifique el saldo y la situación.');
+            return;
+        }
+
         const comisionista = window.comisionista || '';
         const vin = document.querySelector('.vin').textContent.trim();
         const comisionTexto = document.querySelector('.calc').textContent.replace('$', '').replace(/,/g, '');
