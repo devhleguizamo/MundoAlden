@@ -29,13 +29,13 @@ namespace VACASIS_ALDEN.Controllers
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
-        //private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        //private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
-        private static readonly string _connectionString4 = @"Data Source=10.100.10.5,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        private static readonly string _connectionString5 = @"Data Source=10.100.10.5,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
+        //private static readonly string _connectionString4 = @"Data Source=10.100.10.5,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
+        //private static readonly string _connectionString5 = @"Data Source=10.100.10.5,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
-        //Cambiar la palabra "Conexiones" por "Conexiones" cuando se suba a producción
+        //Cambiar la palabra "Conexiones_PRUEBAS" por "Conexiones_PRUEBAS" cuando se suba a producción
 
 
 
@@ -193,7 +193,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -285,7 +285,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                           FROM Conexiones 
+                           FROM Conexiones_PRUEBAS 
                            WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -613,7 +613,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -799,7 +799,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
                         cmd.Parameters.AddWithValue("@Marca", marca);
@@ -1008,7 +1008,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1200,36 +1200,120 @@ namespace VACASIS_ALDEN.Controllers
                     // 6️⃣ Enviar notificación a Telegram SOLO si fue un insert
                     if (esInsert)
                     {
+                        System.Diagnostics.Debug.WriteLine("=== INICIANDO ENVIO DE WHATSAPP ===");
+
                         try
                         {
-                            string botToken = "8264993137:AAH5zVhZ3_COnA5akfjMcJ9IGS57o3xwgJs";   // <- cámbialo
-                            string chatId = "8322330081";       // <- cámbialo por tu chat ID
-                            string tipoComision = ajuste?.ToUpper() == "TRUE" ? "📊 Nueva comisión de AJUSTE" : "📢 Nueva comisión pendiente";
-                            string mensaje = $"{tipoComision}:\n" +
-                                             $"👤 Comisionista: {Comisionista}\n" +
-                                             $"🚗 VIN: {VIN}\n" +
-                                             $"👥 Vendedor: {Vendedor}\n" +
-                                             $"📅 Fecha: {Fecha:dd/MM/yyyy}\n";
+                            string numeroWhatsApp = "+525631836699";
+                            string tipoComision = ajuste?.ToUpper() == "TRUE"
+                                ? "Nueva comisión de AJUSTE"
+                                : "Nueva comisión pendiente";
 
-                            using (var httpClient = new HttpClient())
+                            // 🔹 Mensaje completo en un solo bloque multilínea
+                            string mensaje = $@"{tipoComision}
+                            Comisionista: {Comisionista}
+                            VIN: {VIN}
+                            Vendedor: {Vendedor}
+                            Fecha: {Fecha:dd/MM/yyyy}";
+
+                            // Evitar problemas con comillas dobles
+                            mensaje = mensaje.Replace("\"", "'");
+
+                            string pythonPath = @"C:\Program Files\Python312\python.exe";
+                            string scriptPath = @"C:\Users\Kevin Adahir\Desktop\Pruebas\Notificaciones WhatsApp\WhatsApp_3.py";
+
+                            System.Diagnostics.Debug.WriteLine($"Python Path: {pythonPath}");
+                            System.Diagnostics.Debug.WriteLine($"Script Path: {scriptPath}");
+
+                            if (!System.IO.File.Exists(pythonPath))
                             {
-                                var url = $"https://api.telegram.org/bot{botToken}/sendMessage";
-                                var data = new Dictionary<string, string>
-                                    {
-                                        { "chat_id", chatId },
-                                        { "text", mensaje },
-                                        { "parse_mode", "HTML" }
-                                    };
-                                var content = new FormUrlEncodedContent(data);
-                                await httpClient.PostAsync(url, content);
+                                System.Diagnostics.Debug.WriteLine("ERROR: Python no encontrado");
+                                return Json(new { success = true });
                             }
+
+                            if (!System.IO.File.Exists(scriptPath))
+                            {
+                                System.Diagnostics.Debug.WriteLine("ERROR: Script no encontrado");
+                                return Json(new { success = true });
+                            }
+
+                            var processInfo = new System.Diagnostics.ProcessStartInfo
+                            {
+                                FileName = pythonPath,
+                                Arguments = $"\"{scriptPath}\" \"{numeroWhatsApp}\" \"{mensaje}\"",
+                                UseShellExecute = false,
+                                CreateNoWindow = true,
+                                RedirectStandardOutput = true,
+                                RedirectStandardError = true,
+                                StandardOutputEncoding = System.Text.Encoding.UTF8,
+                                StandardErrorEncoding = System.Text.Encoding.UTF8,
+                                WorkingDirectory = System.IO.Path.GetDirectoryName(scriptPath)
+                            };
+
+                            processInfo.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+
+                            using (var process = System.Diagnostics.Process.Start(processInfo))
+                            {
+                                var outputBuilder = new System.Text.StringBuilder();
+                                var errorBuilder = new System.Text.StringBuilder();
+
+                                process.OutputDataReceived += (sender, args) =>
+                                {
+                                    if (args.Data != null)
+                                    {
+                                        outputBuilder.AppendLine(args.Data);
+                                        System.Diagnostics.Debug.WriteLine($"[PYTHON OUT] {args.Data}");
+                                    }
+                                };
+
+                                process.ErrorDataReceived += (sender, args) =>
+                                {
+                                    if (args.Data != null)
+                                    {
+                                        errorBuilder.AppendLine(args.Data);
+                                        System.Diagnostics.Debug.WriteLine($"[PYTHON ERR] {args.Data}");
+                                    }
+                                };
+
+                                process.BeginOutputReadLine();
+                                process.BeginErrorReadLine();
+
+                                bool exitedInTime = process.WaitForExit(45000);
+
+                                if (!exitedInTime)
+                                {
+                                    System.Diagnostics.Debug.WriteLine("TIMEOUT - Matando proceso Python");
+                                    process.Kill();
+                                }
+
+                                process.WaitForExit();
+
+                                System.Diagnostics.Debug.WriteLine("=== RESULTADO WHATSAPP ===");
+                                System.Diagnostics.Debug.WriteLine($"Exit Code: {process.ExitCode}");
+
+                                if (process.ExitCode == 0)
+                                {
+                                    System.Diagnostics.Debug.WriteLine("OK - WhatsApp enviado correctamente");
+                                }
+                                else
+                                {
+                                    System.Diagnostics.Debug.WriteLine($"FALLO - ExitCode: {process.ExitCode}");
+                                }
+                            }
+
+                            System.Diagnostics.Debug.WriteLine("=== FIN ENVIO WHATSAPP ===");
                         }
-                        catch (Exception telegramEx)
+                        catch (System.ComponentModel.Win32Exception win32Ex)
                         {
-                            // Log del error de Telegram pero no interrumpir el proceso principal
-                            System.Diagnostics.Debug.WriteLine($"Error enviando notificación Telegram: {telegramEx.Message}");
+                            System.Diagnostics.Debug.WriteLine($"ERROR Win32: {win32Ex.Message}");
+                        }
+                        catch (Exception whatsappEx)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"ERROR EXCEPTION: {whatsappEx.Message}");
+                            System.Diagnostics.Debug.WriteLine($"StackTrace: {whatsappEx.StackTrace}");
                         }
                     }
+
 
                     return Json(new { success = true });
                 }
@@ -1265,7 +1349,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1382,13 +1466,13 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones
+                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones_PRUEBAS
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones  
+                                   FROM Conexiones_PRUEBAS  
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1477,7 +1561,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones 
+                                   FROM Conexiones_PRUEBAS 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1570,7 +1654,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1668,7 +1752,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1960,7 +2044,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2149,7 +2233,7 @@ namespace VACASIS_ALDEN.Controllers
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2231,13 +2315,13 @@ namespace VACASIS_ALDEN.Controllers
         private string ObtenerCadenaConexion(string marca, string sucursal)
         {
             string cadenaConexion = "";
-            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones
+            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones_PRUEBAS
 
             using (SqlConnection conn = new SqlConnection(cadenaInicial))
             {
                 conn.Open();
                 string query = @"SELECT CADENA 
-                         FROM Conexiones 
+                         FROM Conexiones_PRUEBAS 
                          WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -2379,12 +2463,12 @@ namespace VACASIS_ALDEN.Controllers
         //    {
         //        // 1️.- Obtener la cadena de conexión dinámica según marca y sucursal
         //        string conexion = "";
-        //        string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones
+        //        string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones_PRUEBAS
 
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2522,7 +2606,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2704,7 +2788,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones 
+                                   FROM Conexiones_PRUEBAS 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
