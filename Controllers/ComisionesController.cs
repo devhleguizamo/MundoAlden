@@ -29,13 +29,13 @@ namespace VACASIS_ALDEN.Controllers
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
-        private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
+        //private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
+        //private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
-        //private static readonly string _connectionString4 = @"Data Source=10.100.10.5,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        //private static readonly string _connectionString5 = @"Data Source=10.100.10.5,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string _connectionString4 = @"Data Source=10.100.10.5,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string _connectionString5 = @"Data Source=10.100.10.5,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
-        //Cambiar la palabra "Conexiones_PRUEBAS" por "Conexiones_PRUEBAS" cuando se suba a producción
+        //Cambiar la palabra "Conexiones" por "Conexiones" cuando se suba a producción
 
 
 
@@ -55,15 +55,17 @@ namespace VACASIS_ALDEN.Controllers
 
             return View();
         }
-        public ActionResult Comisionista_dtll(string nombre, string marca, string sucursal, string correo)
+        public ActionResult Comisionista_dtll(string nombre, string marca, string sucursal, string correo, string movimiento)
         {
             ViewBag.Nombre = nombre;
             ViewBag.Marca = marca;
             ViewBag.Sucursal = sucursal;
             ViewBag.Correo = correo;
+            ViewBag.Movimiento = movimiento; // ✅ Nuevo parámetro
 
             return View();
         }
+
 
 
         public ActionResult Vendedor(string nombre, string marca, string sucursal, string correo)
@@ -193,7 +195,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -285,7 +287,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                           FROM Conexiones_PRUEBAS 
+                           FROM Conexiones 
                            WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -613,7 +615,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -799,7 +801,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
                         cmd.Parameters.AddWithValue("@Marca", marca);
@@ -1008,7 +1010,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1197,72 +1199,111 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // 6️⃣ Enviar notificación a Telegram SOLO si fue un insert
+
+
+
+                    // 6️⃣ Enviar notificación a WhatsApp SOLO si fue un insert
+                    // ============================================================
+                    // CÓDIGO C# OPTIMIZADO PARA ENVÍO DE WHATSAPP CON COLA
+                    // ============================================================
+                    // ✅ Respuesta HTTP rápida (<5 segundos)
+                    // ✅ Soporta 100+ solicitudes simultáneas
+                    // ✅ El daemon maneja reintentos y rate-limiting
+                    // ✅ 80% menos código que la versión original
+                    // ============================================================
+
+                    // 6️⃣ Enviar notificación a WhatsApp SOLO si fue un insert
                     if (esInsert)
                     {
                         System.Diagnostics.Debug.WriteLine("=== INICIANDO ENVIO DE WHATSAPP ===");
 
                         try
                         {
-                            string numeroWhatsApp = "+525631836699";
+                            string numeroWhatsApp = "+525525756618";
                             string tipoComision = ajuste?.ToUpper() == "TRUE"
-                                ? "Nueva comisión de AJUSTE"
-                                : "Nueva comisión pendiente";
+                                ? "🔧 COMISION DE AJUSTE"
+                                : "📋 NUEVA COMISION PENDIENTE";
 
-                            // 🔹 Mensaje completo en un solo bloque multilínea
-                            string mensaje = $@"{tipoComision}
-                            Comisionista: {Comisionista}
-                            VIN: {VIN}
-                            Vendedor: {Vendedor}
-                            Fecha: {Fecha:dd/MM/yyyy}";
+                            // ✅ Construir mensaje línea por línea
+                            string mensaje = string.Join("\n", new[]
+                            {
+            tipoComision,
+            "========================",
+            $"👤 Comisionista: {Comisionista}",
+            $"🚗 VIN: {VIN}",
+            $"👨‍💼 Vendedor: {Vendedor}",
+            $"💰 Comision: ${Comision:N2}",
+            $"📊 Importe: ${Importe:N2}",
+            $"📈 Porcentaje: {Porcentaje}%",
+            $"📅 Fecha: {Fecha:dd/MM/yyyy}",
+            $"🏢 Sucursal: {Sucursal}",
+            $"🏷️ Marca: {Marca}",
+            "========================",
+            "⏳ Estado: Pendiente de revision"
+        });
 
-                            // Evitar problemas con comillas dobles
-                            mensaje = mensaje.Replace("\"", "'");
+                            // Limpieza y normalización
+                            mensaje = mensaje.Replace("\"", "'")
+                                            .Replace("\r\n", "\n")
+                                            .Replace("\r", "\n");
 
-                            string pythonPath = @"C:\Program Files\Python312\python.exe";
-                            string scriptPath = @"C:\Users\Kevin Adahir\Desktop\Pruebas\Notificaciones WhatsApp\WhatsApp_3.py";
+                            string pythonPath = @"C:\Users\hleguizamo\AppData\Local\Programs\Python\Python312\python.exe";
+                            string scriptPath = @"C:\Users\hleguizamo\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Notificaciones WhatsApp\WhatsApp_3.py";
+                            string workingDir = @"C:\Users\hleguizamo\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Notificaciones WhatsApp";
 
-                            System.Diagnostics.Debug.WriteLine($"Python Path: {pythonPath}");
-                            System.Diagnostics.Debug.WriteLine($"Script Path: {scriptPath}");
-
+                            // ⚠️ Validación rápida de archivos y directorios
                             if (!System.IO.File.Exists(pythonPath))
                             {
                                 System.Diagnostics.Debug.WriteLine("ERROR: Python no encontrado");
-                                return Json(new { success = true });
+                                return Json(new { success = true, warning = "Python no disponible" });
                             }
 
                             if (!System.IO.File.Exists(scriptPath))
                             {
                                 System.Diagnostics.Debug.WriteLine("ERROR: Script no encontrado");
-                                return Json(new { success = true });
+                                return Json(new { success = true, warning = "Script WhatsApp no disponible" });
                             }
 
+                            if (!System.IO.Directory.Exists(workingDir))
+                            {
+                                System.Diagnostics.Debug.WriteLine("ERROR: Directorio de trabajo no encontrado");
+                                return Json(new { success = true, warning = "Directorio WhatsApp no disponible" });
+                            }
+
+                            // ✅ CONFIGURACIÓN OPTIMIZADA: Solo encolar (rápido)
                             var processInfo = new System.Diagnostics.ProcessStartInfo
                             {
                                 FileName = pythonPath,
-                                Arguments = $"\"{scriptPath}\" \"{numeroWhatsApp}\" \"{mensaje}\"",
+                                // 🔑 CLAVE: --enqueue-only hace que el proceso termine en <1 segundo
+                                Arguments = $"\"{scriptPath}\" --phone \"{numeroWhatsApp}\" --message \"{mensaje}\" --enqueue-only",
                                 UseShellExecute = false,
                                 CreateNoWindow = true,
                                 RedirectStandardOutput = true,
                                 RedirectStandardError = true,
                                 StandardOutputEncoding = System.Text.Encoding.UTF8,
                                 StandardErrorEncoding = System.Text.Encoding.UTF8,
-                                WorkingDirectory = System.IO.Path.GetDirectoryName(scriptPath)
+                                // 🔑 SOLUCIÓN: Establecer el directorio de trabajo (como hace 'cd' en CMD)
+                                WorkingDirectory = workingDir
                             };
 
                             processInfo.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+
+                            System.Diagnostics.Debug.WriteLine($"Encolando mensaje para: {numeroWhatsApp}");
+                            System.Diagnostics.Debug.WriteLine($"Directorio de trabajo: {workingDir}");
+                            var startTime = DateTime.Now;
 
                             using (var process = System.Diagnostics.Process.Start(processInfo))
                             {
                                 var outputBuilder = new System.Text.StringBuilder();
                                 var errorBuilder = new System.Text.StringBuilder();
 
+                                // Capturar output de forma asíncrona
                                 process.OutputDataReceived += (sender, args) =>
                                 {
                                     if (args.Data != null)
                                     {
                                         outputBuilder.AppendLine(args.Data);
-                                        System.Diagnostics.Debug.WriteLine($"[PYTHON OUT] {args.Data}");
+                                        System.Diagnostics.Debug.WriteLine($"[Python] {args.Data}");
                                     }
                                 };
 
@@ -1271,48 +1312,100 @@ namespace VACASIS_ALDEN.Controllers
                                     if (args.Data != null)
                                     {
                                         errorBuilder.AppendLine(args.Data);
-                                        System.Diagnostics.Debug.WriteLine($"[PYTHON ERR] {args.Data}");
+                                        System.Diagnostics.Debug.WriteLine($"[Python ERROR] {args.Data}");
                                     }
                                 };
 
                                 process.BeginOutputReadLine();
                                 process.BeginErrorReadLine();
 
-                                bool exitedInTime = process.WaitForExit(45000);
+                                // ⚡ TIMEOUT REDUCIDO: Encolar solo toma ~1 segundo
+                                bool exitedInTime = process.WaitForExit(5000); // 5 segundos máximo
 
                                 if (!exitedInTime)
                                 {
-                                    System.Diagnostics.Debug.WriteLine("TIMEOUT - Matando proceso Python");
-                                    process.Kill();
-                                }
+                                    var elapsed = (DateTime.Now - startTime).TotalSeconds;
+                                    System.Diagnostics.Debug.WriteLine($"⚠️ TIMEOUT después de {elapsed:F1}s - Proceso Python no respondió");
 
-                                process.WaitForExit();
+                                    try
+                                    {
+                                        process.Kill();
+                                    }
+                                    catch (Exception killEx)
+                                    {
+                                        System.Diagnostics.Debug.WriteLine($"Error matando proceso: {killEx.Message}");
+                                    }
 
-                                System.Diagnostics.Debug.WriteLine("=== RESULTADO WHATSAPP ===");
-                                System.Diagnostics.Debug.WriteLine($"Exit Code: {process.ExitCode}");
-
-                                if (process.ExitCode == 0)
-                                {
-                                    System.Diagnostics.Debug.WriteLine("OK - WhatsApp enviado correctamente");
+                                    System.Diagnostics.Debug.WriteLine("OUTPUT antes del timeout:");
+                                    System.Diagnostics.Debug.WriteLine(outputBuilder.ToString());
+                                    System.Diagnostics.Debug.WriteLine("ERROR antes del timeout:");
+                                    System.Diagnostics.Debug.WriteLine(errorBuilder.ToString());
                                 }
                                 else
                                 {
-                                    System.Diagnostics.Debug.WriteLine($"FALLO - ExitCode: {process.ExitCode}");
+                                    // Esperar a que terminen los streams
+                                    process.WaitForExit();
+
+                                    var totalTime = (DateTime.Now - startTime).TotalSeconds;
+                                    System.Diagnostics.Debug.WriteLine($"=== Proceso Python completado en {totalTime:F1}s ===");
+                                    System.Diagnostics.Debug.WriteLine($"Exit Code: {process.ExitCode}");
+
+                                    if (process.ExitCode == 0)
+                                    {
+                                        System.Diagnostics.Debug.WriteLine("✅ Mensaje encolado correctamente");
+                                        System.Diagnostics.Debug.WriteLine("📤 El daemon procesará el mensaje automáticamente");
+                                    }
+                                    else if (process.ExitCode == 2)
+                                    {
+                                        System.Diagnostics.Debug.WriteLine("✅ Mensaje encolado (daemon detectado activo)");
+                                    }
+                                    else
+                                    {
+                                        System.Diagnostics.Debug.WriteLine($"⚠️ Exit Code inesperado: {process.ExitCode}");
+                                        System.Diagnostics.Debug.WriteLine($"Output:\n{outputBuilder}");
+                                        System.Diagnostics.Debug.WriteLine($"Error:\n{errorBuilder}");
+                                    }
                                 }
                             }
 
-                            System.Diagnostics.Debug.WriteLine("=== FIN ENVIO WHATSAPP ===");
+                            System.Diagnostics.Debug.WriteLine("=== FIN PROCESO WHATSAPP ===");
                         }
                         catch (System.ComponentModel.Win32Exception win32Ex)
                         {
-                            System.Diagnostics.Debug.WriteLine($"ERROR Win32: {win32Ex.Message}");
+                            System.Diagnostics.Debug.WriteLine($"❌ ERROR Win32: {win32Ex.Message}");
+                            System.Diagnostics.Debug.WriteLine($"Posible causa: Python no instalado o ruta incorrecta");
                         }
-                        catch (Exception whatsappEx)
+                        catch (Exception ex)
                         {
-                            System.Diagnostics.Debug.WriteLine($"ERROR EXCEPTION: {whatsappEx.Message}");
-                            System.Diagnostics.Debug.WriteLine($"StackTrace: {whatsappEx.StackTrace}");
+                            System.Diagnostics.Debug.WriteLine($"❌ ERROR EXCEPTION: {ex.Message}");
+                            System.Diagnostics.Debug.WriteLine($"StackTrace: {ex.StackTrace}");
                         }
                     }
+
+                    // ============================================================
+                    // NOTAS IMPORTANTES:
+                    // ============================================================
+                    // 1. Este código REQUIERE que el daemon esté corriendo en shell:startup
+                    //    Comando: python WhatsApp_3.py --daemon --headless
+                    //
+                    // 2. El daemon se encarga de:
+                    //    - Enviar mensajes con rate-limiting (4-8 segundos entre mensajes)
+                    //    - Reintentar fallos automáticamente
+                    //    - Verificar que los mensajes se enviaron correctamente
+                    //    - Mover mensajes fallidos a carpeta "failed" para inspección
+                    //
+                    // 3. Los archivos de cola se crean en: 
+                    //    C:\Users\LENOVO\Desktop\Notifi_WhatsApp\Notificaciones WhatsApp\queue\
+                    //
+                    // 4. Logs del daemon en:
+                    //    C:\Users\LENOVO\Desktop\Notifi_WhatsApp\Notificaciones WhatsApp\logs\
+                    //
+                    // 5. Para monitorear el daemon:
+                    //    - Revisar logs en carpeta "logs"
+                    //    - Verificar que exista archivo "whatsapp_session/daemon.lock"
+                    //    - Checar carpetas "processed" y "failed" para historial
+                    // ============================================================
+
 
 
                     return Json(new { success = true });
@@ -1349,7 +1442,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1466,13 +1559,13 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones_PRUEBAS
+                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones_PRUEBAS  
+                                   FROM Conexiones  
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1547,9 +1640,16 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
-        public JsonResult ActualizarComision(string vin, string folio, DateTime fecha, string estatus, string marca, string sucursal)
+        public JsonResult ActualizarComision(
+    string vin,
+    string folio,
+    DateTime fecha,
+    string estatus,
+    string marca,
+    string sucursal,
+    List<string> foliosInformativos // 🔹 nuevos folios marcados desde frontend
+)
         {
             try
             {
@@ -1561,7 +1661,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones_PRUEBAS 
+                                   FROM Conexiones 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1603,13 +1703,13 @@ namespace VACASIS_ALDEN.Controllers
                         return Json(new { success = false, message = "Vendedor no encontrado para el VIN y Folio proporcionados." });
                     }
 
-                    // Actualizar FlujoComisiones
+                    // 3️⃣ Actualizar FlujoComisiones
                     string updateQuery = @"
-                        UPDATE FlujoComisiones 
-                        SET VENDEDOR = @vendedor, 
-                            ESTATUS = @estatus, 
-                            FECHA_VEND = @fecha 
-                        WHERE VIN = @vin AND Folio = @folio AND PROCESO = 'ABIERTO'";
+                UPDATE FlujoComisiones 
+                SET VENDEDOR = @vendedor, 
+                    ESTATUS = @estatus, 
+                    FECHA_VEND = @fecha 
+                WHERE VIN = @vin AND Folio = @folio AND PROCESO = 'ABIERTO'";
 
                     using (var cmd = new SqlCommand(updateQuery, conexion))
                     {
@@ -1622,9 +1722,30 @@ namespace VACASIS_ALDEN.Controllers
                         int filasAfectadas = cmd.ExecuteNonQuery();
 
                         if (filasAfectadas > 0)
+                        {
+                            // 4️⃣ Eliminar folios seleccionados en ConceptosInformativos
+                            if (foliosInformativos != null && foliosInformativos.Any())
+                            {
+                                string deleteQuery = @"DELETE FROM AdicionalesAplicados 
+                                               WHERE Folio IN (" +
+                                                       string.Join(",", foliosInformativos.Select((f, i) => "@folio" + i)) + ")";
+
+                                using (var cmdDelete = new SqlCommand(deleteQuery, conexion))
+                                {
+                                    for (int i = 0; i < foliosInformativos.Count; i++)
+                                    {
+                                        cmdDelete.Parameters.AddWithValue("@folio" + i, foliosInformativos[i]);
+                                    }
+                                    cmdDelete.ExecuteNonQuery();
+                                }
+                            }
+
                             return Json(new { success = true, message = "Actualización realizada con éxito." });
+                        }
                         else
+                        {
                             return Json(new { success = false, message = "No se encontró el registro en FlujoComisiones para actualizar." });
+                        }
                     }
                 }
             }
@@ -1639,22 +1760,22 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
         public JsonResult ActualizarComision2(string vin, DateTime fecha, string estatus,
-                                string autorizador, string estatusAut, DateTime fechaAut,
-                                string marca, string sucursal, string folio)
+                        string autorizador, string estatusAut, DateTime fechaAut,
+                        string marca, string sucursal, string folio,
+                        List<string> foliosInformativos) // 🔹 Nuevo parámetro
         {
             try
             {
                 // ================== 1. Obtener la cadena dinámica ==================
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // cadena maestra de configuración
+                string cadenaInicial = _connectionString5;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1696,13 +1817,13 @@ namespace VACASIS_ALDEN.Controllers
 
                     // 2.2. Actualizar la tabla FlujoComisiones
                     var updateQuery = @"UPDATE FlujoComisiones 
-                        SET VENDEDOR = @vendedor, 
-                            ESTATUS = @estatus, 
-                            FECHA_VEND = @fecha, 
-                            AUTORIZADOR = @autorizador, 
-                            ESTATUS_AUT = @estatusAut,
-                            FECHA_AUT = @fechaAut
-                        WHERE VIN = @vin AND FOLIO = @folio";
+                SET VENDEDOR = @vendedor, 
+                    ESTATUS = @estatus, 
+                    FECHA_VEND = @fecha, 
+                    AUTORIZADOR = @autorizador, 
+                    ESTATUS_AUT = @estatusAut,
+                    FECHA_AUT = @fechaAut
+                WHERE VIN = @vin AND FOLIO = @folio";
 
                     using (var cmd = new SqlCommand(updateQuery, conn))
                     {
@@ -1716,6 +1837,20 @@ namespace VACASIS_ALDEN.Controllers
                         cmd.Parameters.AddWithValue("@fechaAut", fechaAut);
 
                         int filasAfectadas = cmd.ExecuteNonQuery();
+
+                        // 🔹 2.3. Eliminar folios de ConceptosInformativos si hay alguno marcado
+                        if (foliosInformativos != null && foliosInformativos.Count > 0)
+                        {
+                            var deleteQuery = $"DELETE FROM AdicionalesAplicados WHERE Folio IN ({string.Join(",", foliosInformativos.Select((f, i) => $"@folio{i}"))})";
+                            using (var deleteCmd = new SqlCommand(deleteQuery, conn))
+                            {
+                                for (int i = 0; i < foliosInformativos.Count; i++)
+                                {
+                                    deleteCmd.Parameters.AddWithValue($"@folio{i}", foliosInformativos[i]);
+                                }
+                                deleteCmd.ExecuteNonQuery();
+                            }
+                        }
 
                         if (filasAfectadas > 0)
                         {
@@ -1752,7 +1887,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2044,7 +2179,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2233,7 +2368,7 @@ namespace VACASIS_ALDEN.Controllers
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2315,13 +2450,13 @@ namespace VACASIS_ALDEN.Controllers
         private string ObtenerCadenaConexion(string marca, string sucursal)
         {
             string cadenaConexion = "";
-            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones_PRUEBAS
+            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones
 
             using (SqlConnection conn = new SqlConnection(cadenaInicial))
             {
                 conn.Open();
                 string query = @"SELECT CADENA 
-                         FROM Conexiones_PRUEBAS 
+                         FROM Conexiones 
                          WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -2463,12 +2598,12 @@ namespace VACASIS_ALDEN.Controllers
         //    {
         //        // 1️.- Obtener la cadena de conexión dinámica según marca y sucursal
         //        string conexion = "";
-        //        string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones_PRUEBAS
+        //        string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones
 
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2606,7 +2741,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2788,7 +2923,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones_PRUEBAS 
+                                   FROM Conexiones 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))

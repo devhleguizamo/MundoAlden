@@ -438,18 +438,31 @@ document.addEventListener("DOMContentLoaded", function () {
         const vin = document.querySelector(".vin").textContent.trim();
         const fechaActual = new Date().toISOString();
 
-        // 🔹 CORRECCIÓN: Usar folioGlobal en lugar de la variable local folio
+        // 🔹 Recopilar todos los folios seleccionados en la tabla informativa
+        const tablaInfo = document.getElementById('tablaComisionesInformativo-cuerpo');
+        const checkboxes = tablaInfo.querySelectorAll('input[type="checkbox"]:checked');
+        const foliosSeleccionados = Array.from(checkboxes).map(cb => {
+            const tr = cb.closest('tr');
+            // Columna 5 (índice 4) es la del folio
+            const tdFolio = tr.children[4];
+            return tdFolio?.textContent.trim() || '';
+        }).filter(f => f); // eliminar valores vacíos
+
+        // Crear objeto a enviar
+        const bodyData = {
+            vin: vin,
+            folio: folioGlobal, // folio principal
+            foliosInformativos: foliosSeleccionados, // 🔹 folios marcados
+            fecha: fechaActual,
+            estatus: "RECHAZO",
+            marca: window.marca,
+            sucursal: window.sucursal
+        };
+
         fetch("/Comisiones/ActualizarComision", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                vin: vin,
-                folio: folioGlobal, // 🔹 Usar variable global
-                fecha: fechaActual,
-                estatus: "RECHAZO",
-                marca: window.marca,
-                sucursal: window.sucursal
-            })
+            body: JSON.stringify(bodyData)
         })
             .then(r => r.json())
             .then(data => {
@@ -462,6 +475,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .catch(err => console.error("Error al rechazar comisión:", err));
     });
+
 });
 
 function mostrarNotificacionExito() {

@@ -290,63 +290,92 @@ function mostrarError(mensaje) {
 // ==== FUNCIÓN PARA CONSULTAR COMISIÓN ====
 function consultarComision(vin) {
     const calcElement = document.querySelector(".calc");
-    const estatusBtnContainer = document.querySelector(".estatus_btn");
-    const btnAceptar = document.querySelector(".estatus_btn .aceptar");
-    const btnRechazar = document.querySelector(".estatus_btn .rechazar");
+    const estatusMsgContainer = document.querySelector(".estatus_msg"); // contenedor solo para mensajes
+    const btnAceptar = document.querySelector(".aceptar");
+    const btnRechazar = document.querySelector(".rechazar");
 
-    if (vin) {
-        fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}&folio=${encodeURIComponent(window.folio)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`)
-            .then(response => response.json())
-            .then(data => {
-                // Si hay comisión existente
-                if (data.encontrado && data.comision) {
-                    calcElement.textContent = data.comision; // Muestra la comisión existente
-                } else {
-                    // Si no hay comisión, mostrar mensaje
-                    calcElement.textContent = 'No hay comisión emitida';
-                }
+    // Función para ocultar y deshabilitar botones
+    const deshabilitarBotones = () => {
+        if (btnAceptar) {
+            btnAceptar.style.display = 'none';
+            btnAceptar.disabled = true;
+        }
+        if (btnRechazar) {
+            btnRechazar.style.display = 'none';
+            btnRechazar.disabled = true;
+        }
+    };
 
-                // Ocultar botones por defecto
-                btnAceptar.style.display = 'none';
-                btnRechazar.style.display = 'none';
+    // Limpiar contenido previo
+    if (calcElement) calcElement.textContent = '';
+    if (estatusMsgContainer) estatusMsgContainer.innerHTML = '';
+    deshabilitarBotones();
 
-                // Mostrar estado según autorización
-                if (data.estatusAut === "AUTORIZADA") {
-                    estatusBtnContainer.innerHTML = `
+    if (!vin) {
+        if (calcElement) calcElement.textContent = 'VIN no disponible';
+        return;
+    }
+
+    if (calcElement) calcElement.textContent = 'Consultando comisión...';
+
+    fetch(`/Comisiones/ComisionPorVIN?vin=${encodeURIComponent(vin)}&folio=${encodeURIComponent(window.folio)}&marca=${encodeURIComponent(window.marca)}&sucursal=${encodeURIComponent(window.sucursal)}`)
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            // Mostrar comisión
+            if (calcElement) {
+                calcElement.textContent = data.encontrado && data.comision ? data.comision : 'No hay comisión emitida';
+            }
+
+            const estatusAut = (data.estatusAut || '').toUpperCase().trim();
+            const estatus = (data.estatus || '').toUpperCase().trim();
+
+            // Depuración
+            console.log("estatus:", estatus, "estatusAut:", estatusAut);
+
+            // 1️⃣ Comisión autorizada
+            if (estatusAut === "AUTORIZADA") {
+                if (estatusMsgContainer) {
+                    estatusMsgContainer.innerHTML = `
                         <div class="estado-autorizado">
                             <img src="https://img.icons8.com/color/48/checked--v1.png" alt="Autorizado">
                             <span>Comisión Autorizada.</span>
                         </div>
                     `;
                 }
-                else if (data.estatusAut === "RECHAZADA") {
-                    estatusBtnContainer.innerHTML = `
+                deshabilitarBotones();
+            }
+            // 2️⃣ Comisión en revisión
+            else if (estatus === "RECHAZO" && estatusAut === "RECHAZADO") {
+                if (estatusMsgContainer) {
+                    estatusMsgContainer.innerHTML = `
                         <div class="estado-rechazado">
                             <img src="https://img.icons8.com/fluency/48/info.png" alt="Rechazado">
                             <span>Comisión en Revisión</span>
                         </div>
                     `;
                 }
-                else {
-                    // Mostrar botones si no hay estado de autorización
-                    btnAceptar.style.display = 'inline-block';
-                    btnRechazar.style.display = 'inline-block';
-                    btnAceptar.disabled = false;
-                    btnRechazar.disabled = false;
-                }
-            })
-            .catch(error => {
-                console.error('Error al consultar comisión:', error);
-                calcElement.textContent = 'Error al consultar comisión';
-                btnAceptar.disabled = true;
-                btnRechazar.disabled = true;
-            });
-    } else {
-        calcElement.textContent = 'VIN no disponible';
-        btnAceptar.disabled = true;
-        btnRechazar.disabled = true;
-    }
+                deshabilitarBotones();
+            }
+            // 3️⃣ Botones para autorizar/rechazar
+            else if (estatus === "PEND-AUTORIZAR") {
+                if (btnAceptar) { btnAceptar.style.display = 'inline-block'; btnAceptar.disabled = false; }
+                if (btnRechazar) { btnRechazar.style.display = 'inline-block'; btnRechazar.disabled = false; }
+            }
+            // 4️⃣ Cualquier otro caso: ocultar botones
+            else {
+                deshabilitarBotones();
+            }
+        })
+        .catch(error => {
+            console.error('Error al consultar comisión:', error);
+            if (calcElement) calcElement.textContent = 'Error al consultar comisión';
+            deshabilitarBotones();
+        });
 }
+
 
 
 
@@ -415,6 +444,20 @@ document.addEventListener("DOMContentLoaded", function () {
         // Desactivar botones inmediatamente al hacer clic
         desactivarBotones();
 
+        // 🔹 Obtener los folios de los checks marcados
+        const foliosSeleccionados = [];
+        const tablaInformativa = document.querySelectorAll("#tablaComisionesInformativo tbody tr");
+        tablaInformativa.forEach(tr => {
+            const check = tr.querySelector("td input[type='checkbox']");
+            if (check && check.checked) {
+                // El folio está en la quinta columna (índice 4)
+                const tdFolio = tr.children[4];
+                if (tdFolio) {
+                    foliosSeleccionados.push(tdFolio.textContent.trim());
+                }
+            }
+        });
+
         fetch("/Comisiones/ActualizarComision2", {
             method: "POST",
             headers: {
@@ -429,7 +472,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 fechaAut: fechaActual,
                 marca: window.marca,
                 sucursal: window.sucursal,
-                folio: window.folio
+                folio: window.folio,
+                foliosInformativos: foliosSeleccionados // 🔹 enviar los folios marcados
             })
         })
             .then(response => response.json())
@@ -447,6 +491,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 botones.forEach(b => b.disabled = false); // reactivar en error
             });
     });
+
 });
 
 // ==== FUNCIONES PARA MOSTRAR NOTIFICACIONES ====

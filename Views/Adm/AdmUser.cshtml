@@ -30,6 +30,16 @@
         <!-- Sección Crear Usuario -->
         <div id="crear" class="section active">
             <h2>Crear Nuevo Usuario</h2>
+
+            <!-- Modal de Notificación -->
+            <div id="modalNotificacion" class="modal-oculto">
+                <div class="modal-contenido">
+                    <div id="modalIcono" class="icono"></div>
+                    <p id="modalMensaje"></p>
+                    <button id="modalBotonAceptar" class="boton-aceptar">Aceptar</button>
+                </div>
+            </div>
+
             <form id="formCrearUsuario">
 
                 <!-- Sección 1: Información básica -->
@@ -136,8 +146,21 @@
                             <label for="nombreJefe">Nombre Jefe</label>
                             <input type="text" id="nombreJefe" name="NombreJefe" placeholder="Opcional">
                         </div>
+
+                        <!-- 👇 Nuevo Select Tipo Adicional -->
+                        <div class="input-container">
+                            <label for="tipoAdicional">Perfil de Comisiones:</label>
+                            <select id="tipoAdicional" name="TipoAdicional">
+                                <option value="">Seleccione una opción</option>
+                                <option value="Accs_Comisionista">Comisionista</option>
+                                <option value="Accs_Vendedor">Vendedor</option>
+                                <option value="Accs_Autorizador">Autorizador</option>
+                                <option value="Accs_Nominas">Nóminas</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
+
 
                 <div class="form-actions">
                     <button type="submit">

@@ -48,50 +48,100 @@ namespace VACASIS_ALDEN.Controllers
         {
             try
             {
+                Console.WriteLine("📥 Datos recibidos en CrearUsuario:");
+                Console.WriteLine(Newtonsoft.Json.JsonConvert.SerializeObject(model));
+
                 using (SqlConnection conn = new SqlConnection(_connectionString))
                 {
-                    string query = @"
-                        INSERT INTO USUARIOS
-                        (NumEmpleado, Nombre, Empresa, Sucursal, Correo, Contraseña, Token, IdRol, Puesto, NSS, CURP, IdJefe, Nombre_Jefe, Estatus, PERFIL)
-                        VALUES 
-                        (@NumEmpleado, @Nombre, @Empresa, @Sucursal, @Correo, @Contraseña, @Token, @Rol, @Puesto, @NSS, @CURP, @IdJefe, @NombreJefe, @Estatus, @Perfil)";
-
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@NumEmpleado", model.NumEmpleado ?? "");
-                    cmd.Parameters.AddWithValue("@Nombre", model.Nombre ?? "");
-                    cmd.Parameters.AddWithValue("@Empresa", model.Empresa ?? "");
-                    cmd.Parameters.AddWithValue("@Sucursal", model.Sucursal ?? "");
-                    cmd.Parameters.AddWithValue("@Correo", model.Correo ?? "");
-                    cmd.Parameters.AddWithValue("@Contraseña", "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4");
-                    cmd.Parameters.AddWithValue("@Token", "NINGUNO");
-                    cmd.Parameters.AddWithValue("@Rol", "Empleado");
-                    cmd.Parameters.AddWithValue("@Puesto", model.Puesto ?? "");
-                    cmd.Parameters.AddWithValue("@Perfil", model.Perfil ?? "");
-                    cmd.Parameters.AddWithValue("@NSS", model.NSS ?? "");
-                    cmd.Parameters.AddWithValue("@CURP", model.CURP ?? "");
-                    cmd.Parameters.AddWithValue("@IdJefe", model.IdJefe ?? "");
-                    cmd.Parameters.AddWithValue("@NombreJefe", model.Nombre_Jefe ?? "");
-                    cmd.Parameters.AddWithValue("@Estatus", "ACTIVO");
-
                     conn.Open();
+                    Console.WriteLine("✅ Conexión abierta correctamente");
 
-                    // Ejecutar el INSERT
-                    int rowsAffected = cmd.ExecuteNonQuery();
-                    Console.WriteLine("Filas afectadas: " + rowsAffected);
+                    // =====================================================
+                    // 1️⃣ Determinar qué columnas activar según TipoAdicional
+                    // =====================================================
+                    string accsComisionista = "";
+                    string accsVendedor = "";
+                    string accsAutorizador = "";
+                    string accsNominas = "";
 
-                    // Validar cuántos registros hay después del insert
-                    SqlCommand checkCmd = new SqlCommand("SELECT COUNT(*) FROM USUARIOS", conn);
-                    int total = (int)checkCmd.ExecuteScalar();
-                    Console.WriteLine("Total usuarios después del insert: " + total);
+                    string comi = "";
+
+                    switch (model.TipoAdicional)
+                    {
+                        case "Accs_Comisionista":
+                            accsComisionista = "ACCESO";
+                            comi = "ACCESO";
+                            break;
+                        case "Accs_Vendedor":
+                            accsVendedor = "ACCESO";
+                            comi = "ACCESO";
+                            break;
+                        case "Accs_Autorizador":
+                            accsAutorizador = "ACCESO";
+                            comi = "ACCESO";
+                            break;
+                        case "Accs_Nominas":
+                            accsNominas = "ACCESO";
+                            comi = "ACCESO";
+                            break;
+                    }
+
+                    // =======================================
+                    // 2️⃣ Insert con todas las columnas juntas
+                    // =======================================
+                    string insertUsuario = @"
+                INSERT INTO USUARIOS
+                (NumEmpleado, Nombre, Empresa, Sucursal, Correo, Contraseña, Token, IdRol, Puesto, NSS, CURP, IdJefe, Nombre_Jefe, Estatus, PERFIL, 
+                 Accs_Comisionista, Accs_Vendedor, Accs_Autorizador, Accs_Nominas, Accs_Comi)
+                VALUES 
+                (@NumEmpleado, @Nombre, @Empresa, @Sucursal, @Correo, @Contraseña, @Token, @Rol, @Puesto, @NSS, @CURP, @IdJefe, @NombreJefe, @Estatus, @Perfil,
+                 @Accs_Comisionista, @Accs_Vendedor, @Accs_Autorizador, @Accs_Nominas, @Accs_Comi)";
+
+                    using (SqlCommand cmd = new SqlCommand(insertUsuario, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@NumEmpleado", model.NumEmpleado ?? "");
+                        cmd.Parameters.AddWithValue("@Nombre", model.Nombre ?? "");
+                        cmd.Parameters.AddWithValue("@Empresa", model.Empresa ?? "");
+                        cmd.Parameters.AddWithValue("@Sucursal", model.Sucursal ?? "");
+                        cmd.Parameters.AddWithValue("@Correo", model.Correo ?? "");
+                        cmd.Parameters.AddWithValue("@Contraseña", "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4");
+                        cmd.Parameters.AddWithValue("@Token", "NINGUNO");
+                        cmd.Parameters.AddWithValue("@Rol", model.Rol);
+                        cmd.Parameters.AddWithValue("@Puesto", model.Puesto ?? "");
+                        cmd.Parameters.AddWithValue("@Perfil", model.Perfil ?? "");
+                        cmd.Parameters.AddWithValue("@NSS", model.NSS ?? "");
+                        cmd.Parameters.AddWithValue("@CURP", model.CURP ?? "");
+                        cmd.Parameters.AddWithValue("@IdJefe", model.IdJefe ?? "");
+                        cmd.Parameters.AddWithValue("@NombreJefe", model.Nombre_Jefe ?? "");
+                        cmd.Parameters.AddWithValue("@Estatus", "ACTIVO");
+                        cmd.Parameters.AddWithValue("@Accs_Comisionista", accsComisionista);
+                        cmd.Parameters.AddWithValue("@Accs_Vendedor", accsVendedor);
+                        cmd.Parameters.AddWithValue("@Accs_Autorizador", accsAutorizador);
+                        cmd.Parameters.AddWithValue("@Accs_Nominas", accsNominas);
+                        cmd.Parameters.AddWithValue("Accs_Comi", comi ?? "");
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        Console.WriteLine("📝 Filas insertadas en USUARIOS: " + rowsAffected);
+                    }
                 }
 
                 return Json(new { success = true });
             }
+            catch (SqlException ex)
+            {
+                Console.WriteLine("❌ SQL ERROR:");
+                Console.WriteLine(ex.ToString());
+                return Json(new { success = false, message = ex.Message });
+            }
             catch (Exception ex)
             {
+                Console.WriteLine("❌ General ERROR:");
+                Console.WriteLine(ex.ToString());
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
+
 
 
 

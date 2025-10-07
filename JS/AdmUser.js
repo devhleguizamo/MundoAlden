@@ -18,49 +18,88 @@
 
 
 
-
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("formCrearUsuario");
+
+    // Elementos del modal
+    const modal = document.getElementById("modalNotificacion");
+    const modalMensaje = document.getElementById("modalMensaje");
+    const modalIcono = document.getElementById("modalIcono");
+    const botonAceptar = document.getElementById("modalBotonAceptar");
+
+    // Función para mostrar el modal
+    function mostrarModal(mensaje, tipo) {
+        modalMensaje.textContent = mensaje;
+
+        // Ícono y color según tipo
+        modalIcono.className = "icono";
+        if (tipo === "exito") {
+            modalIcono.classList.add("exito");
+            modalIcono.innerHTML = "✅";
+        } else {
+            modalIcono.classList.add("error");
+            modalIcono.innerHTML = "❌";
+        }
+
+        modal.style.display = "flex";
+        setTimeout(() => {
+            modal.classList.add("modal-activo");
+        }, 10);
+    }
+
+    // Función para cerrar el modal
+    botonAceptar.addEventListener("click", () => {
+        modal.classList.remove("modal-activo");
+        setTimeout(() => {
+            modal.style.display = "none";
+        }, 300);
+    });
+
     form.addEventListener("submit", function (e) {
         e.preventDefault();
 
         const datos = {
-            NumEmpleado: document.getElementById("numEmpleado").value,
-            Nombre: document.getElementById("nombre").value,
-            Empresa: document.getElementById("empresa").value,
-            Sucursal: document.getElementById("sucursal").value,
-            Correo: document.getElementById("correo").value,
-            Rol: document.getElementById("rol").value,
-            Puesto: document.getElementById("puesto").value,
-            Perfil: document.getElementById("perfil").value,
-            NSS: document.getElementById("nss").value,
-            CURP: document.getElementById("curp").value,
-            IdJefe: document.getElementById("idJefe").value,
-            NombreJefe: document.getElementById("nombreJefe").value
+            NumEmpleado: document.getElementById("numEmpleado").value.trim(),
+            Nombre: document.getElementById("nombre").value.trim(),
+            Empresa: document.getElementById("empresa").value.trim(),
+            Sucursal: document.getElementById("sucursal").value.trim(),
+            Correo: document.getElementById("correo").value.trim(),
+            Rol: document.getElementById("rol").value.trim(),
+            Puesto: document.getElementById("puesto").value.trim(),
+            Perfil: document.getElementById("perfil").value.trim(),
+            NSS: document.getElementById("nss").value.trim(),
+            CURP: document.getElementById("curp").value.trim(),
+            IdJefe: document.getElementById("idJefe").value.trim(),
+            NombreJefe: document.getElementById("nombreJefe").value.trim(),
+            TipoAdicional: document.getElementById("tipoAdicional").value.trim()
         };
 
         fetch("/Adm/CrearUsuario", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(datos)
         })
             .then(response => {
                 if (!response.ok) {
-                    throw new Error("Error al guardar el usuario.");
+                    throw new Error(`Error al guardar el usuario (status ${response.status})`);
                 }
                 return response.json();
             })
             .then(data => {
-                alert("✅ Usuario creado correctamente.");
-                form.reset();
+                if (data.success) {
+                    mostrarModal("Usuario creado correctamente", "exito");
+                    form.reset();
+                } else {
+                    mostrarModal(data.message || "Error desconocido al crear usuario ❌", "error");
+                }
             })
             .catch(error => {
-                alert("❌ Ocurrió un error: " + error.message);
+                console.error("Error en fetch CrearUsuario:", error);
+                mostrarModal("Ocurrió un error: " + error.message, "error");
             });
     });
 });
+
 
 
 // OBTENER LISTA DE USUARIOS

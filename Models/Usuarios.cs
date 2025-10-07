@@ -93,6 +93,10 @@ namespace VACASIS_ALDEN.Models
         public string Accs_DATA { get; set; }
         public string Accs_CC { get; set; }
         public string Accs_Comi { get; set; }
+        public string TipoAdicional { get; set; }
+
+
+
 
 
 

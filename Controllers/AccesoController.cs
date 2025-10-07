@@ -2398,6 +2398,57 @@ namespace VACASIS_ALDEN.Controllers
 
 
         [HttpPost]
+        public ActionResult ActualizarRegistroControl(string numEmpleado, string fecha, string nuevoEstatus, string entrada, string salida, string horasTrabajadas)
+        {
+            try
+            {
+                string connectionString = _connectionString;
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string sql = @"
+                UPDATE AsistenciaInfo 
+                SET ESTATUS = @NuevoEstatus, 
+                    ENTRADA = @Entrada, 
+                    SALIDA = @Salida, 
+                    HORAS_TRABAJADAS = @HorasTrabajadas,
+                    COMENTARIOS = @Comentarios
+                WHERE NUM_EMPLEADO = @NumEmpleado AND FECHA = @Fecha";
+
+                    using (SqlCommand command = new SqlCommand(sql, connection))
+                    {
+                        command.Parameters.AddWithValue("@NuevoEstatus", nuevoEstatus);
+                        command.Parameters.AddWithValue("@Entrada", entrada);
+                        command.Parameters.AddWithValue("@Salida", salida);
+                        command.Parameters.AddWithValue("@HorasTrabajadas", horasTrabajadas);
+                        command.Parameters.AddWithValue("@Comentarios", $"{nuevoEstatus}");
+                        command.Parameters.AddWithValue("@NumEmpleado", numEmpleado);
+                        command.Parameters.AddWithValue("@Fecha", fecha);
+
+                        connection.Open();
+                        int rowsAffected = command.ExecuteNonQuery();
+
+                        if (rowsAffected > 0)
+                        {
+                            return Json(new { success = true, message = "Registro actualizado correctamente" });
+                        }
+                        else
+                        {
+                            return Json(new { success = false, message = "No se encontró el registro para actualizar" });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error al actualizar el registro: " + ex.Message });
+            }
+        }
+
+
+
+
+        [HttpPost]
         public ActionResult ObtenerEmpleadosPorSucursalAsis(string sucursal)
         {
             string connectionString = _connectionString;

@@ -172,16 +172,18 @@
 
     <script src="@Url.Content("~/JS/script_comisionistaDTL.js")"></script>
     <script>
-
         window.user = "@ViewBag.Nombre";
         window.marca = "@ViewBag.Marca";
         window.sucursal = "@ViewBag.Sucursal";
         window.correo = "@ViewBag.Correo";
 
+        const movimiento = "@ViewBag.Movimiento";
+
         console.log("Usuario:", window.user);
         console.log("Marca:", window.marca);
         console.log("Sucursal:", window.sucursal);
         console.log("Correo:", window.correo);
+        console.log("Movimiento:", movimiento);
 
         // Función para obtener parámetros de la URL
         function getQueryParam(name) {
@@ -193,8 +195,8 @@
         const vin = getQueryParam('vin');
 
         // Mostrar el VIN en la consola para verificar
-        console.log('VIN recibido:', vin);
-
+        console.log('VIN recibido:', vin); 
     </script>
+
 </body>
 </html>
