@@ -4,154 +4,31 @@
     font-weight: normal;
     font-style: normal;
 }
-
 * {
-    font-family: 'Avenir Book', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+    font-family: 'Avenir Book';
 }
 
-:root {
-    /* Tema Neo - Colores vibrantes */
-    --neo-primary: #0066FF;
-    --neo-secondary: #00D4FF;
-    --neo-accent: #FF0080;
-    --neo-success: #00FF88;
-    --neo-warning: #FFAA00;
-    --neo-danger: #FF4444;
-    /* Escala de grises moderna */
-    --neo-black: #0A0A0F;
-    --neo-dark: #1A1A2E;
-    --neo-darker: #2D2D44;
-    --neo-gray: #4A4A6A;
-    --neo-light: #8B8BA6;
-    --neo-lighter: #C7C7D1;
-    --neo-white: #FFFFFF;
-    /* Gradientes */
-    --gradient-primary: linear-gradient(135deg, var(--neo-primary) 0%, var(--neo-secondary) 100%);
-    --gradient-dark: linear-gradient(135deg, var(--neo-dark) 0%, var(--neo-black) 100%);
-    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
-    --gradient-hover: linear-gradient(135deg, rgba(0,102,255,0.2) 0%, rgba(0,212,255,0.1) 100%);
-    /* Efectos y sombras */
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.15);
-    --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.2);
-    --shadow-xl: 0 16px 60px rgba(0, 0, 0, 0.3);
-    --glow-primary: 0 0 20px rgba(0, 102, 255, 0.4);
-    --glow-accent: 0 0 20px rgba(255, 0, 128, 0.4);
-    /* Bordes */
-    --radius-sm: 6px;
-    --radius-md: 12px;
-    --radius-lg: 20px;
-    --radius-xl: 28px;
-    --radius-2xl: 40px;
-    /* Transiciones */
-    --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-    --ease-sharp: cubic-bezier(0.4, 0, 0.6, 1);
-    /* Espaciado */
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 24px;
-    --space-6: 32px;
-    --space-7: 48px;
-    --space-8: 64px;
-}
+
+
 
 body {
     margin: 0;
     padding: 0;
-    background: var(--gradient-dark);
+    background: #023E5C;
     min-height: 100vh;
-    color: var(--neo-white);
-    overflow-x: hidden;
-    position: relative;
-    line-height: 1.6;
-}
-
-/* Fondo con patrón geométrico */
-.background {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -2;
+    color: #333;
     overflow: hidden;
-    background: radial-gradient(circle at 15% 50%, rgba(0, 102, 255, 0.1) 0%, transparent 25%), radial-gradient(circle at 85% 30%, rgba(255, 0, 128, 0.08) 0%, transparent 25%), radial-gradient(circle at 50% 80%, rgba(0, 212, 255, 0.06) 0%, transparent 25%);
 }
 
-    .background::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: linear-gradient(rgba(0, 102, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 102, 255, 0.03) 1px, transparent 1px);
-        background-size: 50px 50px;
-        animation: gridMove 20s linear infinite;
-    }
-
-@keyframes gridMove {
-    0% {
-        transform: translate(0, 0);
-    }
-
-    100% {
-        transform: translate(50px, 50px);
-    }
-}
-
-/* Efectos de partículas neón */
-.particles {
-    position: fixed;
+/* Fondo animado */
+.background {
+    position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     z-index: -1;
-    pointer-events: none;
-}
-
-.particle {
-    position: absolute;
-    border-radius: 50%;
-    animation: particleFloat 15s infinite linear;
-    filter: blur(1px);
-}
-
-    .particle:nth-child(odd) {
-        background: radial-gradient(circle, var(--neo-primary) 0%, transparent 70%);
-        box-shadow: 0 0 10px var(--neo-primary);
-    }
-
-    .particle:nth-child(even) {
-        background: radial-gradient(circle, var(--neo-accent) 0%, transparent 70%);
-        box-shadow: 0 0 10px var(--neo-accent);
-    }
-
-@keyframes particleFloat {
-    0% {
-        transform: translateY(100vh) rotate(0deg) scale(0);
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 0.8;
-    }
-
-    90% {
-        opacity: 0.8;
-    }
-
-    100% {
-        transform: translateY(-100px) rotate(720deg) scale(1.5);
-        opacity: 0;
-    }
+    overflow: hidden;
 }
 
 /* Contenedor principal */
@@ -162,215 +39,234 @@ body {
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    min-height: 100vh;
-    padding: var(--space-6) 0;
+    min-height: 65vh;
+    text-align: center;
+    width: 100%;
 }
 
-/* Encabezado futurista */
 .encabezado {
     width: 100%;
     display: flex;
-    justify-content: center;
     align-items: center;
-    padding: var(--space-5);
-    position: relative;
+    margin: 1%;
 }
-
-    .encabezado::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 200px;
-        height: 2px;
-        background: var(--gradient-primary);
-        border-radius: 2px;
-    }
 
 .logo {
-    width: 180px;
-    height: auto;
-    cursor: pointer;
-    transition: all 0.5s var(--ease-bounce);
-    filter: drop-shadow(0 0 10px rgba(0, 102, 255, 0.5));
+    width: 15%;
+    height: 40%;
 }
 
-    .logo:hover {
-        transform: scale(1.1) rotate(5deg);
-        filter: drop-shadow(0 0 20px rgba(0, 102, 255, 0.8));
-    }
-
-/* Contenedor principal */
 .container {
     width: 100%;
-    max-width: 1400px;
-    padding: var(--space-5);
-    margin: 0 auto;
+    height: 100%;
+    max-width: 1200px;
+    padding: 20px;
+    max-height: 80vh;
+    overflow-y: scroll; /* scroll funcional */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
-/* Grid de tarjetas futurista */
+    .container::-webkit-scrollbar {
+        display: none; /* Chrome, Safari y Opera */
+    }
+
+
+/* Caja que contiene las tarjetas */
 .caja {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: var(--space-5);
+    display: flex;
+    flex-wrap: wrap; /* Hace que las tarjetas se ajusten al tamaño de la pantalla */
+    gap: 10px;
     justify-content: center;
-    padding: var(--space-5);
-    perspective: 1200px;
+    overflow: visible; /* Permite que las tarjetas sobrepasen el contenedor cuando se hace hover */
+    padding: 10px;
 }
 
-/* Tarjetas con estilo Neo */
+/* Tarjetas */
 .card {
-    background: var(--gradient-card);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
     cursor: pointer;
-    transition: all 0.4s var(--ease-smooth);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: var(--space-6);
-    min-height: 180px;
-    position: relative;
-    overflow: hidden;
+    padding: 15px;
+    min-height: 100px;
+    background: #FFFFFF;
+    flex: 1 1 200px; /* Se adapta automáticamente */
+    max-width: 250px; /* Limita el ancho máximo de cada tarjeta */
 }
 
-    .card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-        transition: left 0.6s var(--ease-smooth);
-    }
-
-    .card::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: var(--radius-xl);
-        padding: 2px;
-        background: var(--gradient-primary);
-        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        mask-composite: xor;
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        opacity: 0;
-        transition: opacity 0.4s var(--ease-smooth);
-    }
-
-    /* Efectos hover futuristas */
+    /* Efecto hover */
     .card:hover {
-        transform: translateY(-15px) scale(1.03);
-        box-shadow: var(--shadow-xl), var(--glow-primary);
-        border-color: rgba(0, 102, 255, 0.3);
+        transform: translateY(-8px) scale(1.05);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        background-color: #023E5C;
+        border: 3px solid white;
+        z-index: 10; /* Asegura que la tarjeta se muestre por encima de otras */
+        color: white;
     }
 
-        .card:hover::before {
-            left: 100%;
+        /* Efecto hover */
+        .card:hover p {
+            color: white;
         }
 
-        .card:hover::after {
-            opacity: 1;
-        }
-
-        .card:hover .card-body h2 {
-            color: var(--neo-white);
-            text-shadow: 0 0 10px rgba(0, 102, 255, 0.5);
-        }
-
-        .card:hover .card-body p {
-            color: var(--neo-lighter);
-            transform: translateY(0);
-        }
-
+    /* Efecto active */
     .card:active {
-        transform: translateY(-5px) scale(0.98);
-        transition: all 0.2s var(--ease-sharp);
+        transform: scale(0.95);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background-color: #001f2d;
     }
 
-/* Contenido de las tarjetas */
-.card-body {
-    position: relative;
-    z-index: 2;
-    width: 100%;
+/* Ajustar tamaño de texto según espacio disponible */
+.card-body h2 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
 }
 
-    .card-body h2 {
-        font-size: 1.5rem;
-        margin-bottom: var(--space-3);
-        font-weight: 600;
-        color: var(--neo-white);
-        line-height: 1.3;
-        transition: all 0.4s var(--ease-smooth);
-        letter-spacing: -0.5px;
+.card-body p {
+    font-size: 0.9rem;
+    color: white;
+}
+
+
+
+
+
+.card:active {
+    transform: scale(0.95);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    background-color: #001f2d;
+}
+
+/* Ajustar tamaño de texto según espacio disponible */
+.card-body h2 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+}
+
+.card-body p {
+    font-size: 0.9rem;
+    color: gray;
+}
+
+/* Estilo específico para cada tipo de tarjeta */
+.current--card {
+    background: #FFFFFF;
+}
+
+.next--card {
+    background: #FFFFFF;
+}
+
+.previous--card {
+    background: #FFFFFF;
+}
+
+.next2--card {
+    background: #FFFFFF;
+}
+
+.next3--card {
+    background: #FFFFFF;
+}
+
+.next4--card {
+    background: #FFFFFF;
+}
+
+.next5--card {
+    background: #FFFFFF;
+}
+
+.next6--card {
+    background: #FFFFFF;
+}
+
+.next7--card {
+    background: #FFFFFF;
+}
+
+.next8--card {
+    background: #FFFFFF;
+}
+
+.next9--card {
+    background: #FFFFFF;
+}
+
+.next16--card {
+    background: #FFFFFF;
+}
+
+
+/* Para pantallas pequeñas */
+@media (max-width: 600px) {
+    .caja {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Responsividad para pantallas pequeñas */
+@media (max-width: 768px) {
+    /* Reduce el tamaño del encabezado */
+    .encabezado {
+        height: 20%;
     }
 
-    .card-body p {
-        font-size: 1.05rem;
-        color: var(--neo-light);
-        margin: 0;
-        line-height: 1.5;
-        transition: all 0.4s var(--ease-smooth);
-        transform: translateY(5px);
+    /* Ajusta el tamaño de la imagen en el encabezado */
+    .mundo {
+        width: 60%;
     }
 
-/* Colores de acento únicos para cada tarjeta */
-.current--card::after {
-    background: var(--gradient-primary);
+    /* Ajusta el tamaño de las tarjetas y las alinea en una sola columna */
+    .card {
+        width: 250px;
+        height: 90px;
+    }
+
+    .container {
+        width: 90%;
+    }
+
+    /* Ajuste de la caja de las tarjetas */
+    .caja {
+        display: block;
+        gap: 10px;
+        margin: 10px 0;
+    }
 }
 
-.next--card::after {
-    background: linear-gradient(135deg, var(--neo-accent) 0%, #FF6B9D 100%);
+/* Responsividad para pantallas muy pequeñas (por ejemplo, teléfonos) */
+@media (max-width: 480px) {
+    /* Ajusta aún más el tamaño de las tarjetas */
+    .card {
+        width: 100%;
+        height: 80px;
+        margin: 10px 0;
+    }
+
+    /* Reduce el tamaño de la imagen en el encabezado */
+    .mundo {
+        width: 80%;
+    }
+
+    .container {
+        width: 100%;
+    }
+
+    .caja {
+        display: block;
+        margin: 5px;
+    }
 }
 
-.previous--card::after {
-    background: linear-gradient(135deg, var(--neo-success) 0%, #00CC7A 100%);
-}
 
-.next2--card::after {
-    background: linear-gradient(135deg, var(--neo-warning) 0%, #FFC107 100%);
-}
-
-.next3--card::after {
-    background: linear-gradient(135deg, #9C27B0 0%, #E91E63 100%);
-}
-
-.next4--card::after {
-    background: linear-gradient(135deg, #00BCD4 0%, #0097A7 100%);
-}
-
-.next5--card::after {
-    background: linear-gradient(135deg, #FF9800 0%, #FF5722 100%);
-}
-
-.next6--card::after {
-    background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
-}
-
-.next7--card::after {
-    background: linear-gradient(135deg, #2196F3 0%, #0D47A1 100%);
-}
-
-.next8--card::after {
-    background: linear-gradient(135deg, #673AB7 0%, #4527A0 100%);
-}
-
-.next9--card::after {
-    background: linear-gradient(135deg, #00BFA5 0%, #00897B 100%);
-}
-
-.next16--card::after {
-    background: linear-gradient(135deg, #FF4081 0%, #C2185B 100%);
-}
-
-/* Modales futuristas */
+/* Estilo base para los modales */
 .modal {
     display: none;
     position: fixed;
@@ -379,437 +275,535 @@ body {
     top: 0;
     width: 100%;
     height: 100%;
-    background: rgba(10, 10, 15, 0.95);
+    background-color: rgba(0, 0, 0, 0.6);
     justify-content: center;
     align-items: center;
-    padding: var(--space-5);
+    padding: 20px;
+    box-sizing: border-box;
     opacity: 0;
-    transition: all 0.4s var(--ease-smooth);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    transition: opacity 0.3s ease-out;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
     .modal.show {
         display: flex;
         opacity: 1;
-        animation: modalEntrance 0.5s var(--ease-bounce);
+        animation: fadeIn 0.3s ease-out;
     }
 
-@keyframes modalEntrance {
-    0% {
-        opacity: 0;
-        transform: scale(1.1);
-    }
-
-    50% {
-        transform: scale(0.98);
-    }
-
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-.modal-content {
-    background: var(--gradient-card);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: var(--space-7);
-    border-radius: var(--radius-2xl);
-    width: 100%;
-    max-width: 520px;
-    text-align: center;
-    box-shadow: var(--shadow-xl), var(--glow-primary);
-    position: relative;
-    transform: translateY(30px) scale(0.9);
-    transition: all 0.4s var(--ease-bounce);
-}
-
-.modal.show .modal-content {
-    transform: translateY(0) scale(1);
-}
-
-.modal h2 {
-    margin-bottom: var(--space-6);
-    font-size: 2.2rem;
-    color: var(--neo-white);
-    font-weight: 600;
-    line-height: 1.2;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-/* Botones de modal futuristas */
-.modal-content button {
-    background: var(--gradient-primary);
-    color: var(--neo-white);
-    padding: var(--space-5) var(--space-6);
-    border: none;
-    border-radius: var(--radius-lg);
-    margin: var(--space-4) 0;
-    cursor: pointer;
-    font-size: 1.1rem;
-    font-weight: 600;
-    transition: all 0.3s var(--ease-bounce);
-    width: 100%;
-    max-width: 340px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: var(--shadow-md);
-    position: relative;
-    overflow: hidden;
-    letter-spacing: 0.5px;
-}
-
-    .modal-content button::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-        transition: left 0.6s var(--ease-smooth);
-    }
-
-    .modal-content button:hover {
-        transform: translateY(-5px) scale(1.02);
-        box-shadow: var(--shadow-lg), var(--glow-primary);
-        letter-spacing: 1px;
-    }
-
-        .modal-content button:hover::before {
-            left: 100%;
-        }
-
-    .modal-content button:active {
-        transform: translateY(-2px) scale(1);
-        box-shadow: var(--shadow-md);
-    }
-
-    .modal-content button img {
-        width: 26px;
-        height: 26px;
-        margin-right: var(--space-4);
-        filter: brightness(0) invert(1);
-        transition: all 0.3s var(--ease-bounce);
-    }
-
-    .modal-content button:hover img {
-        transform: scale(1.2) rotate(10deg);
-    }
-
-/* Botones de cierre futuristas */
-.close, .close2, .close3, .close4, .close5 {
-    position: absolute;
-    top: var(--space-5);
-    right: var(--space-5);
-    font-size: 2.2rem;
-    color: var(--neo-light);
-    cursor: pointer;
-    transition: all 0.3s var(--ease-bounce);
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: var(--space-3);
-    line-height: 1;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(10px);
-}
-
-    .close:hover, .close2:hover, .close3:hover, .close4:hover, .close5:hover {
-        color: var(--neo-white);
-        background: rgba(255, 68, 68, 0.2);
-        border-color: var(--neo-danger);
-        transform: rotate(90deg) scale(1.1);
-        box-shadow: 0 0 15px rgba(255, 68, 68, 0.4);
-    }
-
-/* Modal de advertencia específico */
-.warning-modal .modal-content {
-    background: linear-gradient(135deg, rgba(255, 68, 68, 0.1) 0%, rgba(255, 68, 68, 0.05) 100%);
-    border: 1px solid rgba(255, 68, 68, 0.3);
-    box-shadow: var(--shadow-xl), var(--glow-accent);
-}
-
-.warning-title {
-    color: var(--neo-danger);
-    font-size: 2rem;
-    margin-bottom: var(--space-5);
-    text-shadow: 0 0 10px rgba(255, 68, 68, 0.3);
-    background: none;
-    -webkit-text-fill-color: var(--neo-danger);
-}
-
-.warning-text {
-    color: var(--neo-lighter);
-    margin-bottom: var(--space-6);
-    font-size: 1.15rem;
-}
-
-.warning-button {
-    background: linear-gradient(135deg, var(--neo-danger) 0%, #CC0000 100%);
-    color: white;
-    padding: var(--space-5) var(--space-6);
-    border: none;
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-    transition: all 0.3s var(--ease-bounce);
-    font-size: 1.1rem;
-    font-weight: 600;
-}
-
-    .warning-button:hover {
-        background: linear-gradient(135deg, #CC0000 0%, #990000 100%);
-        transform: translateY(-3px) scale(1.02);
-        box-shadow: var(--shadow-lg), 0 0 20px rgba(255, 68, 68, 0.4);
-    }
-
-/* Responsividad mejorada */
-@media (max-width: 1200px) {
-    .caja {
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: var(--space-4);
-    }
-
-    .card {
-        min-height: 170px;
-        padding: var(--space-5);
-    }
-}
-
-@media (max-width: 768px) {
-    .container {
-        padding: var(--space-4);
-    }
-
-    .caja {
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: var(--space-4);
-        padding: var(--space-4);
-    }
-
-    .card {
-        min-height: 160px;
-        padding: var(--space-5);
-    }
-
-    .card-body h2 {
-        font-size: 1.4rem;
-    }
-
-    .card-body p {
-        font-size: 1rem;
-    }
-
-    .logo {
-        width: 160px;
-    }
-
-    .modal-content {
-        padding: var(--space-6);
-        margin: var(--space-4);
-    }
-
-    .modal h2 {
-        font-size: 2rem;
-        margin-bottom: var(--space-5);
-    }
-
-    .modal-content button {
-        padding: var(--space-4) var(--space-5);
-        font-size: 1.05rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .caja {
-        grid-template-columns: 1fr;
-        gap: var(--space-3);
-    }
-
-    .card {
-        min-height: 150px;
-        padding: var(--space-5) var(--space-4);
-    }
-
-    .card-body h2 {
-        font-size: 1.3rem;
-    }
-
-    .card-body p {
-        font-size: 0.95rem;
-    }
-
-    .logo {
-        width: 140px;
-    }
-
-    .modal-content {
-        padding: var(--space-5);
-    }
-
-    .modal h2 {
-        font-size: 1.8rem;
-    }
-
-    .modal-content button {
-        padding: var(--space-4);
-        font-size: 1rem;
-    }
-}
-
-/* Animaciones de entrada escalonadas */
-@keyframes cardSlideIn {
+@keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(50px) rotateX(-45deg);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0) rotateX(0);
     }
 }
 
-.card {
-    animation: cardSlideIn 0.8s var(--ease-bounce) both;
-    transform-style: preserve-3d;
+/* Contenido del modal */
+.modal-content {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+    transform: translateY(-20px);
+    transition: transform 0.3s ease-out;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-    /* Retraso escalonado para la animación de las tarjetas */
-    .card:nth-child(1) {
-        animation-delay: 0.1s;
-    }
-
-    .card:nth-child(2) {
-        animation-delay: 0.2s;
-    }
-
-    .card:nth-child(3) {
-        animation-delay: 0.3s;
-    }
-
-    .card:nth-child(4) {
-        animation-delay: 0.4s;
-    }
-
-    .card:nth-child(5) {
-        animation-delay: 0.5s;
-    }
-
-    .card:nth-child(6) {
-        animation-delay: 0.6s;
-    }
-
-    .card:nth-child(7) {
-        animation-delay: 0.7s;
-    }
-
-    .card:nth-child(8) {
-        animation-delay: 0.8s;
-    }
-
-    .card:nth-child(9) {
-        animation-delay: 0.9s;
-    }
-
-    .card:nth-child(10) {
-        animation-delay: 1.0s;
-    }
-
-    /* Efectos de foco para accesibilidad */
-    .card:focus-visible {
-        outline: 3px solid var(--neo-secondary);
-        outline-offset: 3px;
-        transform: scale(1.02);
-        box-shadow: var(--shadow-lg), 0 0 0 3px var(--neo-secondary);
-    }
-
-.modal-content button:focus-visible {
-    outline: 3px solid var(--neo-success);
-    outline-offset: 2px;
+.modal.show .modal-content {
+    transform: translateY(0);
+    animation: slideUp 0.3s ease-out;
 }
 
-/* Estados de carga con estilo neo */
-.loading {
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* Estilos para el título */
+.modal h2 {
+    margin-bottom: 25px;
+    font-size: 1.8rem;
+    color: #2c3e50;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* Estilos para los botones */
+.modal-content button {
+    background-color: #4a6cf7;
+    color: white;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 8px;
+    margin: 12px 0;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    width: 100%;
+    display: block;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     position: relative;
     overflow: hidden;
 }
 
-    .loading::after {
+    .modal-content button::after {
         content: '';
         position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
-        animation: neoShimmer 2s infinite;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        border-radius: 100%;
+        transform: scale(1, 1) translate(-50%, -50%);
+        transform-origin: 50% 50%;
     }
 
-@keyframes neoShimmer {
+    .modal-content button:hover {
+        background-color: #3a5bd9;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 14px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-content button:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+        .modal-content button:active::after {
+            animation: ripple 0.6s ease-out;
+        }
+
+@keyframes ripple {
     0% {
-        left: -100%;
+        transform: scale(0, 0);
+        opacity: 0.5;
     }
 
     100% {
-        left: 100%;
+        transform: scale(20, 20);
+        opacity: 0;
     }
 }
 
-/* Scroll personalizado neo */
-.container::-webkit-scrollbar {
-    width: 10px;
+/* Botones de cierre */
+.close, .close2, .close3, .close4, .close5 {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 1.8rem;
+    color: #7f8c8d;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: none;
+    border: none;
+    padding: 5px;
+    line-height: 1;
 }
 
-.container::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-md);
-}
-
-.container::-webkit-scrollbar-thumb {
-    background: var(--gradient-primary);
-    border-radius: var(--radius-md);
-    border: 2px solid var(--neo-dark);
-}
-
-    .container::-webkit-scrollbar-thumb:hover {
-        background: var(--neo-accent);
+    .close:hover, .close2:hover, .close3:hover, .close4:hover, .close5:hover {
+        color: #e74c3c;
+        transform: rotate(90deg);
     }
 
-/* Mejoras de accesibilidad */
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    /* Efecto de foco para accesibilidad */
+    .modal-content button:focus,
+    .close:focus, .close2:focus, .close3:focus, .close4:focus, .close5:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.4);
     }
 
-    .card:hover {
-        transform: none;
-    }
+/* Bloquear scroll cuando el modal está abierto */
+body.modal-open {
+    overflow: hidden;
 }
 
-/* High contrast mode */
-@media (prefers-contrast: high) {
-    .card {
-        border: 3px solid currentColor;
-        background: var(--neo-black);
+/* Estilos responsivos */
+@media (max-width: 600px) {
+    .modal {
+        padding: 10px;
     }
 
     .modal-content {
-        border: 3px solid currentColor;
-        background: var(--neo-black);
+        padding: 25px 20px;
+        border-radius: 10px;
     }
+
+    .modal h2 {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+    }
+
+    .modal-content button {
+        padding: 12px 20px;
+        font-size: 0.95rem;
+    }
+
+    .close, .close2, .close3, .close4, .close5 {
+        top: 10px;
+        right: 15px;
+        font-size: 1.6rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .modal-content {
+        padding: 20px 15px;
+    }
+
+    .modal h2 {
+        font-size: 1.4rem;
+    }
+
+    .modal-content button {
+        padding: 10px 15px;
+    }
+}
+
+/* Estilos específicos para iconos (opcional) */
+.modal-content .button-icon {
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+/* Efecto de carga (opcional) */
+.modal-loading::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+    z-index: 1;
+}
+
+.modal-loading::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border: 3px solid #4a6cf7;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 0.8s linear infinite;
+    z-index: 2;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+
+.modal-content button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    margin: 10px auto;
+    width: 100%;
+    max-width: 280px;
+    background-color: #4a6cf7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+    .modal-content button img {
+        width: 24px;
+        height: 24px;
+        margin-right: 10px;
+        object-fit: contain;
+    }
+
+    .modal-content button:hover {
+        background-color: #3a5bd9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-content button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+    }
+
+
+
+
+
+
+
+
+
+/* Estilos para el modal de MODULO EN PROCESO */
+.modal-icon {
+    margin-bottom: 15px;
+}
+
+    .modal-icon img {
+        width: 50px;
+        height: 50px;
+    }
+
+.warning-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #d9534f;
+    margin-bottom: 10px;
+}
+
+.warning-text {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.warning-button {
+    background-color: #d9534f;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+    .warning-button:hover {
+        background-color: #c9302c;
+    }
+
+.warning-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    color: #333;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+    .warning-close:hover {
+        color: #d9534f;
+    }
+
+
+
+.card.disabled {
+    cursor: not-allowed;
+    background-color: #e0e0e0;
+    color: #a0a0a0;
+}
+
+
+
+
+
+
+
+/* Modal CARRETE */
+.modal.carrete-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.7));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+    .modal.carrete-modal.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+.carrete-overlay {
+    width: 95%;
+    max-width: 1000px;
+    height: 90%;
+    max-height: 90%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+}
+
+.carrete-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s ease-in-out;
+}
+
+.carrete-slide {
+    min-width: 100%;
+    height: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+    .carrete-slide.active {
+        display: flex;
+    }
+
+    .carrete-slide img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 12px;
+    }
+
+.carrete-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 32px;
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+}
+
+    .carrete-close:hover {
+        color: #ccc;
+    }
+
+.carrete-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 48px;
+    color: white;
+    background: rgba(0,0,0,0.3);
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    z-index: 10;
+    border-radius: 50%;
+}
+
+    .carrete-nav.prev {
+        left: 20px;
+    }
+
+    .carrete-nav.next {
+        right: 20px;
+    }
+
+    .carrete-nav:hover {
+        background: rgba(0,0,0,0.6);
+    }
+
+.carrete-indicators {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+}
+
+    .carrete-indicators span {
+        width: 12px;
+        height: 12px;
+        background: #ccc;
+        border-radius: 50%;
+        cursor: pointer;
+        opacity: 0.5;
+        transition: opacity 0.3s;
+    }
+
+        .carrete-indicators span.active {
+            background: #fff;
+            opacity: 1;
+        }
+
+@media (max-width: 768px) {
+    .carrete-close {
+        font-size: 28px;
+        top: 8px;
+        right: 10px;
+    }
+
+    .carrete-nav {
+        font-size: 36px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.btn-actualizar {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0 5px;
+    margin-left: 5px;
+}
+
+    .btn-actualizar img {
+        transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .btn-actualizar:hover img {
+        transform: scale(1.1);
+        opacity: 0.85;
+    }
+
+a img {
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+a:hover img {
+    transform: scale(1.1);
+    opacity: 0.85;
 }
