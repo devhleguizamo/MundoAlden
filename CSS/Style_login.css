@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap');
 
 @font-face {
     font-family: 'Avenir Book';
@@ -8,142 +8,174 @@
 }
 
 * {
-    font-family: 'Avenir Book';
+    font-family: 'Avenir Book', 'Segoe UI', system-ui, -apple-system, sans-serif;
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-
-* {
-    
+:root {
+    /* Tema Neo - Colores vibrantes */
+    --neo-primary: #0066FF;
+    --neo-secondary: #00D4FF;
+    --neo-accent: #FF0080;
+    --neo-success: #00FF88;
+    --neo-warning: #FFAA00;
+    --neo-danger: #FF4444;
+    /* Escala de grises moderna */
+    --neo-black: #0A0A0F;
+    --neo-dark: #1A1A2E;
+    --neo-darker: #2D2D44;
+    --neo-gray: #4A4A6A;
+    --neo-light: #8B8BA6;
+    --neo-lighter: #C7C7D1;
+    --neo-white: #FFFFFF;
+    /* Gradientes */
+    --gradient-primary: linear-gradient(135deg, var(--neo-primary) 0%, var(--neo-secondary) 100%);
+    --gradient-dark: linear-gradient(135deg, var(--neo-dark) 0%, var(--neo-black) 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+    --gradient-glass: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
+    /* Efectos y sombras */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.2);
+    --shadow-xl: 0 16px 60px rgba(0, 0, 0, 0.3);
+    --glow-primary: 0 0 30px rgba(0, 102, 255, 0.4);
+    --glow-accent: 0 0 30px rgba(255, 0, 128, 0.4);
+    /* Bordes */
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 32px;
+    /* Transiciones */
+    --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Partículas de fondo */
+.particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
 
-svg {
+.particle {
     position: absolute;
+    border-radius: 50%;
+    animation: particleFloat 20s infinite linear;
+    filter: blur(1px);
+}
+
+    .particle:nth-child(odd) {
+        background: radial-gradient(circle, var(--neo-primary) 0%, transparent 70%);
+        box-shadow: 0 0 15px var(--neo-primary);
+    }
+
+    .particle:nth-child(even) {
+        background: radial-gradient(circle, var(--neo-accent) 0%, transparent 70%);
+        box-shadow: 0 0 15px var(--neo-accent);
+    }
+
+@keyframes particleFloat {
+    0% {
+        transform: translateY(100vh) rotate(0deg) scale(0);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.7;
+    }
+
+    90% {
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: translateY(-100px) rotate(720deg) scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* SVG de fondo */
+svg {
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     box-sizing: border-box;
     display: block;
-    background-color: #0e4166;
-    background-image: linear-gradient(to bottom, rgba(14, 65, 102, 0.86), #0e4166);
+    background: var(--gradient-dark);
+    z-index: -2;
 }
 
-
+/* Body principal */
 body {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-direction: row;
-    height: 90vh;
-    box-shadow: 15px 20px 10px rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    min-height: 100vh;
     padding: 20px;
     margin: 0;
+    background: var(--gradient-dark);
 }
 
+/* Contenedor principal */
 .container {
-    background-color: #fff;
-    border-radius: 30px;
-    box-shadow: 0 5px 15px #003B58;
+    background: var(--gradient-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-xl);
     position: relative;
     overflow: hidden;
     width: 100%;
-    max-width: 768px;
-    min-height: 480px;
-    box-shadow: 15px 20px 10px rgba(0, 0, 0, 0.5);
+    max-width: 900px;
+    min-height: 550px;
+    animation: containerEntrance 0.8s var(--ease-bounce);
 }
 
-    .container p {
-        font-size: 14px;
-        line-height: 20px;
-        letter-spacing: 0.3px;
-        margin: 20px 0;
+@keyframes containerEntrance {
+    0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
     }
 
-    .container span {
-        font-size: 12px;
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
     }
+}
 
-    .container a {
-        color: #003B58;
-        font-size: 13px;
-        text-decoration: none;
-        margin: 15px 0 10px;
-    }
+/* Textos generales */
+.container span {
+    font-size: 14px;
+    color: var(--neo-lighter);
+}
 
-    .container button {
-        background-color: #003B58;
-        color: #fff;
-        font-size: 12px;
-        padding: 10px 45px;
-        border: 1px solid transparent;
-        border-radius: 8px;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        margin-top: 10px;
-        cursor: pointer;
-    }
-
-        .container button.hidden {
-            background-color: transparent;
-            border-color: #fff;
-        }
-
-    .container form {
-        background-color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        padding: 0 20px;
-        height: 100%;
-    }
-
-    .container input {
-        background-color: #eee;
-        border: none;
-        margin: 8px 0;
-        padding: 10px 15px;
-        font-size: 13px;
-        border-radius: 8px;
-        width: 100%;
-        outline: none;
-        text-align:center;
-    }
-
-.input-grande {
-    background-color: #eee;
-    border: none;
-    margin: 8px 0;
-    padding: 10px 40px; /* mismo padding izquierdo y derecho */
+.container a {
+    color: var(--neo-secondary);
     font-size: 13px;
-    border-radius: 8px;
-    width: 100%;
-    max-width: 400px;
-    outline: none;
-    text-align: center;
-    box-sizing: border-box;
+    text-decoration: none;
+    margin: 15px 0 10px;
+    transition: all 0.3s var(--ease-smooth);
 }
 
+    .container a:hover {
+        color: var(--neo-white);
+        text-shadow: 0 0 10px var(--neo-secondary);
+    }
 
-
-
-
-
-
+/* Formularios */
 .form-container {
     position: absolute;
     top: 0;
     height: 100%;
-    transition: all 0.6s ease-in-out;
+    transition: all 0.6s var(--ease-smooth);
 }
 
 .sign-in {
@@ -152,51 +184,154 @@ body {
     z-index: 2;
 }
 
-.container.active .sign-in {
-    transform: translateX(100%);
+.container form {
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 0 40px;
+    height: 100%;
+    text-align: center;
 }
 
-.sign-up {
-    left: 0;
-    width: 50%;
-    opacity: 0;
-    z-index: 1;
+/* Logo */
+.logo-neo {
+    margin-bottom: 30px;
+    transition: all 0.5s var(--ease-bounce);
 }
 
-.container.active .sign-up {
-    transform: translateX(100%);
-    opacity: 1;
-    z-index: 5;
-    animation: move 0.6s;
-}
-
-@keyframes move {
-    0%, 49.99% {
-        opacity: 0;
-        z-index: 1;
+    .logo-neo img {
+        transition: all 0.5s var(--ease-bounce);
     }
 
-    50%, 100% {
-        opacity: 1;
-        z-index: 5;
-    }
-}
-
-.social-icons {
-    margin: 20px 0;
-}
-
-    .social-icons a {
-        border: 1px solid #ccc;
-        border-radius: 20%;
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        margin: 0 3px;
-        width: 40px;
-        height: 40px;
+    .logo-neo:hover img {
+        transform: scale(1.05);
     }
 
+/* Subtítulo */
+.form-subtitle {
+    font-size: 16px !important;
+    color: var(--neo-lighter) !important;
+    margin-bottom: 30px !important;
+    letter-spacing: 0.5px;
+}
+
+/* Grupos de input */
+.input-group {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    margin: 15px 0;
+}
+
+.input-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--neo-light);
+    z-index: 2;
+    transition: all 0.3s var(--ease-smooth);
+}
+
+/* Inputs estilo Neo */
+.input-neo {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--neo-white);
+    margin: 0;
+    padding: 15px 50px;
+    font-size: 14px;
+    border-radius: var(--radius-lg);
+    width: 100%;
+    outline: none;
+    text-align: left;
+    box-sizing: border-box;
+    transition: all 0.3s var(--ease-smooth);
+    backdrop-filter: blur(10px);
+}
+
+    .input-neo::placeholder {
+        color: var(--neo-light);
+    }
+
+    .input-neo:focus {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid var(--neo-primary);
+        box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+        transform: translateY(-2px);
+    }
+
+        .input-neo:focus + .input-icon {
+            color: var(--neo-primary);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+/* Toggle password */
+.toggle-password {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--neo-light);
+    cursor: pointer;
+    z-index: 2;
+    transition: all 0.3s var(--ease-smooth);
+}
+
+    .toggle-password:hover {
+        color: var(--neo-primary);
+        transform: translateY(-50%) scale(1.1);
+    }
+
+/* Botón de login */
+.btn-login {
+    background: var(--gradient-primary);
+    color: var(--neo-white);
+    font-size: 14px;
+    padding: 15px 50px;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 20px;
+    cursor: pointer;
+    transition: all 0.3s var(--ease-bounce);
+    width: 100%;
+    max-width: 320px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.6s var(--ease-smooth);
+    }
+
+    .btn-login:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg), var(--glow-primary);
+        letter-spacing: 2px;
+    }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+    .btn-login:active {
+        transform: translateY(-1px);
+    }
+
+/* Panel lateral derecho */
 .toggle-container {
     position: absolute;
     top: 0;
@@ -204,220 +339,246 @@ body {
     width: 50%;
     height: 100%;
     overflow: hidden;
-    transition: all 0.6s ease-in-out;
-    border-radius: 150px 0 0 100px;
+    transition: all 0.6s var(--ease-smooth);
+    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
     z-index: 1000;
 }
 
-.container.active .toggle-container {
-    transform: translateX(-100%);
-    border-radius: 0 150px 100px 0;
-}
-
-.toggle {
+.toggle-neo {
     position: relative;
-    height: 100%; 
+    height: 100%;
     width: 100%;
     left: 0;
     transform: translateX(0);
-    transition: all 0.6s ease-in-out;
-    /* Imagen de fondo ajustada al contenedor */
+    transition: all 0.6s var(--ease-smooth);
     background: url('/IMAGENES/manejando.jpg') no-repeat center center;
-    background-size: 100% 100%; 
-    background-position: center; 
+    background-size: cover;
+    background-position: center;
 }
 
-    /* Capa de color RGB(14,65,102) con transparencia */
-    .toggle::before {
+    .toggle-neo::before {
         content: "";
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(14, 65, 102, 0.6);
+        background: linear-gradient(135deg, rgba(10, 10, 15, 0.8) 0%, rgba(26, 26, 46, 0.6) 100%);
     }
-
-
-.container.active .toggle {
-    transform: translateX(50%);
-}
 
 .toggle-panel {
     position: absolute;
-    width: 50%;
+    width: 100%;
     height: 100%;
     display: flex;
     justify-content: space-between;
     flex-direction: column;
-    padding: 50px;
+    padding: 60px 40px;
     text-align: center;
     top: 0;
     transform: translateX(0);
-    transition: all 0.6s ease-in-out;
+    transition: all 0.6s var(--ease-smooth);
 }
 
-
-.slogan {
-    font-size: 30px;
-    font-weight: 600;
-    color: #fff;
+/* Título Neo */
+.title-neo {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: rgb(255, 255, 255);
+    background: #C7C7D1;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
 }
 
-        .slogan p {
-            letter-spacing: 3px;
-        }
+/* Slogan Neo */
+.slogan-neo {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--neo-lighter);
+}
 
-    .slogan img {
-        width: 30px;
-        height: auto;
+    .slogan-neo p {
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     }
 
+/* Icono con glow */
+.icon-glow {
+    display: inline-block;
+    padding: 15px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    animation: iconPulse 2s ease-in-out infinite alternate;
+}
 
-.toggle-right {
-    right: 0;
-    transform: translateX(0);
-    color: azure;
+    .icon-glow img {
+        width: 40px;
+        height: 40px;
+        filter: brightness(0) invert(1) drop-shadow(0 0 10px var(--neo-primary));
+    }
+
+@keyframes iconPulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+    }
+
+    100% {
+        transform: scale(1.1);
+        box-shadow: 0 0 30px rgba(0, 102, 255, 0.6);
+    }
+}
+
+/* Modal Neo */
+.modal-neo {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100%;
+    height: 100%;
+    background: rgba(10, 10, 15, 0.9);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    backdrop-filter: blur(15px);
+}
+
+.modal-content-neo {
+    background: var(--gradient-glass);
+    backdrop-filter: blur(30px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 40px;
+    border-radius: var(--radius-xl);
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: var(--shadow-xl), var(--glow-primary);
+    position: relative;
+    animation: modalSlideIn 0.4s var(--ease-bounce);
+}
+
+@keyframes modalSlideIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.8) translateY(-20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-content-neo h2 {
+    color: var(--neo-white);
+    margin-bottom: 30px;
+    font-size: 1.8rem;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.close-neo {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 2rem;
+    color: var(--neo-light);
+    cursor: pointer;
+    transition: all 0.3s var(--ease-bounce);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
     display: flex;
-    gap: 10px;
+    align-items: center;
+    justify-content: center;
 }
 
-.button-icon {
-    width: 20px;
-    height: 20px;
-    filter: invert(1) grayscale(100%) brightness(100%);
-    margin-right: 10px;
-}
-
-
-
-
-.container.active .toggle-right {
-    transform: translateX(200%);
-}
-
-
-.lista {
-    margin-top: 2%;
-    width: 100%;
-    padding: 10px;
-    font-size: 16px;
-    border: none;
-    border-radius: 10px;
-    appearance: none; /* Elimina el estilo por defecto del navegador */
-    background-color: #eee;
-    text-align: left;
-    color: #808080;
-    font-size: 13.5px;
-    overflow: hidden; /* Oculta el contenido que desborda */
-    overflow-y: hidden; /* Oculta el scrollbar vertical */
-}
-
-    .lista:focus {
-        outline: none; /* Elimina el contorno al enfocar */
+    .close-neo:hover {
+        color: var(--neo-danger);
+        background: rgba(255, 68, 68, 0.2);
+        transform: rotate(90deg) scale(1.1);
     }
 
-    .lista::-webkit-scrollbar {
-        display: none; /* Oculta el scrollbar en navegadores WebKit */
-    }
-
-
-/* Para pantallas de hasta 768px (tabletas y dispositivos móviles en horizontal) */
+/* Responsive Design */
 @media screen and (max-width: 768px) {
-    /* Reducción del tamaño de la imagen del logo */
-    .Logo img {
+    .container {
+        max-width: 95%;
+        min-height: 500px;
+    }
+
+    .logo-neo img {
         width: 200px;
         height: auto;
     }
 
-    /* Reducción del tamaño del texto en los formularios */
-    .container form span,
-    .container form input,
-    .container form button,
-    .container form h1 {
-        font-size: 12px !important;
+    .title-neo {
+        font-size: 2rem;
+    }
+
+    .slogan-neo {
+        font-size: 1.1rem;
+    }
+
+    .toggle-container {
+        display: none;
+    }
+
+    .sign-in {
+        width: 100%;
+    }
+
+    .form-container form {
+        padding: 0 30px;
     }
 }
 
-/* Para pantallas de hasta 480px (dispositivos móviles en vertical) */
 @media screen and (max-width: 480px) {
-    /* Reducción adicional del tamaño de la imagen del logo */
-    .Logo img {
-        width: 150px;
+    .container {
+        min-height: 450px;
+        border-radius: var(--radius-lg);
     }
 
-    /* Reducción adicional del tamaño del texto en los formularios */
-    .container form span,
-    .container form input,
-    .container form button,
-    .container form h1 {
-        font-size: 10px !important;
+    .logo-neo img {
+        width: 180px;
+    }
+
+    .title-neo {
+        font-size: 1.8rem;
+    }
+
+    .form-container form {
+        padding: 0 20px;
+    }
+
+    .input-neo {
+        padding: 12px 45px;
+
+    }
+
+    .btn-login {
+        padding: 12px 30px;
     }
 }
 
-
-
-
-
-/* Estilos del Modal */
-.modal {
-    display: none; /* Se oculta por defecto */
-    position: fixed; /* Posición fija para que se mantenga sobre todo */
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5); /* Fondo semi-transparente */
-    justify-content: center;
-    align-items: center;
-    z-index: 9999; /* Asegurarse de que el modal se ponga por encima de todos los elementos */
+/* SweetAlert personalizado */
+.swal-wide {
+    width: 500px !important;
 }
 
-.modal-content {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    width: 400px; /* Ancho del modal */
-    text-align: center;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra suave para dar un toque de profundidad */
+.swal-btn-neo {
+    background: var(--gradient-primary) !important;
+    border: none !important;
+    border-radius: var(--radius-md) !important;
+    padding: 12px 30px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1px !important;
 }
-
-#tokenInput {
-    padding: 10px;
-    width: 100%;
-    margin-bottom: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    text-align: center;
-}
-
-#submitToken, #closeModal {
-    padding: 10px 20px;
-    margin-top: 10px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-/* Nuevo color para el botón Enviar */
-#submitToken {
-    background-color: #002c42; /* Color personalizado */
-    color: white;
-    transition: background 0.3s ease;
-}
-
-    /* Color del botón al pasar el mouse */
-    #submitToken:hover {
-        background-color: #004d6a; /* Un tono más claro al pasar el mouse */
-    }
-
-#closeModal {
-    background-color: red;
-    color: white;
-}
-
-    /* Efecto al pasar el mouse sobre el botón de cerrar */
-    #closeModal:hover {
-        opacity: 0.8;
-    }

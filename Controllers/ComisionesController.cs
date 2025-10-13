@@ -29,13 +29,13 @@ namespace VACASIS_ALDEN.Controllers
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
-        //private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        //private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
-        private static readonly string _connectionString4 = @"Data Source=10.100.10.5,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        private static readonly string _connectionString5 = @"Data Source=10.100.10.5,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
+        //private static readonly string _connectionString4 = @"Data Source=10.100.10.5,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
+        //private static readonly string _connectionString5 = @"Data Source=10.100.10.5,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
-        //Cambiar la palabra "Conexiones" por "Conexiones" cuando se suba a producción
+        //Cambiar la palabra "Conexiones_PRUEBAS" por "Conexiones_PRUEBAS" cuando se suba a producción
 
 
 
@@ -55,13 +55,14 @@ namespace VACASIS_ALDEN.Controllers
 
             return View();
         }
-        public ActionResult Comisionista_dtll(string nombre, string marca, string sucursal, string correo, string movimiento)
+        public ActionResult Comisionista_dtll(string nombre, string marca, string sucursal, string correo, string movimiento, string vendedor)
         {
             ViewBag.Nombre = nombre;
             ViewBag.Marca = marca;
             ViewBag.Sucursal = sucursal;
             ViewBag.Correo = correo;
             ViewBag.Movimiento = movimiento; // ✅ Nuevo parámetro
+            ViewBag.Vendedor = vendedor;
 
             return View();
         }
@@ -195,7 +196,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -261,7 +262,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
         public ActionResult ObtenerVistaDinamica(
             string marca,
@@ -287,7 +287,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                           FROM Conexiones 
+                           FROM Conexiones_PRUEBAS 
                            WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -309,8 +309,9 @@ namespace VACASIS_ALDEN.Controllers
                     connection.Open();
                     string nombreVista = "[dbo].[Comisiones]";
 
-                    // Construcción dinámica de WHERE (SIN incluir estatus aquí)
+                    // Construcción dinámica de WHERE (AGREGADO: incluir sucursal)
                     List<string> filtros = new List<string>();
+                    if (!string.IsNullOrEmpty(sucursal)) filtros.Add("SUCURSAL = @Sucursal");
                     if (!string.IsNullOrEmpty(vendedor)) filtros.Add("VENDEDOR = @Vendedor");
                     if (!string.IsNullOrEmpty(ejercicio)) filtros.Add("EJERCICIO = @Ejercicio");
                     if (!string.IsNullOrEmpty(periodo)) filtros.Add("PERIODO = @Periodo");
@@ -326,6 +327,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
+                        if (!string.IsNullOrEmpty(sucursal)) command.Parameters.AddWithValue("@Sucursal", sucursal);
                         if (!string.IsNullOrEmpty(vendedor)) command.Parameters.AddWithValue("@Vendedor", vendedor);
                         if (!string.IsNullOrEmpty(ejercicio)) command.Parameters.AddWithValue("@Ejercicio", ejercicio);
                         if (!string.IsNullOrEmpty(periodo)) command.Parameters.AddWithValue("@Periodo", periodo);
@@ -335,7 +337,7 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             int vinIndex = -1;
                             int folioIndex = -1;
-                            int vendedorIndex = -1; // AGREGADO: índice del vendedor
+                            int vendedorIndex = -1;
 
                             for (int i = 0; i < reader.FieldCount; i++)
                             {
@@ -344,7 +346,7 @@ namespace VACASIS_ALDEN.Controllers
                                     vinIndex = i;
                                 if (reader.GetName(i).ToUpper() == "FOLIO")
                                     folioIndex = i;
-                                if (reader.GetName(i).ToUpper() == "VENDEDOR") // AGREGADO: buscar índice del vendedor
+                                if (reader.GetName(i).ToUpper() == "VENDEDOR")
                                     vendedorIndex = i;
                             }
 
@@ -369,13 +371,12 @@ namespace VACASIS_ALDEN.Controllers
                                     vins.Add(fila[vinIndex]);
                             }
 
-                            // CORREGIDO: Buscar estatus desde FlujoComisiones usando VIN + Folio + Vendedor
+                            // Buscar estatus desde FlujoComisiones usando VIN + Folio + Vendedor
                             if (vins.Any())
                             {
                                 reader.Close();
                                 string vinsList = string.Join(",", vins.Select(v => $"'{v.Replace("'", "''")}'"));
 
-                                // MODIFICADO: Incluir VENDEDOR en la consulta
                                 string estadoQuery = $"SELECT VIN, Folio, Vendedor, Estatus FROM FlujoComisiones WHERE VIN IN ({vinsList})";
 
                                 using (SqlCommand estadoCommand = new SqlCommand(estadoQuery, connection))
@@ -385,7 +386,7 @@ namespace VACASIS_ALDEN.Controllers
                                     {
                                         string vinVal = estadoReader["VIN"].ToString();
                                         string folioVal = estadoReader["Folio"].ToString();
-                                        string vendedorVal = estadoReader["Vendedor"].ToString(); // AGREGADO: obtener vendedor
+                                        string vendedorVal = estadoReader["Vendedor"].ToString();
                                         string estatusVal = estadoReader.IsDBNull(3) ? "" : estadoReader["Estatus"].ToString();
 
                                         string estadoMostrar = "";
@@ -398,7 +399,6 @@ namespace VACASIS_ALDEN.Controllers
                                             default: estadoMostrar = "PENDIENTE"; break;
                                         }
 
-                                        // MODIFICADO: Clave completa VIN|Folio|Vendedor
                                         string clave = vinVal + "|" + folioVal + "|" + vendedorVal;
                                         estadosVin[clave] = estadoMostrar;
                                     }
@@ -412,14 +412,13 @@ namespace VACASIS_ALDEN.Controllers
                             {
                                 string vinVal = registro[vinIndex];
                                 string folioVal = registro[folioIndex];
-                                string vendedorVal = registro[vendedorIndex]; // AGREGADO: obtener vendedor del registro
+                                string vendedorVal = registro[vendedorIndex];
 
-                                // MODIFICADO: Clave completa para buscar el estatus específico
                                 string claveRegistro = vinVal + "|" + folioVal + "|" + vendedorVal;
 
                                 string estado = estadosVin.ContainsKey(claveRegistro) ? estadosVin[claveRegistro] : "PENDIENTE";
 
-                                // ✅ FILTRO DE ESTATUS CORREGIDO
+                                // ✅ FILTRO DE ESTATUS
                                 if (!string.IsNullOrEmpty(estatus) &&
                                     estatus.ToUpper() != "TODOS" &&
                                     estatus.ToUpper() != "")
@@ -473,7 +472,6 @@ namespace VACASIS_ALDEN.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
 
 
 
@@ -615,7 +613,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -635,7 +633,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     // 1. Obtener datos de la vista Comisiones
                     string nombreVista = "[dbo].[Comisiones]";
-                    string query = $"SELECT TOP 30 * FROM {nombreVista}";
+                    string query = $"SELECT * FROM {nombreVista}";
 
                     SqlCommand command = new SqlCommand(query, connection);
                     connection.Open();
@@ -801,7 +799,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
                         cmd.Parameters.AddWithValue("@Marca", marca);
@@ -916,9 +914,9 @@ namespace VACASIS_ALDEN.Controllers
 
                     // ================== ENCABEZADO ==================
                     string queryEncabezado = @"
-                SELECT TOP 1 Catalogo, Cliente, Saldo, Situacion 
-                FROM [dbo].[DatosEncabezado] 
-                WHERE Servicioserie = @Vin";
+                        SELECT TOP 1 Catalogo, Cliente, Saldo, Situacion 
+                        FROM [dbo].[DatosEncabezado] 
+                        WHERE Servicioserie = @Vin";
                     using (SqlCommand cmdEncabezado = new SqlCommand(queryEncabezado, connection))
                     {
                         cmdEncabezado.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
@@ -1010,7 +1008,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1442,7 +1440,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1559,13 +1557,13 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones
+                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones_PRUEBAS
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones  
+                                   FROM Conexiones_PRUEBAS  
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1661,7 +1659,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones 
+                                   FROM Conexiones_PRUEBAS 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1775,7 +1773,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1871,7 +1869,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
         public ActionResult ObtenerVistaDinamicaAutorizador(string marca, string sucursal, string vendedor = "", string ejercicio = "", string periodo = "", string vin = "", string estatus = "")
         {
@@ -1887,7 +1884,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1927,9 +1924,15 @@ namespace VACASIS_ALDEN.Controllers
                        ON c.VIN = f.VIN 
                       AND ISNULL(c.Folio,'') = ISNULL(f.Folio,'')";
 
-                    // 3️⃣ Construir WHERE dinámico según filtros aplicados
+                    // 3️⃣ Construir WHERE dinámico según filtros aplicados (AGREGADO: sucursal)
                     List<string> condiciones = new List<string>();
                     SqlCommand command = new SqlCommand();
+
+                    if (!string.IsNullOrEmpty(sucursal))
+                    {
+                        condiciones.Add("c.SUCURSAL = @Sucursal");
+                        command.Parameters.AddWithValue("@Sucursal", sucursal);
+                    }
 
                     if (!string.IsNullOrEmpty(vendedor))
                     {
@@ -2036,7 +2039,6 @@ namespace VACASIS_ALDEN.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
 
 
 
@@ -2179,7 +2181,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2368,7 +2370,7 @@ namespace VACASIS_ALDEN.Controllers
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2450,13 +2452,13 @@ namespace VACASIS_ALDEN.Controllers
         private string ObtenerCadenaConexion(string marca, string sucursal)
         {
             string cadenaConexion = "";
-            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones
+            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones_PRUEBAS
 
             using (SqlConnection conn = new SqlConnection(cadenaInicial))
             {
                 conn.Open();
                 string query = @"SELECT CADENA 
-                         FROM Conexiones 
+                         FROM Conexiones_PRUEBAS 
                          WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -2598,12 +2600,12 @@ namespace VACASIS_ALDEN.Controllers
         //    {
         //        // 1️.- Obtener la cadena de conexión dinámica según marca y sucursal
         //        string conexion = "";
-        //        string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones
+        //        string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones_PRUEBAS
 
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2741,7 +2743,7 @@ namespace VACASIS_ALDEN.Controllers
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2923,7 +2925,7 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones 
+                                   FROM Conexiones_PRUEBAS 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))

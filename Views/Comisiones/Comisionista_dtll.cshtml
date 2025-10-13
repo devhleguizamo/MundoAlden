@@ -176,6 +176,7 @@
         window.marca = "@ViewBag.Marca";
         window.sucursal = "@ViewBag.Sucursal";
         window.correo = "@ViewBag.Correo";
+        window.vendedor = "@ViewBag.vendedor";
 
         const movimiento = "@ViewBag.Movimiento";
 
@@ -184,6 +185,7 @@
         console.log("Sucursal:", window.sucursal);
         console.log("Correo:", window.correo);
         console.log("Movimiento:", movimiento);
+        console.log("Vendedor del VIN :", window.vendedor);
 
         // Función para obtener parámetros de la URL
         function getQueryParam(name) {
@@ -195,7 +197,7 @@
         const vin = getQueryParam('vin');
 
         // Mostrar el VIN en la consola para verificar
-        console.log('VIN recibido:', vin); 
+        console.log('VIN recibido:', vin);
     </script>
 
 </body>
