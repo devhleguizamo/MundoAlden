@@ -23,8 +23,11 @@ function validarCalculoComision() {
 }
 
 // ==== FUNCIÓN PARA HABILITAR/DESHABILITAR CONTROLES ====
+// ==== FUNCIÓN PARA HABILITAR/DESHABILITAR CONTROLES (ACTUALIZADA) ====
 function actualizarEstadoControles() {
     const puedeCalcular = validarCalculoComision();
+    const calcElem = document.querySelector('.calc');
+    const tieneComisionCalculada = calcElem && calcElem.textContent.trim() !== '';
 
     // Elementos a controlar
     const btnCalcular = document.getElementById('btnCalcular');
@@ -37,6 +40,11 @@ function actualizarEstadoControles() {
         if (btnCalcular) btnCalcular.disabled = false;
         if (inputPorcentaje) inputPorcentaje.disabled = false;
         if (inputImporte) inputImporte.disabled = false;
+
+        // Habilitar ACEPTAR solo si hay comisión calculada
+        if (btnAceptar && tieneComisionCalculada) {
+            btnAceptar.disabled = false;
+        }
     } else {
         // Deshabilitar controles
         if (btnCalcular) btnCalcular.disabled = true;
@@ -44,14 +52,16 @@ function actualizarEstadoControles() {
         if (inputPorcentaje) inputPorcentaje.disabled = true;
         if (inputImporte) inputImporte.disabled = true;
 
-        // Limpiar el campo de cálculo
-        const calcElem = document.querySelector('.calc');
-        if (calcElem) calcElem.textContent = '';
+        // Limpiar el campo de cálculo solo si no hay comisión existente
+        if (!tieneComisionCalculada && calcElem) {
+            calcElem.textContent = '';
+        }
 
         // Mostrar mensaje informativo
         mostrarMensajeValidacion();
     }
 }
+
 
 // ==== FUNCIÓN PARA MOSTRAR MENSAJE DE VALIDACIÓN ====
 function mostrarMensajeValidacion() {
@@ -123,6 +133,38 @@ function mostrarMensajeValidacion() {
     }
 }
 
+// ✅ NUEVA FUNCIÓN: Cargar conceptos en los select
+function cargarConceptosNomina(conceptos) {
+    const selectPorcentaje = document.querySelector('.conceptoPorcentaje');
+    const selectImporte = document.querySelector('.conceptoImporte');
+
+    if (!selectPorcentaje || !selectImporte) {
+        console.error('❌ No se encontraron los elementos select de conceptos');
+        return;
+    }
+
+    // Limpiar opciones existentes (excepto la primera)
+    selectPorcentaje.innerHTML = '<option value="">Seleccione un concepto</option>';
+    selectImporte.innerHTML = '<option value="">Seleccione un concepto</option>';
+
+    // Llenar ambos select con los conceptos
+    conceptos.forEach(concepto => {
+        // Para select de Porcentaje
+        const optionPorcentaje = document.createElement('option');
+        optionPorcentaje.value = concepto.Concepto;
+        optionPorcentaje.textContent = concepto.Concepto;
+        selectPorcentaje.appendChild(optionPorcentaje);
+
+        // Para select de Importe
+        const optionImporte = document.createElement('option');
+        optionImporte.value = concepto.Concepto;
+        optionImporte.textContent = concepto.Concepto;
+        selectImporte.appendChild(optionImporte);
+    });
+
+    console.log('✅ Conceptos de nómina cargados:', conceptos.length);
+}
+
 // ==== FUNCIÓN PRINCIPAL PARA CARGAR Y MOSTRAR LA VISTA ====
 function cargarVistaDinamica() {
     mostrarCargando();
@@ -130,7 +172,10 @@ function cargarVistaDinamica() {
     const requestData = {
         vin: vin,
         marca: window.marca,
-        sucursal: window.sucursal
+        sucursal: window.sucursal,
+        vendedor: window.vendedor || new URLSearchParams(window.location.search).get('vendedor') || '',
+        folio: window.folio || new URLSearchParams(window.location.search).get('folio') || '',
+        movimiento: window.movimiento || new URLSearchParams(window.location.search).get('movimiento') || ''
     };
 
     fetch('/Comisiones/ObtenerVistaDetalle', {
@@ -148,18 +193,25 @@ function cargarVistaDinamica() {
         .then(data => {
             if (!data.success) throw new Error(data.message || 'Error en los datos recibidos');
 
-            // Almacenar registros ya aplicados para verificación
+            // Almacenar registros ya aplicados
             registrosAplicados = data.registrosAplicados || [];
 
             // Llenar ambas tablas
             llenarTabla(data.encabezados, data.registros, "tablaComisiones", true);
             llenarTabla(data.encabezadosInfo, data.registrosInfo, "tablaComisionesInformativo", false);
 
+            // ✅ NUEVO: Cargar conceptos de nómina en los select
+            if (data.conceptosNomina && data.conceptosNomina.length > 0) {
+                cargarConceptosNomina(data.conceptosNomina);
+            } else {
+                console.warn('⚠️ No se recibieron conceptos de nómina');
+            }
+
             // Extras de encabezado
             document.querySelector('.ctl').textContent = data.catalogo || '';
             document.querySelector('.cln').textContent = data.cliente || '';
 
-            // 🔹 Nuevos datos globales
+            // Datos globales
             saldoGlobal = data.saldo || '';
             situacionGlobal = data.situacion || '';
 
@@ -167,10 +219,54 @@ function cargarVistaDinamica() {
             document.querySelector('.sld').textContent = saldoGlobal;
             document.querySelector('.stn').textContent = situacionGlobal;
 
-            // ✅ VALIDAR ESTADO DE CONTROLES DESPUÉS DE CARGAR DATOS
+            // Pre-cargar datos de comisión existente si existen
+            if (data.tieneComisionCalculada) {
+                const inputPorcentaje = document.querySelector('input[name="porcentaje"]');
+                const inputImporte = document.querySelector('input[name="importe"]');
+                const selectConceptoPorcentaje = document.querySelector('.conceptoPorcentaje');
+                const selectConceptoImporte = document.querySelector('.conceptoImporte');
+                const calcElem = document.querySelector('.calc');
+
+                if (data.porcentajeExistente !== null && data.porcentajeExistente !== undefined) {
+                    inputPorcentaje.value = data.porcentajeExistente;
+                }
+
+                if (data.importeExistente !== null && data.importeExistente !== undefined) {
+                    inputImporte.value = data.importeExistente;
+                }
+
+                // ✅ NUEVO: Cargar conceptos seleccionados previamente
+                if (data.conceptoPorcentajeExistente && selectConceptoPorcentaje) {
+                    selectConceptoPorcentaje.value = data.conceptoPorcentajeExistente;
+                    selectConceptoPorcentaje.style.borderColor = '#28a745';
+                }
+
+                if (data.conceptoImporteExistente && selectConceptoImporte) {
+                    selectConceptoImporte.value = data.conceptoImporteExistente;
+                    selectConceptoImporte.style.borderColor = '#28a745';
+                }
+
+                if (data.comisionExistente !== null && data.comisionExistente !== undefined) {
+                    const comisionFormateada = parseFloat(data.comisionExistente).toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                    calcElem.textContent = `${comisionFormateada}`;
+
+                    const btnAceptar = document.querySelector('.aceptar');
+                    if (btnAceptar && validarCalculoComision()) {
+                        btnAceptar.disabled = false;
+                    }
+                }
+
+                console.log('✅ Comisión existente cargada');
+                console.log('  - Concepto Porcentaje:', data.conceptoPorcentajeExistente);
+                console.log('  - Concepto Importe:', data.conceptoImporteExistente);
+            }
+
+            // VALIDAR ESTADO DE CONTROLES
             actualizarEstadoControles();
         })
-
         .catch(error => {
             mostrarError(error.message);
             console.error('Error:', error);
@@ -179,7 +275,6 @@ function cargarVistaDinamica() {
             ocultarCargando();
         });
 }
-
 // ==== FUNCIÓN PARA VERIFICAR SI UN REGISTRO YA ESTÁ APLICADO ====
 function estaRegistroAplicado(vin, folio, renglon) {
     return registrosAplicados.some(registro =>
@@ -189,7 +284,9 @@ function estaRegistroAplicado(vin, folio, renglon) {
     );
 }
 
+
 // ==== FUNCIÓN PARA LLENAR UNA TABLA GENÉRICA ====
+// ==== FUNCIÓN PARA LLENAR UNA TABLA GENÉRICA (ACTUALIZADA) ====
 function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
     const tabla = document.getElementById(tablaId);
     tabla.innerHTML = '';
@@ -197,9 +294,8 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
     // 🚨 VALIDACIÓN SOLO PARA TABLA INFORMATIVA
     if (tablaId === "tablaComisionesInformativo") {
         if (movimiento === "FEL Unidad" || movimiento === "FEL Usados") {
-            // 👉 Aquí sí se construye la tabla normal (tu código sigue abajo)
+            // Continuar con construcción normal
         } else {
-            // 👉 Si no es FEL Unidad ni FEL Usados, mostrar mensaje
             const tbody = document.createElement('tbody');
             const tr = document.createElement('tr');
             const td = document.createElement('td');
@@ -211,22 +307,19 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
             tr.appendChild(td);
             tbody.appendChild(tr);
             tabla.appendChild(tbody);
-            return; // 👈 ya no seguimos construyendo la tabla
+            return;
         }
     }
-
 
     const indiceVIN = encabezados.findIndex(enc => enc.toUpperCase() === 'VIN');
     const indiceGASTO = encabezados.findIndex(enc => enc.toUpperCase() === 'GASTO');
     const indicePRECIO = encabezados.findIndex(enc => enc.toUpperCase() === 'PRECIO');
     const indiceCOSTO = encabezados.findIndex(enc => enc.toUpperCase() === 'COSTO');
-
     const indiceMOVIMIENTO = encabezados.findIndex(enc => enc.toUpperCase() === 'MOVIMIENTO');
     const indiceFOLIO = encabezados.findIndex(enc => enc.toUpperCase() === 'FOLIO');
     const indiceCONCEPTO = encabezados.findIndex(enc => enc.toUpperCase() === 'CONCEPTO');
     const indiceORIGEN = encabezados.findIndex(enc => enc.toUpperCase() === 'ORIGEN');
     const indiceFECHA = encabezados.findIndex(enc => enc.toUpperCase() === 'FECHA');
-
     const indiceRENGLON = encabezados.findIndex(enc => enc.toUpperCase() === 'RENGLON');
 
     let totalGasto = 0, totalPrecio = 0, totalCosto = 0;
@@ -234,7 +327,7 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
     // === colgroup dinámico ===
     const colgroup = document.createElement('colgroup');
     if (tablaId === "tablaComisionesInformativo") {
-        colgroup.appendChild(document.createElement('col')); // columna para checkbox
+        colgroup.appendChild(document.createElement('col'));
     }
     encabezados.forEach((_, index) => {
         if (index === indiceVIN) return;
@@ -278,14 +371,89 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
                 const tdCheck = document.createElement('td');
                 const check = document.createElement('input');
                 check.type = "checkbox";
-                check.dataset.gasto = parseFloat(registro[indiceGASTO]) || 0;
 
-                // ... aquí se queda igual tu lógica de yaAplicado y selección
+                // 🔹 Guardar datos del registro en el checkbox
+                const gastoValor = parseFloat(registro[indiceGASTO]) || 0;
+                check.dataset.gasto = gastoValor;
+                check.dataset.movimiento = registro[indiceMOVIMIENTO] || '';
+                check.dataset.folio = registro[indiceFOLIO] || '';
+                check.dataset.concepto = registro[indiceCONCEPTO] || '';
+                check.dataset.origen = registro[indiceORIGEN] || '';
+                check.dataset.fecha = registro[indiceFECHA] || '';
+                check.dataset.precio = parseFloat(registro[indicePRECIO]) || 0;
+                check.dataset.costo = parseFloat(registro[indiceCOSTO]) || 0;
+                check.dataset.renglon = registro[indiceRENGLON] || '';
+                check.dataset.vin = registro[indiceVIN] || '';
+
+                // ✅ Verificar si ya está aplicado
+                const vinReg = registro[indiceVIN] || '';
+                const folioReg = registro[indiceFOLIO] || '';
+                const renglonReg = registro[indiceRENGLON] || '';
+                const yaAplicado = estaRegistroAplicado(vinReg, folioReg, renglonReg);
+
+                if (yaAplicado) {
+                    check.disabled = true;
+                    check.checked = true;
+
+                    // 🟢 CAMBIO: Fondo verde claro
+                    tr.style.backgroundColor = '#d4edda';
+                    tr.style.opacity = '0.9';
+
+                    // 🟢 NUEVO: Borde verde
+                    tr.style.border = '2px solid #28a745';
+                    tr.style.boxShadow = '0 0 5px rgba(40, 167, 69, 0.3)';
+
+                    // 🟢 NUEVO: Checkbox verde
+                    check.style.accentColor = '#28a745';
+                }
+
+                // 🔹 EVENTO CHANGE PARA MANEJAR SELECCIÓN
+                check.addEventListener('change', function () {
+                    const gasto = parseFloat(this.dataset.gasto) || 0;
+
+                    if (this.checked) {
+                        // ✅ SUMAR AL AJUSTE Y AGREGAR A REGISTROS SELECCIONADOS
+                        ajusteGastos += gasto;
+
+                        registrosSeleccionados.push({
+                            VIN: this.dataset.vin,
+                            Movimiento: this.dataset.movimiento,
+                            Folio: this.dataset.folio,
+                            Concepto: this.dataset.concepto,
+                            Origen: this.dataset.origen,
+                            Fecha: this.dataset.fecha,
+                            Gasto: this.dataset.gasto,
+                            Precio: this.dataset.precio,
+                            Costo: this.dataset.costo,
+                            Renglon: this.dataset.renglon
+                        });
+
+                        tr.style.backgroundColor = '#e8f4f8';
+                    } else {
+                        // ✅ RESTAR DEL AJUSTE Y QUITAR DE REGISTROS SELECCIONADOS
+                        ajusteGastos -= gasto;
+
+                        registrosSeleccionados = registrosSeleccionados.filter(reg =>
+                            !(reg.VIN === this.dataset.vin &&
+                                reg.Folio === this.dataset.folio &&
+                                reg.Renglon === this.dataset.renglon)
+                        );
+
+                        tr.style.backgroundColor = '';
+                    }
+
+                    // ✅ RECALCULAR UTILIDAD CON EL AJUSTE
+                    recalcularUtilidad();
+
+                    console.log('📊 Ajuste gastos actual:', ajusteGastos);
+                    console.log('📋 Registros seleccionados:', registrosSeleccionados);
+                });
 
                 tdCheck.appendChild(check);
                 tr.appendChild(tdCheck);
             }
 
+            // Agregar resto de columnas
             registro.forEach((valor, index) => {
                 if (index === indiceVIN) {
                     if (filaIndex === 0 && tablaId === "tablaComisiones") {
@@ -329,8 +497,9 @@ function llenarTabla(encabezados, registros, tablaId, calcularTotales = false) {
     }
 }
 
-// ==== recalcular utilidad dinámica ====
+// ==== recalcular utilidad dinámica (ACTUALIZADA) ====
 function recalcularUtilidad() {
+    // ✅ RESTAR ajusteGastos (gastos de conceptos informativos seleccionados)
     const utilidad = totalPrecioGlobal - totalCostoGlobal - totalGastoGlobal - ajusteGastos;
 
     document.querySelector('.gasto').textContent = `$${totalGastoGlobal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -338,6 +507,41 @@ function recalcularUtilidad() {
     document.querySelector('.costo').textContent = `$${totalCostoGlobal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     document.querySelector('.utilidad').textContent = `$${utilidad.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
+
+
+// ✅ NUEVA FUNCIÓN: Cargar conceptos en los select
+function cargarConceptosNomina(conceptos) {
+    const selectPorcentaje = document.querySelector('.conceptoPorcentaje');
+    const selectImporte = document.querySelector('.conceptoImporte');
+
+    if (!selectPorcentaje || !selectImporte) {
+        console.error('❌ No se encontraron los elementos select de conceptos');
+        return;
+    }
+
+    // Limpiar opciones existentes (excepto la primera)
+    selectPorcentaje.innerHTML = '<option value="">Seleccione un concepto</option>';
+    selectImporte.innerHTML = '<option value="">Seleccione un concepto</option>';
+
+    // Llenar ambos select con los conceptos
+    conceptos.forEach(concepto => {
+        // Para select de Porcentaje
+        const optionPorcentaje = document.createElement('option');
+        optionPorcentaje.value = concepto.Concepto;
+        optionPorcentaje.textContent = concepto.Concepto;
+        selectPorcentaje.appendChild(optionPorcentaje);
+
+        // Para select de Importe
+        const optionImporte = document.createElement('option');
+        optionImporte.value = concepto.Concepto;
+        optionImporte.textContent = concepto.Concepto;
+        selectImporte.appendChild(optionImporte);
+    });
+
+    console.log('✅ Conceptos de nómina cargados:', conceptos.length);
+}
+
+
 
 // ==== Funciones auxiliares ====
 function mostrarCargando() {
@@ -367,7 +571,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Función para calcular la comisión (MODIFICADA CON VALIDACIÓN)
     btnCalcular.addEventListener('click', () => {
-        // ✅ VALIDAR ANTES DE CALCULAR
         if (!validarCalculoComision()) {
             mostrarNotificacionError('No se puede calcular la comisión. Verifique el saldo y la situación.');
             return;
@@ -375,17 +578,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const utilidadTexto = utilidadElem.textContent.replace('$', '').replace(/,/g, '');
         const utilidad = parseFloat(utilidadTexto) || 0;
-
         const porcentaje = parseFloat(inputPorcentaje.value) || 0;
         const importe = parseFloat(inputImporte.value) || 0;
 
-        // Manejar utilidades negativas para el cálculo de comisión
-        const utilidadParaCalculo = Math.abs(utilidad); // Convertir a positiva
-        const comisionBase = utilidadParaCalculo * (porcentaje / 100) + importe;
-        const resultado = utilidad < 0 ? -comisionBase : comisionBase; // Aplicar signo original
+        // ✅ LÓGICA CORREGIDA:
+        let resultado;
 
-        if (!isNaN(resultado) && resultado !== 0) { // Permitir tanto positivos como negativos
-            calcElem.textContent = `$${resultado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        if (porcentaje === 0) {
+            // Si NO hay porcentaje, solo el importe fijo (siempre positivo)
+            resultado = importe;
+        } else {
+            // Si HAY porcentaje, aplicar fórmula según utilidad
+            const comisionPorcentaje = utilidad * (porcentaje / 100);
+            resultado = comisionPorcentaje + importe;
+        }
+
+        if (!isNaN(resultado)) {
+            calcElem.textContent = `$${resultado.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
             btnAceptar.disabled = false;
         } else {
             calcElem.textContent = '';
@@ -393,11 +605,38 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Función para enviar la comisión (MODIFICADA CON VALIDACIÓN)
+    // Función para enviar la comisión (VERSIÓN CORREGIDA - SIN INSERTAR EN ComisionesAjuste)
+    // Función para enviar la comisión (VALIDACIÓN CONDICIONAL DE CONCEPTOS)
     document.querySelector('.aceptar').addEventListener('click', async () => {
         // ✅ VALIDAR ANTES DE ENVIAR
         if (!validarCalculoComision()) {
             mostrarNotificacionError('No se puede enviar la comisión. Verifique el saldo y la situación.');
+            return;
+        }
+
+        // ✅ OBTENER VALORES DE INPUTS Y SELECTS
+        const inputPorcentaje = document.querySelector('input[name="porcentaje"]');
+        const inputImporte = document.querySelector('input[name="importe"]');
+        const selectConceptoPorcentaje = document.querySelector('.conceptoPorcentaje');
+        const selectConceptoImporte = document.querySelector('.conceptoImporte');
+
+        const valorPorcentaje = parseFloat(inputPorcentaje.value) || 0;
+        const valorImporte = parseFloat(inputImporte.value) || 0;
+        const conceptoPorcentajeSeleccionado = selectConceptoPorcentaje.value.trim();
+        const conceptoImporteSeleccionado = selectConceptoImporte.value.trim();
+
+        // ✅ VALIDACIÓN CONDICIONAL: Solo obligatorio si el valor es mayor a 0
+        if (valorPorcentaje > 0 && (!conceptoPorcentajeSeleccionado || conceptoPorcentajeSeleccionado === "")) {
+            mostrarNotificacionError('⚠️ Debe seleccionar un concepto para el Porcentaje ya que tiene un valor mayor a cero.');
+            selectConceptoPorcentaje.focus();
+            selectConceptoPorcentaje.style.borderColor = 'red';
+            return;
+        }
+
+        if (valorImporte > 0 && (!conceptoImporteSeleccionado || conceptoImporteSeleccionado === "")) {
+            mostrarNotificacionError('⚠️ Debe seleccionar un concepto para el Importe ya que tiene un valor mayor a cero.');
+            selectConceptoImporte.focus();
+            selectConceptoImporte.style.borderColor = 'red';
             return;
         }
 
@@ -406,8 +645,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const comisionTexto = document.querySelector('.calc').textContent.replace('$', '').replace(/,/g, '');
         const comision = parseInt(comisionTexto) || 0;
         const fecha = new Date().toISOString();
-        const importe = parseFloat(inputImporte.value) || 0;
-        const porcentaje = parseFloat(inputPorcentaje.value) || 0;
+        const importe = valorImporte;
+        const porcentaje = valorPorcentaje;
         const marca = window.marca || '';
         const sucursal = window.sucursal || '';
         const vendedor = window.vendedor || new URLSearchParams(window.location.search).get('vendedor') || '';
@@ -419,47 +658,194 @@ document.addEventListener("DOMContentLoaded", () => {
         const utilidadTexto = document.querySelector('.utilidad').textContent.replace('$', '').replace(/,/g, '');
         const utilidad = parseFloat(utilidadTexto) || 0;
 
-        const formData = new URLSearchParams();
-        formData.append("Comisionista", comisionista);
-        formData.append("VIN", vin);
-        formData.append("Comision", comision);
-        formData.append("Fecha", fecha);
-        formData.append("Importe", importe);
-        formData.append("Porcentaje", porcentaje);
-        formData.append("Marca", marca);
-        formData.append("Sucursal", sucursal);
-        formData.append("Vendedor", vendedor);
-        formData.append("movimiento", movimiento);
-        formData.append("folio", folio);
-        formData.append("concepto", concepto);
-        formData.append("RegistrosSeleccionados", JSON.stringify(registrosSeleccionados));
-        formData.append("Utilidad", utilidad);
+        // Detectar si hay registros seleccionados para "ajuste"
+        const hayRegistrosSeleccionados = registrosSeleccionados && registrosSeleccionados.length > 0;
+        const ajuste = hayRegistrosSeleccionados ? "True" : "False";
+
+        // ✅ CREAR OBJETO PAYLOAD CON LOS CONCEPTOS (enviar valor o cadena vacía)
+        const payload = {
+            Comisionista: comisionista,
+            VIN: vin,
+            Comision: comision,
+            Fecha: fecha,
+            Importe: importe,
+            Porcentaje: porcentaje,
+            ConceptoPorcentaje: conceptoPorcentajeSeleccionado || "",
+            ConceptoImporte: conceptoImporteSeleccionado || "",
+            Marca: marca,
+            Sucursal: sucursal,
+            Vendedor: vendedor,
+
+            Movimiento: window.movimiento || "",
+            Folio: window.folio || "",
+            Concepto: window.concepto || "",
+
+            RegistrosSeleccionados: JSON.stringify(registrosSeleccionados || []),
+            Utilidad: utilidad.toString(),
+            Ajuste: ajuste,            // Mayúscula inicial para consistencia
+            EsAjusteComision: false
+        };
+
+        console.log('Payload EnviarComision >>>', payload);
+
 
         try {
+            console.log('📤 Enviando comisión con conceptos:', payload);
+            console.log('  - Porcentaje:', porcentaje, '→ Concepto:', conceptoPorcentajeSeleccionado || '(vacío)');
+            console.log('  - Importe:', importe, '→ Concepto:', conceptoImporteSeleccionado || '(vacío)');
+
             const response = await fetch('/Comisiones/EnviarComision', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
+                    'Content-Type': 'application/json; charset=UTF-8',
+                    'X-Requested-With': 'XMLHttpRequest'
                 },
-                body: formData.toString()
+                body: JSON.stringify(payload)
             });
+
+            // ✅ VERIFICAR SI LA RESPUESTA ES JSON
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                const htmlResponse = await response.text();
+                console.error('❌ Respuesta no es JSON:', htmlResponse.substring(0, 500));
+                throw new Error('El servidor devolvió HTML en lugar de JSON. Revisa los logs del servidor.');
+            }
+
             const result = await response.json();
+
             if (result.success) {
                 mostrarNotificacionExito();
+
+                // ✅ OPCIONAL: Recargar datos después de 2 segundos
+                setTimeout(() => {
+                    cargarVistaDinamica();
+                }, 2000);
             } else {
-                if (result.message.includes("Ya existe una comisión en revisión o aprobada")) {
+                // ✅ MANEJO DE ERRORES ESPECÍFICOS
+                if (result.message && result.message.includes("Ya existe una comisión en revisión o aprobada")) {
                     mostrarNotificacionRevision();
-                } else if (result.message.includes("No se puede asignar comisión")) {
+                } else if (result.message && result.message.includes("No se puede asignar comisión")) {
                     mostrarNotificacionError("No se puede asignar comisión: El VIN no está en estatus PENDIENTE.");
                 } else {
                     mostrarNotificacionError(result.message || 'Error al enviar la comisión.');
                 }
             }
         } catch (error) {
-            console.error('Error al enviar:', error);
+            console.error('❌ Error completo:', error);
             mostrarNotificacionError('Error de conexión: ' + error.message);
         }
     });
+
+    // ✅ OPCIONAL: Feedback visual en tiempo real cuando cambian los inputs/selects
+    // ✅ SINCRONIZACIÓN INPUTS Y SELECTS - Limpiar select si input está vacío
+    const selectConceptoPorcentaje = document.querySelector('.conceptoPorcentaje');
+    const selectConceptoImporte = document.querySelector('.conceptoImporte');
+
+    // === MANEJO DEL INPUT PORCENTAJE ===
+    if (inputPorcentaje && selectConceptoPorcentaje) {
+        // Cuando cambia el input
+        inputPorcentaje.addEventListener('input', function () {
+            const valorTexto = this.value.trim();
+            const valor = parseFloat(valorTexto);
+
+            // Si está vacío o es 0, limpiar y deshabilitar
+            if (valorTexto === '' || isNaN(valor) || valor === 0) {
+                selectConceptoPorcentaje.value = '';
+                selectConceptoPorcentaje.disabled = true;
+                selectConceptoPorcentaje.style.borderColor = '';
+                selectConceptoPorcentaje.style.backgroundColor = '#f5f5f5';
+            } else {
+                // Si tiene valor válido, habilitar el select
+                selectConceptoPorcentaje.disabled = false;
+                selectConceptoPorcentaje.style.backgroundColor = '';
+
+                if (!selectConceptoPorcentaje.value) {
+                    selectConceptoPorcentaje.style.borderColor = '#ffc107'; // Amarillo
+                }
+            }
+        });
+
+        // Cuando intenta cambiar el select
+        selectConceptoPorcentaje.addEventListener('mousedown', function (e) {
+            const valorTexto = inputPorcentaje.value.trim();
+            const valor = parseFloat(valorTexto);
+
+            if (valorTexto === '' || isNaN(valor) || valor === 0) {
+                e.preventDefault();
+                mostrarNotificacionError('⚠️ Debe ingresar un valor en Porcentaje antes de seleccionar un concepto.');
+            }
+        });
+
+        selectConceptoPorcentaje.addEventListener('change', function () {
+            if (this.value) {
+                this.style.borderColor = '#28a745'; // Verde
+            } else {
+                this.style.borderColor = '';
+            }
+        });
+
+        // Inicializar estado
+        const valorInicialTexto = inputPorcentaje.value.trim();
+        const valorInicial = parseFloat(valorInicialTexto);
+        if (valorInicialTexto === '' || isNaN(valorInicial) || valorInicial === 0) {
+            selectConceptoPorcentaje.disabled = true;
+            selectConceptoPorcentaje.value = '';
+            selectConceptoPorcentaje.style.backgroundColor = '#f5f5f5';
+        }
+    }
+
+    // === MANEJO DEL INPUT IMPORTE ===
+    if (inputImporte && selectConceptoImporte) {
+        // Cuando cambia el input
+        inputImporte.addEventListener('input', function () {
+            const valorTexto = this.value.trim();
+            const valor = parseFloat(valorTexto);
+
+            // Si está vacío o es 0, limpiar y deshabilitar
+            if (valorTexto === '' || isNaN(valor) || valor === 0) {
+                selectConceptoImporte.value = '';
+                selectConceptoImporte.disabled = true;
+                selectConceptoImporte.style.borderColor = '';
+                selectConceptoImporte.style.backgroundColor = '#f5f5f5';
+            } else {
+                // Si tiene valor válido, habilitar el select
+                selectConceptoImporte.disabled = false;
+                selectConceptoImporte.style.backgroundColor = '';
+
+                if (!selectConceptoImporte.value) {
+                    selectConceptoImporte.style.borderColor = '#ffc107'; // Amarillo
+                }
+            }
+        });
+
+        // Cuando intenta cambiar el select
+        selectConceptoImporte.addEventListener('mousedown', function (e) {
+            const valorTexto = inputImporte.value.trim();
+            const valor = parseFloat(valorTexto);
+
+            if (valorTexto === '' || isNaN(valor) || valor === 0) {
+                e.preventDefault();
+                mostrarNotificacionError('⚠️ Debe ingresar un valor en Importe antes de seleccionar un concepto.');
+            }
+        });
+
+        selectConceptoImporte.addEventListener('change', function () {
+            if (this.value) {
+                this.style.borderColor = '#28a745'; // Verde
+            } else {
+                this.style.borderColor = '';
+            }
+        });
+
+        // Inicializar estado
+        const valorInicialTexto = inputImporte.value.trim();
+        const valorInicial = parseFloat(valorInicialTexto);
+        if (valorInicialTexto === '' || isNaN(valorInicial) || valorInicial === 0) {
+            selectConceptoImporte.disabled = true;
+            selectConceptoImporte.value = '';
+            selectConceptoImporte.style.backgroundColor = '#f5f5f5';
+        }
+    }
 
     // Función para mostrar notificación de éxito
     function mostrarNotificacionExito() {

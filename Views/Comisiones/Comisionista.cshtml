@@ -1,49 +1,33 @@
-﻿
-@{
+﻿@{
     Layout = null;
 }
-
 <!DOCTYPE html>
-
-<html>
+<html lang="es">
 <head>
-    <meta name="viewport" content="width=device-width" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Comisionista</title>
-    <link rel="stylesheet" href="~/CSS/Style_comisionista.css">
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    <!-- CSS de Bootstrap -->
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
 
     <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+    <link rel="stylesheet" href="~/CSS/Style_comisionista.css">
 
-
+    <!-- Bootstrap 4 CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 
-
     <div class="header">
-
         <div class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'">
-            <img src="/imagenes/AldenLogoBlanco.png" alt="" width="160" height="40">
+            <img src="/imagenes/AldenLogoBlanco.png" alt="Alden" width="160" height="40">
         </div>
-
         <div class="logo">
             <p class="agente">ADMINISTRATIVO</p>
         </div>
-
     </div>
 
-
     <div class="main">
-
         <div class="filtro">
             <form class="content-filtro" id="filtroForm">
-
                 <div class="filter-group">
                     <p>VENDEDOR</p>
                     <select class="vendedor">
@@ -55,14 +39,14 @@
                     <p>EJERCICIO</p>
                     <select class="ejercicio">
                         <option value="" selected>TODOS</option>
-                        <option value="2025" selected>2025</option>
+                        <option value="2025">2025</option>
                     </select>
                 </div>
 
                 <div class="filter-group">
                     <p>PERIODO</p>
                     <select class="periodo">
-                        <option placejolder="Mes" value="">TODOS</option>
+                        <option placeholder="Mes" value="">TODOS</option>
                         <option value="1">Enero</option>
                         <option value="2">Febrero</option>
                         <option value="3">Marzo</option>
@@ -85,12 +69,14 @@
 
                 <div class="filter-group">
                     <p>ESTATUS</p>
+                    <!-- Alineado con lo que maneja el JS -->
                     <select class="estatus">
-                        <option value="Todos">TODOS</option>
-                        <option value="PENDIENTE">ENVIADA</option>
-                        <option value="RECHAZO">REVALIDAR</option>
-                        <option value="PEND-AUTORIZAR">VALIDACIÓN</option>
-                        <option value="DEFAULT">PENDIENTE</option>
+                        <option value="">TODOS</option>
+                        <option value="PENDIENTE">PENDIENTE</option>
+                        <option value="ENVIADA">ENVIADA</option>
+                        <option value="REVALIDAR">REVALIDAR</option>
+                        <option value="EN VALIDACION">VALIDACIÓN</option>
+                        <option value="PEND-AUTORIZAR">PEND-AUTORIZAR</option>
                     </select>
                 </div>
 
@@ -98,67 +84,54 @@
                     <button type="submit" class="btn-filtrar">Filtrar</button>
                 </div>
             </form>
-            <!-- 🔹 Contadores de estatus -->
-            <div id="estatusCounters" class="estatus-counters"></div>
+
+            <!-- 🔹 Contadores de estatus (ID esperado por el JS) -->
+            <div id="contadoresEstatus" class="estatus-counters"></div>
         </div>
 
-
-
-
+        <!-- 🔹 Tabla ÚNICA (IDs únicos) -->
         <div class="tabla">
             <table id="tablaComisiones">
-                <!-- El colgroup será generado por JS -->
-                <thead>
-                    <tr>
-                        <!-- Se llena dinamicamente -->
-                    </tr>
-                </thead>
-                <tbody id="tabla-cuerpo">
-                    <!-- Se llena dinamicamente -->
-                </tbody>
+                <thead><tr></tr></thead>
+                <tbody id="tabla-cuerpo"></tbody>
             </table>
         </div>
-
+        <!-- 🔹 Tabla ÚNICA (IDs únicos) -->
         <div class="tabla">
             <table id="tablaComisiones">
-                <thead>
-                    <tr></tr>
-                </thead>
+                <thead><tr></tr></thead>
                 <tbody id="tabla-cuerpo"></tbody>
             </table>
         </div>
 
-
-
-        <div class="mi-modal-overlay" id="modalOverlay">
+        <!-- Modal Compartir -->
+        <div class="mi-modal-overlay" id="modalOverlay" style="display:none;">
             <div class="mi-modal">
                 <div class="mi-modal-header">
                     <h2>Compartir Comisión</h2>
-                    <button class="close-btn" id="closeModal">&times;</button>
+                    <button class="close-btn" id="closeModal" aria-label="Cerrar">&times;</button>
                 </div>
                 <div class="mi-modal-body">
-                    <!-- DETALLES DE LA COMISIÓN -->
                     <div class="detalle-comision">
                         <h3>Detalle de la Comisión</h3>
                         <p id="detalleComision">Aquí se cargarán los datos de la comisión</p>
                     </div>
 
-                    <!-- Vendedores -->
                     <div class="vendedores-container">
                         <h3>Distribución de Comisión</h3>
                         <div class="vendedores-header">
-                            <!--<span>Concepto</span>-->
                             <span>Vendedor</span>
-                            <span>Porcentaje</span>
-                            <span>Importe</span>
+                            <span>Porcentaje & Concepto</span>
+                            <span>Importe & Concepto</span>
                             <span>Acción</span>
                         </div>
                         <div id="vendedoresList"></div>
-                        <button type="button" id="agregarVendedor" class="btn-agregar">Agregar Vendedor Adicional</button>
+                        <button type="button" id="agregarVendedor" class="btn-agregar">
+                            Agregar Vendedor Adicional
+                        </button>
                     </div>
 
-                    <!-- ESTADO DEL PROCESO (SOLO SPINNER) -->
-                    <div id="estadoProceso" class="estado-proceso" style="display: none;">
+                    <div id="estadoProceso" class="estado-proceso" style="display:none;">
                         <div class="estado-contenido">
                             <div class="spinner-container" id="spinnerContainer">
                                 <div class="spinner"></div>
@@ -166,7 +139,6 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
                 <div class="mi-modal-footer">
                     <button id="guardarComision" class="btn-guardar">Guardar Distribución</button>
@@ -174,37 +146,76 @@
             </div>
         </div>
 
-
-
-
-        <div class="mi-modal-overlay" id="modalAjusteOverlay">
+        <!-- Modal Ajuste -->
+        <div class="mi-modal-overlay" id="modalAjusteOverlay" style="display:none;">
             <div class="mi-modal">
                 <div class="mi-modal-header">
                     <h2>Ajuste de Comisión</h2>
-                    <button class="close-btn" id="closeAjusteModal">&times;</button>
+                    <button class="close-btn" id="closeAjusteModal" aria-label="Cerrar">&times;</button>
                 </div>
+
                 <div class="mi-modal-body">
-                    <!-- DETALLES DEL AJUSTE -->
+                    <!-- Sección de detalle del ajuste (VIN, sucursal, utilidad) -->
                     <div class="detalle-comision">
                         <h3>Detalle del Ajuste</h3>
                         <p id="detalleAjuste">Aquí se cargarán los datos del ajuste</p>
                     </div>
 
-                    <!-- Ajuste de porcentaje e importe -->
+                    <!-- Sección de captura del ajuste -->
                     <div class="vendedores-container">
                         <h3>Ajuste de Distribución</h3>
+
+                        <!-- Encabezados tipo tabla -->
                         <div class="vendedores-header">
                             <span>Vendedor</span>
                             <span>Porcentaje</span>
                             <span>Importe</span>
                         </div>
-                        <div id="vendedorAjuste">
+
+                        <!-- Fila única del ajuste -->
+                        <div id="vendedorAjuste" class="vendedor-row">
+                            <!-- Columna: Vendedor fijo -->
                             <span id="nombreVendedor"></span>
-                            <input type="number" id="porcentajeAjuste" placeholder="%" min="0" max="100">
-                            <input type="number" id="importeAjuste" placeholder="$" min="0" step="0.01">
+
+                            <!-- Columna: Porcentaje + Concepto -->
+                            <div class="input-group">
+                                <input type="number"
+                                       id="porcentajeAjuste"
+                                       class="porcentaje"
+                                       placeholder="%"
+                                       min="0"
+                                       max="100"
+                                       step="0.01" />
+
+                                <select class="conceptoPorcentaje"
+                                        disabled
+                                        style="background-color:#f5f5f5; border-color:#ddd;">
+                                    <option value="">Seleccione un concepto</option>
+                                </select>
+                            </div>
+
+                            <!-- Columna: Importe + Concepto -->
+                            <div class="input-group">
+                                <input type="number"
+                                       id="importeAjuste"
+                                       class="importe"
+                                       placeholder="$"
+                                       min="0"
+                                       step="0.01" />
+
+                                <select class="conceptoImporte"
+                                        disabled
+                                        style="background-color:#f5f5f5; border-color:#ddd;">
+                                    <option value="">Seleccione un concepto</option>
+                                </select>
+                            </div>
                         </div>
+
+                        <!-- Aquí, vía JS, se inyectará el bloque resumen de comisión calculada-->
+
                     </div>
                 </div>
+
                 <div class="mi-modal-footer">
                     <button id="guardarAjuste" class="btn-guardar">Guardar Ajuste</button>
                 </div>
@@ -212,38 +223,30 @@
         </div>
 
 
-
-
-
-
-
-
-
+        <!-- Root opcional -->
+        <div id="ui-root" style="display:none;"></div>
     </div>
 
-    <!-- jQuery, Popper.js y Bootstrap JS -->
+    <!-- JS (orden correcto): jQuery → Popper → Bootstrap → tu script -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+    <!-- Si NO usas jQuery UI, puedes quitar ambas líneas: -->
+    <!--
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    -->
 
     <script>
-        window.user = "@ViewBag.Nombre";
-        window.marca = "@ViewBag.Marca";
-        window.sucursal = "@ViewBag.Sucursal";
-        window.correo = "@ViewBag.Correo";
-
-        console.log("Usuario:", window.user);
-        console.log("Marca:", window.marca);
-        console.log("Sucursal:", window.sucursal);
-        console.log("Correo:", window.correo);
+    window.user = "@ViewBag.Nombre";
+    window.marca = "@ViewBag.Marca";
+    window.sucursal = "@ViewBag.Sucursal";
+    window.correo = "@ViewBag.Correo";
+    console.log("Usuario:", window.user, "Marca:", window.marca, "Sucursal:", window.sucursal, "Correo:", window.correo);
     </script>
-
-
 
     <!-- Tu JS externo -->
     <script src="@Url.Content("~/JS/script_comisionista.js")"></script>
-
-
 </body>
 </html>

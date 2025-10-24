@@ -767,20 +767,35 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
-
         [HttpPost]
         public ActionResult ObtenerVistaDetalle(
-            string vin, string marca, string sucursal,
-            string empresa = "", string ejercicio = "",
-            string periodo = "", string proceso = "", string folio = "")
+            string vin,
+            string marca,
+            string sucursal,
+            string empresa = "",
+            string ejercicio = "",
+            string periodo = "",
+            string proceso = "",
+            string folio = "",
+            string movimiento = "",
+            string vendedor = "",
+            bool ajuste = false // 👈 NUEVO: indica si estamos en modo Ajuste
+)
         {
             List<string> encabezados = new List<string>();
             List<List<string>> registros = new List<List<string>>();
+
             List<string> encabezadosInfo = new List<string>();
             List<List<string>> registrosInfo = new List<List<string>>();
+
             List<object> registrosAplicados = new List<object>();
+            List<object> conceptosNomina = new List<object>(); // conceptos para selects
+
             decimal? utilidadExistente = null;
+            decimal? porcentajeExistente = null;
+            decimal? importeExistente = null;
+            decimal? comisionExistente = null;
+
             string catalogo = string.Empty;
             string cliente = string.Empty;
             string saldo = string.Empty;
@@ -789,26 +804,39 @@ namespace VACASIS_ALDEN.Controllers
             try
             {
                 if (string.IsNullOrEmpty(vin))
-                    return Json(new { success = false, message = "El parámetro VIN es requerido" }, JsonRequestBehavior.AllowGet);
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "El parámetro VIN es requerido"
+                    }, JsonRequestBehavior.AllowGet);
+                }
 
                 vin = vin.Trim();
+
                 string conexion = "";
                 string cadenaInicial = _connectionString5;
 
-                // 1) Obtener cadena de conexión dinámica
+                // 1) Obtener cadena de conexión dinámica según marca/sucursal
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
                         cmd.Parameters.AddWithValue("@Marca", marca);
                         cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
                         var result = cmd.ExecuteScalar();
                         if (result != null)
+                        {
                             conexion = result.ToString();
+                        }
                         else
+                        {
                             throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                        }
                     }
                 }
 
@@ -816,32 +844,88 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     connection.Open();
 
-                    // ================== BUSCAR UTILIDAD EXISTENTE EN FlujoComisiones ==================
-                    if (!string.IsNullOrEmpty(folio))
+                    /* =========================================================
+                       2) CONCEPTOS NÓMINA (dinámico según ajuste/comisión)
+                       ========================================================= */
+
+                    // Antes siempre era 'Comision%'. Ahora se decide según el flag "ajuste".
+                    string queryConceptos = ajuste
+                        ? @"SELECT * FROM ConceptosNomina WHERE Concepto LIKE 'Ajuste%'"
+                        : @"SELECT * FROM ConceptosNomina WHERE Concepto LIKE 'Comision%'";
+
+                    using (SqlCommand cmdConceptos = new SqlCommand(queryConceptos, connection))
                     {
-                        string queryUtilidadExistente = @"
-                    SELECT Utilidad 
-                    FROM FlujoComisiones 
-                    WHERE VIN = @Vin 
-                    AND FOLIO = @Folio 
-                    AND PROCESO = 'ABIERTO'";
-
-                        using (SqlCommand cmdUtilidad = new SqlCommand(queryUtilidadExistente, connection))
+                        cmdConceptos.CommandTimeout = 60;
+                        using (SqlDataReader readerConceptos = cmdConceptos.ExecuteReader())
                         {
-                            cmdUtilidad.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
-                            cmdUtilidad.Parameters.Add("@Folio", SqlDbType.NVarChar, 100).Value = folio;
-
-                            var resultUtilidad = cmdUtilidad.ExecuteScalar();
-                            if (resultUtilidad != null && resultUtilidad != DBNull.Value)
+                            while (readerConceptos.Read())
                             {
-                                utilidadExistente = Convert.ToDecimal(resultUtilidad);
-                                System.Diagnostics.Debug.WriteLine($"[DEBUG] Utilidad existente encontrada: {utilidadExistente}");
+                                conceptosNomina.Add(new
+                                {
+                                    // Campo visible en el select del front
+                                    Concepto = readerConceptos["Concepto"]?.ToString() ?? ""
+
+                                });
                             }
                         }
                     }
 
-                    // ================== CONSULTA: Registros ya aplicados ==================
-                    string queryAplicados = @"SELECT VIN, FOLIO, RENGLON FROM [dbo].[AdicionalesAplicados] WHERE VIN = @Vin";
+                    /* =========================================================
+                       3) COMISIÓN EXISTENTE (FlujoComisiones)
+                       ========================================================= */
+
+                    string queryComisionExistente = @"
+                        SELECT Utilidad, Porcentaje, Importe, Comision, ConceptoPorcentaje, ConceptoImporte
+                        FROM FlujoComisiones 
+                        WHERE VIN = @Vin 
+                        AND Vendedor = @Vendedor
+                        AND PROCESO = 'ABIERTO'";
+
+                    if (!string.IsNullOrEmpty(folio))
+                        queryComisionExistente += " AND FOLIO = @Folio";
+
+                    if (!string.IsNullOrEmpty(movimiento))
+                        queryComisionExistente += " AND MOVIMIENTO = @Movimiento";
+
+                    using (SqlCommand cmdComision = new SqlCommand(queryComisionExistente, connection))
+                    {
+                        cmdComision.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+                        cmdComision.Parameters.Add("@Vendedor", SqlDbType.NVarChar, 100).Value = vendedor ?? "";
+
+                        if (!string.IsNullOrEmpty(folio))
+                            cmdComision.Parameters.Add("@Folio", SqlDbType.NVarChar, 100).Value = folio;
+
+                        if (!string.IsNullOrEmpty(movimiento))
+                            cmdComision.Parameters.Add("@Movimiento", SqlDbType.NVarChar, 100).Value = movimiento;
+
+                        using (SqlDataReader readerComision = cmdComision.ExecuteReader())
+                        {
+                            if (readerComision.Read())
+                            {
+                                if (readerComision["Utilidad"] != DBNull.Value)
+                                    utilidadExistente = Convert.ToDecimal(readerComision["Utilidad"]);
+
+                                if (readerComision["Porcentaje"] != DBNull.Value)
+                                    porcentajeExistente = Convert.ToDecimal(readerComision["Porcentaje"]);
+
+                                if (readerComision["Importe"] != DBNull.Value)
+                                    importeExistente = Convert.ToDecimal(readerComision["Importe"]);
+
+                                if (readerComision["Comision"] != DBNull.Value)
+                                    comisionExistente = Convert.ToDecimal(readerComision["Comision"]);
+                            }
+                        }
+                    }
+
+                    /* =========================================================
+                       4) REGISTROS APLICADOS (AdicionalesAplicados)
+                       ========================================================= */
+
+                    string queryAplicados = @"
+                        SELECT VIN, FOLIO, RENGLON
+                        FROM [dbo].[AdicionalesAplicados]
+                        WHERE VIN = @Vin";
+
                     using (SqlCommand cmdAplicados = new SqlCommand(queryAplicados, connection))
                     {
                         cmdAplicados.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
@@ -856,14 +940,20 @@ namespace VACASIS_ALDEN.Controllers
                                     VIN = readerAplicados["VIN"]?.ToString() ?? "",
                                     FOLIO = readerAplicados["FOLIO"]?.ToString() ?? "",
                                     RENGLON = readerAplicados["RENGLON"]?.ToString() ?? ""
-
                                 });
                             }
                         }
                     }
 
-                    // ================== DETALLE PRINCIPAL ==================
-                    string queryDetalle = "SELECT * FROM [dbo].[ComisionesDetalle] WHERE VIN = @Vin";
+                    /* =========================================================
+                       5) DETALLE PRINCIPAL (ComisionesDetalle)
+                       ========================================================= */
+
+                    string queryDetalle = @"
+                        SELECT *
+                        FROM [dbo].[ComisionesDetalle]
+                        WHERE VIN = @Vin";
+
                     using (SqlCommand cmdDet = new SqlCommand(queryDetalle, connection))
                     {
                         cmdDet.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
@@ -881,14 +971,25 @@ namespace VACASIS_ALDEN.Controllers
                             {
                                 List<string> fila = new List<string>();
                                 foreach (var item in row.ItemArray)
-                                    fila.Add(item == null || item == DBNull.Value ? string.Empty : item.ToString());
+                                {
+                                    fila.Add(item == null || item == DBNull.Value
+                                        ? string.Empty
+                                        : item.ToString());
+                                }
                                 registros.Add(fila);
                             }
                         }
                     }
 
-                    // ================== INFORMATIVO ==================
-                    string queryInfo = "SELECT * FROM [dbo].[ComisionesDetalleInformativo] WHERE VIN = @Vin";
+                    /* =========================================================
+                       6) DETALLE INFORMATIVO (ComisionesDetalleInformativo)
+                       ========================================================= */
+
+                    string queryInfo = @"
+                        SELECT *
+                        FROM [dbo].[ComisionesDetalleInformativo]
+                        WHERE VIN = @Vin";
+
                     using (SqlCommand cmdInfo = new SqlCommand(queryInfo, connection))
                     {
                         cmdInfo.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
@@ -906,20 +1007,29 @@ namespace VACASIS_ALDEN.Controllers
                             {
                                 List<string> fila = new List<string>();
                                 foreach (var item in row.ItemArray)
-                                    fila.Add(item == null || item == DBNull.Value ? string.Empty : item.ToString());
+                                {
+                                    fila.Add(item == null || item == DBNull.Value
+                                        ? string.Empty
+                                        : item.ToString());
+                                }
                                 registrosInfo.Add(fila);
                             }
                         }
                     }
 
-                    // ================== ENCABEZADO ==================
+                    /* =========================================================
+                       7) ENCABEZADO GENERAL (DatosEncabezado)
+                       ========================================================= */
+
                     string queryEncabezado = @"
                         SELECT TOP 1 Catalogo, Cliente, Saldo, Situacion 
                         FROM [dbo].[DatosEncabezado] 
                         WHERE Servicioserie = @Vin";
+
                     using (SqlCommand cmdEncabezado = new SqlCommand(queryEncabezado, connection))
                     {
                         cmdEncabezado.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+
                         using (SqlDataReader readerEnc = cmdEncabezado.ExecuteReader())
                         {
                             if (readerEnc.Read())
@@ -931,42 +1041,64 @@ namespace VACASIS_ALDEN.Controllers
                             }
                         }
                     }
-                }
+                } // using (connection)
+
+                /* =========================================================
+                   8) RESPUESTA JSON
+                   ========================================================= */
 
                 return Json(new
                 {
                     success = true,
+
+                    // Tabla detalle
                     encabezados = encabezados,
                     registros = registros,
                     totalRegistros = registros.Count,
+
+                    // Tabla informativa
                     encabezadosInfo = encabezadosInfo,
                     registrosInfo = registrosInfo,
                     totalRegistrosInfo = registrosInfo.Count,
+
+                    // Ya aplicados
                     registrosAplicados = registrosAplicados,
+
+                    // Para selects en el front
+                    conceptosNomina = conceptosNomina,
+
+                    // Datos de encabezado
                     catalogo = catalogo,
                     cliente = cliente,
                     saldo = saldo,
                     situacion = situacion,
-                    utilidadExistente = utilidadExistente  // ← puede ser null o un decimal
-                }, JsonRequestBehavior.AllowGet);
 
+                    // Datos ya existentes (si había algo capturado)
+                    utilidadExistente = utilidadExistente,
+                    porcentajeExistente = porcentajeExistente,
+                    importeExistente = importeExistente,
+                    comisionExistente = comisionExistente,
+                    tieneComisionCalculada = (porcentajeExistente.HasValue || importeExistente.HasValue)
+                }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error: {ex}");
+
                 return Json(new
                 {
                     success = false,
                     message = $"Error al cargar los datos: {ex.Message}",
-                    utilidadExistente = (decimal?)null
+
+                    // aseguramos que el front no truene
+                    conceptosNomina = new List<object>(),
+                    utilidadExistente = (decimal?)null,
+                    porcentajeExistente = (decimal?)null,
+                    importeExistente = (decimal?)null,
+                    comisionExistente = (decimal?)null
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
-
-
-
-
 
 
 
@@ -986,29 +1118,112 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
+
+
+
         [HttpPost]
-        public async Task<ActionResult> EnviarComision(
-            string Comisionista, string VIN, int Comision, DateTime Fecha,
-            string Marca, string Sucursal, int Importe, int Porcentaje,
-            string Vendedor,
-            string movimiento,
-            string folio,
-            string concepto,
-            string RegistrosSeleccionados, // ← recibe la lista en JSON
-            string utilidad,
-            string ajuste
-        )
+        public async Task<ActionResult> EnviarComision()
         {
+            // 1. Leer body crudo
+            string bodyContent = "";
+            using (var reader = new System.IO.StreamReader(Request.InputStream))
+            {
+                Request.InputStream.Position = 0;
+                bodyContent = reader.ReadToEnd();
+            }
+
+            if (string.IsNullOrEmpty(bodyContent))
+            {
+                return Json(new { success = false, message = "No se recibieron datos" });
+            }
+
+            // 2. Deserializar a dinámico
+            dynamic datos = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyContent);
+
+            // 3. Extraer todo con fallback seguro
+            string Comisionista = datos.Comisionista?.ToString() ?? "";
+            string VIN = datos.VIN?.ToString() ?? "";
+            string Marca = datos.Marca?.ToString() ?? "";
+            string Sucursal = datos.Sucursal?.ToString() ?? "";
+            string Vendedor = datos.Vendedor?.ToString() ?? "";
+            string movimiento = datos.Movimiento?.ToString() ?? "";
+            string folio = datos.Folio?.ToString() ?? "";
+            string concepto = datos.Concepto?.ToString() ?? "";
+            string utilidadRaw = datos.utilidad?.ToString() ?? datos.Utilidad?.ToString() ?? "";
+            string registrosSeleccionadosRaw = datos.RegistrosSeleccionados?.ToString() ?? "";
+            bool esAjusteComision = false;
+            if (datos.EsAjusteComision != null)
+                bool.TryParse(datos.EsAjusteComision.ToString(), out esAjusteComision);
+
+            // numéricos
+            decimal Comision = 0;
+            decimal.TryParse(datos.Comision?.ToString() ?? "0", out Comision);
+
+            decimal Importe = 0;
+            decimal.TryParse(datos.Importe?.ToString() ?? "0", out Importe);
+
+            decimal Porcentaje = 0;
+            decimal.TryParse(datos.Porcentaje?.ToString() ?? "0", out Porcentaje);
+
+            DateTime Fecha;
+            if (!DateTime.TryParse(datos.Fecha?.ToString(), out Fecha))
+                Fecha = DateTime.Now;
+
+            // conceptos seleccionados en el front
+            string ConceptoPorcentaje = datos.ConceptoPorcentaje?.ToString() ?? "";
+            string ConceptoImporte = datos.ConceptoImporte?.ToString() ?? "";
+
+            // 4. Validaciones básicas
+            if (string.IsNullOrWhiteSpace(VIN))
+                return Json(new { success = false, message = "VIN es requerido" });
+
+            if (string.IsNullOrWhiteSpace(Marca) || string.IsNullOrWhiteSpace(Sucursal))
+                return Json(new { success = false, message = "Marca y Sucursal son requeridas" });
+
+            // Reglas tipo "Compartir": si capturó % y/o $, tiene que capturar su concepto
+            if (Porcentaje > 0 && string.IsNullOrWhiteSpace(ConceptoPorcentaje))
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "El concepto de Porcentaje es obligatorio cuando el porcentaje es mayor a cero."
+                });
+            }
+
+            if (Importe > 0 && string.IsNullOrWhiteSpace(ConceptoImporte))
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "El concepto de Importe es obligatorio cuando el importe es mayor a cero."
+                });
+            }
+
+            // 5. Convertir utilidad a decimal seguro (viene con posibles $ y comas)
+            decimal utilidadDecimal = 0;
+            if (!string.IsNullOrEmpty(utilidadRaw))
+            {
+                string utilidadLimpia = utilidadRaw
+                    .Replace("$", "")
+                    .Replace(",", "")
+                    .Trim();
+
+                decimal.TryParse(utilidadLimpia, out utilidadDecimal);
+            }
+
             try
             {
-                // 1️⃣ Obtener la cadena de conexión dinámica según marca y sucursal
+                // 6. Resolver cadena dinámica (Marca + Sucursal)
                 string conexion = "";
                 string cadenaInicial = _connectionString5;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"
+                SELECT CADENA 
+                FROM Conexiones_PRUEBAS 
+                WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1027,20 +1242,21 @@ namespace VACASIS_ALDEN.Controllers
                     }
                 }
 
-                // Variable para controlar si fue un insert
                 bool esInsert = false;
 
-                // 2️⃣ Usar la cadena obtenida para trabajar sobre FlujoComisiones y AdicionalesAplicados
                 using (SqlConnection conn = new SqlConnection(conexion))
                 {
                     conn.Open();
 
-                    // 2.1 Verificar si el VIN+FOLIO existe en la tabla con estatus PENDIENTE o ACEPTO
+                    // 7. Bloqueo preventivo: ¿ya hay comisión viva?
                     string checkStatusQuery = @"
-                        SELECT ESTATUS 
-                        FROM FlujoComisiones 
-                        WHERE VIN = @VIN AND FOLIO = @Folio
-                        AND ESTATUS IN ('PENDIENTE', 'ACEPTO', 'PEND-AUTORIZAR') AND PROCESO = 'ABIERTO' AND VENDEDOR = @Vendedor";
+                SELECT ESTATUS 
+                FROM FlujoComisiones 
+                WHERE VIN = @VIN 
+                  AND FOLIO = @Folio
+                  AND ESTATUS IN ('PENDIENTE', 'ACEPTO', 'PEND-AUTORIZAR') 
+                  AND PROCESO = 'ABIERTO' 
+                  AND VENDEDOR = @Vendedor";
 
                     using (SqlCommand checkCmd = new SqlCommand(checkStatusQuery, conn))
                     {
@@ -1049,7 +1265,6 @@ namespace VACASIS_ALDEN.Controllers
                         checkCmd.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
 
                         var status = checkCmd.ExecuteScalar()?.ToString();
-
                         if (!string.IsNullOrEmpty(status))
                         {
                             return Json(new
@@ -1060,129 +1275,141 @@ namespace VACASIS_ALDEN.Controllers
                         }
                     }
 
-                    // 2.2 Verificar si existe un registro RECHAZADO para este VIN+FOLIO
+                    // 8. ¿Existe RECHAZO previo? Si sí → UPDATE, si no → INSERT
                     string checkRechazadoQuery = @"
-                        SELECT COUNT(1) 
-                        FROM FlujoComisiones 
-                        WHERE VIN = @VIN AND FOLIO = @Folio
-                        AND ESTATUS IN ('RECHAZO', 'PEND-AUTORIZAR')";
+                SELECT COUNT(1) 
+                FROM FlujoComisiones 
+                WHERE VIN = @VIN 
+                  AND FOLIO = @Folio
+                  AND ESTATUS = 'RECHAZO'";
 
+                    bool existeRechazado = false;
                     using (SqlCommand checkRechazoCmd = new SqlCommand(checkRechazadoQuery, conn))
                     {
                         checkRechazoCmd.Parameters.AddWithValue("@VIN", VIN);
                         checkRechazoCmd.Parameters.AddWithValue("@Folio", folio ?? "");
-                        bool existeRechazado = (int)checkRechazoCmd.ExecuteScalar() > 0;
+                        existeRechazado = (int)checkRechazoCmd.ExecuteScalar() > 0;
+                    }
 
-                        if (existeRechazado)
+                    if (existeRechazado)
+                    {
+                        // 8a. UPDATE FlujoComisiones
+                        string updateQuery = @"
+                    UPDATE FlujoComisiones 
+                    SET COMISION = @Comision,
+                        IMPORTE = @Importe,
+                        PORCENTAJE = @Porcentaje,
+                        ConceptoPorcentaje = @ConceptoPorcentaje,
+                        ConceptoImporte = @ConceptoImporte,
+                        UTILIDAD = @Utilidad,
+                        FECHA_COMI = @Fecha, 
+                        ESTATUS = 'PENDIENTE',
+                        COMISIONISTA = @Comisionista,
+                        VENDEDOR = @Vendedor,
+                        MOVIMIENTO = @Movimiento,
+                        CONCEPTO = @Concepto
+                    WHERE VIN = @VIN 
+                      AND FOLIO = @Folio
+                      AND ESTATUS = 'RECHAZO'";
+
+                        using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
                         {
-                            // 3️⃣ Si existe RECHAZO → UPDATE (VIN + FOLIO)
-                            string updateQuery = @"
-                                UPDATE FlujoComisiones 
-                                SET COMISION = @Comision,
-                                    IMPORTE = @Importe,
-                                    PORCENTAJE = @Porcentaje,
-                                    FECHA_COMI = @Fecha, 
-                                    ESTATUS = 'PENDIENTE',
-                                    COMISIONISTA = @Comisionista,
-                                    VENDEDOR = @Vendedor,
-                                    MOVIMIENTO = @Movimiento,
-                                    FOLIO = @Folio,
-                                    CONCEPTO = @Concepto
-                                WHERE VIN = @VIN 
-                                AND FOLIO = @Folio
-                                AND ESTATUS = 'RECHAZO'";
+                            cmd.Parameters.AddWithValue("@Comisionista", Comisionista ?? "");
+                            cmd.Parameters.AddWithValue("@Importe", Importe);
+                            cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
+                            cmd.Parameters.AddWithValue("@ConceptoPorcentaje", ConceptoPorcentaje ?? "");
+                            cmd.Parameters.AddWithValue("@ConceptoImporte", ConceptoImporte ?? "");
+                            cmd.Parameters.AddWithValue("@VIN", VIN);
+                            cmd.Parameters.AddWithValue("@Utilidad", utilidadDecimal);
+                            cmd.Parameters.AddWithValue("@Comision", Comision);
+                            cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+                            cmd.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
+                            cmd.Parameters.AddWithValue("@Movimiento", movimiento ?? "");
+                            cmd.Parameters.AddWithValue("@Folio", folio ?? "");
+                            cmd.Parameters.AddWithValue("@Concepto", concepto ?? "");
 
-                            using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
-                            {
-                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
-                                cmd.Parameters.AddWithValue("@Importe", Importe);
-                                cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
-                                cmd.Parameters.AddWithValue("@VIN", VIN);
-                                cmd.Parameters.AddWithValue("@Comision", Comision);
-                                cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
-                                cmd.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
-                                cmd.Parameters.AddWithValue("@Movimiento", movimiento ?? "");
-                                cmd.Parameters.AddWithValue("@Folio", folio ?? "");
-                                cmd.Parameters.AddWithValue("@Concepto", concepto ?? "");
-
-                                cmd.ExecuteNonQuery();
-                            }
+                            cmd.ExecuteNonQuery();
                         }
-                        else
+                    }
+                    else
+                    {
+                        // 8b. INSERT FlujoComisiones
+                        string insertQuery = @"
+                            INSERT INTO FlujoComisiones 
+                                (PROCESO, COMISIONISTA, IMPORTE, PORCENTAJE, VIN, UTILIDAD,
+                                MOVIMIENTO, FOLIO, CONCEPTO, COMISION, FECHA_COMI, VENDEDOR, ESTATUS,
+                                ConceptoPorcentaje, ConceptoImporte)
+                            VALUES 
+                            (@Proceso, @Comisionista, @Importe, @Porcentaje, @VIN, @Utilidad,
+                             @Movimiento, @Folio, @Concepto, @Comision, @Fecha, @Vendedor, 'PENDIENTE',
+                             @ConceptoPorcentaje, @ConceptoImporte)";
+
+                        using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
                         {
-                            // 4️⃣ Si no está en PENDIENTE/ACEPTO/RECHAZO → INSERT (VIN + FOLIO)
-                            string insertQuery = @"
-                                INSERT INTO FlujoComisiones 
-                                (PROCESO, COMISIONISTA, IMPORTE, PORCENTAJE, VIN, UTILIDAD, COMISION, FECHA_COMI, ESTATUS, VENDEDOR, MOVIMIENTO, FOLIO, CONCEPTO)
-                                VALUES (@Proceso, @Comisionista, @Importe, @Porcentaje, @VIN, @Utilidad, @Comision, @Fecha, 'PENDIENTE', @Vendedor, @Movimiento, @Folio, @Concepto)";
+                            cmd.Parameters.AddWithValue("@Proceso", "ABIERTO");
+                            cmd.Parameters.AddWithValue("@Comisionista", Comisionista ?? "");
+                            cmd.Parameters.AddWithValue("@Importe", Importe);
+                            cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
+                            cmd.Parameters.AddWithValue("@VIN", VIN);
+                            cmd.Parameters.AddWithValue("@Utilidad", utilidadDecimal);
+                            cmd.Parameters.AddWithValue("@Movimiento", movimiento ?? "");
+                            cmd.Parameters.AddWithValue("@Folio", folio ?? "");
+                            cmd.Parameters.AddWithValue("@Concepto", concepto ?? "");
+                            cmd.Parameters.AddWithValue("@Comision", Comision);
+                            cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
+                            cmd.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
+                            cmd.Parameters.AddWithValue("@ConceptoPorcentaje", ConceptoPorcentaje ?? "");
+                            cmd.Parameters.AddWithValue("@ConceptoImporte", ConceptoImporte ?? "");
 
-                            using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
+                            cmd.ExecuteNonQuery();
+                            esInsert = true;
+                        }
+
+                        // 8c. Registro en ComisionesAjuste sólo si es ajuste
+                        if (esAjusteComision)
+                        {
+                            string insertAjusteQuery = @"
+                        INSERT INTO ComisionesAjuste 
+                        (Empresa, Sucursal, Ejercicio, Periodo, VIN, Proceso, Movimiento, Folio, Vendedor, Concepto)
+                        VALUES (@Empresa, @Sucursal, @Ejercicio, @Periodo, @VIN, @Proceso, @Movimiento, @Folio, @Vendedor, @Concepto)";
+
+                            using (SqlCommand cmdAjuste = new SqlCommand(insertAjusteQuery, conn))
                             {
-                                cmd.Parameters.AddWithValue("@Proceso", "ABIERTO");
-                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
-                                cmd.Parameters.AddWithValue("@Importe", Importe);
-                                cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
-                                cmd.Parameters.AddWithValue("@VIN", VIN);
-                                cmd.Parameters.AddWithValue("@Utilidad", utilidad);
-                                cmd.Parameters.AddWithValue("@Comision", Comision);
-                                cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
-                                cmd.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
-                                cmd.Parameters.AddWithValue("@Movimiento", movimiento ?? "");
-                                cmd.Parameters.AddWithValue("@Folio", folio ?? "");
-                                cmd.Parameters.AddWithValue("@Concepto", concepto ?? "");
+                                cmdAjuste.Parameters.AddWithValue("@Empresa", Marca ?? "");
+                                cmdAjuste.Parameters.AddWithValue("@Sucursal", Sucursal ?? "");
+                                cmdAjuste.Parameters.AddWithValue("@Ejercicio", Fecha.Year);
+                                cmdAjuste.Parameters.AddWithValue("@Periodo", Fecha.Month);
+                                cmdAjuste.Parameters.AddWithValue("@VIN", VIN ?? "");
+                                cmdAjuste.Parameters.AddWithValue("@Proceso", "ABIERTO");
+                                cmdAjuste.Parameters.AddWithValue("@Movimiento", movimiento ?? "");
+                                cmdAjuste.Parameters.AddWithValue("@Folio", folio ?? "");
+                                cmdAjuste.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
+                                cmdAjuste.Parameters.AddWithValue("@Concepto", concepto ?? "");
 
-                                cmd.ExecuteNonQuery();
-
-                                // Marcar que se hizo un insert
-                                esInsert = true;
-                            }
-
-                            // 🆕 NUEVO: Si ajuste es "True", insertar también en ComisionesAjuste
-                            if (ajuste?.ToUpper() == "TRUE")
-                            {
-                                string insertAjusteQuery = @"
-                                    INSERT INTO ComisionesAjuste 
-                                    (Empresa, Sucursal, Ejercicio, Periodo, VIN, Proceso, Movimiento, Folio, Vendedor, Concepto)
-                                    VALUES (@Empresa, @Sucursal, @Ejercicio, @Periodo, @VIN, @Proceso, @Movimiento, @Folio, @Vendedor, @Concepto)";
-
-                                using (SqlCommand cmdAjuste = new SqlCommand(insertAjusteQuery, conn))
-                                {
-                                    cmdAjuste.Parameters.AddWithValue("@Empresa", Marca ?? ""); // Asumiendo que Marca corresponde a Empresa
-                                    cmdAjuste.Parameters.AddWithValue("@Sucursal", Sucursal ?? "");
-                                    cmdAjuste.Parameters.AddWithValue("@Ejercicio", Fecha.Year); // Año de la fecha
-                                    cmdAjuste.Parameters.AddWithValue("@Periodo", Fecha.Month); // Mes de la fecha
-                                    cmdAjuste.Parameters.AddWithValue("@VIN", VIN ?? "");
-                                    cmdAjuste.Parameters.AddWithValue("@Proceso", "ABIERTO");
-                                    cmdAjuste.Parameters.AddWithValue("@Movimiento", movimiento ?? "");
-                                    cmdAjuste.Parameters.AddWithValue("@Folio", folio ?? "");
-                                    cmdAjuste.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
-                                    cmdAjuste.Parameters.AddWithValue("@Concepto", concepto ?? "");
-
-                                    cmdAjuste.ExecuteNonQuery();
-                                }
+                                cmdAjuste.ExecuteNonQuery();
                             }
                         }
                     }
 
-                    // 5️⃣ Insertar adicionales seleccionados en AdicionalesAplicados (usando el VIN + FOLIO + Vendedor)
-                    if (!string.IsNullOrEmpty(RegistrosSeleccionados))
+                    // 9. Guardar adicionales aplicados si vienen (esto ya lo tenías)
+                    if (!string.IsNullOrEmpty(registrosSeleccionadosRaw))
                     {
-                        var registros = Newtonsoft.Json.JsonConvert.DeserializeObject<List<RegistroSeleccionado>>(RegistrosSeleccionados);
+                        var registros = Newtonsoft.Json.JsonConvert.DeserializeObject<List<RegistroSeleccionado>>(registrosSeleccionadosRaw);
 
                         foreach (var reg in registros)
                         {
                             string insertAdicional = @"
-                                INSERT INTO AdicionalesAplicados
-                                (VIN, VENDEDOR, COMISIONISTA, MOVIMIENTO, FOLIO, CONCEPTO, ORIGEN, FECHA, GASTO, PRECIO, COSTO, RENGLON)
-                                VALUES (@VIN, @Vendedor, @Comisionista, @Movimiento, @Folio, @Concepto, @Origen, @Fecha, @Gasto, @Precio, @Costo, @Renglon)";
+                        INSERT INTO AdicionalesAplicados
+                        (VIN, VENDEDOR, COMISIONISTA, MOVIMIENTO, FOLIO, CONCEPTO, ORIGEN, FECHA, GASTO, PRECIO, COSTO, RENGLON)
+                        VALUES (@VIN, @Vendedor, @Comisionista, @Movimiento, @Folio, @Concepto, @Origen, @Fecha, @Gasto, @Precio, @Costo, @Renglon)";
 
                             using (SqlCommand cmd = new SqlCommand(insertAdicional, conn))
                             {
                                 cmd.Parameters.AddWithValue("@VIN", VIN);
                                 cmd.Parameters.AddWithValue("@Vendedor", Vendedor ?? "");
-                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
+                                cmd.Parameters.AddWithValue("@Comisionista", Comisionista ?? "");
                                 cmd.Parameters.AddWithValue("@Movimiento", reg.Movimiento ?? "");
-                                cmd.Parameters.AddWithValue("@Folio", reg.Folio ?? ""); // ⚡ Se respeta el folio de la comisión padre
+                                cmd.Parameters.AddWithValue("@Folio", reg.Folio ?? "");
                                 cmd.Parameters.AddWithValue("@Concepto", reg.Concepto ?? "");
                                 cmd.Parameters.AddWithValue("@Origen", reg.Origen ?? "");
                                 cmd.Parameters.AddWithValue("@Fecha", reg.Fecha ?? "");
@@ -1191,231 +1418,36 @@ namespace VACASIS_ALDEN.Controllers
                                 cmd.Parameters.AddWithValue("@Costo", reg.Costo ?? "");
                                 cmd.Parameters.AddWithValue("@Renglon", reg.Renglon ?? "");
 
-
                                 cmd.ExecuteNonQuery();
                             }
                         }
                     }
 
-
-
-
-                    // 6️⃣ Enviar notificación a WhatsApp SOLO si fue un insert
-                    // ============================================================
-                    // CÓDIGO C# OPTIMIZADO PARA ENVÍO DE WHATSAPP CON COLA
-                    // ============================================================
-                    // ✅ Respuesta HTTP rápida (<5 segundos)
-                    // ✅ Soporta 100+ solicitudes simultáneas
-                    // ✅ El daemon maneja reintentos y rate-limiting
-                    // ✅ 80% menos código que la versión original
-                    // ============================================================
-
-                    // 6️⃣ Enviar notificación a WhatsApp SOLO si fue un insert
+                    // 10. (Opcional) notificación si es alta nueva
                     if (esInsert)
                     {
-                        System.Diagnostics.Debug.WriteLine("=== INICIANDO ENVIO DE WHATSAPP ===");
-
-                        try
-                        {
-                            string numeroWhatsApp = "+525525756618";
-                            string tipoComision = ajuste?.ToUpper() == "TRUE"
-                                ? "🔧 COMISION DE AJUSTE"
-                                : "📋 NUEVA COMISION PENDIENTE";
-
-                            // ✅ Construir mensaje línea por línea
-                            string mensaje = string.Join("\n", new[]
-                            {
-            tipoComision,
-            "========================",
-            $"👤 Comisionista: {Comisionista}",
-            $"🚗 VIN: {VIN}",
-            $"👨‍💼 Vendedor: {Vendedor}",
-            $"💰 Comision: ${Comision:N2}",
-            $"📊 Importe: ${Importe:N2}",
-            $"📈 Porcentaje: {Porcentaje}%",
-            $"📅 Fecha: {Fecha:dd/MM/yyyy}",
-            $"🏢 Sucursal: {Sucursal}",
-            $"🏷️ Marca: {Marca}",
-            "========================",
-            "⏳ Estado: Pendiente de revision"
-        });
-
-                            // Limpieza y normalización
-                            mensaje = mensaje.Replace("\"", "'")
-                                            .Replace("\r\n", "\n")
-                                            .Replace("\r", "\n");
-
-                            string pythonPath = @"C:\Users\hleguizamo\AppData\Local\Programs\Python\Python312\python.exe";
-                            string scriptPath = @"C:\Users\hleguizamo\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Notificaciones WhatsApp\WhatsApp_3.py";
-                            string workingDir = @"C:\Users\hleguizamo\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Notificaciones WhatsApp";
-
-                            // ⚠️ Validación rápida de archivos y directorios
-                            if (!System.IO.File.Exists(pythonPath))
-                            {
-                                System.Diagnostics.Debug.WriteLine("ERROR: Python no encontrado");
-                                return Json(new { success = true, warning = "Python no disponible" });
-                            }
-
-                            if (!System.IO.File.Exists(scriptPath))
-                            {
-                                System.Diagnostics.Debug.WriteLine("ERROR: Script no encontrado");
-                                return Json(new { success = true, warning = "Script WhatsApp no disponible" });
-                            }
-
-                            if (!System.IO.Directory.Exists(workingDir))
-                            {
-                                System.Diagnostics.Debug.WriteLine("ERROR: Directorio de trabajo no encontrado");
-                                return Json(new { success = true, warning = "Directorio WhatsApp no disponible" });
-                            }
-
-                            // ✅ CONFIGURACIÓN OPTIMIZADA: Solo encolar (rápido)
-                            var processInfo = new System.Diagnostics.ProcessStartInfo
-                            {
-                                FileName = pythonPath,
-                                // 🔑 CLAVE: --enqueue-only hace que el proceso termine en <1 segundo
-                                Arguments = $"\"{scriptPath}\" --phone \"{numeroWhatsApp}\" --message \"{mensaje}\" --enqueue-only",
-                                UseShellExecute = false,
-                                CreateNoWindow = true,
-                                RedirectStandardOutput = true,
-                                RedirectStandardError = true,
-                                StandardOutputEncoding = System.Text.Encoding.UTF8,
-                                StandardErrorEncoding = System.Text.Encoding.UTF8,
-                                // 🔑 SOLUCIÓN: Establecer el directorio de trabajo (como hace 'cd' en CMD)
-                                WorkingDirectory = workingDir
-                            };
-
-                            processInfo.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
-
-                            System.Diagnostics.Debug.WriteLine($"Encolando mensaje para: {numeroWhatsApp}");
-                            System.Diagnostics.Debug.WriteLine($"Directorio de trabajo: {workingDir}");
-                            var startTime = DateTime.Now;
-
-                            using (var process = System.Diagnostics.Process.Start(processInfo))
-                            {
-                                var outputBuilder = new System.Text.StringBuilder();
-                                var errorBuilder = new System.Text.StringBuilder();
-
-                                // Capturar output de forma asíncrona
-                                process.OutputDataReceived += (sender, args) =>
-                                {
-                                    if (args.Data != null)
-                                    {
-                                        outputBuilder.AppendLine(args.Data);
-                                        System.Diagnostics.Debug.WriteLine($"[Python] {args.Data}");
-                                    }
-                                };
-
-                                process.ErrorDataReceived += (sender, args) =>
-                                {
-                                    if (args.Data != null)
-                                    {
-                                        errorBuilder.AppendLine(args.Data);
-                                        System.Diagnostics.Debug.WriteLine($"[Python ERROR] {args.Data}");
-                                    }
-                                };
-
-                                process.BeginOutputReadLine();
-                                process.BeginErrorReadLine();
-
-                                // ⚡ TIMEOUT REDUCIDO: Encolar solo toma ~1 segundo
-                                bool exitedInTime = process.WaitForExit(5000); // 5 segundos máximo
-
-                                if (!exitedInTime)
-                                {
-                                    var elapsed = (DateTime.Now - startTime).TotalSeconds;
-                                    System.Diagnostics.Debug.WriteLine($"⚠️ TIMEOUT después de {elapsed:F1}s - Proceso Python no respondió");
-
-                                    try
-                                    {
-                                        process.Kill();
-                                    }
-                                    catch (Exception killEx)
-                                    {
-                                        System.Diagnostics.Debug.WriteLine($"Error matando proceso: {killEx.Message}");
-                                    }
-
-                                    System.Diagnostics.Debug.WriteLine("OUTPUT antes del timeout:");
-                                    System.Diagnostics.Debug.WriteLine(outputBuilder.ToString());
-                                    System.Diagnostics.Debug.WriteLine("ERROR antes del timeout:");
-                                    System.Diagnostics.Debug.WriteLine(errorBuilder.ToString());
-                                }
-                                else
-                                {
-                                    // Esperar a que terminen los streams
-                                    process.WaitForExit();
-
-                                    var totalTime = (DateTime.Now - startTime).TotalSeconds;
-                                    System.Diagnostics.Debug.WriteLine($"=== Proceso Python completado en {totalTime:F1}s ===");
-                                    System.Diagnostics.Debug.WriteLine($"Exit Code: {process.ExitCode}");
-
-                                    if (process.ExitCode == 0)
-                                    {
-                                        System.Diagnostics.Debug.WriteLine("✅ Mensaje encolado correctamente");
-                                        System.Diagnostics.Debug.WriteLine("📤 El daemon procesará el mensaje automáticamente");
-                                    }
-                                    else if (process.ExitCode == 2)
-                                    {
-                                        System.Diagnostics.Debug.WriteLine("✅ Mensaje encolado (daemon detectado activo)");
-                                    }
-                                    else
-                                    {
-                                        System.Diagnostics.Debug.WriteLine($"⚠️ Exit Code inesperado: {process.ExitCode}");
-                                        System.Diagnostics.Debug.WriteLine($"Output:\n{outputBuilder}");
-                                        System.Diagnostics.Debug.WriteLine($"Error:\n{errorBuilder}");
-                                    }
-                                }
-                            }
-
-                            System.Diagnostics.Debug.WriteLine("=== FIN PROCESO WHATSAPP ===");
-                        }
-                        catch (System.ComponentModel.Win32Exception win32Ex)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"❌ ERROR Win32: {win32Ex.Message}");
-                            System.Diagnostics.Debug.WriteLine($"Posible causa: Python no instalado o ruta incorrecta");
-                        }
-                        catch (Exception ex)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"❌ ERROR EXCEPTION: {ex.Message}");
-                            System.Diagnostics.Debug.WriteLine($"StackTrace: {ex.StackTrace}");
-                        }
+                        System.Diagnostics.Debug.WriteLine("=== Envío de notificación / WhatsApp ===");
+                        System.Diagnostics.Debug.WriteLine($"VIN: {VIN} - Vendedor: {Vendedor}");
+                        System.Diagnostics.Debug.WriteLine($"Importe: {Importe} / %: {Porcentaje}");
+                        System.Diagnostics.Debug.WriteLine($"Conceptos: {ConceptoImporte} / {ConceptoPorcentaje}");
                     }
 
-                    // ============================================================
-                    // NOTAS IMPORTANTES:
-                    // ============================================================
-                    // 1. Este código REQUIERE que el daemon esté corriendo en shell:startup
-                    //    Comando: python WhatsApp_3.py --daemon --headless
-                    //
-                    // 2. El daemon se encarga de:
-                    //    - Enviar mensajes con rate-limiting (4-8 segundos entre mensajes)
-                    //    - Reintentar fallos automáticamente
-                    //    - Verificar que los mensajes se enviaron correctamente
-                    //    - Mover mensajes fallidos a carpeta "failed" para inspección
-                    //
-                    // 3. Los archivos de cola se crean en: 
-                    //    C:\Users\LENOVO\Desktop\Notifi_WhatsApp\Notificaciones WhatsApp\queue\
-                    //
-                    // 4. Logs del daemon en:
-                    //    C:\Users\LENOVO\Desktop\Notifi_WhatsApp\Notificaciones WhatsApp\logs\
-                    //
-                    // 5. Para monitorear el daemon:
-                    //    - Revisar logs en carpeta "logs"
-                    //    - Verificar que exista archivo "whatsapp_session/daemon.lock"
-                    //    - Checar carpetas "processed" y "failed" para historial
-                    // ============================================================
-
-
-
-                    return Json(new { success = true });
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Comisión registrada exitosamente con conceptos de nómina."
+                    });
                 }
+            }
+            catch (SqlException sqlEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ ERROR SQL: {sqlEx.Message} ({sqlEx.Number})");
+                return Json(new { success = false, message = $"Error en base de datos: {sqlEx.Message}" });
             }
             catch (Exception ex)
             {
-                return Json(new
-                {
-                    success = false,
-                    message = "Error al guardar en base de datos: " + ex.Message
-                });
+                System.Diagnostics.Debug.WriteLine($"❌ ERROR GENERAL: {ex.Message}");
+                return Json(new { success = false, message = $"Error al guardar: {ex.Message}" });
             }
         }
 
@@ -2726,172 +2758,208 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
         public ActionResult GuardarDistribucion(
-            string Comisionista, string Vendedor, string VIN, decimal Comision, DateTime Fecha,
-            string Marca, string Sucursal, decimal Importe, decimal Porcentaje,
-            string Empresa, string SucursalRegistro, string Ejercicio, string Periodo,
-            string Proceso, string Movimiento, string Folio, string Concepto,
-            string VendedorPrincipal)
+    // Datos base
+    string Comisionista,
+    string Vendedor,
+    string VIN,
+    decimal utilidad,              // mapea a [UTILIDAD]
+    decimal Comision,
+    DateTime Fecha,
+    string Marca,
+    string Sucursal,
+    decimal Importe,
+    decimal Porcentaje,
+
+    // Contexto
+    string Empresa,
+    string SucursalRegistro,
+    string Ejercicio,
+    string Periodo,
+    string Proceso,
+    string Movimiento,
+    string Folio,
+    string Concepto,
+    string VendedorPrincipal,
+
+    // Conceptos (presentes en tu tabla FlujoComisiones)
+    string ConceptoPorcentaje,
+    string ConceptoImporte
+)
         {
             try
             {
+                // 1) Obtener cadena de conexión por marca/sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
-
-                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                using (var connInicial = new SqlConnection(_connectionString5))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    const string queryCadena = @"
+                SELECT CADENA 
+                FROM Conexiones_PRUEBAS 
+                WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
-                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    using (var cmd = new SqlCommand(queryCadena, connInicial))
                     {
-                        cmd.Parameters.AddWithValue("@Marca", Marca);
-                        cmd.Parameters.AddWithValue("@Sucursal", Sucursal);
+                        cmd.Parameters.AddWithValue("@Marca", (object)Marca ?? DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Sucursal", (object)Sucursal ?? DBNull.Value);
+
                         var result = cmd.ExecuteScalar();
-                        if (result != null)
-                            conexion = result.ToString().Trim();
-                        else
+                        if (result == null)
                             throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                        conexion = result.ToString().Trim();
                     }
                 }
 
-                using (SqlConnection conn = new SqlConnection(conexion))
+                using (var conn = new SqlConnection(conexion))
                 {
                     conn.Open();
 
-                    // 2.1 Verificar si existe registro PENDIENTE / ACEPTO / PEND-AUTORIZAR para el vendedor específico
-                    string checkStatusQuery = @"
-                        SELECT ESTATUS 
-                        FROM FlujoComisiones 
-                        WHERE VIN = @VIN 
-                        AND VENDEDOR = @Vendedor AND FOLIO = @Folio
-                        AND ESTATUS IN ('PENDIENTE', 'ACEPTO', 'PEND-AUTORIZAR')";
+                    object DbNullIfEmpty(string s) =>
+                        string.IsNullOrWhiteSpace(s) ? (object)DBNull.Value : s;
 
-                    using (SqlCommand checkCmd = new SqlCommand(checkStatusQuery, conn))
+                    // 2) Bloqueo por estados activos para ese VIN+Vendedor+Folio
+                    const string checkStatusQuery = @"
+                SELECT ESTATUS 
+                FROM FlujoComisiones 
+                WHERE VIN = @VIN 
+                  AND VENDEDOR = @Vendedor 
+                  AND FOLIO = @Folio
+                  AND ESTATUS IN ('PENDIENTE','ACEPTO','PEND-AUTORIZAR')";
+                    using (var checkCmd = new SqlCommand(checkStatusQuery, conn))
                     {
-                        checkCmd.Parameters.AddWithValue("@VIN", VIN);
-                        checkCmd.Parameters.AddWithValue("@Folio", Folio);
-                        checkCmd.Parameters.AddWithValue("@Vendedor", Vendedor); // Agregar este parámetro
-                        var status = checkCmd.ExecuteScalar()?.ToString();
+                        checkCmd.Parameters.AddWithValue("@VIN", DbNullIfEmpty(VIN));
+                        checkCmd.Parameters.AddWithValue("@Vendedor", DbNullIfEmpty(Vendedor));
+                        checkCmd.Parameters.AddWithValue("@Folio", DbNullIfEmpty(Folio));
 
+                        var status = checkCmd.ExecuteScalar()?.ToString();
                         if (!string.IsNullOrEmpty(status))
                         {
                             return Json(new
                             {
                                 success = false,
-                                message = $"Ya existe una comisión en revisión o aprobada para el vendedor {Vendedor} con VIN {VIN}"
+                                message = $"Ya existe una comisión en revisión o aprobada para el vendedor {Vendedor} con VIN {VIN}."
                             });
                         }
                     }
 
-                    using (SqlTransaction transaction = conn.BeginTransaction())
+                    using (var tx = conn.BeginTransaction())
                     {
                         try
                         {
-                            // Verificar RECHAZO en FlujoComisiones (ahora por VIN + Vendedor)
-                            string checkRechazadoQuery = @"
-                                SELECT COUNT(1) 
-                                FROM FlujoComisiones 
-                                WHERE VIN = @VIN 
-                                  AND ESTATUS IN ('RECHAZO', 'PEND-AUTORIZAR')
-                                  AND VENDEDOR = @Vendedor
-                                  AND FOLIO = @Folio";
-
-                            bool existeRechazado = false;
-                            using (SqlCommand checkRechazoCmd = new SqlCommand(checkRechazadoQuery, conn, transaction))
+                            // 3) Si hay registro en RECHAZO o PEND-AUTORIZAR para mismo VIN+Vendedor+Folio => UPDATE a PENDIENTE
+                            const string checkRechazadoQuery = @"
+                        SELECT COUNT(1) 
+                        FROM FlujoComisiones 
+                        WHERE VIN = @VIN 
+                          AND VENDEDOR = @Vendedor
+                          AND FOLIO = @Folio
+                          AND ESTATUS IN ('RECHAZO','PEND-AUTORIZAR')";
+                            bool existeRechazado;
+                            using (var checkRechazoCmd = new SqlCommand(checkRechazadoQuery, conn, tx))
                             {
-                                checkRechazoCmd.Parameters.AddWithValue("@VIN", VIN);
-                                checkRechazoCmd.Parameters.AddWithValue("@Folio", Folio);
-                                checkRechazoCmd.Parameters.AddWithValue("@Vendedor", Vendedor);
-                                existeRechazado = (int)checkRechazoCmd.ExecuteScalar() > 0;
+                                checkRechazoCmd.Parameters.AddWithValue("@VIN", DbNullIfEmpty(VIN));
+                                checkRechazoCmd.Parameters.AddWithValue("@Vendedor", DbNullIfEmpty(Vendedor));
+                                checkRechazoCmd.Parameters.AddWithValue("@Folio", DbNullIfEmpty(Folio));
+                                existeRechazado = Convert.ToInt32(checkRechazoCmd.ExecuteScalar()) > 0;
                             }
 
                             if (existeRechazado)
                             {
-                                // UPDATE en FlujoComisiones
-                                string updateQuery = @"
-                                    UPDATE FlujoComisiones 
-                                    SET COMISION = @Comision,
-                                        IMPORTE = @Importe,
-                                        PORCENTAJE = @Porcentaje,
-                                        FECHA_COMI = @Fecha, 
-                                        ESTATUS = 'PENDIENTE'
-                                    WHERE VIN = @VIN 
-                                      AND ESTATUS = 'RECHAZO'
-                                      AND VENDEDOR = @Vendedor
-                                      AND FOLIO = @Folio";
-
-                                using (SqlCommand cmd = new SqlCommand(updateQuery, conn, transaction))
+                                const string updateQuery = @"
+                            UPDATE FlujoComisiones 
+                            SET COMISION = @Comision,
+                                IMPORTE = @Importe,
+                                PORCENTAJE = @Porcentaje,
+                                FECHA_COMI = @Fecha,
+                                UTILIDAD = @Utilidad,
+                                CONCEPTO = @Concepto,
+                                ConceptoPorcentaje = @ConceptoPorcentaje,
+                                ConceptoImporte = @ConceptoImporte,
+                                ESTATUS = 'PENDIENTE'
+                            WHERE VIN = @VIN
+                              AND VENDEDOR = @Vendedor
+                              AND FOLIO = @Folio
+                              AND ESTATUS IN ('RECHAZO','PEND-AUTORIZAR')";
+                                using (var cmd = new SqlCommand(updateQuery, conn, tx))
                                 {
+                                    cmd.Parameters.AddWithValue("@Comision", Comision);
                                     cmd.Parameters.AddWithValue("@Importe", Importe);
                                     cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
-                                    cmd.Parameters.AddWithValue("@VIN", VIN);
-                                    cmd.Parameters.AddWithValue("@Comision", Comision);
                                     cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
-                                    cmd.Parameters.AddWithValue("@Vendedor", Vendedor);
-                                    cmd.Parameters.AddWithValue("@Folio", Folio);
+                                    cmd.Parameters.AddWithValue("@Utilidad", utilidad);
+                                    cmd.Parameters.AddWithValue("@Concepto", DbNullIfEmpty(Concepto));
+                                    cmd.Parameters.AddWithValue("@ConceptoPorcentaje", DbNullIfEmpty(ConceptoPorcentaje));
+                                    cmd.Parameters.AddWithValue("@ConceptoImporte", DbNullIfEmpty(ConceptoImporte));
+
+                                    cmd.Parameters.AddWithValue("@VIN", DbNullIfEmpty(VIN));
+                                    cmd.Parameters.AddWithValue("@Vendedor", DbNullIfEmpty(Vendedor));
+                                    cmd.Parameters.AddWithValue("@Folio", DbNullIfEmpty(Folio));
 
                                     cmd.ExecuteNonQuery();
                                 }
                             }
                             else
                             {
-                                // INSERT en FlujoComisiones (ahora VENDEDOR en vez de COMISIONISTA)
-                                string insertQuery = @"
-                                    INSERT INTO FlujoComisiones 
-                                    (PROCESO, COMISIONISTA, VENDEDOR, IMPORTE, PORCENTAJE, VIN, MOVIMIENTO, FOLIO, CONCEPTO, COMISION, FECHA_COMI, ESTATUS)
-                                    VALUES (@Proceso, @Comisionista, @Vendedor, @Importe, @Porcentaje, @VIN, @Movimiento, @Folio, @Concepto, @Comision, @Fecha, 'PENDIENTE')";
-
-                                using (SqlCommand cmd = new SqlCommand(insertQuery, conn, transaction))
+                                // 4) INSERT en FlujoComisiones con columnas existentes (incluye ConceptoPorcentaje/ConceptoImporte)
+                                const string insertQuery = @"
+                            INSERT INTO FlujoComisiones
+                            (PROCESO, COMISIONISTA, IMPORTE, PORCENTAJE, VIN, UTILIDAD, MOVIMIENTO, FOLIO, CONCEPTO, COMISION, FECHA_COMI, VENDEDOR, ESTATUS, ConceptoPorcentaje, ConceptoImporte)
+                            VALUES
+                            (@Proceso, @Comisionista, @Importe, @Porcentaje, @VIN, @Utilidad, @Movimiento, @Folio, @Concepto, @Comision, @Fecha, @Vendedor, 'PENDIENTE', @ConceptoPorcentaje, @ConceptoImporte)";
+                                using (var cmd = new SqlCommand(insertQuery, conn, tx))
                                 {
-                                    cmd.Parameters.AddWithValue("@Proceso", "ABIERTO");
-                                    cmd.Parameters.AddWithValue("@Comisionista", Comisionista);
-                                    cmd.Parameters.AddWithValue("@Vendedor", Vendedor);
+                                    cmd.Parameters.AddWithValue("@Proceso", DbNullIfEmpty(string.IsNullOrWhiteSpace(Proceso) ? "ABIERTO" : Proceso));
+                                    cmd.Parameters.AddWithValue("@Comisionista", DbNullIfEmpty(Comisionista));
                                     cmd.Parameters.AddWithValue("@Importe", Importe);
                                     cmd.Parameters.AddWithValue("@Porcentaje", Porcentaje);
-                                    cmd.Parameters.AddWithValue("@VIN", VIN);
+                                    cmd.Parameters.AddWithValue("@VIN", DbNullIfEmpty(VIN));
+                                    cmd.Parameters.AddWithValue("@Utilidad", utilidad);
+                                    cmd.Parameters.AddWithValue("@Movimiento", DbNullIfEmpty(Movimiento));
+                                    cmd.Parameters.AddWithValue("@Folio", DbNullIfEmpty(Folio));
+                                    cmd.Parameters.AddWithValue("@Concepto", DbNullIfEmpty(Concepto));
                                     cmd.Parameters.AddWithValue("@Comision", Comision);
                                     cmd.Parameters.AddWithValue("@Fecha", Fecha.Date);
-                                    cmd.Parameters.AddWithValue("@Movimiento", Movimiento ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@Folio", Folio ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@Concepto", Concepto ?? (object)DBNull.Value);
+                                    cmd.Parameters.AddWithValue("@Vendedor", DbNullIfEmpty(Vendedor));
+                                    cmd.Parameters.AddWithValue("@ConceptoPorcentaje", DbNullIfEmpty(ConceptoPorcentaje));
+                                    cmd.Parameters.AddWithValue("@ConceptoImporte", DbNullIfEmpty(ConceptoImporte));
 
                                     cmd.ExecuteNonQuery();
                                 }
                             }
 
-                            // INSERT en ComisionesCompartida (esto ya estaba correcto)
-                            string insertCompartidaQuery = @"
-                                INSERT INTO ComisionesCompartida 
-                                (Empresa, Sucursal, Ejercicio, Periodo, VIN, Proceso, Movimiento, Folio, Vendedor, Concepto)
-                                VALUES (@Empresa, @Sucursal, @Ejercicio, @Periodo, @VIN, @Proceso, @Movimiento, @Folio, @Vendedor, @Concepto)";
-
-                            using (SqlCommand cmdCompartida = new SqlCommand(insertCompartidaQuery, conn, transaction))
+                            // 5) INSERT en ComisionesCompartida (solo columnas existentes)
+                            const string insertCompartidaQuery = @"
+                        INSERT INTO ComisionesCompartida
+                        (Empresa, Sucursal, Ejercicio, Periodo, VIN, Proceso, Movimiento, Folio, Vendedor, Concepto)
+                        VALUES
+                        (@Empresa, @Sucursal, @Ejercicio, @Periodo, @VIN, @Proceso, @Movimiento, @Folio, @Vendedor, @Concepto)";
+                            using (var cmdCompartida = new SqlCommand(insertCompartidaQuery, conn, tx))
                             {
-                                cmdCompartida.Parameters.AddWithValue("@Empresa", Empresa ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@Sucursal", SucursalRegistro ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@Ejercicio", Ejercicio ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@Periodo", Periodo ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@VIN", VIN);
-                                cmdCompartida.Parameters.AddWithValue("@Proceso", Proceso ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@Movimiento", Movimiento ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@Folio", Folio ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@Vendedor", Vendedor ?? (object)DBNull.Value);
-                                cmdCompartida.Parameters.AddWithValue("@Concepto", Concepto ?? (object)DBNull.Value);
+                                cmdCompartida.Parameters.AddWithValue("@Empresa", DbNullIfEmpty(Empresa));
+                                cmdCompartida.Parameters.AddWithValue("@Sucursal", DbNullIfEmpty(SucursalRegistro));
+                                // Los tipos en tu tabla son INT para Ejercicio/Periodo
+                                if (int.TryParse(Ejercicio, out var ej)) cmdCompartida.Parameters.AddWithValue("@Ejercicio", ej); else cmdCompartida.Parameters.AddWithValue("@Ejercicio", DBNull.Value);
+                                if (int.TryParse(Periodo, out var pe)) cmdCompartida.Parameters.AddWithValue("@Periodo", pe); else cmdCompartida.Parameters.AddWithValue("@Periodo", DBNull.Value);
+
+                                cmdCompartida.Parameters.AddWithValue("@VIN", DbNullIfEmpty(VIN));
+                                cmdCompartida.Parameters.AddWithValue("@Proceso", DbNullIfEmpty(Proceso));
+                                cmdCompartida.Parameters.AddWithValue("@Movimiento", DbNullIfEmpty(Movimiento));
+                                cmdCompartida.Parameters.AddWithValue("@Folio", DbNullIfEmpty(Folio));
+                                cmdCompartida.Parameters.AddWithValue("@Vendedor", DbNullIfEmpty(Vendedor));
+                                cmdCompartida.Parameters.AddWithValue("@Concepto", DbNullIfEmpty(Concepto));
 
                                 cmdCompartida.ExecuteNonQuery();
                             }
 
-                            transaction.Commit();
-
-                            return Json(new { success = true, message = "Comisión guardada correctamente en ambas tablas." });
+                            tx.Commit();
+                            return Json(new { success = true, message = "Comisión guardada correctamente." });
                         }
-                        catch (Exception ex)
+                        catch (Exception exTx)
                         {
-                            transaction.Rollback();
-                            throw new Exception("Error en la transacción: " + ex.Message);
+                            tx.Rollback();
+                            return Json(new { success = false, message = "Error en la transacción: " + exTx.Message });
                         }
                     }
                 }

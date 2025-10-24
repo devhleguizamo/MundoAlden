@@ -74,18 +74,37 @@
                 <div class="titulo">
                     <p>Calculo de Comisión: </p>
                 </div>
-                <div>
-                    <p>Porcentaje:</p>
-                    <div class="inf input-group">
-                        <input class="porcentaje" type="number" name="porcentaje" value="" />
-                    </div>
+                <div class="SeccionCalculo">
+                    <div>
+                        <p>Porcentaje:</p>
+                        <div class="inf input-group">
+                            <input class="porcentaje" type="number" name="porcentaje" value="" />
+                        </div>
 
-                    <p>Importe:</p>
-                    <div class="inf input-group">
-                        <input class="importe" type="number" name="importe" value="" />
+                        <p>Importe:</p>
+                        <div class="inf input-group">
+                            <input class="importe" type="number" name="importe" value="" />
+                        </div>
                     </div>
-                    <button id="btnCalcular">CALCULAR</button>
+                    <div>
+                        <p>Concepto (Porcentaje):</p>
+                        <div class="inf input-group">
+                            <select class="conceptoPorcentaje" name="conceptoPorcentaje">
+                                <option value="">Seleccione un concepto</option>
+                                <!--Lista dinamica-->
+                            </select>
+                        </div>
+
+                        <p>Concepto (Importe):</p>
+                        <div class="inf input-group">
+                            <select class="conceptoImporte" name="conceptoImporte">
+                                <option value="">Seleccione un concepto</option>
+                                <!--Lista dinamica-->
+                            </select>
+                        </div>
+                    </div>
                 </div>
+                <button id="btnCalcular">CALCULAR</button>
             </div>
 
             <div class="info ttl">
@@ -170,35 +189,37 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 
-    <script src="@Url.Content("~/JS/script_comisionistaDTL.js")"></script>
     <script>
-        window.user = "@ViewBag.Nombre";
-        window.marca = "@ViewBag.Marca";
-        window.sucursal = "@ViewBag.Sucursal";
-        window.correo = "@ViewBag.Correo";
-        window.vendedor = "@ViewBag.vendedor";
+    // 1. Variables que vienen del servidor (ViewBag)
+    window.user      = @Html.Raw(Json.Encode(ViewBag.Nombre));
+    window.marca     = @Html.Raw(Json.Encode(ViewBag.Marca));
+    window.sucursal  = @Html.Raw(Json.Encode(ViewBag.Sucursal));
+    window.correo    = @Html.Raw(Json.Encode(ViewBag.Correo));
+    window.vendedor  = @Html.Raw(Json.Encode(ViewBag.vendedor));
+    window.movimiento = @Html.Raw(Json.Encode(ViewBag.Movimiento)); // <-- OJO: ahora sí lo ponemos en window
 
-        const movimiento = "@ViewBag.Movimiento";
+    // 2. Variables que vienen en el querystring (vin, folio, concepto, etc.)
+    const qs = new URLSearchParams(window.location.search);
 
-        console.log("Usuario:", window.user);
-        console.log("Marca:", window.marca);
-        console.log("Sucursal:", window.sucursal);
-        console.log("Correo:", window.correo);
-        console.log("Movimiento:", movimiento);
-        console.log("Vendedor del VIN :", window.vendedor);
+    window.vin       = qs.get('vin')       || window.vin       || '';
+    window.folio     = qs.get('folio')     || window.folio     || '';
+    window.concepto  = qs.get('concepto')  || window.concepto  || '';
+    // movimiento también puede venir en la URL por si ViewBag no lo trae:
+    window.movimiento = window.movimiento || qs.get('movimiento') || '';
 
-        // Función para obtener parámetros de la URL
-        function getQueryParam(name) {
-            const urlParams = new URLSearchParams(window.location.search);
-            return urlParams.get(name);
-        }
-
-        // Obtener el VIN de la URL
-        const vin = getQueryParam('vin');
-
-        // Mostrar el VIN en la consola para verificar
-        console.log('VIN recibido:', vin);
+    console.log("DEBUG globals:");
+    console.log("user:", window.user);
+    console.log("marca:", window.marca);
+    console.log("sucursal:", window.sucursal);
+    console.log("vendedor:", window.vendedor);
+    console.log("vin:", window.vin);
+    console.log("folio:", window.folio);
+    console.log("concepto:", window.concepto);
+    console.log("movimiento:", window.movimiento);
     </script>
+
+    <script src="@Url.Content("~/JS/script_comisionistaDTL.js")"></script>
+
 
 </body>
 </html>
