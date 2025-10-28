@@ -293,6 +293,7 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
     <Compile Include="Controllers\ReportesController.cs" />
+    <Compile Include="Controllers\TicketsController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -402,6 +403,7 @@
     <Content Include="CSS\Style_comisionista.css" />
     <Content Include="CSS\Style_comisionistaDTL.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
+    <Content Include="CSS\Style_DashboardTI.css" />
     <Content Include="CSS\Style_futbol.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
     <Content Include="CSS\Style_inventARTICULO.css" />
@@ -660,6 +662,7 @@
     <Content Include="JS\script_comisionista.js" />
     <Content Include="JS\script_comisionistaDTL.js" />
     <Content Include="JS\script_corpo.js" />
+    <Content Include="JS\script_dashboardCorpo.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_inventARTICULO.js" />
     <Content Include="JS\script_login.js" />
@@ -820,6 +823,7 @@
     <Content Include="Views\Reportes\LapPC.cshtml" />
     <Content Include="Views\Reportes\ReporteConsejoR.cshtml" />
     <Content Include="Views\Autorizaciones\Autorizaciones.cshtml" />
+    <Content Include="Views\Tickets\DashboardTI.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

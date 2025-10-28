@@ -1,0 +1,307 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicketPro · Dashboard Profesional</title>
+
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="~/CSS/Style_DashboardTI.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <div class="logo-text">
+                <div class="brand">TicketPro</div>
+                <div class="sub">Dashboard</div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Principal</div>
+            <ul class="nav-menu">
+                <li class="nav-item active">
+                    <span class="nav-icon"><i class="fas fa-chart-pie"></i></span>
+                    <span class="nav-item-label">Dashboard</span>
+                </li>
+                <li class="nav-item">
+                    <span class="nav-icon"><i class="fas fa-tasks"></i></span>
+                    <span class="nav-item-label">Mis Tickets</span>
+                    <span class="nav-badge">12</span>
+                </li>
+                <li class="nav-item">
+                    <span class="nav-icon"><i class="fas fa-plus-circle"></i></span>
+                    <span class="nav-item-label">Crear Ticket</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Gestión</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <span class="nav-icon"><i class="fas fa-users"></i></span>
+                    <span class="nav-item-label">Clientes</span>
+                </li>
+                <li class="nav-item">
+                    <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+                    <span class="nav-item-label">Reportes</span>
+                </li>
+                <li class="nav-item">
+                    <span class="nav-icon"><i class="fas fa-cog"></i></span>
+                    <span class="nav-item-label">Configuración</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            TicketPro v1<br>Soporte Interno
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <!-- HEADER BAR -->
+        <section class="header-bar">
+            <div class="header-left">
+                <div class="title-row">
+                    <div class="page-title">Dashboard de Tickets</div>
+                    <div class="live-pill">
+                        <span class="live-dot"></span>
+                        EN VIVO
+                    </div>
+                </div>
+                <div class="page-sub">Monitoreo general de estatus, prioridad y actividad reciente</div>
+            </div>
+
+            <div class="header-right">
+                <div class="search-box">
+                    <span class="search-icon"><i class="fas fa-search"></i></span>
+                    <input id="search-tickets" placeholder="Buscar ticket, cliente o palabra clave...">
+                </div>
+
+                <div class="user-chip">
+                    <div class="avatar">JD</div>
+                    <div class="user-meta">
+                        <span class="user-name">John Doe</span>
+                        <span class="user-role">Administrador</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- METRICS -->
+        <section class="metrics-grid">
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div class="metric-label">Total de Tickets</div>
+                    <div class="metric-icon"><i class="fas fa-ticket-alt"></i></div>
+                </div>
+                <div class="metric-value" id="metric-total">142</div>
+                <div class="metric-trend trend-up">
+                    <i class="fas fa-arrow-up"></i> 12% vs mes pasado
+                </div>
+                <div class="metric-foot">Incluye todos los estados</div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div class="metric-label">Pendientes</div>
+                    <div class="metric-icon"><i class="fas fa-clock"></i></div>
+                </div>
+                <div class="metric-value" id="metric-pending">24</div>
+                <div class="metric-trend trend-down">
+                    <i class="fas fa-arrow-down"></i> 5% vs semana pasada
+                </div>
+                <div class="metric-foot">Sin asignar resolución</div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div class="metric-label">En Progreso</div>
+                    <div class="metric-icon"><i class="fas fa-sync-alt"></i></div>
+                </div>
+                <div class="metric-value" id="metric-progress">18</div>
+                <div class="metric-trend trend-up">
+                    <i class="fas fa-arrow-up"></i> 3% vs ayer
+                </div>
+                <div class="metric-foot">Atención activa soporte</div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div class="metric-label">Resueltos</div>
+                    <div class="metric-icon"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="metric-value" id="metric-resolved">89</div>
+                <div class="metric-trend trend-up">
+                    <i class="fas fa-arrow-up"></i> 8% vs semana pasada
+                </div>
+                <div class="metric-foot">A la espera de cierre final</div>
+            </article>
+        </section>
+
+        <!-- FILTERS -->
+        <section class="filters-card">
+            <div class="filter-block">
+                <label class="filter-label">Estado</label>
+                <select id="status-filter" class="select-control">
+                    <option value="all">Todos los estados</option>
+                    <option value="open">Abierto</option>
+                    <option value="in-progress">En Progreso</option>
+                    <option value="resolved">Resuelto</option>
+                    <option value="closed">Cerrado</option>
+                </select>
+            </div>
+
+            <div class="filter-block">
+                <label class="filter-label">Prioridad</label>
+                <select id="priority-filter" class="select-control">
+                    <option value="all">Todas las prioridades</option>
+                    <option value="high">Alta</option>
+                    <option value="medium">Media</option>
+                    <option value="low">Baja</option>
+                </select>
+            </div>
+
+            <div class="filter-block">
+                <label class="filter-label">Fecha</label>
+                <input type="date" id="date-filter" class="input-control">
+            </div>
+
+            <button class="btn btn-primary" id="apply-filters">
+                <i class="fas fa-filter"></i>
+                <span>Aplicar filtros</span>
+            </button>
+
+            <button class="btn btn-outline" id="clear-filters">
+                <i class="fas fa-eraser"></i>
+                <span>Limpiar</span>
+            </button>
+
+            <button class="btn btn-primary" id="new-ticket-btn">
+                <i class="fas fa-plus"></i>
+                <span>Nuevo Ticket</span>
+            </button>
+        </section>
+
+        <!-- TABLE -->
+        <section class="table-card">
+            <header class="table-header-bar">
+                <h2><i class="fas fa-list-ul"></i> Tickets Recientes</h2>
+                <div class="table-header-actions">
+                    <button class="btn btn-ghost">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                    <button class="btn btn-ghost">
+                        <i class="fas fa-sync"></i> Actualizar
+                    </button>
+                </div>
+            </header>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="min-width:70px;">ID</th>
+                        <th style="min-width:240px;">Título</th>
+                        <th style="min-width:140px;">Cliente</th>
+                        <th style="min-width:120px;">Estado</th>
+                        <th style="min-width:110px;">Prioridad</th>
+                        <th style="min-width:110px;">Fecha</th>
+                        <th style="min-width:90px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tickets-table-body">
+                    <!-- JS inject -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- MODAL -->
+    <div class="modal-wrap" id="ticket-modal">
+        <div class="modal-card">
+            <header class="modal-head">
+                <div class="modal-title-zone">
+                    <div class="modal-title" id="modal-title">Nuevo Ticket</div>
+                    <div class="modal-sub" id="modal-sub">Captura la información del incidente / requerimiento</div>
+                </div>
+                <button class="modal-close-btn" id="close-modal-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </header>
+
+            <section class="modal-body">
+                <form id="ticket-form">
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-title">Título</label>
+                        <input class="form-control" id="ticket-title" placeholder="Ej. Error en el cálculo de impuestos" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-description">Descripción</label>
+                        <textarea class="form-control" id="ticket-description" placeholder="Describe el problema o la solicitud" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-client">Cliente</label>
+                        <select class="form-control" id="ticket-client" required>
+                            <option value="">Seleccionar cliente</option>
+                            <option>Empresa A</option>
+                            <option>Empresa B</option>
+                            <option>Empresa C</option>
+                            <option>Cliente Individual</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-priority">Prioridad</label>
+                        <select class="form-control" id="ticket-priority" required>
+                            <option value="low">Baja</option>
+                            <option value="medium">Media</option>
+                            <option value="high">Alta</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-status">Estado</label>
+                        <select class="form-control" id="ticket-status" required>
+                            <option value="open">Abierto</option>
+                            <option value="in-progress">En Progreso</option>
+                            <option value="resolved">Resuelto</option>
+                            <option value="closed">Cerrado</option>
+                        </select>
+                    </div>
+                </form>
+            </section>
+
+            <footer class="modal-foot">
+                <button class="btn btn-outline" id="cancel-ticket">
+                    <i class="fas fa-times"></i>
+                    <span>Cancelar</span>
+                </button>
+                <button class="btn btn-primary" id="save-ticket">
+                    <i class="fas fa-save"></i>
+                    <span>Guardar Ticket</span>
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Lógica -->
+    <script src="~/JS/script_dashboardCorpo.js"></script>
+</body>
+</html>
