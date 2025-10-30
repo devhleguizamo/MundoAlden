@@ -1,0 +1,168 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ticket · Detalle</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/CSS/Style_DetalleTKT.css" />
+</head>
+<body>
+
+    <!-- HEADER SUPERIOR -->
+    <header class="topbar">
+        <div class="top-left">
+            <!-- Logo -->
+            <img class="logo-img" src="~/IMAGENES/AldenLogoBlanco.png" alt="Logo" />
+
+            <div class="ticket-head-meta">
+                <div class="ticket-title-line">
+                    <div class="ticket-title">
+                        <span class="ticket-title-text">Información del Ticket:</span>
+                    </div>
+
+                    <div class="folio-pill">
+                        <i class="fa-solid fa-hashtag"></i>
+                        <span id="h-folio">—</span>
+                    </div>
+
+                    <div id="h-status" class="status-pill">—</div>
+
+                    <!-- BOTÓN PARA VER FORMULARIO DE ESCALACIÓN -->
+                    <button id="btn-ver-formulario" style="display:none;">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <span>Ver Escalación</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- LAYOUT -->
+    <main class="layout" id="ticket-layout">
+        <!-- COL IZQUIERDA: INFO DEL TICKET -->
+        <aside class="left-col card">
+            <div class="card-head">
+                <div>Ticket</div>
+                <div class="quick-actions">
+                    <button class="small-btn" id="btn-reasignar">
+                        <i class="fa-solid fa-user-gear"></i>Reasignar
+                    </button>
+                    <button class="small-btn" id="btn-cerrar">
+                        <i class="fa-solid fa-lock"></i>Cerrar
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="ticket-info-block">
+                    <div class="info-row">
+                        <div class="info-label">Sucursal</div>
+                        <div class="info-value" id="m-sucursal">—</div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">Usuario (quien reporta)</div>
+                        <div class="info-value" id="m-usuario">—</div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">Asignado a</div>
+                        <div class="info-value" id="m-asignado">—</div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">Inicio</div>
+                        <div class="info-value" id="m-inicio">—</div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">Folio</div>
+                        <div class="info-value" id="m-folio">—</div>
+                    </div>
+
+
+                    <div class="info-row">
+                        <div class="info-label">Descripción / Solicitud</div>
+                        <div class="info-box" id="m-solicitud">—</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- COL CENTRO: CHAT -->
+        <section class="center-col card">
+            <div class="card-head">
+                <div>Conversación</div>
+                <div style="font-size:11px;color:var(--text-dim);line-height:1.2;">
+                    Mensajes con el usuario y notas internas
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chat-wrapper">
+                    <div id="chat-scroll" class="chat-scroll">
+                        <!-- mensajes renderizados por JS -->
+                    </div>
+
+                    <div class="chat-composer">
+                        <div class="composer-top">
+                            <textarea id="msg-input" class="msg-input" placeholder="Escribe una actualización... (Ctrl+Enter para enviar)"></textarea>
+
+                            <div class="composer-actions">
+                                <button class="attach-btn" id="btn-attach">
+                                    <i class="fa-solid fa-paperclip"></i>
+                                    <span>Adjuntar</span>
+                                </button>
+                                <input id="file-input" type="file" class="hidden" multiple />
+
+                                <button class="send-btn" id="btn-send">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Enviar</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="pending-files" style="font-size:12px;color:var(--text-dim);min-height:1em;">
+                            <!-- "3 archivo(s) listo(s) para enviar." -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COL DERECHA: ARCHIVOS -->
+        <aside class="right-col card">
+            <div class="card-head">
+                <div>Archivos</div>
+                <div style="font-size:11px;color:var(--text-dim);line-height:1.2;">
+                    Evidencias / adjuntos
+                </div>
+            </div>
+            <div class="card-body" style="gap:16px;">
+                <div class="files-list" id="files-list">
+                    <!-- archivos renderizados por JS -->
+                </div>
+
+                <div id="drop-hint" class="drop-hint">
+                    Arrastra y suelta archivos aquí<br />
+                    o haz clic en "Adjuntar" en el chat.
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- INYECTAMOS VARIABLES GLOBALES AQUÍ -->
+    <script>
+    // Variables globales que vienen del controlador
+        window.ticketClave = "@ViewBag.MessageId";  // ← Identificador del ticket
+        window.currentUser = "@ViewBag.Correo";
+    </script>
+
+    <script src="~/JS/script_detalletkt.js"></script>
+</body>
+</html>

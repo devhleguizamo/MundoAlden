@@ -1008,6 +1008,22 @@
     });
 
 
+    document.addEventListener("DOMContentLoaded", () => {
+        var ticketcard = document.querySelector('.next5--card');
+        var user = "@gusuario.Nombre";
+        var sucursal = "@gusuario.Sucursal";
+        var correo = "@gusuario.Correo";
+
+        ticketcard.addEventListener('click', function () {
+            window.location.href = '@Url.Action("DashboardTI", "Tickets")'
+                + '?nombre=' + encodeURIComponent(user)
+                + '&sucursal=' + encodeURIComponent(sucursal)
+                + '&correo=' + encodeURIComponent(correo);
+        });
+
+    });
+
+
 
 
 

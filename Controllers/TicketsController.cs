@@ -1,17 +1,27 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using System.Data;
+using System.Data.SqlClient;
+using System.IO;
+using System.Threading.Tasks;
 using System.Web.Mvc;
+using VACASIS_ALDEN.Models;
 
 namespace VACASIS_ALDEN.Controllers
 {
     public class TicketsController : Controller
     {
-        
+        private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
-        public ActionResult DashboardTI()
+        // ==========================
+        //  VISTAS
+        // ==========================
+        public ActionResult DashboardTI(string nombre, string sucursal, string correo)
         {
+            ViewBag.Nombre = nombre ?? string.Empty;
+            ViewBag.Sucursal = sucursal ?? string.Empty;
+            ViewBag.Correo = correo ?? string.Empty;
             return View();
         }
 
@@ -19,5 +29,1087 @@ namespace VACASIS_ALDEN.Controllers
         {
             return View();
         }
+
+        public ActionResult Detalle(string messageId, string correo)
+        {
+            if (string.IsNullOrEmpty(messageId))
+            {
+                ViewBag.Error = "No se recibió el identificador del ticket.";
+                return View("Error");
+            }
+
+            ViewBag.MessageId = messageId;
+            ViewBag.Correo = correo;
+            return View();
+        }
+
+        // ==========================
+        //  DATA PRINCIPAL (TABLERO)
+        // ==========================
+        [HttpGet]
+        public ActionResult GetTickets(string Sucursal)
+        {
+            var result = new List<TicketDTO>();
+
+            using (var conn = new SqlConnection(_connectionString))
+            using (var cmd = new SqlCommand(@"
+                SELECT ID,
+                       ASUNTO,
+                       SOLICITUD,
+                       USUARIO,
+                       ESTATUS,
+                       INICIO,
+                       SUCURSAL
+                FROM Tickets_Tablero
+                WHERE SUCURSAL = @Sucursal
+                ORDER BY INICIO DESC;
+            ", conn))
+            {
+                cmd.Parameters.Add("@Sucursal", SqlDbType.VarChar).Value = (object)Sucursal ?? DBNull.Value;
+
+                conn.Open();
+
+                using (var rdr = cmd.ExecuteReader())
+                {
+                    while (rdr.Read())
+                    {
+                        DateTime? fechaInicio = rdr["INICIO"] != DBNull.Value
+                            ? (DateTime?)Convert.ToDateTime(rdr["INICIO"])
+                            : null;
+
+                        var t = new TicketDTO
+                        {
+                            Id = rdr["ID"] != DBNull.Value ? Convert.ToInt32(rdr["ID"]) : 0,
+                            Titulo = rdr["ASUNTO"] != DBNull.Value ? rdr["ASUNTO"].ToString() : string.Empty,
+                            Descripcion = rdr["SOLICITUD"] != DBNull.Value ? rdr["SOLICITUD"].ToString() : string.Empty,
+                            Cliente = rdr["USUARIO"] != DBNull.Value ? rdr["USUARIO"].ToString() : string.Empty,
+                            Estatus = rdr["ESTATUS"] != DBNull.Value ? rdr["ESTATUS"].ToString() : string.Empty,
+                            FechaInicio = fechaInicio,
+                            FechaTexto = fechaInicio.HasValue ? fechaInicio.Value.ToString("dd/MM/yyyy") : "--/--/----",
+                            FechaISO = fechaInicio.HasValue ? fechaInicio.Value.ToString("yyyy-MM-dd") : string.Empty,
+                            Sucursal = rdr["SUCURSAL"] != DBNull.Value ? rdr["SUCURSAL"].ToString() : string.Empty
+                        };
+
+                        result.Add(t);
+                    }
+                }
+            }
+
+            return Json(result, JsonRequestBehavior.AllowGet);
+        }
+
+        // ==========================
+        //  LOOKUPS: AREAS / CATEGORIAS
+        // ==========================
+        /// <summary>
+        /// Catálogo de Áreas. Si quieres traer todas las columnas, cambia el SELECT.
+        /// </summary>
+        [HttpGet]
+        public JsonResult GetAreas()
+        {
+            var items = new List<object>();
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            SELECT AREA 
+            FROM Tickets_Areas
+            WHERE AREA IS NOT NULL AND AREA != '';", cn))  // 🔹 Filtrar valores vacíos
+                {
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            string areaValue = rd["AREA"]?.ToString()?.Trim() ?? "";
+
+                            // 🔹 Solo agregar si no está vacío
+                            if (!string.IsNullOrWhiteSpace(areaValue))
+                            {
+                                items.Add(new
+                                {
+                                    area = areaValue
+                                });
+                            }
+                        }
+                    }
+                }
+
+                // 🔹 Debug en servidor
+                System.Diagnostics.Debug.WriteLine($"GetAreas devolviendo {items.Count} items");
+
+                return Json(items, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error en GetAreas: {ex.Message}");
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Catálogo de Categorías (Tipo de reporte) con tu SQL especial (CASE + ORDER BY).
+        /// Devuelve una lista como: [{ Categoria: "SOPORTE" }, { Categoria: "  REDES" }, ...]
+        /// </summary>
+        [HttpGet]
+        public JsonResult GetCategorias()
+        {
+            var items = new List<object>();
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+SELECT 
+    CASE 
+        WHEN t1.subtipo = 0 THEN UPPER(t1.nombre)
+        ELSE '  ' + UPPER(t1.nombre)
+    END as categoria
+FROM Tickets_TipoReporte t1
+WHERE t1.deleted = 0
+AND (t1.subtipo = 0 OR t1.subtipo = 1)
+ORDER BY 
+    CASE 
+        WHEN t1.subtipo = 0 THEN t1.id 
+        ELSE t1.padre 
+    END,
+    t1.subtipo,
+    t1.id;", cn))
+                {
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            items.Add(new
+                            {
+                                Categoria = rd["categoria"]?.ToString() ?? ""
+                            });
+                        }
+                    }
+                }
+                return Json(items, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // (Opcional) Alias para compatibilidad si en algún punto llamaste /Tickets/GetTiposReporte
+        [HttpGet]
+        public JsonResult GetTiposReporte()
+        {
+            return GetCategorias();
+        }
+
+        // ==========================
+        //  UPDATE ESTATUS + AREA/CATEGORIA
+        // ==========================
+        [HttpPost]
+        public async Task<ActionResult> ActualizarEstatus()
+        {
+            try
+            {
+                string requestBody;
+                using (var reader = new StreamReader(Request.InputStream))
+                    requestBody = await reader.ReadToEndAsync();
+
+                var model = JsonConvert.DeserializeObject<TicketUpdateModel>(requestBody);
+                if (model == null)
+                    return Json(new { success = false, message = "Datos incompletos." });
+
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    var query = @"
+UPDATE Tickets_Historico
+SET ASIGNADO = @Asignado,
+    ESTATUS  = @Estatus,
+    AREA     = COALESCE(@Area, AREA),
+    CATEGORIA= COALESCE(@Categoria, CATEGORIA)
+WHERE ID = @Id;";
+
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Id", model.ID);
+                        command.Parameters.AddWithValue("@Estatus", (object)model.ESTATUS ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Asignado", (object)model.CORREO ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Area", (object)model.AREA ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Categoria", (object)model.CATEGORIA ?? DBNull.Value);
+
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+
+                return Json(new { success = true, message = "Actualizado correctamente." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error al actualizar el ticket: {ex.Message}" });
+            }
+        }
+
+        public class TicketUpdateModel
+        {
+            public int ID { get; set; }
+            public string ESTATUS { get; set; }
+            public string CORREO { get; set; }
+            // Guardamos texto porque en Tickets_Historico existen columnas AREA y CATEGORIA (varchar)
+            public string AREA { get; set; }
+            public string CATEGORIA { get; set; }
+        }
+
+        // ==========================
+        //  UTILIDADES VARIAS
+        // ==========================
+        [HttpGet]
+        public async Task<ActionResult> ObtenerMessageId(int id)
+        {
+            try
+            {
+                string messageId = null;
+
+                using (var conn = new SqlConnection(_connectionString))
+                {
+                    await conn.OpenAsync();
+
+                    var sql = @"
+                    SELECT TOP 1 CLAVE
+                    FROM Tickets_Historico
+                    WHERE ID = @Id
+                ";
+
+                    using (var cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Id", id);
+
+                        var result = await cmd.ExecuteScalarAsync();
+                        if (result != null && result != System.DBNull.Value)
+                        {
+                            messageId = result.ToString();
+                        }
+                    }
+                }
+
+                if (string.IsNullOrEmpty(messageId))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se encontró MessageId para este ticket."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    messageId = messageId
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (System.Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Error consultando MessageId: " + ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult ObtenerDatosHeader(string clave)
+        {
+            if (string.IsNullOrEmpty(clave))
+            {
+                return Json(new { success = false, message = "Clave no proporcionada." }, JsonRequestBehavior.AllowGet);
+            }
+
+            try
+            {
+                using (var conn = new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+
+                    var sql = @"
+                SELECT 
+                    SUCURSAL,
+                    USUARIO,
+                    ASIGNADO,
+                    INICIO,
+                    ID,
+                    SOLICITUD,
+                    ESTATUS,
+                    ASUNTO
+                FROM Tickets_Historico
+                WHERE CLAVE = @Clave";
+
+                    using (var cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Clave", clave);
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                var ticket = new
+                                {
+                                    SUCURSAL = reader["SUCURSAL"]?.ToString(),
+                                    USUARIO = reader["USUARIO"]?.ToString(),
+                                    ASIGNADO = reader["ASIGNADO"]?.ToString(),
+                                    INICIO = reader["INICIO"]?.ToString(),
+                                    ID = reader["ID"]?.ToString(),
+                                    SOLICITUD = reader["SOLICITUD"]?.ToString(),
+                                    ESTATUS = reader["ESTATUS"]?.ToString(),
+                                    ASUNTO = reader["ASUNTO"]?.ToString()
+                                };
+
+                                return Json(new { success = true, ticket }, JsonRequestBehavior.AllowGet);
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = false, message = "No se encontró información para la clave indicada." }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult GetMensajes(string clave)
+        {
+            if (string.IsNullOrWhiteSpace(clave))
+                return Json(new { items = new object[0] }, JsonRequestBehavior.AllowGet);
+
+            var items = new List<object>();
+
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            SELECT ID, USUARIO, RESPUESTA, CLAVE
+            FROM Tickets_Detalle
+            WHERE CLAVE = @Clave
+            ORDER BY ID ASC;", cn))
+                {
+                    cmd.Parameters.AddWithValue("@Clave", clave);
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            items.Add(new
+                            {
+                                ID = rd["ID"],
+                                USUARIO = rd["USUARIO"]?.ToString(),
+                                RESPUESTA = rd["RESPUESTA"]?.ToString(),
+                                CLAVE = rd["CLAVE"]?.ToString()
+                            });
+                        }
+                    }
+                }
+
+                return Json(new { items }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message, items = new object[0] }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult Responder()
+        {
+            string body = null;
+            try
+            {
+                using (var sr = new StreamReader(Request.InputStream))
+                    body = sr.ReadToEnd();
+            }
+            catch { }
+
+            string clave = Request["CLAVE"];
+            string usuario = Request["USUARIO"];
+            string respuesta = Request["RESPUESTA"];
+
+            // Intenta parsear JSON si viene como JSON
+            if (!string.IsNullOrWhiteSpace(body))
+            {
+                try
+                {
+                    dynamic data = JsonConvert.DeserializeObject(body);
+                    clave = clave ?? (string)data?.CLAVE;
+                    usuario = usuario ?? (string)data?.USUARIO;
+                    respuesta = respuesta ?? (string)data?.RESPUESTA;
+                }
+                catch { }
+            }
+
+            if (string.IsNullOrWhiteSpace(clave) || string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(respuesta))
+                return Json(new { success = false, message = "Faltan parámetros." });
+
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            INSERT INTO Tickets_Detalle (USUARIO, RESPUESTA, CLAVE)
+            VALUES (@Usuario, @Respuesta, @Clave);", cn))
+                {
+                    cmd.Parameters.AddWithValue("@Usuario", usuario);
+                    cmd.Parameters.AddWithValue("@Respuesta", respuesta);
+                    cmd.Parameters.AddWithValue("@Clave", clave);
+                    cn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public JsonResult GetArchivos(string clave)
+        {
+            if (string.IsNullOrWhiteSpace(clave))
+                return Json(new { items = new object[0] }, JsonRequestBehavior.AllowGet);
+
+            var items = new List<object>();
+
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            SELECT ID, MessageId, AttachmentId, FileName, ContentType, SizeBytes, CreatedAt
+            FROM Tickets_Archivos
+            WHERE MessageId = @Clave
+            ORDER BY CreatedAt DESC;", cn))
+                {
+                    cmd.Parameters.AddWithValue("@Clave", clave);
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            items.Add(new
+                            {
+                                ID = rd["ID"],
+                                MessageId = rd["MessageId"]?.ToString(),
+                                AttachmentId = rd["AttachmentId"]?.ToString(),
+                                FileName = rd["FileName"]?.ToString(),
+                                ContentType = rd["ContentType"]?.ToString(),
+                                SizeBytes = rd["SizeBytes"] != DBNull.Value ? Convert.ToInt32(rd["SizeBytes"]) : 0,
+                                CreatedAt = rd["CreatedAt"] != DBNull.Value ? Convert.ToDateTime(rd["CreatedAt"]).ToString("yyyy-MM-dd HH:mm") : ""
+                            });
+                        }
+                    }
+                }
+
+                return Json(new { items }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message, items = new object[0] }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public ActionResult DescargarArchivo(string attachmentId = null, int? id = null)
+        {
+            if (string.IsNullOrEmpty(attachmentId) && !id.HasValue)
+                return new HttpStatusCodeResult(400, "Parámetro requerido: attachmentId o id.");
+
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            SELECT TOP 1 FileName, ContentType, ContentBytes
+            FROM Tickets_Archivos
+            WHERE (@AttachmentId IS NOT NULL AND AttachmentId = @AttachmentId)
+               OR (@Id IS NOT NULL AND ID = @Id);", cn))
+                {
+                    cmd.Parameters.AddWithValue("@AttachmentId", (object)attachmentId ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Id", (object)id ?? DBNull.Value);
+
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        if (!rd.Read())
+                            return HttpNotFound("Archivo no encontrado.");
+
+                        var fileName = (rd["FileName"] as string) ?? "archivo";
+                        var contentType = (rd["ContentType"] as string);
+                        var bytes = rd["ContentBytes"] as byte[];
+
+                        if (bytes == null || bytes.Length == 0)
+                            return new HttpStatusCodeResult(404, "Archivo sin contenido almacenado.");
+
+                        if (string.IsNullOrWhiteSpace(contentType))
+                            contentType = "application/octet-stream";
+
+                        return File(bytes, contentType, fileName);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return new HttpStatusCodeResult(500, "Error al descargar: " + ex.Message);
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> SubirArchivo()
+        {
+            try
+            {
+                string clave = Request.Form["clave"] ?? Request.QueryString["clave"];
+
+                if (string.IsNullOrWhiteSpace(clave))
+                {
+                    return Json(new { ok = false, msg = "Falta la clave del ticket (MessageId)." });
+                }
+
+                if (Request?.Files == null || Request.Files.Count == 0)
+                {
+                    return Json(new { ok = false, msg = "No se recibieron archivos." });
+                }
+
+                var saved = 0;
+                var errors = new List<string>();
+
+                for (int i = 0; i < Request.Files.Count; i++)
+                {
+                    var httpFile = Request.Files[i];
+                    if (httpFile == null || httpFile.ContentLength <= 0) continue;
+
+                    try
+                    {
+                        var fileName = Path.GetFileName(httpFile.FileName ?? "archivo");
+                        var contentType = httpFile.ContentType ?? "application/octet-stream";
+
+                        byte[] bytes;
+                        using (var ms = new MemoryStream())
+                        {
+                            await httpFile.InputStream.CopyToAsync(ms);
+                            bytes = ms.ToArray();
+                        }
+
+                        if (bytes.Length > 100 * 1024 * 1024) // 100 MB
+                        {
+                            errors.Add($"El archivo {fileName} supera el tamaño máximo permitido (100 MB)");
+                            continue;
+                        }
+
+                        using (var cn = new SqlConnection(_connectionString))
+                        {
+                            await cn.OpenAsync();
+
+                            using (var cmd = new SqlCommand(@"
+                        INSERT INTO Tickets_Archivos
+                            (MessageId, AttachmentId, FileName, ContentType, SizeBytes, ContentBytes, CreatedAt)
+                        VALUES
+                            (@MessageId, @AttachmentId, @FileName, @ContentType, @SizeBytes, @ContentBytes, GETDATE());
+                    ", cn))
+                            {
+                                cmd.Parameters.AddWithValue("@MessageId", clave);
+                                cmd.Parameters.AddWithValue("@AttachmentId", DBNull.Value);
+                                cmd.Parameters.AddWithValue("@FileName", (object)fileName ?? DBNull.Value);
+                                cmd.Parameters.AddWithValue("@ContentType", (object)contentType ?? DBNull.Value);
+                                cmd.Parameters.AddWithValue("@SizeBytes", bytes.Length);
+                                cmd.Parameters.Add("@ContentBytes", System.Data.SqlDbType.VarBinary, bytes.Length).Value = bytes;
+
+                                await cmd.ExecuteNonQueryAsync();
+                            }
+                        }
+
+                        saved++;
+                    }
+                    catch (SqlException sqlEx)
+                    {
+                        errors.Add($"Error SQL al guardar {httpFile.FileName}: {sqlEx.Message}");
+                    }
+                    catch (Exception ex)
+                    {
+                        errors.Add($"Error al procesar {httpFile.FileName}: {ex.Message}");
+                    }
+                }
+
+                if (saved == 0)
+                {
+                    var errorMsg = errors.Count > 0
+                        ? string.Join("; ", errors)
+                        : "Los archivos estaban vacíos o no se pudieron procesar.";
+                    return Json(new { ok = false, msg = errorMsg });
+                }
+
+                var responseMsg = $"Se cargaron {saved} archivo(s).";
+                if (errors.Count > 0)
+                {
+                    responseMsg += $" Advertencias: {string.Join("; ", errors)}";
+                }
+
+                return Json(new { ok = true, msg = responseMsg, count = saved });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { ok = false, msg = $"Error general: {ex.Message}" });
+            }
+        }
+
+
+
+
+
+
+
+        // ===============================================
+        // AGREGAR ESTOS MÉTODOS AL CONTROLADOR TicketsController
+        // ===============================================
+
+        /// <summary>
+        /// Valida si la categoría del ticket coincide con las categorías especiales (padre = 6)
+        /// </summary>
+        [HttpGet]
+        public JsonResult ValidarCategoriaEspecial(string clave)
+        {
+            if (string.IsNullOrWhiteSpace(clave))
+                return Json(new { success = false, message = "Clave no proporcionada." }, JsonRequestBehavior.AllowGet);
+
+            try
+            {
+                using (var conn = new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+
+                    // 1. Obtener la categoría actual del ticket
+                    string categoriaTicket = null;
+                    using (var cmd = new SqlCommand(@"
+                SELECT CATEGORIA 
+                FROM Tickets_Historico 
+                WHERE CLAVE = @Clave", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Clave", clave);
+                        var result = cmd.ExecuteScalarAsync().Result;
+                        if (result != null && result != DBNull.Value)
+                        {
+                            categoriaTicket = result.ToString()?.Trim();
+                        }
+                    }
+
+                    if (string.IsNullOrWhiteSpace(categoriaTicket))
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            esEspecial = false,
+                            message = "El ticket no tiene categoría asignada."
+                        }, JsonRequestBehavior.AllowGet);
+                    }
+
+                    // 2. Verificar si existe en las categorías especiales
+                    using (var cmd = new SqlCommand(@"
+                SELECT CASE 
+                    WHEN subtipo = 0 THEN UPPER(nombre) 
+                    ELSE '  ' + UPPER(nombre) 
+                END as categoria 
+                FROM Tickets_TipoReporte 
+                WHERE deleted = 0 
+                    AND padre = 6 
+                    AND (subtipo = 0 OR subtipo = 1)
+                ORDER BY 
+                    CASE WHEN subtipo = 0 THEN id ELSE padre END, 
+                    subtipo, 
+                    id", conn))
+                    {
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                string catEspecial = reader["categoria"]?.ToString()?.Trim();
+                                if (!string.IsNullOrWhiteSpace(catEspecial) &&
+                                    catEspecial.Equals(categoriaTicket, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    return Json(new
+                                    {
+                                        success = true,
+                                        esEspecial = true,
+                                        categoria = categoriaTicket
+                                    }, JsonRequestBehavior.AllowGet);
+                                }
+                            }
+                        }
+                    }
+
+                    return Json(new
+                    {
+                        success = true,
+                        esEspecial = false,
+                        categoria = categoriaTicket
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Error: " + ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Obtiene los módulos de la tabla Tickets_ModyMovIntelisis
+        /// </summary>
+        [HttpGet]
+        public JsonResult GetModulos()
+        {
+            var items = new List<object>();
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            SELECT DISTINCT MODULOS 
+            FROM Tickets_ModyMovIntelisis 
+            WHERE MODULOS IS NOT NULL AND MODULOS != ''
+            ORDER BY MODULOS", cn))
+                {
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            string valor = rd["MODULOS"]?.ToString()?.Trim();
+                            if (!string.IsNullOrWhiteSpace(valor))
+                            {
+                                items.Add(new { modulo = valor });
+                            }
+                        }
+                    }
+                }
+                return Json(items, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Obtiene los movimientos de la tabla Tickets_ModyMovIntelisis
+        /// </summary>
+        [HttpGet]
+        public JsonResult GetMovimientos()
+        {
+            var items = new List<object>();
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            SELECT DISTINCT MOVIMIENTOS 
+            FROM Tickets_ModyMovIntelisis 
+            WHERE MOVIMIENTOS IS NOT NULL AND MOVIMIENTOS != ''
+            ORDER BY MOVIMIENTOS", cn))
+                {
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            string valor = rd["MOVIMIENTOS"]?.ToString()?.Trim();
+                            if (!string.IsNullOrWhiteSpace(valor))
+                            {
+                                items.Add(new { movimiento = valor });
+                            }
+                        }
+                    }
+                }
+                return Json(items, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Obtiene los errores de la tabla Tickets_ModyMovIntelisis
+        /// </summary>
+        [HttpGet]
+        public JsonResult GetErrores()
+        {
+            var items = new List<object>();
+            try
+            {
+                using (var cn = new SqlConnection(_connectionString))
+                using (var cmd = new SqlCommand(@"
+            SELECT DISTINCT ERRORES 
+            FROM Tickets_ModyMovIntelisis 
+            WHERE ERRORES IS NOT NULL AND ERRORES != ''
+            ORDER BY ERRORES", cn))
+                {
+                    cn.Open();
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            string valor = rd["ERRORES"]?.ToString()?.Trim();
+                            if (!string.IsNullOrWhiteSpace(valor))
+                            {
+                                items.Add(new { error = valor });
+                            }
+                        }
+                    }
+                }
+                return Json(items, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// Guarda el formulario de escalación en Tickets_Formulario
+        /// </summary>
+        [HttpPost]
+        public async Task<ActionResult> GuardarFormularioEscalacion()
+        {
+            try
+            {
+                string requestBody;
+                using (var reader = new StreamReader(Request.InputStream))
+                    requestBody = await reader.ReadToEndAsync();
+
+                var model = JsonConvert.DeserializeObject<FormularioEscalacionModel>(requestBody);
+
+                if (model == null || string.IsNullOrWhiteSpace(model.CLAVE))
+                    return Json(new { success = false, message = "Datos incompletos." });
+
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    // Insertar en Tickets_Formulario
+                    var query = @"
+                INSERT INTO Tickets_Formulario 
+                    (CLAVE, USUARIO, PUESTO, CONSECUTIVO, PROBLEMA, PRE_SOLUCION)
+                VALUES 
+                    (@Clave, @Usuario, @Puesto, @Consecutivo, @Problema, @PreSolucion);
+                
+                UPDATE Tickets_Historico 
+                SET REASIGNADO = 'SI' 
+                WHERE CLAVE = @Clave;";
+
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Clave", model.CLAVE);
+                        command.Parameters.AddWithValue("@Usuario", (object)model.USUARIO ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Puesto", (object)model.PUESTO ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Consecutivo", (object)model.CONSECUTIVO ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Problema", (object)model.PROBLEMA ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@PreSolucion", (object)model.PRE_SOLUCION ?? DBNull.Value);
+
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+
+                return Json(new { success = true, message = "SE ESCALÓ TU TICKET" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// Reasigna el ticket de manera simple (escenario 2)
+        /// </summary>
+        [HttpPost]
+        public async Task<ActionResult> ReasignarTicketSimple()
+        {
+            try
+            {
+                string requestBody;
+                using (var reader = new StreamReader(Request.InputStream))
+                    requestBody = await reader.ReadToEndAsync();
+
+                var model = JsonConvert.DeserializeObject<ReasignarSimpleModel>(requestBody);
+
+                if (model == null || string.IsNullOrWhiteSpace(model.CLAVE))
+                    return Json(new { success = false, message = "Clave no proporcionada." });
+
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    var query = @"
+                UPDATE Tickets_Historico 
+                SET REASIGNADO = 'SI' 
+                WHERE CLAVE = @Clave;";
+
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Clave", model.CLAVE);
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+
+                return Json(new { success = true, message = "SE ESCALÓ TU TICKET" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        // Modelos para los endpoints
+        public class FormularioEscalacionModel
+        {
+            public string CLAVE { get; set; }
+            public string USUARIO { get; set; }
+            public string PUESTO { get; set; }
+            public string CONSECUTIVO { get; set; }  // Módulo + Movimiento + Error
+            public string PROBLEMA { get; set; }
+            public string PRE_SOLUCION { get; set; }
+        }
+
+        public class ReasignarSimpleModel
+        {
+            public string CLAVE { get; set; }
+        }
+
+
+
+
+
+
+        // ===============================================
+        // AGREGAR ESTE MÉTODO AL CONTROLADOR TicketsController
+        // ===============================================
+
+        [HttpGet]
+        public JsonResult ObtenerFormularioEscalacion(string clave)
+        {
+            if (string.IsNullOrWhiteSpace(clave))
+                return Json(new { success = false, message = "Clave no proporcionada." }, JsonRequestBehavior.AllowGet);
+
+            try
+            {
+                using (var conn = new SqlConnection(_connectionString))
+                {
+                    conn.Open();
+
+                    // Primero verificar si está reasignado
+                    string reasignado = null;
+                    using (var cmd = new SqlCommand(@"
+                SELECT REASIGNADO 
+                FROM Tickets_Historico 
+                WHERE CLAVE = @Clave", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Clave", clave);
+                        var result = cmd.ExecuteScalar();
+                        if (result != null && result != DBNull.Value)
+                        {
+                            reasignado = result.ToString()?.Trim().ToUpper();
+                        }
+                    }
+
+                    // Si no está reasignado, retornar
+                    if (reasignado != "SI")
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            tieneFormulario = false,
+                            reasignado = false
+                        }, JsonRequestBehavior.AllowGet);
+                    }
+
+                    // Buscar el formulario
+                    using (var cmd = new SqlCommand(@"
+                SELECT TOP 1
+                    ID,
+                    CLAVE,
+                    USUARIO,
+                    PUESTO,
+                    CONSECUTIVO,
+                    PROBLEMA,
+                    PRE_SOLUCION
+                FROM Tickets_Formulario
+                WHERE CLAVE = @Clave
+                ORDER BY ID DESC", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Clave", clave);
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                var formulario = new
+                                {
+                                    ID = reader["ID"],
+                                    CLAVE = reader["CLAVE"]?.ToString(),
+                                    USUARIO = reader["USUARIO"]?.ToString(),
+                                    PUESTO = reader["PUESTO"]?.ToString(),
+                                    CONSECUTIVO = reader["CONSECUTIVO"]?.ToString(),
+                                    PROBLEMA = reader["PROBLEMA"]?.ToString(),
+                                    PRE_SOLUCION = reader["PRE_SOLUCION"]?.ToString()
+                                };
+
+                                return Json(new
+                                {
+                                    success = true,
+                                    tieneFormulario = true,
+                                    reasignado = true,
+                                    formulario = formulario
+                                }, JsonRequestBehavior.AllowGet);
+                            }
+                        }
+                    }
+
+                    // Si está reasignado pero no tiene formulario (escalación simple)
+                    return Json(new
+                    {
+                        success = true,
+                        tieneFormulario = false,
+                        reasignado = true,
+                        message = "Ticket escalado sin formulario detallado"
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Error: " + ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }

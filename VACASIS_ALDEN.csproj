@@ -360,6 +360,7 @@
     <Compile Include="Models\Tabla_VacacionesGH.cs" />
     <Compile Include="Models\Tabla_VacacionesJefe.cs" />
     <Compile Include="Models\Rol.cs" />
+    <Compile Include="Models\TicketDTO.cs" />
     <Compile Include="Models\Usuarios.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -404,6 +405,7 @@
     <Content Include="CSS\Style_comisionistaDTL.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
     <Content Include="CSS\Style_DashboardTI.css" />
+    <Content Include="CSS\Style_DetalleTKT.css" />
     <Content Include="CSS\Style_futbol.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
     <Content Include="CSS\Style_inventARTICULO.css" />
@@ -483,6 +485,7 @@
     <Content Include="IMAGENES\historico_black.png" />
     <Content Include="IMAGENES\historico_white.png" />
     <Content Include="IMAGENES\hub.png" />
+    <Content Include="IMAGENES\IconoAlden_Blanco.png" />
     <Content Include="IMAGENES\IDA-negro.png" />
     <Content Include="IMAGENES\IDA-white.png" />
     <Content Include="IMAGENES\IDF-negro.png" />
@@ -663,6 +666,7 @@
     <Content Include="JS\script_comisionistaDTL.js" />
     <Content Include="JS\script_corpo.js" />
     <Content Include="JS\script_dashboardCorpo.js" />
+    <Content Include="JS\script_detalletkt.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_inventARTICULO.js" />
     <Content Include="JS\script_login.js" />
@@ -824,6 +828,7 @@
     <Content Include="Views\Reportes\ReporteConsejoR.cshtml" />
     <Content Include="Views\Autorizaciones\Autorizaciones.cshtml" />
     <Content Include="Views\Tickets\DashboardTI.cshtml" />
+    <Content Include="Views\Tickets\Detalle.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

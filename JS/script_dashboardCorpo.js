@@ -1,58 +1,12 @@
-﻿/* ==========================
-   DATA DEMO
-========================== */
-let tickets = [
-    {
-        id: 101,
-        title: "Error en el sistema de facturación",
-        client: "Empresa A",
-        status: "open",
-        priority: "high",
-        date: "2025-10-25",
-        description: "Los usuarios no pueden generar facturas desde el módulo de ventas."
-    },
-    {
-        id: 102,
-        title: "Solicitud de nuevo reporte",
-        client: "Empresa B",
-        status: "in-progress",
-        priority: "medium",
-        date: "2025-10-24",
-        description: "Necesitan un reporte personalizado de ventas por región."
-    },
-    {
-        id: 103,
-        title: "Problema de acceso",
-        client: "Cliente Individual",
-        status: "resolved",
-        priority: "high",
-        date: "2025-10-23",
-        description: "El usuario no puede acceder a su cuenta después del reset de contraseña."
-    },
-    {
-        id: 104,
-        title: "Actualización de información de contacto",
-        client: "Empresa C",
-        status: "closed",
-        priority: "low",
-        date: "2025-10-22",
-        description: "Cambio en la información de contacto del administrador del sistema."
-    },
-    {
-        id: 105,
-        title: "Error en cálculo de impuestos",
-        client: "Empresa A",
-        status: "open",
-        priority: "high",
-        date: "2025-10-21",
-        description: "El sistema no está calculando correctamente los impuestos para ventas internacionales."
-    }
-];
-
-// state
+﻿// ==========================
+//   STATE
+// ==========================
+let tickets = [];
 let currentTicketId = null;
 
-// DOM refs
+// ==========================
+//   DOM REFS
+// ==========================
 const ticketsTableBody = document.getElementById('tickets-table-body');
 const ticketModal = document.getElementById('ticket-modal');
 const modalTitle = document.getElementById('modal-title');
@@ -61,90 +15,230 @@ const closeModalBtn = document.getElementById('close-modal-btn');
 const cancelTicketBtn = document.getElementById('cancel-ticket');
 const saveTicketBtn = document.getElementById('save-ticket');
 const newTicketBtn = document.getElementById('new-ticket-btn');
+const refreshBtn = document.getElementById('refresh-table-btn');
 
 const ticketForm = document.getElementById('ticket-form');
 const ticketTitle = document.getElementById('ticket-title');
 const ticketDesc = document.getElementById('ticket-description');
 const ticketClient = document.getElementById('ticket-client');
-const ticketPriority = document.getElementById('ticket-priority');
 const ticketStatus = document.getElementById('ticket-status');
 
+// 🔹 NUEVOS selects
+const ticketArea = document.getElementById('ticket-area');
+const ticketCategory = document.getElementById('ticket-category');
+
 const statusFilter = document.getElementById('status-filter');
-const priorityFilter = document.getElementById('priority-filter');
 const dateFilter = document.getElementById('date-filter');
 const applyFiltersBtn = document.getElementById('apply-filters');
 const clearFiltersBtn = document.getElementById('clear-filters');
 const searchTicketsInput = document.getElementById('search-tickets');
 
-// RENDER TABLE
+// métricas
+const metricOpen = document.getElementById('metric-open');
+const metricInProgress = document.getElementById('metric-in-progress');
+const metricResolved = document.getElementById('metric-resolved');
+const metricClosed = document.getElementById('metric-closed');
+
+// ==========================
+//   HELPERS
+// ==========================
+
+// Normaliza el estatus de la BD ("ABIERTO", "EN PROCESO", etc.) a nuestros keys para CSS
+function normalizeStatusForUI(rawStatus) {
+    if (!rawStatus) return "";
+    const s = rawStatus.trim().toLowerCase();
+    if (s.includes("abierto")) return "open";
+    if (s.includes("proceso") || s.includes("progreso")) return "in-progress";
+    if (s.includes("resuelto")) return "resolved";
+    if (s.includes("cerrado") || s.includes("cerrada")) return "closed";
+    return s;
+}
+
+function statusKeyToLabel(key) {
+    switch (key) {
+        case 'open': return 'ABIERTO';
+        case 'in-progress': return 'EN PROGRESO';
+        case 'resolved': return 'RESUELTO';
+        case 'closed': return 'CERRADO';
+        default: return key || '';
+    }
+}
+
+function escapeHtml(str) {
+    return (str || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// ==========================
+//   LOOKUPS (ÁREAS, CATEGORÍAS)
+// ==========================
+async function fetchAreas() {
+    const r = await fetch('/Tickets/GetAreas', { headers: { 'Accept': 'application/json' } });
+    if (!r.ok) throw new Error('Error al cargar áreas');
+    return r.json();
+}
+
+async function fetchCategorias() {
+    const r = await fetch('/Tickets/GetCategorias', { headers: { 'Accept': 'application/json' } });
+    if (!r.ok) throw new Error('Error al cargar categorías');
+    return r.json();
+}
+
+function fillSelect(selectEl, items, valueKey, textKey, placeholder = 'Selecciona una opción') {
+    selectEl.innerHTML = `<option value="" disabled selected>${placeholder}</option>`;
+
+    if (!Array.isArray(items)) {
+        console.error('fillSelect esperaba un array pero recibió:', items);
+        return;
+    }
+
+    items.forEach(it => {
+        const opt = document.createElement('option');
+        const val = valueKey ? it[valueKey] : it;
+        const txt = textKey ? it[textKey] : it;
+        opt.value = (val ?? '').toString();
+        opt.textContent = (txt ?? '').toString();
+        selectEl.appendChild(opt);
+    });
+}
+
+async function preloadLookupOptions() {
+    try {
+        const [areas, categorias] = await Promise.all([fetchAreas(), fetchCategorias()]);
+        fillSelect(ticketArea, areas, 'area', 'area', 'Selecciona un área');
+        fillSelect(ticketCategory, categorias, 'Categoria', 'Categoria', 'Selecciona una categoría');
+    } catch (e) {
+        console.error('Error cargando lookups:', e);
+    }
+}
+
+// ==========================
+//   FETCH DATA FROM SERVER
+// ==========================
+async function loadTicketsFromServer() {
+    const sucursal = 'Corporativo';
+    try {
+        const resp = await fetch(`/Tickets/GetTickets?Sucursal=${encodeURIComponent(sucursal)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (!resp.ok) {
+            console.error('Error HTTP al cargar tickets:', resp.status, resp.statusText);
+            ticketsTableBody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+              <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
+              <div>Error al cargar tickets (${resp.status}).</div>
+            </div>
+          </td>
+        </tr>`;
+            return;
+        }
+
+        const data = await resp.json();
+
+        tickets = data.map(row => {
+            const uiStatus = normalizeStatusForUI(row.Estatus);
+
+            return {
+                id: row.Id,
+                title: row.Titulo || `Ticket ${row.Id}`,
+                client: row.Cliente || '',
+                status: uiStatus,
+                rawStatus: row.Estatus || '',
+                dateText: row.FechaTexto || '--/--/----',
+                dateISO: row.FechaISO || '',
+                description: row.Descripcion || '',
+                area: row.Area || '',
+                category: row.Categoria || ''
+            };
+        });
+
+        renderAll();
+    } catch (err) {
+        console.error('Excepción fetch tickets:', err);
+        ticketsTableBody.innerHTML = `
+      <tr>
+        <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+            <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
+            <div>No fue posible conectarse al servidor.</div>
+            <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
+          </div>
+        </td>
+      </tr>`;
+    }
+}
+
+// ==========================
+//   RENDER TABLE
+// ==========================
 function renderTicketsTable(list = tickets) {
     ticketsTableBody.innerHTML = '';
 
     if (!list.length) {
         ticketsTableBody.innerHTML = `
-        <tr>
-            <td colspan="7" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-                <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-                    <i class="fas fa-inbox" style="font-size:32px; color:var(--text-muted);"></i>
-                    <div>No se encontraron tickets con los criterios actuales.</div>
-                </div>
-            </td>
-        </tr>`;
+      <tr>
+        <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+            <i class="fas fa-inbox" style="font-size:32px; color:var(--text-muted);"></i>
+            <div>No se encontraron tickets con los criterios actuales.</div>
+          </div>
+        </td>
+      </tr>`;
         return;
     }
 
     list.forEach(t => {
-        const d = new Date(t.date);
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yyyy = d.getFullYear();
-        const formattedDate = dd + '/' + mm + '/' + yyyy;
-
-        // status badge map
         const statusMap = {
-            "open": { text: "Abierto", cls: "status-open" },
-            "in-progress": { text: "En Progreso", cls: "status-in-progress" },
-            "resolved": { text: "Resuelto", cls: "status-resolved" },
-            "closed": { text: "Cerrado", cls: "status-closed" }
+            "open": { text: "ABIERTO", cls: "status-open" },
+            "in-progress": { text: "EN PROGRESO", cls: "status-in-progress" },
+            "resolved": { text: "RESUELTO", cls: "status-resolved" },
+            "closed": { text: "CERRADO", cls: "status-closed" }
         };
 
-        const prioMap = {
-            "high": { text: "Alta", cls: "prio-high" },
-            "medium": { text: "Media", cls: "prio-medium" },
-            "low": { text: "Baja", cls: "prio-low" },
+        const statusInfo = statusMap[t.status] || {
+            text: t.rawStatus || t.status || '—',
+            cls: ""
         };
 
-        const statusInfo = statusMap[t.status] || { text: t.status, cls: "" };
-        const prioInfo = prioMap[t.priority] || { text: t.priority, cls: "" };
+        // Solo mostrar botón de ver para tickets EN PROGRESO, editar para el resto
+        let actionsHtml = "";
+        if (t.status === "in-progress") {
+            actionsHtml = `
+        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
+          <i class="fas fa-eye"></i>
+        </button>`;
+        } else {
+            actionsHtml = `
+        <button class="icon-btn edit-ticket" title="Editar" data-id="${t.id}">
+          <i class="fas fa-edit"></i>
+        </button>`;
+        }
 
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td><span class="ticket-id">#${t.id}</span></td>
-            <td>
-                <div class="ticket-title">${t.title}</div>
-                <div class="ticket-desc">${t.description}</div>
-            </td>
-            <td>${t.client}</td>
-            <td><span class="status-pill ${statusInfo.cls}">${statusInfo.text}</span></td>
-            <td>
-                <div class="priority-cell ${prioInfo.cls}">
-                    <span class="prio-dot"></span>
-                    <span>${prioInfo.text}</span>
-                </div>
-            </td>
-            <td>${formattedDate}</td>
-            <td class="actions-cell">
-                <button class="icon-btn edit-ticket" title="Editar" data-id="${t.id}">
-                    <i class="fas fa-edit"></i>
-                </button>
-                <button class="icon-btn delete-ticket" title="Eliminar" data-id="${t.id}">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </td>
-        `;
+      <td><span class="ticket-id">#${t.id ?? ''}</span></td>
+      <td>
+        <div class="ticket-title">${escapeHtml(t.title || '')}</div>
+        <div class="ticket-desc">${escapeHtml(t.description || '')}</div>
+      </td>
+      <td>${escapeHtml(t.client || '')}</td>
+      <td><span class="status-pill ${statusInfo.cls}">${statusInfo.text}</span></td>
+      <td>${t.dateText}</td>
+      <td class="actions-cell">${actionsHtml}</td>
+    `;
+
         ticketsTableBody.appendChild(row);
     });
 
+    // listeners dinámicos
     document.querySelectorAll('.edit-ticket').forEach(btn => {
         btn.addEventListener('click', e => {
             const id = parseInt(e.currentTarget.getAttribute('data-id'), 10);
@@ -152,26 +246,39 @@ function renderTicketsTable(list = tickets) {
         });
     });
 
-    document.querySelectorAll('.delete-ticket').forEach(btn => {
+    document.querySelectorAll('.view-ticket').forEach(btn => {
         btn.addEventListener('click', e => {
             const id = parseInt(e.currentTarget.getAttribute('data-id'), 10);
-            deleteTicket(id);
+            viewTicket(id);
         });
     });
 }
 
-// FILTERS + SEARCH
+// ==========================
+//   RENDER METRICS
+// ==========================
+function renderMetrics(list = tickets) {
+    const countByStatus = { open: 0, "in-progress": 0, resolved: 0, closed: 0 };
+    list.forEach(t => { if (countByStatus[t.status] !== undefined) countByStatus[t.status]++; });
+    metricOpen.textContent = countByStatus["open"];
+    metricInProgress.textContent = countByStatus["in-progress"];
+    metricResolved.textContent = countByStatus["resolved"];
+    metricClosed.textContent = countByStatus["closed"];
+}
+
+// ==========================
+//   FILTERS + SEARCH
+// ==========================
 function applyFilters() {
-    const st = statusFilter.value;
-    const pr = priorityFilter.value;
-    const dt = dateFilter.value;
-    const q = searchTicketsInput.value.trim().toLowerCase();
+    const st = statusFilter?.value ?? 'all';
+    const dt = dateFilter?.value ?? '';
+    const q = (searchTicketsInput?.value ?? '').trim().toLowerCase();
 
     let out = tickets.slice();
 
     if (st !== 'all') out = out.filter(t => t.status === st);
-    if (pr !== 'all') out = out.filter(t => t.priority === pr);
-    if (dt) out = out.filter(t => t.date === dt);
+    if (dt) out = out.filter(t => t.dateISO === dt);
+
     if (q) {
         out = out.filter(t => {
             const blob = `${t.id} ${t.title} ${t.description} ${t.client}`.toLowerCase();
@@ -180,22 +287,25 @@ function applyFilters() {
     }
 
     renderTicketsTable(out);
+    renderMetrics(out);
 }
 
 function clearFilters() {
-    statusFilter.value = 'all';
-    priorityFilter.value = 'all';
-    dateFilter.value = '';
-    searchTicketsInput.value = '';
-    renderTicketsTable();
+    if (statusFilter) statusFilter.value = 'all';
+    if (dateFilter) dateFilter.value = '';
+    if (searchTicketsInput) searchTicketsInput.value = '';
+    renderAll();
 }
 
-// MODAL HELPERS
+// ==========================
+//   MODAL HELPERS
+// ==========================
 function openNewTicketModal() {
     currentTicketId = null;
     modalTitle.textContent = 'Nuevo Ticket';
     modalSub.textContent = 'Captura la información del incidente / requerimiento';
     ticketForm.reset();
+    preloadLookupOptions();
     ticketModal.classList.add('open');
 }
 
@@ -207,11 +317,15 @@ function openEditModal(id) {
     modalTitle.textContent = 'Editar Ticket';
     modalSub.textContent = 'Actualiza los datos del ticket seleccionado';
 
-    ticketTitle.value = t.title;
-    ticketDesc.value = t.description;
-    ticketClient.value = t.client;
-    ticketPriority.value = t.priority;
-    ticketStatus.value = t.status;
+    ticketTitle.value = t.title || '';
+    ticketDesc.value = t.description || '';
+    ticketClient.value = t.client || '';
+    ticketStatus.value = t.status || 'EN PROGRESO';
+
+    preloadLookupOptions().then(() => {
+        if (t.area) ticketArea.value = t.area;
+        if (t.category) ticketCategory.value = t.category;
+    });
 
     ticketModal.classList.add('open');
 }
@@ -220,21 +334,24 @@ function closeModal() {
     ticketModal.classList.remove('open');
 }
 
-// SAVE / DELETE
-function saveTicket() {
+// ==========================
+//   SAVE / VIEW
+// ==========================
+async function saveTicket() {
     const title = ticketTitle.value.trim();
     const desc = ticketDesc.value.trim();
     const client = ticketClient.value.trim();
-    const prio = ticketPriority.value;
-    const stat = ticketStatus.value;
+    const statKey = ticketStatus.value;
+    const statLabel = statusKeyToLabel(statKey);
+    const area = ticketArea.value;
+    const categoria = ticketCategory.value;
 
-    if (!title || !desc || !client) {
-        alert('Por favor completa todos los campos obligatorios.');
+    if (!title || !desc || !client || !statKey || !area || !categoria) {
+        alert('Por favor completa todos los campos obligatorios (incluye Área y Categoría).');
         return;
     }
 
     if (currentTicketId) {
-        // update
         const idx = tickets.findIndex(t => t.id === currentTicketId);
         if (idx !== -1) {
             tickets[idx] = {
@@ -242,46 +359,108 @@ function saveTicket() {
                 title,
                 description: desc,
                 client,
-                priority: prio,
-                status: stat
+                status: statKey,
+                rawStatus: statLabel,
+                area,
+                category: categoria
             };
+
+            const nombreUsuario = window.globalCorreo || 'USUARIO';
+
+            try {
+                const response = await fetch('/Tickets/ActualizarEstatus', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ID: currentTicketId,
+                        ESTATUS: statLabel,
+                        CORREO: nombreUsuario,
+                        AREA: area,
+                        CATEGORIA: categoria
+                    })
+                });
+
+                if (!response.ok) {
+                    console.error('Error al actualizar el ticket en servidor');
+                }
+            } catch (err) {
+                console.error('Error conectando al servidor:', err);
+            }
         }
     } else {
-        // create
-        const newId = Math.max(...tickets.map(t => t.id)) + 1;
+        const newId = tickets.length ? Math.max(...tickets.map(t => parseInt(t.id || 0, 10))) + 1 : 1;
+
         tickets.unshift({
             id: newId,
             title,
             description: desc,
             client,
-            priority: prio,
-            status: stat,
-            date: new Date().toISOString().split('T')[0]
+            status: statKey,
+            rawStatus: statLabel,
+            area,
+            category: categoria,
+            dateText: new Date().toLocaleDateString('es-MX'),
+            dateISO: new Date().toISOString().split('T')[0]
         });
     }
 
-    renderTicketsTable();
+    renderAll();
     closeModal();
 }
 
-function deleteTicket(id) {
-    if (!confirm('¿Eliminar este ticket?')) return;
-    tickets = tickets.filter(t => t.id !== id);
-    renderTicketsTable();
+async function viewTicket(id) {
+    try {
+        const resp = await fetch(`/Tickets/ObtenerMessageId?id=${encodeURIComponent(id)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (!resp.ok) {
+            alert('No se pudo obtener el ticket.');
+            return;
+        }
+
+        const data = await resp.json();
+
+        if (!data.success) {
+            alert(data.message || 'No se encontró el MessageId.');
+            return;
+        }
+
+        const messageId = data.messageId;
+        const urlDetalle = `/Tickets/Detalle?messageId=${encodeURIComponent(messageId)}&correo=${encodeURIComponent(window.globalCorreo)}`;
+        window.open(urlDetalle, '_blank');
+    } catch (err) {
+        console.error('Error en viewTicket:', err);
+        alert('Error al intentar abrir el ticket.');
+    }
 }
 
-// EVENT LISTENERS
-applyFiltersBtn.addEventListener('click', applyFilters);
-clearFiltersBtn.addEventListener('click', clearFilters);
-searchTicketsInput.addEventListener('input', applyFilters);
-newTicketBtn.addEventListener('click', openNewTicketModal);
-closeModalBtn.addEventListener('click', closeModal);
-cancelTicketBtn.addEventListener('click', closeModal);
-saveTicketBtn.addEventListener('click', saveTicket);
+// ==========================
+//   RENDER ALL
+// ==========================
+function renderAll() {
+    renderTicketsTable(tickets);
+    renderMetrics(tickets);
+}
+
+// ==========================
+//   EVENT LISTENERS
+// ==========================
+applyFiltersBtn?.addEventListener('click', applyFilters);
+clearFiltersBtn?.addEventListener('click', clearFilters);
+searchTicketsInput?.addEventListener('input', applyFilters);
+newTicketBtn?.addEventListener('click', openNewTicketModal);
+closeModalBtn?.addEventListener('click', closeModal);
+cancelTicketBtn?.addEventListener('click', closeModal);
+saveTicketBtn?.addEventListener('click', saveTicket);
+refreshBtn?.addEventListener('click', loadTicketsFromServer);
 
 window.addEventListener('click', e => {
     if (e.target === ticketModal) closeModal();
 });
 
-// INIT
-renderTicketsTable();
+// ==========================
+//   INIT
+// ==========================
+loadTicketsFromServer();

@@ -29,14 +29,28 @@
 });
 
 
-document.addEventListener("DOMContentLoaded", () => {
-    var ticketcard = document.querySelector('.next5--card[data-acceso="Accs_Tickets"]');
-    ticketcard.addEventListener('click', function () {
-        window.location.href = "https://web.alden.mx:8102/login/auth";
-    });
+//document.addEventListener("DOMContentLoaded", () => {
+//    var ticketcard = document.querySelector('.next5--card[data-acceso="Accs_Tickets"]');
+//    ticketcard.addEventListener('click', function () {
+//        window.location.href = "https://web.alden.mx:8102/login/auth";
+//    });
     
-});
+//});
 
+//document.addEventListener("DOMContentLoaded", () => {
+//    var ticketcard = document.querySelector('.next5--card[data-acceso="Accs_Tickets"]');
+//    var user = "@gusuario.Nombre";
+//    var sucursal = "@gusuario.Sucursal";
+//    var correo = "@gusuario.Correo";
+
+//    ticketcard.addEventListener('click', function () {
+//        window.location.href = '@Url.Action("Tickets", "DashboardTI")'
+//            + '?nombre=' + encodeURIComponent(user)
+//            + '&sucursal=' + encodeURIComponent(sucursal)
+//            + '&correo=' + encodeURIComponent(correo);
+//    });
+
+//});
 
 
 //document.querySelector(".card.next--card").addEventListener("click", function () {
