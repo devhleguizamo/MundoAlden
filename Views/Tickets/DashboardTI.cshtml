@@ -13,8 +13,10 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
     <!-- STYLES -->
-    <link rel="stylesheet" href="~/CSS/Style_DashboardTI.css" />
+    <link rel="stylesheet" href="~/CSS/Style_DashboardTI.css"/>
 </head>
 <body>
 
@@ -299,12 +301,14 @@
         window.globalUser = "@Html.Raw(ViewBag.Nombre)";
         window.globalSucursal = "@Html.Raw(ViewBag.Sucursal)";
         window.globalCorreo = "@Html.Raw(ViewBag.Correo)";
+        window.btnreasignacion = "@Html.Raw(ViewBag.btnreasignacion)";
 
         document.addEventListener("DOMContentLoaded", function() {
             console.log('Variables globales en window:', {
                 usuario: window.globalUser,
                 sucursal: window.globalSucursal,
-                correo: window.globalCorreo
+                correo: window.globalCorreo,
+                btnreasignacion: window.btnreasignacion
             });
 
             // Actualizar interfaz
@@ -315,6 +319,6 @@
         });
     </script>
     <!-- ============= SCRIPTS ============= -->
-    <script src="~/JS/script_dashboardCorpo.js"></script>
+    <script src="~/JS/script_dashboardTI.js"></script>
 </body>
 </html>

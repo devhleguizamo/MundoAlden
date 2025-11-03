@@ -1,0 +1,324 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tickets · Dashboard CORPO</title>
+
+    <!-- ICONS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+    <!-- STYLES -->
+    <link rel="stylesheet" href="~/CSS/Style_DetalleTKT-C.css" />
+</head>
+<body>
+
+    <!-- ============= HEADER BAR ============= -->
+    <header class="header-bar">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">
+                    <img class="logo-img" src="https://web.alden.mx/Imagenes/AldenIcono.png" alt="Logo" />
+                </div>
+                <div>
+                    <div class="title-row">
+                        <h1 class="page-title">Dashboard TI</h1>
+                    </div>
+                    <div class="page-sub">Monitoreo en tiempo real de tickets y soporte</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input id="search-tickets"
+                       type="text"
+                       placeholder="Buscar ticket, cliente, descripción..." />
+            </div>
+
+            <div class="user-chip">
+                <div class="avatar">
+                    <img src="https://img.icons8.com/3d-fluency/94/user-male-circle.png" alt="Usuario" class="avatar-img">
+                </div>
+                <div class="user-meta">
+                    <span class="user-name">John Doe</span>
+                    <span class="user-role">Ing Soporte TI</span>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ============= MAIN WRAPPER ============= -->
+    <main class="main">
+
+        <!-- ============= METRICS GRID ============= -->
+        <section class="metrics-grid" id="metrics-grid">
+            <!-- Estas tarjetas se van a llenar dinámicamente vía JS.
+                 Dejamos placeholders para evitar que la UI se vea vacía al cargar. -->
+
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div>
+                        <div class="metric-label">Tickets Abiertos</div>
+                        <div class="metric-value" id="metric-open">--</div>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                </div>
+                <div class="metric-foot" id="metric-open-foot">
+                    Pendientes de atención
+                </div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div>
+                        <div class="metric-label">En Progreso</div>
+                        <div class="metric-value" id="metric-in-progress">--</div>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+                <div class="metric-foot" id="metric-in-progress-foot">
+                    Tickets asignados a soporte
+                </div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div>
+                        <div class="metric-label">Resueltos Hoy</div>
+                        <div class="metric-value" id="metric-resolved">--</div>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="metric-foot" id="metric-resolved-foot">
+                    Cerrados correctamente
+                </div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-head">
+                    <div>
+                        <div class="metric-label">Cerrados</div>
+                        <div class="metric-value" id="metric-closed">--</div>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+                <div class="metric-foot" id="metric-closed-foot">
+                    Sin acción pendiente
+                </div>
+            </article>
+        </section>
+
+        <!-- ============= FILTERS CARD ============= -->
+        <section class="filters-card">
+            <div class="filter-block">
+                <label class="filter-label" for="status-filter">Estatus</label>
+                <select id="status-filter" class="select-control">
+                    <option value="all">Todos</option>
+                    <option value="open">Abierto</option>
+                    <option value="in-progress">En Progreso</option>
+                    <option value="resolved">Resuelto</option>
+                    <option value="closed">Cerrado</option>
+                </select>
+            </div>
+
+
+
+            <div class="filter-block">
+                <label class="filter-label" for="date-filter">Fecha</label>
+                <input id="date-filter"
+                       class="input-control"
+                       type="date" />
+            </div>
+
+            <div class="filter-block">
+                <label class="filter-label" for="sucursal-filter">Sucursal</label>
+                <select id="sucursal-filter" class="select-control">
+                    <!-- Llena esto desde tu sesión/tu usuario o hardcode inicial.
+                         Este valor se manda al backend -->
+                    <option value="Corporativo">Corporativo</option>
+                    <option value="SUCURSAL SUR">Sucursal Sur</option>
+                    <option value="SUCURSAL CENTRO">Sucursal Centro</option>
+                </select>
+            </div>
+
+            <div class="filter-block btnFilters" style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button id="apply-filters" class="btn btn-primary">
+                    <i class="fas fa-filter"></i>
+                    <span>Aplicar</span>
+                </button>
+
+                <button id="clear-filters" class="btn btn-outline">
+                    <i class="fas fa-rotate-left"></i>
+                    <span>Limpiar</span>
+                </button>
+            </div>
+
+            <div class="filter-block" style="margin-left:auto;">
+                <button id="new-ticket-btn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    <span>Nuevo Ticket</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============= TABLE CARD ============= -->
+        <section class="table-card">
+            <div class="table-header-bar">
+                <h2>
+                    <i class="fas fa-headset"></i>
+                    Tickets Recientes
+                </h2>
+
+                <div class="table-header-actions">
+                    <button class="btn btn-ghost" id="refresh-table-btn">
+                        <i class="fas fa-arrows-rotate"></i>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Detalle</th>
+                        <th>Solicitante / Cliente</th>
+                        <th>Estatus</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tickets-table-body">
+                    <!-- Se llena dinámicamente desde JS usando fetch al backend -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- ============= MODAL NUEVO / EDITAR ============= -->
+    <div class="modal-wrap" id="ticket-modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div class="modal-title-zone">
+                    <div class="modal-title" id="modal-title">Nuevo Ticket</div>
+                    <div class="modal-sub" id="modal-sub">Captura la información del incidente / requerimiento</div>
+                </div>
+                <button class="modal-close-btn" id="close-modal-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="ticket-form">
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-title">Título / Asunto</label>
+                        <input id="ticket-title"
+                               class="form-control"
+                               type="text"
+                               placeholder="Ej. Error en facturación" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-description">Descripción</label>
+                        <textarea id="ticket-description"
+                                  class="form-control"
+                                  placeholder="Describe el problema o la solicitud"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-client">Cliente / Usuario</label>
+                        <input id="ticket-client"
+                               class="form-control"
+                               type="text"
+                               placeholder="Ej. Juan Pérez / Sucursal Centro" />
+                    </div>
+
+                    <!-- 🔹 NUEVO: ÁREA -->
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-area">Área</label>
+                        <select id="ticket-area" class="form-control">
+                            <option value="" disabled selected>Selecciona un área</option>
+                            <!-- opciones se llenan por JS -->
+                        </select>
+                    </div>
+
+                    <!-- 🔹 NUEVO: CATEGORÍA / Tipo de reporte -->
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-category">Categoría / Tipo de reporte</label>
+                        <select id="ticket-category" class="form-control">
+                            <option value="" disabled selected>Selecciona una categoría</option>
+                            <!-- opciones se llenan por JS -->
+                        </select>
+                    </div>
+
+                    <select id="ticket-status" class="form-control">
+                        <option value="" disabled selected>Selecciona un estatus</option>
+                        <option value="in-progress">EN PROGRESO</option>
+                        <!-- Opciones disponibles pero ocultas por ahora -->
+                        <option value="open" style="display:none">ABIERTO</option>
+                        <option value="resolved" style="display:none">RESUELTO</option>
+                        <option value="closed" style="display:none">CERRADO</option>
+                    </select>
+
+                </form>
+            </div>
+
+            <div class="modal-foot">
+                <button class="btn btn-outline" id="cancel-ticket">
+                    <i class="fas fa-ban"></i>
+                    <span>Cancelar</span>
+                </button>
+
+                <button class="btn btn-primary" id="save-ticket">
+                    <i class="fas fa-save"></i>
+                    <span>Guardar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales en el objeto window
+        window.globalUser = "@Html.Raw(ViewBag.Nombre)";
+        window.globalSucursal = "@Html.Raw(ViewBag.Sucursal)";
+        window.globalCorreo = "@Html.Raw(ViewBag.Correo)";
+        window.btnreasignacion = "@Html.Raw(ViewBag.btnreasignacion)";
+
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log('Variables globales en window:', {
+                usuario: window.globalUser,
+                sucursal: window.globalSucursal,
+                correo: window.globalCorreo,
+                btnreasignacion: window.btnreasignacion
+            });
+
+            // Actualizar interfaz
+            const userNameElement = document.querySelector('.user-name');
+            if (userNameElement && window.globalUser) {
+                userNameElement.textContent = window.globalUser;
+            }
+        });
+    </script>
+    <!-- ============= SCRIPTS ============= -->
+    <script src="~/JS/script_dashboardCORPO.js"></script>
+</body>
+</html>

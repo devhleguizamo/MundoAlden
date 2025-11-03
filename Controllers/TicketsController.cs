@@ -17,11 +17,21 @@ namespace VACASIS_ALDEN.Controllers
         // ==========================
         //  VISTAS
         // ==========================
-        public ActionResult DashboardTI(string nombre, string sucursal, string correo)
+        public ActionResult DashboardTI(string nombre, string sucursal, string correo, bool? btnreasignacion)
         {
             ViewBag.Nombre = nombre ?? string.Empty;
             ViewBag.Sucursal = sucursal ?? string.Empty;
             ViewBag.Correo = correo ?? string.Empty;
+            ViewBag.btnreasignacion = btnreasignacion ?? false;
+            return View();
+        }
+
+        public ActionResult DashboardCORPO(string nombre, string sucursal, string correo, bool? btnreasignacion)
+        {
+            ViewBag.Nombre = nombre ?? string.Empty;
+            ViewBag.Sucursal = sucursal ?? string.Empty;
+            ViewBag.Correo = correo ?? string.Empty;
+            ViewBag.btnreasignacion = btnreasignacion ?? false;
             return View();
         }
 
@@ -58,6 +68,61 @@ namespace VACASIS_ALDEN.Controllers
                        SOLICITUD,
                        USUARIO,
                        ESTATUS,
+                       INICIO,
+                       SUCURSAL
+                FROM Tickets_Tablero
+                WHERE SUCURSAL = @Sucursal
+                ORDER BY INICIO DESC;
+            ", conn))
+            {
+                cmd.Parameters.Add("@Sucursal", SqlDbType.VarChar).Value = (object)Sucursal ?? DBNull.Value;
+
+                conn.Open();
+
+                using (var rdr = cmd.ExecuteReader())
+                {
+                    while (rdr.Read())
+                    {
+                        DateTime? fechaInicio = rdr["INICIO"] != DBNull.Value
+                            ? (DateTime?)Convert.ToDateTime(rdr["INICIO"])
+                            : null;
+
+                        var t = new TicketDTO
+                        {
+                            Id = rdr["ID"] != DBNull.Value ? Convert.ToInt32(rdr["ID"]) : 0,
+                            Titulo = rdr["ASUNTO"] != DBNull.Value ? rdr["ASUNTO"].ToString() : string.Empty,
+                            Descripcion = rdr["SOLICITUD"] != DBNull.Value ? rdr["SOLICITUD"].ToString() : string.Empty,
+                            Cliente = rdr["USUARIO"] != DBNull.Value ? rdr["USUARIO"].ToString() : string.Empty,
+                            Estatus = rdr["ESTATUS"] != DBNull.Value ? rdr["ESTATUS"].ToString() : string.Empty,
+                            FechaInicio = fechaInicio,
+                            FechaTexto = fechaInicio.HasValue ? fechaInicio.Value.ToString("dd/MM/yyyy") : "--/--/----",
+                            FechaISO = fechaInicio.HasValue ? fechaInicio.Value.ToString("yyyy-MM-dd") : string.Empty,
+                            Sucursal = rdr["SUCURSAL"] != DBNull.Value ? rdr["SUCURSAL"].ToString() : string.Empty
+                        };
+
+                        result.Add(t);
+                    }
+                }
+            }
+
+            return Json(result, JsonRequestBehavior.AllowGet);
+        }
+
+        // ==========================
+        //  DATA CORPO (TABLERO)
+        // ==========================
+        [HttpGet]
+        public ActionResult GetTicketsCORPO(string Sucursal)
+        {
+            var result = new List<TicketDTO>();
+
+            using (var conn = new SqlConnection(_connectionString))
+            using (var cmd = new SqlCommand(@"
+                SELECT ID,
+                       ASUNTO,
+                       SOLICITUD,
+                       USUARIO,
+                       ESTATUS_REASIGNADO,
                        INICIO,
                        SUCURSAL
                 FROM Tickets_Tablero
@@ -903,7 +968,7 @@ WHERE ID = @Id;";
                     (@Clave, @Usuario, @Puesto, @Consecutivo, @Problema, @PreSolucion);
                 
                 UPDATE Tickets_Historico 
-                SET REASIGNADO = 'SI' 
+                SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO' 
                 WHERE CLAVE = @Clave;";
 
                     using (var command = new SqlCommand(query, connection))
@@ -950,7 +1015,7 @@ WHERE ID = @Id;";
 
                     var query = @"
                 UPDATE Tickets_Historico 
-                SET REASIGNADO = 'SI' 
+                SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO' 
                 WHERE CLAVE = @Clave;";
 
                     using (var command = new SqlCommand(query, connection))

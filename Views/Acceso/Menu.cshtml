@@ -1011,15 +1011,30 @@
     document.addEventListener("DOMContentLoaded", () => {
         var ticketcard = document.querySelector('.next5--card');
         var user = "@gusuario.Nombre";
-        var sucursal = "@gusuario.Sucursal";
+        var sucursal = "@gusuario.Sucursal";//"Coporativo2";
         var correo = "@gusuario.Correo";
+        var btnreasignacion = true;
 
-        ticketcard.addEventListener('click', function () {
-            window.location.href = '@Url.Action("DashboardTI", "Tickets")'
-                + '?nombre=' + encodeURIComponent(user)
-                + '&sucursal=' + encodeURIComponent(sucursal)
-                + '&correo=' + encodeURIComponent(correo);
-        });
+        if (sucursal === 'Corporativo') {
+            ticketcard.addEventListener('click', function () {
+                window.location.href = '@Url.Action("DashboardCORPO", "Tickets")'
+                    + '?nombre=' + encodeURIComponent(user)
+                    + '&sucursal=' + encodeURIComponent(sucursal)
+                    + '&correo=' + encodeURIComponent(correo)
+                    + '&btnreasignacion=' + encodeURIComponent(btnreasignacion);
+            });
+
+        } else {
+            ticketcard.addEventListener('click', function () {
+                window.location.href = '@Url.Action("DashboardTI", "Tickets")'
+                    + '?nombre=' + encodeURIComponent(user)
+                    + '&sucursal=' + encodeURIComponent(sucursal)
+                    + '&correo=' + encodeURIComponent(correo)
+                    + '&btnreasignacion=' + encodeURIComponent(btnreasignacion);
+            });
+
+        }
+
 
     });
 

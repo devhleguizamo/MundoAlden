@@ -405,6 +405,7 @@
     <Content Include="CSS\Style_comisionistaDTL.css" />
     <Content Include="CSS\Style_controlAsistencia.css" />
     <Content Include="CSS\Style_DashboardTI.css" />
+    <Content Include="CSS\Style_DetalleTKT-C.css" />
     <Content Include="CSS\Style_DetalleTKT.css" />
     <Content Include="CSS\Style_futbol.css" />
     <Content Include="CSS\Style_inventario_sistemas.css" />
@@ -665,7 +666,8 @@
     <Content Include="JS\script_comisionista.js" />
     <Content Include="JS\script_comisionistaDTL.js" />
     <Content Include="JS\script_corpo.js" />
-    <Content Include="JS\script_dashboardCorpo.js" />
+    <Content Include="JS\script_dashboardCORPO.js" />
+    <Content Include="JS\script_dashboardTI.js" />
     <Content Include="JS\script_detalletkt.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_inventARTICULO.js" />
@@ -829,6 +831,7 @@
     <Content Include="Views\Autorizaciones\Autorizaciones.cshtml" />
     <Content Include="Views\Tickets\DashboardTI.cshtml" />
     <Content Include="Views\Tickets\Detalle.cshtml" />
+    <Content Include="Views\Tickets\DashboardCORPO.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

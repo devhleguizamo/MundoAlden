@@ -1056,39 +1056,68 @@ function cerrarModalVisualizacion() {
 
 async function verificarYMostrarFormulario() {
     const clave = getClave();
+
     if (!clave) return;
 
     try {
         const data = await fetchJson(`/Tickets/ObtenerFormularioEscalacion?clave=${encodeURIComponent(clave)}`);
 
         const btnVerFormulario = document.getElementById('btn-ver-formulario');
+        const btnReasignar = document.getElementById('btn-reasignar');
 
-        if (data.success && data.reasignado) {
-            // Mostrar el botón
+        // CONDICIÓN 1: Mostrar botón "Ver Escalación" solo si tiene formulario detallado
+        if (data.success && data.tieneFormulario && data.formulario) {
             if (btnVerFormulario) {
                 btnVerFormulario.style.display = 'inline-flex';
-
-                if (data.tieneFormulario && data.formulario) {
-                    // Guardar los datos para mostrarlos después
-                    btnVerFormulario.dataset.formulario = JSON.stringify(data.formulario);
-                    btnVerFormulario.title = 'Ver detalles de la escalación';
-                } else {
-                    // Escalación simple sin formulario
-                    btnVerFormulario.title = 'Ticket escalado sin formulario detallado';
-                    btnVerFormulario.disabled = true;
-                    btnVerFormulario.style.opacity = '0.6';
-                }
+                btnVerFormulario.disabled = false;
+                btnVerFormulario.style.opacity = '1';
+                btnVerFormulario.style.cursor = 'pointer';
+                btnVerFormulario.dataset.formulario = JSON.stringify(data.formulario);
+                btnVerFormulario.title = 'Ver detalles de la escalación';
             }
         } else {
-            // Ocultar el botón si no está reasignado
             if (btnVerFormulario) {
                 btnVerFormulario.style.display = 'none';
+                btnVerFormulario.disabled = true;
+                btnVerFormulario.style.opacity = '0';
             }
         }
+
+        // CONDICIÓN 2: Bloquear botón "Reasignar" si el ticket ya está reasignado
+        if (data.success && data.reasignado) {
+            if (btnReasignar) {
+                btnReasignar.disabled = true;
+                btnReasignar.style.opacity = '0.5';
+                btnReasignar.style.cursor = 'not-allowed';
+                btnReasignar.title = 'Este ticket ya fue escalado';
+            }
+        } else {
+            if (btnReasignar) {
+                btnReasignar.disabled = false;
+                btnReasignar.style.opacity = '1';
+                btnReasignar.style.cursor = 'pointer';
+                btnReasignar.title = 'Escalar este ticket';
+            }
+        }
+
     } catch (error) {
-        console.error('Error al verificar formulario:', error);
+        const btnVerFormulario = document.getElementById('btn-ver-formulario');
+        const btnReasignar = document.getElementById('btn-reasignar');
+
+        if (btnVerFormulario) {
+            btnVerFormulario.style.display = 'none';
+            btnVerFormulario.disabled = true;
+        }
+
+        if (btnReasignar) {
+            btnReasignar.disabled = false;
+            btnReasignar.style.opacity = '1';
+            btnReasignar.style.cursor = 'pointer';
+            btnReasignar.title = 'Escalar este ticket';
+        }
     }
 }
+
 
 function initVisualizacionFormulario() {
     // Crear el modal de visualización
