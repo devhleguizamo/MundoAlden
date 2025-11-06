@@ -40,7 +40,7 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
-        public ActionResult Detalle(string messageId, string correo)
+        public ActionResult Detalle(string messageId, string correo, bool? btnreasignacion)
         {
             if (string.IsNullOrEmpty(messageId))
             {
@@ -50,6 +50,8 @@ namespace VACASIS_ALDEN.Controllers
 
             ViewBag.MessageId = messageId;
             ViewBag.Correo = correo;
+            ViewBag.btnreasignacion = btnreasignacion ?? false;
+
             return View();
         }
 
@@ -118,18 +120,22 @@ namespace VACASIS_ALDEN.Controllers
 
             using (var conn = new SqlConnection(_connectionString))
             using (var cmd = new SqlCommand(@"
-                SELECT ID,
-                       ASUNTO,
-                       SOLICITUD,
-                       USUARIO,
-                       ESTATUS_REASIGNADO,
-                       INICIO,
-                       SUCURSAL
+                SELECT 
+                    ID,
+                    ASUNTO,
+                    SOLICITUD,
+                    USUARIO,
+                    ESTATUS_REASIGNADO,
+                    INICIO,
+                    SUCURSAL,
+                    AREA,           -- ⬅️ agregado
+                    CATEGORIA       -- ⬅️ agregado
                 FROM Tickets_Tablero
-                WHERE SUCURSAL = @Sucursal
+                WHERE REASIGNADO = 'SI' OR SUCURSAL = 'Corporativo'
                 ORDER BY INICIO DESC;
             ", conn))
             {
+                // Nota: el parámetro @Sucursal no se usa en el WHERE actual; puedes quitarlo o usarlo si lo necesitas.
                 cmd.Parameters.Add("@Sucursal", SqlDbType.VarChar).Value = (object)Sucursal ?? DBNull.Value;
 
                 conn.Open();
@@ -148,11 +154,15 @@ namespace VACASIS_ALDEN.Controllers
                             Titulo = rdr["ASUNTO"] != DBNull.Value ? rdr["ASUNTO"].ToString() : string.Empty,
                             Descripcion = rdr["SOLICITUD"] != DBNull.Value ? rdr["SOLICITUD"].ToString() : string.Empty,
                             Cliente = rdr["USUARIO"] != DBNull.Value ? rdr["USUARIO"].ToString() : string.Empty,
-                            Estatus = rdr["ESTATUS"] != DBNull.Value ? rdr["ESTATUS"].ToString() : string.Empty,
+                            Estatus = rdr["ESTATUS_REASIGNADO"] != DBNull.Value ? rdr["ESTATUS_REASIGNADO"].ToString() : string.Empty,
                             FechaInicio = fechaInicio,
                             FechaTexto = fechaInicio.HasValue ? fechaInicio.Value.ToString("dd/MM/yyyy") : "--/--/----",
                             FechaISO = fechaInicio.HasValue ? fechaInicio.Value.ToString("yyyy-MM-dd") : string.Empty,
-                            Sucursal = rdr["SUCURSAL"] != DBNull.Value ? rdr["SUCURSAL"].ToString() : string.Empty
+                            Sucursal = rdr["SUCURSAL"] != DBNull.Value ? rdr["SUCURSAL"].ToString() : string.Empty,
+
+                            // ⬇️ NUEVO: mapeo para el front
+                            Area = rdr["AREA"] != DBNull.Value ? rdr["AREA"].ToString() : string.Empty,
+                            Categoria = rdr["CATEGORIA"] != DBNull.Value ? rdr["CATEGORIA"].ToString() : string.Empty
                         };
 
                         result.Add(t);
@@ -162,6 +172,7 @@ namespace VACASIS_ALDEN.Controllers
 
             return Json(result, JsonRequestBehavior.AllowGet);
         }
+
 
         // ==========================
         //  LOOKUPS: AREAS / CATEGORIAS
@@ -224,21 +235,21 @@ namespace VACASIS_ALDEN.Controllers
             {
                 using (var cn = new SqlConnection(_connectionString))
                 using (var cmd = new SqlCommand(@"
-SELECT 
-    CASE 
-        WHEN t1.subtipo = 0 THEN UPPER(t1.nombre)
-        ELSE '  ' + UPPER(t1.nombre)
-    END as categoria
-FROM Tickets_TipoReporte t1
-WHERE t1.deleted = 0
-AND (t1.subtipo = 0 OR t1.subtipo = 1)
-ORDER BY 
-    CASE 
-        WHEN t1.subtipo = 0 THEN t1.id 
-        ELSE t1.padre 
-    END,
-    t1.subtipo,
-    t1.id;", cn))
+                    SELECT 
+                        CASE 
+                            WHEN t1.subtipo = 0 THEN UPPER(t1.nombre)
+                            ELSE '  ' + UPPER(t1.nombre)
+                        END as categoria
+                    FROM Tickets_TipoReporte t1
+                    WHERE t1.deleted = 0
+                    AND (t1.subtipo = 0 OR t1.subtipo = 1)
+                    ORDER BY 
+                        CASE 
+                            WHEN t1.subtipo = 0 THEN t1.id 
+                            ELSE t1.padre 
+                        END,
+                        t1.subtipo,
+                        t1.id;", cn))
                 {
                     cn.Open();
                     using (var rd = cmd.ExecuteReader())
@@ -288,12 +299,12 @@ ORDER BY
                     await connection.OpenAsync();
 
                     var query = @"
-UPDATE Tickets_Historico
-SET ASIGNADO = @Asignado,
-    ESTATUS  = @Estatus,
-    AREA     = COALESCE(@Area, AREA),
-    CATEGORIA= COALESCE(@Categoria, CATEGORIA)
-WHERE ID = @Id;";
+                        UPDATE Tickets_Historico
+                        SET ASIGNADO = @Asignado,
+                            ESTATUS  = @Estatus,
+                            AREA     = COALESCE(@Area, AREA),
+                            CATEGORIA= COALESCE(@Categoria, CATEGORIA)
+                        WHERE ID = @Id;";
 
                     using (var command = new SqlCommand(query, connection))
                     {
@@ -302,6 +313,61 @@ WHERE ID = @Id;";
                         command.Parameters.AddWithValue("@Asignado", (object)model.CORREO ?? DBNull.Value);
                         command.Parameters.AddWithValue("@Area", (object)model.AREA ?? DBNull.Value);
                         command.Parameters.AddWithValue("@Categoria", (object)model.CATEGORIA ?? DBNull.Value);
+
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+
+                return Json(new { success = true, message = "Actualizado correctamente." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error al actualizar el ticket: {ex.Message}" });
+            }
+        }
+
+
+        // ======================
+        //  UPDATE ESTATUS CORPO
+        // ======================
+        [HttpPost]
+        public async Task<ActionResult> ActualizarEstatusCORPO()
+        {
+            try
+            {
+                string requestBody;
+                using (var reader = new StreamReader(Request.InputStream))
+                    requestBody = await reader.ReadToEndAsync();
+
+                var model = JsonConvert.DeserializeObject<TicketUpdateModel>(requestBody);
+                if (model == null)
+                    return Json(new { success = false, message = "Datos incompletos." });
+
+                // Obtener la fecha y hora actual del servidor de la aplicación
+                var fechaActual = DateTime.Now; // o DateTime.UtcNow si necesitas UTC
+
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    var query = @"
+                        UPDATE Tickets_Historico
+                        SET 
+                            NOMBRE_REASIGNADO = @Asignado,
+                            INICIO_REASIGNADO = @InicioReasignado,
+                            ESTATUS_REASIGNADO = @Estatus,
+                            AREA = COALESCE(@Area, AREA),
+                            CATEGORIA = COALESCE(@Categoria, CATEGORIA)
+                        WHERE ID = @Id;";
+
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Id", model.ID);
+                        command.Parameters.AddWithValue("@Estatus", (object)model.ESTATUS ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Asignado", (object)model.CORREO ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Area", (object)model.AREA ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@Categoria", (object)model.CATEGORIA ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@InicioReasignado", fechaActual); // <-- Aquí va la fecha desde C#
 
                         await command.ExecuteNonQueryAsync();
                     }
@@ -448,17 +514,15 @@ WHERE ID = @Id;";
         {
             if (string.IsNullOrWhiteSpace(clave))
                 return Json(new { items = new object[0] }, JsonRequestBehavior.AllowGet);
-
             var items = new List<object>();
-
             try
             {
                 using (var cn = new SqlConnection(_connectionString))
                 using (var cmd = new SqlCommand(@"
-            SELECT ID, USUARIO, RESPUESTA, CLAVE
-            FROM Tickets_Detalle
-            WHERE CLAVE = @Clave
-            ORDER BY ID ASC;", cn))
+                    SELECT ID, USUARIO, RESPUESTA, CLAVE, FECHA
+                    FROM Tickets_Detalle
+                    WHERE CLAVE = @Clave
+                    ORDER BY ID ASC;", cn))
                 {
                     cmd.Parameters.AddWithValue("@Clave", clave);
                     cn.Open();
@@ -471,12 +535,14 @@ WHERE ID = @Id;";
                                 ID = rd["ID"],
                                 USUARIO = rd["USUARIO"]?.ToString(),
                                 RESPUESTA = rd["RESPUESTA"]?.ToString(),
-                                CLAVE = rd["CLAVE"]?.ToString()
+                                CLAVE = rd["CLAVE"]?.ToString(),
+                                FECHA = rd["FECHA"] != DBNull.Value
+                                    ? Convert.ToDateTime(rd["FECHA"]).ToString("dd/MM/yyyy HH:mm")
+                                    : ""
                             });
                         }
                     }
                 }
-
                 return Json(new { items }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -518,14 +584,19 @@ WHERE ID = @Id;";
 
             try
             {
+                // Obtener la fecha y hora actual desde la aplicación
+                var fechaActual = DateTime.Now; // o DateTime.UtcNow si prefieres UTC
+
                 using (var cn = new SqlConnection(_connectionString))
                 using (var cmd = new SqlCommand(@"
-            INSERT INTO Tickets_Detalle (USUARIO, RESPUESTA, CLAVE)
-            VALUES (@Usuario, @Respuesta, @Clave);", cn))
+                    INSERT INTO Tickets_Detalle (USUARIO, RESPUESTA, CLAVE, FECHA)
+                    VALUES (@Usuario, @Respuesta, @Clave, @FechaRespuesta);", cn))
                 {
                     cmd.Parameters.AddWithValue("@Usuario", usuario);
                     cmd.Parameters.AddWithValue("@Respuesta", respuesta);
                     cmd.Parameters.AddWithValue("@Clave", clave);
+                    cmd.Parameters.AddWithValue("@FechaRespuesta", fechaActual); // <-- Fecha desde C#
+
                     cn.Open();
                     cmd.ExecuteNonQuery();
                 }
@@ -968,7 +1039,7 @@ WHERE ID = @Id;";
                     (@Clave, @Usuario, @Puesto, @Consecutivo, @Problema, @PreSolucion);
                 
                 UPDATE Tickets_Historico 
-                SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO' 
+                SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO', ESTATUS = 'ESCALADO' 
                 WHERE CLAVE = @Clave;";
 
                     using (var command = new SqlCommand(query, connection))
@@ -1015,7 +1086,7 @@ WHERE ID = @Id;";
 
                     var query = @"
                 UPDATE Tickets_Historico 
-                SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO' 
+                SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO', ESTATUS = 'ESCALADO' 
                 WHERE CLAVE = @Clave;";
 
                     using (var command = new SqlCommand(query, connection))
@@ -1155,6 +1226,197 @@ WHERE ID = @Id;";
                     success = false,
                     message = "Error: " + ex.Message
                 }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+
+
+
+        // ==========================
+        //  CERRAR TICKET (cálculos en C#)
+        // ==========================
+        public class CerrarTicketModel
+        {
+            public string CLAVE { get; set; }
+            public string USUARIO { get; set; }
+        }
+
+        // Normaliza un TimeSpan para que sea válido en SQL Server time(7)
+        // - Evita negativos
+        // - Si supera 24h, hace módulo de 24h (time no soporta duración > 24h)
+        private static TimeSpan? ToSqlTimeOrNull(TimeSpan? ts)
+        {
+            if (!ts.HasValue) return null;
+            var val = ts.Value;
+            if (val < TimeSpan.Zero) val = TimeSpan.Zero;
+            if (val >= TimeSpan.FromDays(1))
+                val = TimeSpan.FromTicks(val.Ticks % TimeSpan.TicksPerDay);
+            return val;
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> CerrarTicket()
+        {
+            try
+            {
+                // Leer JSON del body
+                string requestBody;
+                using (var reader = new StreamReader(Request.InputStream))
+                    requestBody = await reader.ReadToEndAsync();
+
+                var model = JsonConvert.DeserializeObject<CerrarTicketModel>(requestBody);
+                if (model == null || string.IsNullOrWhiteSpace(model.CLAVE))
+                    return Json(new { success = false, message = "Parámetros incompletos (CLAVE requerido)." });
+
+                // Tiempos calculados en C#
+                var ahora = DateTime.Now;     // instante exacto de cierre
+                var hoy = ahora.Date;        // para columna DATE (CIERRE)
+
+                // Datos actuales del ticket
+                int? idHistorico = null;
+                string estatusActual = null;
+                string reasignadoFlag = null;
+                DateTime? inicio = null;
+                DateTime? inicioReasignado = null;
+
+                using (var cn = new SqlConnection(_connectionString))
+                {
+                    await cn.OpenAsync();
+                    using (var tx = cn.BeginTransaction())
+                    {
+                        try
+                        {
+                            // 1) Leer estado actual
+                            using (var cmd = new SqlCommand(@"
+                        SELECT TOP 1 ID, ESTATUS, REASIGNADO, INICIO, INICIO_REASIGNADO
+                        FROM Tickets_Historico
+                        WHERE CLAVE = @Clave;", cn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@Clave", model.CLAVE);
+                                using (var rd = await cmd.ExecuteReaderAsync())
+                                {
+                                    if (!await rd.ReadAsync())
+                                    {
+                                        tx.Rollback();
+                                        return Json(new { success = false, message = "No se encontró el ticket." });
+                                    }
+
+                                    idHistorico = rd["ID"] != DBNull.Value ? Convert.ToInt32(rd["ID"]) : (int?)null;
+                                    estatusActual = rd["ESTATUS"] as string;
+                                    reasignadoFlag = rd["REASIGNADO"] as string;
+                                    inicio = rd["INICIO"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(rd["INICIO"]) : null;
+                                    inicioReasignado = rd["INICIO_REASIGNADO"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(rd["INICIO_REASIGNADO"]) : null;
+                                }
+                            }
+
+                            // 2) Idempotencia
+                            if (!string.IsNullOrWhiteSpace(estatusActual) &&
+                                estatusActual.Trim().Equals("CERRADO", StringComparison.OrdinalIgnoreCase))
+                            {
+                                tx.Commit();
+                                return Json(new { success = true, message = "El ticket ya estaba cerrado." });
+                            }
+
+                            // 3) Calcular duraciones en C#
+                            //    TIEMPO = ahora - INICIO (para columna time(7))
+                            TimeSpan? tsTotal = (inicio.HasValue) ? (ahora - inicio.Value) : (TimeSpan?)null;
+                            tsTotal = ToSqlTimeOrNull(tsTotal);
+
+                            //    Duración reasignación (si aplica). Tu tabla no tiene columna de duración,
+                            //    pero calculamos por si luego la agregas o la necesitas para otra cosa.
+                            TimeSpan? tsReasignado = (inicioReasignado.HasValue) ? (ahora - inicioReasignado.Value) : (TimeSpan?)null;
+                            tsReasignado = ToSqlTimeOrNull(tsReasignado);
+
+                            bool esReasignado = string.Equals((reasignadoFlag ?? "").Trim(), "SI", StringComparison.OrdinalIgnoreCase);
+
+                            // 4) UPDATE según si está reasignado
+                            if (esReasignado)
+                            {
+                                using (var cmd = new SqlCommand(@"
+                                    UPDATE Tickets_Historico
+                                    SET ESTATUS = 'CERRADO',
+                                        CIERRE  = @CierreDate,       -- DATE (del lado C#)
+                                        TIEMPO  = @Tiempo,           -- TIME(7) (calculado en C#)
+                                        CIERRE_REASIGNADO = @Ahora,  -- DATETIME (C#)
+                                        ESTATUS_REASIGNADO = 'CERRADO'
+                                    WHERE CLAVE = @Clave;", cn, tx))
+                                {
+                                    cmd.Parameters.Add("@CierreDate", SqlDbType.Date).Value = hoy;
+                                    if (tsTotal.HasValue)
+                                        cmd.Parameters.Add("@Tiempo", SqlDbType.Time).Value = tsTotal.Value;
+                                    else
+                                        cmd.Parameters.Add("@Tiempo", SqlDbType.Time).Value = (object)DBNull.Value;
+
+                                    cmd.Parameters.Add("@Ahora", SqlDbType.DateTime).Value = ahora;
+                                    cmd.Parameters.AddWithValue("@Clave", model.CLAVE);
+
+                                    var rows = await cmd.ExecuteNonQueryAsync();
+                                    if (rows == 0)
+                                    {
+                                        tx.Rollback();
+                                        return Json(new { success = false, message = "No fue posible cerrar el ticket (reasignado)." });
+                                    }
+                                }
+
+                            }
+                            else
+                            {
+                                using (var cmd = new SqlCommand(@"
+                                    UPDATE Tickets_Historico
+                                    SET ESTATUS = 'CERRADO',
+                                        CIERRE  = @CierreDate,   -- DATE (C#)
+                                        TIEMPO  = @Tiempo        -- TIME(7) (C#)
+                                    WHERE CLAVE = @Clave;", cn, tx))
+                                {
+                                    cmd.Parameters.Add("@CierreDate", SqlDbType.Date).Value = hoy;
+                                    if (tsTotal.HasValue)
+                                        cmd.Parameters.Add("@Tiempo", SqlDbType.Time).Value = tsTotal.Value;
+                                    else
+                                        cmd.Parameters.Add("@Tiempo", SqlDbType.Time).Value = (object)DBNull.Value;
+
+                                    cmd.Parameters.AddWithValue("@Clave", model.CLAVE);
+
+                                    var rows = await cmd.ExecuteNonQueryAsync();
+                                    if (rows == 0)
+                                    {
+                                        tx.Rollback();
+                                        return Json(new { success = false, message = "No fue posible cerrar el ticket." });
+                                    }
+                                }
+                            }
+
+                            // 5) Mensaje en el hilo (incluye correo de quien cierra)
+                            using (var cmd = new SqlCommand(@"
+                                INSERT INTO Tickets_Detalle (USUARIO, RESPUESTA, CLAVE, FECHA)
+                                VALUES (@Usuario, @Respuesta, @Clave, @Fecha);", cn, tx))
+                            {
+                                var correo = string.IsNullOrWhiteSpace(model.USUARIO) ? "sistema@alden.mx" : model.USUARIO.Trim();
+                                cmd.Parameters.AddWithValue("@Usuario", correo);
+                                cmd.Parameters.AddWithValue("@Respuesta", "Ticket cerrado por: " + correo);
+                                cmd.Parameters.AddWithValue("@Clave", model.CLAVE);
+                                cmd.Parameters.Add("@Fecha", SqlDbType.DateTime).Value = ahora;
+                                await cmd.ExecuteNonQueryAsync();
+                            }
+
+                            tx.Commit();
+                        }
+                        catch
+                        {
+                            tx.Rollback();
+                            throw;
+                        }
+                    }
+                }
+
+                return Json(new { success = true, message = "Ticket cerrado" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error al cerrar: " + ex.Message });
             }
         }
 

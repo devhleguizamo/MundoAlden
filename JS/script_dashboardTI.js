@@ -3,6 +3,9 @@
 // ==========================
 let tickets = [];
 let currentTicketId = null;
+let autoRefreshInterval = null;
+let autoRefreshEnabled = true;
+const REFRESH_INTERVAL = 30000; // 30 segundos (puedes ajustarlo)
 
 // ==========================
 //   DOM REFS
@@ -38,6 +41,7 @@ const metricOpen = document.getElementById('metric-open');
 const metricInProgress = document.getElementById('metric-in-progress');
 const metricResolved = document.getElementById('metric-resolved');
 const metricClosed = document.getElementById('metric-closed');
+const metricEscalated = document.getElementById('metric-escalated');
 
 // ==========================
 //   HELPERS
@@ -51,6 +55,8 @@ function normalizeStatusForUI(rawStatus) {
     if (s.includes("proceso") || s.includes("progreso")) return "in-progress";
     if (s.includes("resuelto")) return "resolved";
     if (s.includes("cerrado") || s.includes("cerrada")) return "closed";
+    if (s.includes("escalado")) return "escalated";
+
     return s;
 }
 
@@ -60,6 +66,7 @@ function statusKeyToLabel(key) {
         case 'in-progress': return 'EN PROGRESO';
         case 'resolved': return 'RESUELTO';
         case 'closed': return 'CERRADO';
+        case 'escalated': return 'ESCALADO';
         default: return key || '';
     }
 }
@@ -71,6 +78,67 @@ function escapeHtml(str) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+// ==========================
+//   AUTO-REFRESH FUNCTIONS
+// ==========================
+
+function startAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+    }
+
+    autoRefreshInterval = setInterval(() => {
+        if (autoRefreshEnabled && !ticketModal.classList.contains('open')) {
+            console.log('🔄 Auto-refresh: Actualizando tickets...');
+            loadTicketsFromServer(true); // true = silencioso, sin mostrar indicadores
+        }
+    }, REFRESH_INTERVAL);
+
+    console.log(`✅ Auto-refresh activado (cada ${REFRESH_INTERVAL / 1000} segundos)`);
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+        console.log('⏸️ Auto-refresh pausado');
+    }
+}
+
+function toggleAutoRefresh() {
+    autoRefreshEnabled = !autoRefreshEnabled;
+
+    if (autoRefreshEnabled) {
+        startAutoRefresh();
+        showNotification('Auto-actualización activada', 'success');
+    } else {
+        stopAutoRefresh();
+        showNotification('Auto-actualización pausada', 'info');
+    }
+}
+
+// Función para mostrar notificaciones sutiles
+function showNotification(message, type = 'info') {
+    const existing = document.querySelector('.auto-refresh-notification');
+    if (existing) existing.remove();
+
+    const notification = document.createElement('div');
+    notification.className = `auto-refresh-notification ${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+
+    document.body.appendChild(notification);
+
+    setTimeout(() => notification.classList.add('show'), 10);
+
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
 }
 
 // ==========================
@@ -119,7 +187,7 @@ async function preloadLookupOptions() {
 // ==========================
 //   FETCH DATA FROM SERVER
 // ==========================
-async function loadTicketsFromServer() {
+async function loadTicketsFromServer(silent = false) {
     const sucursal = 'Corporativo';
     try {
         const resp = await fetch(`/Tickets/GetTickets?Sucursal=${encodeURIComponent(sucursal)}`, {
@@ -129,15 +197,17 @@ async function loadTicketsFromServer() {
 
         if (!resp.ok) {
             console.error('Error HTTP al cargar tickets:', resp.status, resp.statusText);
-            ticketsTableBody.innerHTML = `
-        <tr>
-          <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-              <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
-              <div>Error al cargar tickets (${resp.status}).</div>
-            </div>
-          </td>
-        </tr>`;
+            if (!silent) {
+                ticketsTableBody.innerHTML = `
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                      <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
+                      <div>Error al cargar tickets (${resp.status}).</div>
+                    </div>
+                  </td>
+                </tr>`;
+            }
             return;
         }
 
@@ -161,18 +231,24 @@ async function loadTicketsFromServer() {
         });
 
         renderAll();
+
+        if (silent) {
+            console.log('✨ Tickets actualizados en segundo plano');
+        }
     } catch (err) {
         console.error('Excepción fetch tickets:', err);
-        ticketsTableBody.innerHTML = `
-      <tr>
-        <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-          <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-            <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
-            <div>No fue posible conectarse al servidor.</div>
-            <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
-          </div>
-        </td>
-      </tr>`;
+        if (!silent) {
+            ticketsTableBody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+                <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                  <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
+                  <div>No fue posible conectarse al servidor.</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
+                </div>
+              </td>
+            </tr>`;
+        }
     }
 }
 
@@ -200,7 +276,8 @@ function renderTicketsTable(list = tickets) {
             "open": { text: "ABIERTO", cls: "status-open" },
             "in-progress": { text: "EN PROGRESO", cls: "status-in-progress" },
             "resolved": { text: "RESUELTO", cls: "status-resolved" },
-            "closed": { text: "CERRADO", cls: "status-closed" }
+            "closed": { text: "CERRADO", cls: "status-closed" },
+            "escalated": { text: "ESCALADO", cls: "status-escalated" }
         };
 
         const statusInfo = statusMap[t.status] || {
@@ -211,6 +288,16 @@ function renderTicketsTable(list = tickets) {
         // Solo mostrar botón de ver para tickets EN PROGRESO, editar para el resto
         let actionsHtml = "";
         if (t.status === "in-progress") {
+            actionsHtml = `
+        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
+          <i class="fas fa-eye"></i>
+        </button>`;
+        } else if (t.status === "escalated") {
+            actionsHtml = `
+        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
+          <i class="fas fa-eye"></i>
+        </button>`;
+        } else if (t.status === "closed") {
             actionsHtml = `
         <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
           <i class="fas fa-eye"></i>
@@ -258,8 +345,16 @@ function renderTicketsTable(list = tickets) {
 //   RENDER METRICS
 // ==========================
 function renderMetrics(list = tickets) {
-    const countByStatus = { open: 0, "in-progress": 0, resolved: 0, closed: 0 };
-    list.forEach(t => { if (countByStatus[t.status] !== undefined) countByStatus[t.status]++; });
+    const countByStatus = {
+        open: 0,
+        "in-progress": 0,
+        resolved: 0,
+        closed: 0,
+        escalated: 0
+    };
+    list.forEach(t => {
+        if (countByStatus[t.status] !== undefined) countByStatus[t.status]++;
+    });
     metricOpen.textContent = countByStatus["open"];
     metricInProgress.textContent = countByStatus["in-progress"];
     metricResolved.textContent = countByStatus["resolved"];
@@ -307,6 +402,9 @@ function openNewTicketModal() {
     ticketForm.reset();
     preloadLookupOptions();
     ticketModal.classList.add('open');
+
+    // Pausar auto-refresh mientras el modal está abierto
+    stopAutoRefresh();
 }
 
 function openEditModal(id) {
@@ -328,10 +426,18 @@ function openEditModal(id) {
     });
 
     ticketModal.classList.add('open');
+
+    // Pausar auto-refresh mientras el modal está abierto
+    stopAutoRefresh();
 }
 
 function closeModal() {
     ticketModal.classList.remove('open');
+
+    // Reanudar auto-refresh al cerrar el modal
+    if (autoRefreshEnabled) {
+        startAutoRefresh();
+    }
 }
 
 // ==========================
@@ -428,7 +534,7 @@ async function viewTicket(id) {
         }
 
         const messageId = data.messageId;
-        const urlDetalle = `/Tickets/Detalle?messageId=${encodeURIComponent(messageId)}&correo=${encodeURIComponent(window.globalCorreo)}`;
+        const urlDetalle = `/Tickets/Detalle?messageId=${encodeURIComponent(messageId)}&correo=${encodeURIComponent(window.globalCorreo)}&btnreasignacion=${encodeURIComponent(window.btnreasignacion)}`;
         window.open(urlDetalle, '_blank');
     } catch (err) {
         console.error('Error en viewTicket:', err);
@@ -454,13 +560,33 @@ newTicketBtn?.addEventListener('click', openNewTicketModal);
 closeModalBtn?.addEventListener('click', closeModal);
 cancelTicketBtn?.addEventListener('click', closeModal);
 saveTicketBtn?.addEventListener('click', saveTicket);
-refreshBtn?.addEventListener('click', loadTicketsFromServer);
+
+// Botón de actualización manual
+refreshBtn?.addEventListener('click', () => {
+    loadTicketsFromServer();
+    showNotification('Actualizando tickets...', 'info');
+});
 
 window.addEventListener('click', e => {
     if (e.target === ticketModal) closeModal();
 });
 
+// Pausar auto-refresh cuando la pestaña no está visible
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        stopAutoRefresh();
+        console.log('⏸️ Pestaña oculta - Auto-refresh pausado');
+    } else if (autoRefreshEnabled) {
+        startAutoRefresh();
+        loadTicketsFromServer(true); // Actualizar inmediatamente al volver
+        console.log('▶️ Pestaña visible - Auto-refresh reanudado');
+    }
+});
+
 // ==========================
 //   INIT
 // ==========================
-loadTicketsFromServer();
+loadTicketsFromServer().then(() => {
+    // Iniciar auto-refresh después de la carga inicial
+    startAutoRefresh();
+});

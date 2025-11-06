@@ -37,13 +37,7 @@
         </div>
 
         <div class="header-right">
-            <div class="search-box">
-                <i class="fas fa-search search-icon"></i>
-                <input id="search-tickets"
-                       type="text"
-                       placeholder="Buscar ticket, cliente, descripción..." />
-            </div>
-
+            
             <div class="user-chip">
                 <div class="avatar">
                     <img src="https://img.icons8.com/3d-fluency/94/user-male-circle.png" alt="Usuario" class="avatar-img">
@@ -63,7 +57,7 @@
         <!-- ============= METRICS GRID ============= -->
         <section class="metrics-grid" id="metrics-grid">
             <!-- Estas tarjetas se van a llenar dinámicamente vía JS.
-                 Dejamos placeholders para evitar que la UI se vea vacía al cargar. -->
+             Dejamos placeholders para evitar que la UI se vea vacía al cargar. -->
 
             <article class="metric-card">
                 <div class="metric-head">
@@ -134,29 +128,15 @@
                     <option value="all">Todos</option>
                     <option value="open">Abierto</option>
                     <option value="in-progress">En Progreso</option>
-                    <option value="resolved">Resuelto</option>
                     <option value="closed">Cerrado</option>
                 </select>
             </div>
-
-
 
             <div class="filter-block">
                 <label class="filter-label" for="date-filter">Fecha</label>
                 <input id="date-filter"
                        class="input-control"
                        type="date" />
-            </div>
-
-            <div class="filter-block">
-                <label class="filter-label" for="sucursal-filter">Sucursal</label>
-                <select id="sucursal-filter" class="select-control">
-                    <!-- Llena esto desde tu sesión/tu usuario o hardcode inicial.
-                         Este valor se manda al backend -->
-                    <option value="Corporativo">Corporativo</option>
-                    <option value="SUCURSAL SUR">Sucursal Sur</option>
-                    <option value="SUCURSAL CENTRO">Sucursal Centro</option>
-                </select>
             </div>
 
             <div class="filter-block btnFilters" style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -171,12 +151,21 @@
                 </button>
             </div>
 
-            <div class="filter-block" style="margin-left:auto;">
-                <button id="new-ticket-btn" class="btn btn-primary">
-                    <i class="fas fa-plus"></i>
-                    <span>Nuevo Ticket</span>
-                </button>
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input id="search-tickets"
+                       type="text"
+                       placeholder="Buscar ticket, cliente, descripción..." />
             </div>
+            <!--
+                <s><div class="filter-block" style="margin-left:auto;">
+                    <button id="new-ticket-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        <span>Nuevo Ticket</span>
+                    </button>
+                </div></s>
+            -->
+
         </section>
 
         <!-- ============= TABLE CARD ============= -->

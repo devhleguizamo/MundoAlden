@@ -16,5 +16,9 @@ namespace VACASIS_ALDEN.Models
         public string FechaTexto { get; set; }      // "28/10/2025"
         public string FechaISO { get; set; }        // "2025-10-28" (para filtro <input type="date">)
         public string Sucursal { get; set; }        // SUCURSAL
+        public string Area { get; set; }            // Area
+        public string Categoria { get; set; }       // Categoria
+
+
     }
 }

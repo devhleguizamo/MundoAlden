@@ -957,3 +957,171 @@ body {
         width: 100%;
     }
 }
+
+
+
+
+/* ===============================================
+   ESTILOS PARA FECHA/HORA EN MENSAJES DEL CHAT
+   =============================================== */
+
+/* Header del mensaje (contiene autor y timestamp) */
+.msg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 12px;
+}
+
+/* Timestamp (fecha y hora) */
+.msg-timestamp {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    opacity: 0.75;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+/* Timestamp en mensajes propios (azul) */
+.msg.me .msg-timestamp {
+    color: rgba(49, 130, 206, 0.7);
+}
+
+/* Ajustar el autor para que esté en el header */
+.msg .author {
+    margin-bottom: 0; /* Quitar el margen que ya tenías */
+}
+
+/* Asegurar que el texto del mensaje tenga espacio */
+.msg-text {
+    margin-top: 6px;
+}
+
+
+
+
+
+
+
+/* ===============================================
+   Chat estilo WhatsApp (alineación por usuario)
+   =============================================== */
+
+/* El contenedor del chat debe comportarse como columna con gaps */
+.chat-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Contenedor por mensaje para alinear izquierda/derecha */
+.msg-wrap {
+    display: flex;
+    width: 100%;
+}
+
+    .msg-wrap.left {
+        justify-content: flex-start;
+    }
+
+    .msg-wrap.right {
+        justify-content: flex-end;
+    }
+
+/* Burbuja base (ya tienes .msg, aquí solo ajustes sutiles) */
+.msg {
+    position: relative; /* necesario para la colita */
+    border-radius: 14px; /* un poco más redonda */
+    max-width: 72%; /* un pelín más ancha */
+    padding: 10px 12px;
+}
+
+    /* Mis mensajes (derecha) — ya tenías colores; añadimos colita */
+    .msg.me {
+        background: var(--accent-bg);
+        border-color: var(--accent-brd);
+        /* Si notas doble empuje hacia la derecha por el wrapper, puedes descomentar:
+     margin-left: 0 !important;
+  */
+    }
+
+/* Cabecera y timestamp ya los tienes, solo aseguramos buen flujo */
+.msg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.msg-timestamp {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    opacity: .75;
+    font-weight: 500;
+    letter-spacing: .02em;
+}
+
+.msg.me .msg-timestamp {
+    color: rgba(49,130,206,.7);
+}
+
+/* Colitas de chat (opcionales, se ven pro) */
+.msg::after,
+.msg.me::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    width: 0;
+    height: 0;
+    border: 7px solid transparent;
+}
+
+.msg::after {
+    /* izquierda (otros) */
+    left: -3px;
+    border-right-color: var(--line); /* borde */
+    transform: translateX(-2px);
+}
+
+.msg.me::after {
+    /* derecha (míos) */
+    right: -3px;
+    border-left-color: var(--accent-brd); /* borde */
+    transform: translateX(2px);
+}
+
+/* Relleno para que la colita no se note con el fondo de la burbuja */
+.msg:before,
+.msg.me:before {
+    content: "";
+    position: absolute;
+    bottom: 7px;
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+}
+
+.msg:before {
+    left: 0;
+    border-right-color: #fff; /* fondo de .msg (otros) */
+    transform: translateX(-6px);
+}
+
+.msg.me:before {
+    right: 0;
+    border-left-color: var(--accent-bg); /* fondo de .msg.me (míos) */
+    transform: translateX(6px);
+}
+
+/* Espaciado entre bloques de mensajes seguidos (look más limpio) */
+.msg + .msg {
+    margin-top: 4px;
+}
+
+
+
+

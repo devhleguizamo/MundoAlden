@@ -28,7 +28,7 @@ namespace VACASIS_ALDEN.Controllers
 
         //private static readonly string connectionString = @"Data Source=13.77.103.149,1441;Initial Catalog=AldenBI;User ID=sa;Password=z6b47*ukZqmHy";
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
-        private static readonly string connectionString = @"Data Source=10.100.10.5,1441;Initial Catalog=AldenBI;User ID=sa;Password=z6b47*ukZqmHy";
+        private static readonly string connectionString = @"Data Source=13.77.103.149,1441;Initial Catalog=AldenBI;User ID=sa;Password=z6b47*ukZqmHy";
 
 
         // GET: Reportes

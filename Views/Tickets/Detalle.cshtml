@@ -158,11 +158,16 @@
     </main>
 
     <!-- INYECTAMOS VARIABLES GLOBALES AQUÍ -->
+
     <script>
-    // Variables globales que vienen del controlador
-        window.ticketClave = "@ViewBag.MessageId";  // ← Identificador del ticket
-        window.currentUser = "@ViewBag.Correo";
+      // ✅ Inyección segura
+      window.ticketClave     = @Html.Raw(Json.Encode(ViewBag.MessageId ?? ""));
+      window.globalCorreo    = @Html.Raw(Json.Encode(ViewBag.Correo ?? ""));
+      window.btnreasignacion = @Html.Raw(Json.Encode(ViewBag.btnreasignacion ?? false)); // ← booleano real
     </script>
+
+
+
 
     <script src="~/JS/script_detalletkt.js"></script>
 </body>

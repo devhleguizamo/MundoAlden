@@ -3,6 +3,9 @@
 // ==========================
 let tickets = [];
 let currentTicketId = null;
+let autoRefreshInterval = null;
+let autoRefreshEnabled = true;
+const REFRESH_INTERVAL = 30000; // 30 segundos (puedes ajustarlo)
 
 // ==========================
 //   DOM REFS
@@ -74,77 +77,248 @@ function escapeHtml(str) {
 }
 
 // ==========================
-//   LOOKUPS (ÁREAS, CATEGORÍAS)
+//   HELPERS CATEGORÍAS (tipos/subtipos)
 // ==========================
+function isTypeLabel(v) {
+    // Tipos vienen sin los 2 espacios; subtipos con 2 espacios
+    return !(v || '').startsWith('  ');
+}
+function stripLeft(v) {
+    return (v || '').replace(/^\s+/, '');
+}
+function normalizeCategoriaForDB(v) {
+    // Para BD mandamos sin espacios de indentación
+    return stripLeft(v || '');
+}
+
+// ==========================
+//   AUTO-REFRESH FUNCTIONS
+// ==========================
+function startAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+    }
+
+    autoRefreshInterval = setInterval(() => {
+        if (autoRefreshEnabled && !ticketModal.classList.contains('open')) {
+            console.log('🔄 Auto-refresh: Actualizando tickets...');
+            loadTicketsFromServer(true); // true = silencioso, sin mostrar indicadores
+        }
+    }, REFRESH_INTERVAL);
+
+    console.log(`✅ Auto-refresh activado (cada ${REFRESH_INTERVAL / 1000} segundos)`);
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+        console.log('⏸️ Auto-refresh pausado');
+    }
+}
+
+function toggleAutoRefresh() {
+    autoRefreshEnabled = !autoRefreshEnabled;
+
+    if (autoRefreshEnabled) {
+        startAutoRefresh();
+        showNotification('Auto-actualización activada', 'success');
+    } else {
+        stopAutoRefresh();
+        showNotification('Auto-actualización pausada', 'info');
+    }
+}
+
+// Función para mostrar notificaciones sutiles
+function showNotification(message, type = 'info') {
+    const existing = document.querySelector('.auto-refresh-notification');
+    if (existing) existing.remove();
+
+    const notification = document.createElement('div');
+    notification.className = `auto-refresh-notification ${type}`;
+    notification.innerHTML = `
+    <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+    <span>${message}</span>
+  `;
+
+    document.body.appendChild(notification);
+
+    setTimeout(() => notification.classList.add('show'), 10);
+
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
+}
+
+// ==========================
+//   LOOKUPS (ÁREAS / CATEGORÍAS) – robusto
+// ==========================
+let __cachedAreas = [];
+let __cachedCategorias = [];
+
 async function fetchAreas() {
     const r = await fetch('/Tickets/GetAreas', { headers: { 'Accept': 'application/json' } });
     if (!r.ok) throw new Error('Error al cargar áreas');
-    return r.json();
+    const data = await r.json();
+    // Back devuelve [{ area: "..." }]
+    return (Array.isArray(data) ? data : []).map(x => {
+        const raw = x || {};
+        const value = (raw.area ?? raw.Area ?? '').toString().trim();
+        const label = value;
+        return value ? { value, label } : null;
+    }).filter(Boolean);
 }
 
 async function fetchCategorias() {
     const r = await fetch('/Tickets/GetCategorias', { headers: { 'Accept': 'application/json' } });
     if (!r.ok) throw new Error('Error al cargar categorías');
-    return r.json();
+    const data = await r.json();
+    // Back devuelve [{ Categoria: "..." }] (subtipos con dos espacios para indent)
+    return (Array.isArray(data) ? data : []).map(x => {
+        const raw = x || {};
+        const value = (raw.Categoria ?? raw.categoria ?? '').toString(); // NO trim
+        const label = value;
+        const trimmed = value.trim();
+        return trimmed ? { value, label } : null;
+    }).filter(Boolean);
 }
 
-function fillSelect(selectEl, items, valueKey, textKey, placeholder = 'Selecciona una opción') {
+function fillSelectNormalized(selectEl, items, placeholder = 'Selecciona una opción') {
+    if (!selectEl) return;
+    const prev = selectEl.value;
     selectEl.innerHTML = `<option value="" disabled selected>${placeholder}</option>`;
-
-    if (!Array.isArray(items)) {
-        console.error('fillSelect esperaba un array pero recibió:', items);
-        return;
-    }
-
     items.forEach(it => {
         const opt = document.createElement('option');
-        const val = valueKey ? it[valueKey] : it;
-        const txt = textKey ? it[textKey] : it;
-        opt.value = (val ?? '').toString();
-        opt.textContent = (txt ?? '').toString();
+        opt.value = it.value;
+        opt.textContent = it.label;
         selectEl.appendChild(opt);
+    });
+    if (items.some(i => i.value === prev)) {
+        selectEl.value = prev;
+    }
+}
+
+// === NUEVO: categorías con <optgroup> (tipos remarcados e inhabilitados)
+function fillCategoriasSelectWithOptgroups(selectEl, items, placeholder = 'Selecciona una categoría') {
+    if (!selectEl) return;
+
+    // placeholder
+    selectEl.innerHTML = '';
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.disabled = true;
+    ph.selected = true;
+    ph.textContent = placeholder;
+    selectEl.appendChild(ph);
+
+    let currentGroup = null;
+
+    items.forEach(it => {
+        const rawVal = it.value;      // conserva espacios
+        const rawLbl = it.label;
+
+        if (isTypeLabel(rawVal)) {
+            // Es TIPO → encabezado (no seleccionable)
+            currentGroup = document.createElement('optgroup');
+            currentGroup.label = stripLeft(rawLbl); // visible sin espacios
+            currentGroup.setAttribute('data-type', 'type');
+            selectEl.appendChild(currentGroup);
+        } else {
+            // Es SUBTIPO → opción seleccionable
+            if (!currentGroup) {
+                // Si viniera un subtipo sin tipo, caemos en "OTRAS"
+                currentGroup = document.createElement('optgroup');
+                currentGroup.label = 'OTRAS';
+                currentGroup.setAttribute('data-type', 'type');
+                selectEl.appendChild(currentGroup);
+            }
+            const opt = document.createElement('option');
+            opt.value = rawVal;                   // mantiene los 2 espacios
+            opt.textContent = stripLeft(rawLbl);  // visible sin espacios
+            currentGroup.appendChild(opt);
+        }
     });
 }
 
-async function preloadLookupOptions() {
-    try {
-        const [areas, categorias] = await Promise.all([fetchAreas(), fetchCategorias()]);
-        fillSelect(ticketArea, areas, 'area', 'area', 'Selecciona un área');
-        fillSelect(ticketCategory, categorias, 'Categoria', 'Categoria', 'Selecciona una categoría');
-    } catch (e) {
-        console.error('Error cargando lookups:', e);
+// Si el valor no existe en el catálogo, lo agrega para no perder selección (tolerante con espacios)
+function setSelectValueSafe(selectEl, value) {
+    if (!selectEl || !value) return;
+
+    const candidates = [
+        value.toString(),
+        '  ' + value.toString(),        // por si viene sin espacios pero es un subtipo
+        stripLeft(value.toString())     // por si viene con espacios extra
+    ];
+
+    const options = Array.from(selectEl.querySelectorAll('option'));
+    let match = null;
+
+    for (const cand of candidates) {
+        match = options.find(o =>
+            (o.value || '') === cand ||
+            stripLeft(o.value || '') === stripLeft(cand) ||
+            (o.textContent || '') === stripLeft(cand)
+        );
+        if (match) break;
     }
+
+    if (match) {
+        selectEl.value = match.value;
+    } else {
+        const opt = document.createElement('option');
+        opt.value = value.toString();
+        opt.textContent = `${stripLeft(value)} (no catalogada)`;
+        selectEl.appendChild(opt);
+        selectEl.value = opt.value;
+    }
+}
+
+async function preloadLookupOptions(areaPreselect = '', categoriaPreselect = '') {
+    if (!__cachedAreas.length) __cachedAreas = await fetchAreas();
+    if (!__cachedCategorias.length) __cachedCategorias = await fetchCategorias();
+
+    // Áreas normal
+    fillSelectNormalized(ticketArea, __cachedAreas, 'Selecciona un área');
+
+    // Categorías con optgroups (tipos remarcados, subtipos seleccionables)
+    fillCategoriasSelectWithOptgroups(ticketCategory, __cachedCategorias, 'Selecciona una categoría');
+
+    if (areaPreselect) setSelectValueSafe(ticketArea, areaPreselect);
+    if (categoriaPreselect) setSelectValueSafe(ticketCategory, categoriaPreselect);
 }
 
 // ==========================
 //   FETCH DATA FROM SERVER
 // ==========================
-async function loadTicketsFromServer() {
+async function loadTicketsFromServer(silent = false) {
     const sucursal = 'Corporativo';
     try {
-        const resp = await fetch(`/Tickets/GetTickets?Sucursal=${encodeURIComponent(sucursal)}`, {
+        const resp = await fetch(`/Tickets/GetTicketsCORPO?Sucursal=${encodeURIComponent(sucursal)}`, {
             method: 'GET',
             headers: { 'Accept': 'application/json' }
         });
 
         if (!resp.ok) {
             console.error('Error HTTP al cargar tickets:', resp.status, resp.statusText);
-            ticketsTableBody.innerHTML = `
-        <tr>
-          <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-              <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
-              <div>Error al cargar tickets (${resp.status}).</div>
-            </div>
-          </td>
-        </tr>`;
+            if (!silent) {
+                ticketsTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
+                <div>Error al cargar tickets (${resp.status}).</div>
+              </div>
+            </td>
+          </tr>`;
+            }
             return;
         }
 
         const data = await resp.json();
 
         tickets = data.map(row => {
-            const uiStatus = normalizeStatusForUI(row.Estatus);
+            const uiStatus = normalizeStatusForUI(row.Estatus /* mapeado en el back desde ESTATUS_REASIGNADO */);
 
             return {
                 id: row.Id,
@@ -155,24 +329,31 @@ async function loadTicketsFromServer() {
                 dateText: row.FechaTexto || '--/--/----',
                 dateISO: row.FechaISO || '',
                 description: row.Descripcion || '',
-                area: row.Area || '',
-                category: row.Categoria || ''
+                // ⬇️ Tomará del back si ya agregaste AREA/CATEGORIA al SELECT; si no, quedarán '' (ver openEditModal)
+                area: row.Area || row.AREA || '',
+                category: row.Categoria || row.CATEGORIA || ''
             };
         });
 
         renderAll();
+
+        if (silent) {
+            console.log('✨ Tickets actualizados en segundo plano');
+        }
     } catch (err) {
         console.error('Excepción fetch tickets:', err);
-        ticketsTableBody.innerHTML = `
-      <tr>
-        <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-          <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-            <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
-            <div>No fue posible conectarse al servidor.</div>
-            <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
-          </div>
-        </td>
-      </tr>`;
+        if (!silent) {
+            ticketsTableBody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+              <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
+              <div>No fue posible conectarse al servidor.</div>
+              <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
+            </div>
+          </td>
+        </tr>`;
+        }
     }
 }
 
@@ -211,6 +392,11 @@ function renderTicketsTable(list = tickets) {
         // Solo mostrar botón de ver para tickets EN PROGRESO, editar para el resto
         let actionsHtml = "";
         if (t.status === "in-progress") {
+            actionsHtml = `
+        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
+          <i class="fas fa-eye"></i>
+        </button>`;
+        } else if (t.status === "closed") {
             actionsHtml = `
         <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
           <i class="fas fa-eye"></i>
@@ -300,13 +486,21 @@ function clearFilters() {
 // ==========================
 //   MODAL HELPERS
 // ==========================
+
 function openNewTicketModal() {
     currentTicketId = null;
     modalTitle.textContent = 'Nuevo Ticket';
     modalSub.textContent = 'Captura la información del incidente / requerimiento';
     ticketForm.reset();
-    preloadLookupOptions();
+    // Carga catálogos y deja selects en placeholder
+    preloadLookupOptions('', '').then(() => {
+        ticketArea.value = '';
+        ticketCategory.value = '';
+    });
     ticketModal.classList.add('open');
+
+    // Pausar auto-refresh mientras el modal está abierto
+    stopAutoRefresh();
 }
 
 function openEditModal(id) {
@@ -320,18 +514,26 @@ function openEditModal(id) {
     ticketTitle.value = t.title || '';
     ticketDesc.value = t.description || '';
     ticketClient.value = t.client || '';
-    ticketStatus.value = t.status || 'EN PROGRESO';
 
-    preloadLookupOptions().then(() => {
-        if (t.area) ticketArea.value = t.area;
-        if (t.category) ticketCategory.value = t.category;
-    });
+    // ⚠️ El select espera CLAVES ('open', 'in-progress', 'resolved', 'closed'), no etiquetas
+    ticketStatus.value = t.status || 'in-progress';
 
-    ticketModal.classList.add('open');
+    // Cargar catálogos y preseleccionar valores del ticket (si el tablero ya trae area/categoria)
+    preloadLookupOptions(t.area || '', t.category || '')
+        .catch(e => console.error('Error cargando lookups:', e))
+        .finally(() => {
+            ticketModal.classList.add('open');
+            stopAutoRefresh();
+        });
 }
 
 function closeModal() {
     ticketModal.classList.remove('open');
+
+    // Reanudar auto-refresh al cerrar el modal
+    if (autoRefreshEnabled) {
+        startAutoRefresh();
+    }
 }
 
 // ==========================
@@ -344,7 +546,8 @@ async function saveTicket() {
     const statKey = ticketStatus.value;
     const statLabel = statusKeyToLabel(statKey);
     const area = ticketArea.value;
-    const categoria = ticketCategory.value;
+    // En BD queremos la categoría sin los 2 espacios de indentación
+    const categoria = normalizeCategoriaForDB(ticketCategory.value);
 
     if (!title || !desc || !client || !statKey || !area || !categoria) {
         alert('Por favor completa todos los campos obligatorios (incluye Área y Categoría).');
@@ -368,7 +571,7 @@ async function saveTicket() {
             const nombreUsuario = window.globalCorreo || 'USUARIO';
 
             try {
-                const response = await fetch('/Tickets/ActualizarEstatus', {
+                const response = await fetch('/Tickets/ActualizarEstatusCORPO', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -454,13 +657,33 @@ newTicketBtn?.addEventListener('click', openNewTicketModal);
 closeModalBtn?.addEventListener('click', closeModal);
 cancelTicketBtn?.addEventListener('click', closeModal);
 saveTicketBtn?.addEventListener('click', saveTicket);
-refreshBtn?.addEventListener('click', loadTicketsFromServer);
+
+// Botón de actualización manual
+refreshBtn?.addEventListener('click', () => {
+    loadTicketsFromServer();
+    showNotification('Actualizando tickets...', 'info');
+});
 
 window.addEventListener('click', e => {
     if (e.target === ticketModal) closeModal();
 });
 
+// Pausar auto-refresh cuando la pestaña no está visible
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        stopAutoRefresh();
+        console.log('⏸️ Pestaña oculta - Auto-refresh pausado');
+    } else if (autoRefreshEnabled) {
+        startAutoRefresh();
+        loadTicketsFromServer(true); // Actualizar inmediatamente al volver
+        console.log('▶️ Pestaña visible - Auto-refresh reanudado');
+    }
+});
+
 // ==========================
 //   INIT
 // ==========================
-loadTicketsFromServer();
+loadTicketsFromServer().then(() => {
+    // Iniciar auto-refresh después de la carga inicial
+    startAutoRefresh();
+});
