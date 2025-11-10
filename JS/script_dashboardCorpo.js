@@ -292,7 +292,7 @@ async function preloadLookupOptions(areaPreselect = '', categoriaPreselect = '')
 //   FETCH DATA FROM SERVER
 // ==========================
 async function loadTicketsFromServer(silent = false) {
-    const sucursal = 'Corporativo';
+    const sucursal = (window.globalSucursal || 'No existe la sucursal').trim();
     try {
         const resp = await fetch(`/Tickets/GetTicketsCORPO?Sucursal=${encodeURIComponent(sucursal)}`, {
             method: 'GET',

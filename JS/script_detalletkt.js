@@ -202,6 +202,8 @@ function setComposerEnabled(enabled) {
     const attachBtn = document.getElementById('btn-attach');
     const fileInput = document.getElementById('file-input');
     const composer = document.querySelector('.chat-composer');
+    const btnReasignar = document.getElementById('btn-reasignar'); // ← NUEVO
+    const btnCerrar = document.getElementById('btn-cerrar'); // ← NUEVO
 
     const disable = !enabled;
 
@@ -229,6 +231,22 @@ function setComposerEnabled(enabled) {
     if (composer) {
         composer.style.pointerEvents = disable ? 'none' : 'auto';
         composer.style.filter = disable ? 'grayscale(0.2)' : 'none';
+    }
+
+    // ← NUEVO: Inhabilitar botón reasignar si está cerrado
+    if (btnReasignar) {
+        btnReasignar.disabled = disable;
+        btnReasignar.style.opacity = disable ? '0.6' : '1';
+        btnReasignar.style.cursor = disable ? 'not-allowed' : 'pointer';
+        btnReasignar.title = disable ? 'Ticket cerrado: no se puede reasignar.' : 'Reasignar ticket';
+    }
+
+    // ← NUEVO: Inhabilitar botón cerrar si está cerrado
+    if (btnCerrar) {
+        btnCerrar.disabled = disable;
+        btnCerrar.style.opacity = disable ? '0.6' : '1';
+        btnCerrar.style.cursor = disable ? 'not-allowed' : 'pointer';
+        btnCerrar.title = disable ? 'Ticket cerrado' : 'Cerrar ticket';
     }
 }
 
@@ -294,15 +312,9 @@ function renderHeader() {
     if (sFolio) sFolio.textContent = folio;
     if (sSol) sSol.textContent = body;
 
-    // Ajustar botón cerrar si ya está cerrado
-    const btnCerrar = document.getElementById('btn-cerrar');
-    if (btnCerrar) {
-        const isClosed = String(headerData?.ESTATUS || '').toUpperCase() === 'CERRADO';
-        btnCerrar.disabled = !!isClosed;
-        btnCerrar.style.opacity = isClosed ? '0.6' : '1';
-        btnCerrar.style.cursor = isClosed ? 'not-allowed' : 'pointer';
-        btnCerrar.title = isClosed ? 'Ticket cerrado' : 'Cerrar ticket';
-    }
+    // YA NO ES NECESARIO este bloque porque setComposerEnabled() lo maneja:
+    // const btnCerrar = document.getElementById('btn-cerrar');
+    // if (btnCerrar) { ... }
 }
 
 // ==============================

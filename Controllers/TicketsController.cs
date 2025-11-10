@@ -1368,6 +1368,7 @@ namespace VACASIS_ALDEN.Controllers
                                 using (var cmd = new SqlCommand(@"
                                     UPDATE Tickets_Historico
                                     SET ESTATUS = 'CERRADO',
+                                        ESTATUS_REASIGNADO = 'CERRADO',
                                         CIERRE  = @CierreDate,   -- DATE (C#)
                                         TIEMPO  = @Tiempo        -- TIME(7) (C#)
                                     WHERE CLAVE = @Clave;", cn, tx))
@@ -1389,18 +1390,25 @@ namespace VACASIS_ALDEN.Controllers
                                 }
                             }
 
-                            // 5) Mensaje en el hilo (incluye correo de quien cierra)
+                            // 5️⃣ Registrar mensaje en el hilo (detalle de cierre)
                             using (var cmd = new SqlCommand(@"
                                 INSERT INTO Tickets_Detalle (USUARIO, RESPUESTA, CLAVE, FECHA)
                                 VALUES (@Usuario, @Respuesta, @Clave, @Fecha);", cn, tx))
                             {
-                                var correo = string.IsNullOrWhiteSpace(model.USUARIO) ? "sistema@alden.mx" : model.USUARIO.Trim();
+                                var correo = string.IsNullOrWhiteSpace(model.USUARIO)
+                                    ? "sistema@alden.mx"
+                                    : model.USUARIO.Trim();
+
+                                var mensajeCierre = $"🧩 [Cierre de Ticket] ✅ Acción realizada por: {correo} ({ahora:dd/MM/yyyy HH:mm})";
+
                                 cmd.Parameters.AddWithValue("@Usuario", correo);
-                                cmd.Parameters.AddWithValue("@Respuesta", "Ticket cerrado por: " + correo);
+                                cmd.Parameters.AddWithValue("@Respuesta", mensajeCierre);
                                 cmd.Parameters.AddWithValue("@Clave", model.CLAVE);
                                 cmd.Parameters.Add("@Fecha", SqlDbType.DateTime).Value = ahora;
+
                                 await cmd.ExecuteNonQueryAsync();
                             }
+
 
                             tx.Commit();
                         }
