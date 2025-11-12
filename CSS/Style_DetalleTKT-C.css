@@ -832,3 +832,205 @@ textarea.form-control {
     .auto-refresh-notification i {
         font-size: 18px;
     }
+
+
+
+
+
+
+
+
+
+
+/* ==========================
+   ESTILOS PARA ARCHIVOS ADJUNTOS (Edge compatible)
+   ========================== */
+
+.archivos-container {
+    background: var(--bg-secondary, #f8f9fa);
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 100px;
+    box-sizing: border-box;
+}
+
+.archivos-empty {
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    -ms-flex-align: center;
+    align-items: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    padding: 32px 16px;
+    text-align: center;
+}
+
+.archivos-list {
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    gap: 12px; /* fallback para Edge antiguo */
+}
+
+.archivo-item {
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-align: center;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 6px;
+    -webkit-transition: all 0.2s ease;
+    -moz-transition: all 0.2s ease;
+    -o-transition: all 0.2s ease;
+    transition: all 0.2s ease;
+}
+
+    .archivo-item:hover {
+        border-color: var(--primary, #2563eb);
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+    }
+
+.archivo-icon {
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-align: center;
+    align-items: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--bg-secondary, #f3f4f6);
+    border-radius: 8px;
+    color: var(--primary, #2563eb);
+    font-size: 18px;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+
+    /* Colores de íconos según tipo */
+    .archivo-icon .fa-file-pdf {
+        color: #dc2626;
+    }
+
+    .archivo-icon .fa-file-word {
+        color: #2563eb;
+    }
+
+    .archivo-icon .fa-file-excel {
+        color: #16a34a;
+    }
+
+    .archivo-icon .fa-file-image {
+        color: #7c3aed;
+    }
+
+    .archivo-icon .fa-file-powerpoint {
+        color: #ea580c;
+    }
+
+    .archivo-icon .fa-file-zipper {
+        color: #ca8a04;
+    }
+
+    .archivo-icon .fa-file-code {
+        color: #0891b2;
+    }
+
+.archivo-info {
+    -ms-flex: 1;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.archivo-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary, #1f2937);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+
+.archivo-meta {
+    font-size: 12px;
+    color: var(--text-dim, #6b7280);
+}
+
+.archivo-actions {
+    display: -ms-flexbox;
+    display: flex;
+    gap: 8px;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+
+.archivo-btn {
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-align: center;
+    align-items: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 6px;
+    color: var(--text-dim, #6b7280);
+    cursor: pointer;
+    -webkit-transition: all 0.2s ease;
+    -moz-transition: all 0.2s ease;
+    -o-transition: all 0.2s ease;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+
+    .archivo-btn:hover {
+        background: var(--primary, #2563eb);
+        border-color: var(--primary, #2563eb);
+        color: #fff;
+    }
+
+    .archivo-btn:active {
+        -webkit-transform: scale(0.95);
+        -ms-transform: scale(0.95);
+        transform: scale(0.95);
+    }
+
+/* ==========================
+   RESPONSIVO
+   ========================== */
+@media (max-width: 768px) {
+    .archivo-item {
+        padding: 10px;
+    }
+
+    .archivo-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .archivo-name {
+        font-size: 13px;
+    }
+
+    .archivo-meta {
+        font-size: 11px;
+    }
+
+    .archivo-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
+}

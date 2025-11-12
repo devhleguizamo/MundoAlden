@@ -26,7 +26,9 @@ namespace VACASIS_ALDEN.Controllers
 
 
         private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
-        private static readonly string _connectionString2 = @"Data Source=192.168.101.52,1433;User ID=sa;Password=xmYmKg94zOuru8;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
+        //private static readonly string _connectionString2 = @"Data Source=192.168.101.52,1433;User ID=sa;Password=xmYmKg94zOuru8;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
+        private static readonly string _connectionString2 = @"Data Source=189.203.198.23;Initial Catalog=AldenBI;User ID=sa;Password=@ld3n";
+
         private static readonly string _connectionString3 = @"Data Source=189.203.198.23;Initial Catalog=AldenBI;User ID=sa;Password=@ld3n";
         
 

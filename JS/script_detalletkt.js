@@ -111,63 +111,53 @@ let chatData = [];       // Tickets_Detalle
 let fileData = [];       // Tickets_Archivos
 let filesToSend = [];
 
-// Control de auto-refresh (legacy no usado, se deja por compatibilidad)
-let autoRefreshInterval = null;
-const AUTO_REFRESH_DELAY = 10000; // 10 segundos (ajustable)
+// Polling (6s visible, 15s oculto)
+const POLL_MS_FOREGROUND = 6000;
+const POLL_MS_BACKGROUND = 15000;
 
-// Firmas y control para polling del chat
 let _lastChatSignature = '';
 let _chatFetchController = null;
 let _chatPollTimer = null;
-const POLL_MS_FOREGROUND = 6000;   // pestaña activa
-const POLL_MS_BACKGROUND = 15000;  // pestaña en segundo plano
 
+let _lastFileSignature = '';
+let _filePollTimer = null;
+
+// ==============================
+// Firmas
+// ==============================
 function computeChatSignature(items) {
-    // Firma ligera basada en último ID/fecha + cantidad
     if (!Array.isArray(items) || items.length === 0) return `len:0`;
     const last = items[items.length - 1];
     const key = (last.ID || last.Id || last.Fecha || last.FECHA || last.CreatedAt || '').toString();
     return `len:${items.length}|last:${key}`;
 }
 
+function computeFileSignature(items) {
+    if (!Array.isArray(items) || items.length === 0) return 'len:0';
+    const last = items[items.length - 1];
+    const key = (last.ID || last.Id || last.CreatedAt || last.FECHA || '').toString();
+    return `len:${items.length}|last:${key}`;
+}
+
+// ==============================
+// Scroll helpers
+// ==============================
 function isNearBottom(el, px = 80) {
     if (!el) return true;
     return (el.scrollHeight - el.scrollTop - el.clientHeight) <= px;
 }
 
+function scrollToBottom() {
+    const box = document.getElementById('chat-scroll');
+    if (!box) return;
+    box.scrollTop = box.scrollHeight;
+}
+
 function getPollInterval() {
-    return document.visibilityState === 'visible' ? POLL_MS_FOREGROUND : POLL_MS_BACKGROUND;
+    return document.visibilityState === 'visible'
+        ? POLL_MS_FOREGROUND
+        : POLL_MS_BACKGROUND;
 }
-
-function startChatAutoRefresh() {
-    stopChatAutoRefresh(); // por si acaso
-
-    const tick = async () => {
-        await loadChatData({ silent: true });
-        _chatPollTimer = setTimeout(tick, getPollInterval());
-    };
-
-    _chatPollTimer = setTimeout(tick, getPollInterval());
-}
-
-function stopChatAutoRefresh() {
-    if (_chatPollTimer) {
-        clearTimeout(_chatPollTimer);
-        _chatPollTimer = null;
-    }
-    if (_chatFetchController) {
-        _chatFetchController.abort();
-        _chatFetchController = null;
-    }
-}
-
-document.addEventListener('visibilitychange', () => {
-    if (_chatPollTimer) {
-        startChatAutoRefresh(); // reinicia con el nuevo intervalo
-    }
-});
-
-window.addEventListener('beforeunload', stopChatAutoRefresh);
 
 // ==============================
 // Endpoints backend
@@ -184,8 +174,8 @@ const API = {
         if (id != null) return `/Tickets/DescargarArchivo?id=${encodeURIComponent(id)}`;
         return "#";
     },
-    // NUEVO: cerrar ticket
-    cerrar: `/Tickets/CerrarTicket` // POST JSON { CLAVE, USUARIO }
+    // Cerrar ticket
+    cerrar: `/Tickets/CerrarTicket`
 };
 
 // ==============================
@@ -202,8 +192,8 @@ function setComposerEnabled(enabled) {
     const attachBtn = document.getElementById('btn-attach');
     const fileInput = document.getElementById('file-input');
     const composer = document.querySelector('.chat-composer');
-    const btnReasignar = document.getElementById('btn-reasignar'); // ← NUEVO
-    const btnCerrar = document.getElementById('btn-cerrar'); // ← NUEVO
+    const btnReasignar = document.getElementById('btn-reasignar');
+    const btnCerrar = document.getElementById('btn-cerrar');
 
     const disable = !enabled;
 
@@ -233,7 +223,6 @@ function setComposerEnabled(enabled) {
         composer.style.filter = disable ? 'grayscale(0.2)' : 'none';
     }
 
-    // ← NUEVO: Inhabilitar botón reasignar si está cerrado
     if (btnReasignar) {
         btnReasignar.disabled = disable;
         btnReasignar.style.opacity = disable ? '0.6' : '1';
@@ -241,7 +230,6 @@ function setComposerEnabled(enabled) {
         btnReasignar.title = disable ? 'Ticket cerrado: no se puede reasignar.' : 'Reasignar ticket';
     }
 
-    // ← NUEVO: Inhabilitar botón cerrar si está cerrado
     if (btnCerrar) {
         btnCerrar.disabled = disable;
         btnCerrar.style.opacity = disable ? '0.6' : '1';
@@ -273,7 +261,7 @@ function configurarVisibilidadBtnReasignar() {
 }
 
 // ==============================
-// Render header (topbar y panel izq)
+// Render header
 // ==============================
 function renderHeader() {
     if (!headerData) return;
@@ -288,7 +276,6 @@ function renderHeader() {
     const folio = headerData.ID || headerData.FOLIO || '—';
     const body = headerData.SOLICITUD || headerData.BodyPreview || '—';
 
-    // Header superior
     const folioEl = document.getElementById('h-folio');
     const statEl = document.getElementById('h-status');
     if (folioEl) folioEl.textContent = folio;
@@ -297,7 +284,6 @@ function renderHeader() {
         statEl.className = `status-pill ${stInfo.cls || ''}`;
     }
 
-    // Panel izquierdo
     const sSuc = document.getElementById('m-sucursal');
     const sUsr = document.getElementById('m-usuario');
     const sAsig = document.getElementById('m-asignado');
@@ -311,21 +297,11 @@ function renderHeader() {
     if (sIni) sIni.textContent = inicio;
     if (sFolio) sFolio.textContent = folio;
     if (sSol) sSol.textContent = body;
-
-    // YA NO ES NECESARIO este bloque porque setComposerEnabled() lo maneja:
-    // const btnCerrar = document.getElementById('btn-cerrar');
-    // if (btnCerrar) { ... }
 }
 
 // ==============================
-// Render chat (centro) - estilo WhatsApp
+// Render chat
 // ==============================
-function scrollToBottom() {
-    const box = document.getElementById('chat-scroll');
-    if (!box) return;
-    box.scrollTop = box.scrollHeight;
-}
-
 function renderChat() {
     const chatBox = document.getElementById('chat-scroll');
     if (!chatBox) return;
@@ -347,14 +323,12 @@ function renderChat() {
         const fecha = m.FECHA || m.Fecha || m.CreatedAt || '';
 
         const mine = isMineMessage(autor);
-        const sideClass = mine ? 'right' : 'left';           // alinear por lado
-        const bubbleClass = 'msg' + (mine ? ' me' : '');       // estilo de burbuja
+        const sideClass = mine ? 'right' : 'left';
+        const bubbleClass = 'msg' + (mine ? ' me' : '');
 
-        // Wrapper para lado
         const wrap = document.createElement('div');
         wrap.className = `msg-wrap ${sideClass}`;
 
-        // Burbuja
         const bubble = document.createElement('div');
         bubble.className = bubbleClass;
         bubble.innerHTML = `
@@ -373,7 +347,7 @@ function renderChat() {
 }
 
 // ==============================
-// Render archivos (derecha)
+// Render archivos
 // ==============================
 function renderFiles() {
     const list = document.getElementById('files-list');
@@ -392,7 +366,9 @@ function renderFiles() {
 
     fileData.forEach(f => {
         const icon = guessIcon(f.ContentType, f.FileName);
-        const sizeKB = typeof f.SizeBytes === 'number' ? `${(f.SizeBytes / 1024).toFixed(1)} KB` : '';
+        const sizeKB = typeof f.SizeBytes === 'number'
+            ? `${(f.SizeBytes / 1024).toFixed(1)} KB`
+            : '';
         const fecha = f.CreatedAt || '';
         const dlUrl = API.descargar(f.AttachmentId, f.ID);
 
@@ -421,28 +397,25 @@ function renderFiles() {
 }
 
 // ==============================
-// LOADERS (GETs)
+// LOADERS
 // ==============================
 async function loadHeaderData() {
     const c = getClave();
     if (!c) return;
 
     const data = await fetchJson(API.obtenerHeader(c));
-    // Tolerante: { success:true, ticket:{} } ó { ...camposDirectos }
     const candidate = (data && typeof data === 'object') ? (data.ticket ?? data) : {};
     headerData = candidate || {};
 
     renderHeader();
-    // Bloquea/activa compositor según estatus real
     setComposerEnabled(!isTicketClosed());
 }
 
-// *** NUEVO: loadChatData con firma + abort + respeto del scroll ***
+// Chat con firma + abort + respeto del scroll
 async function loadChatData({ silent = false } = {}) {
     const c = getClave();
     if (!c) return;
 
-    // Cancelar fetch anterior si sigue en vuelo (evita superposición)
     if (_chatFetchController) _chatFetchController.abort();
     _chatFetchController = new AbortController();
 
@@ -452,7 +425,6 @@ async function loadChatData({ silent = false } = {}) {
         const newSig = computeChatSignature(items);
 
         if (newSig !== _lastChatSignature) {
-            // Respetar el scroll del usuario: auto-scroll solo si está “cerca” del final
             const chatBox = document.getElementById('chat-scroll');
             const shouldStickBottom = isNearBottom(chatBox);
 
@@ -473,14 +445,85 @@ async function loadChatData({ silent = false } = {}) {
     }
 }
 
-async function loadFileData() {
+// Archivos con firma (para evitar re-render innecesario)
+async function loadFileData({ silent = false } = {}) {
     const c = getClave();
     if (!c) return;
 
-    const data = await fetchJson(API.getArchivos(c));
-    fileData = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
-    renderFiles();
+    try {
+        const data = await fetchJson(API.getArchivos(c));
+        const items = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
+        const newSig = computeFileSignature(items);
+
+        if (newSig !== _lastFileSignature) {
+            fileData = items;
+            renderFiles();
+            _lastFileSignature = newSig;
+
+            // Si quisieras toast:
+            // if (!silent) mostrarNotificacion('Nuevo archivo adjunto', 'info');
+        }
+    } catch (err) {
+        console.warn('[loadFileData] error:', err);
+    }
 }
+
+// ==============================
+// Auto-Refresh (polling chat + archivos)
+// ==============================
+function startChatAutoRefresh() {
+    stopChatAutoRefresh();
+
+    const tick = async () => {
+        await loadChatData({ silent: true });
+        _chatPollTimer = setTimeout(tick, getPollInterval());
+    };
+
+    _chatPollTimer = setTimeout(tick, getPollInterval());
+}
+
+function stopChatAutoRefresh() {
+    if (_chatPollTimer) {
+        clearTimeout(_chatPollTimer);
+        _chatPollTimer = null;
+    }
+    if (_chatFetchController) {
+        _chatFetchController.abort();
+        _chatFetchController = null;
+    }
+}
+
+function startFilesAutoRefresh() {
+    stopFilesAutoRefresh();
+
+    const tick = async () => {
+        await loadFileData({ silent: true });
+        _filePollTimer = setTimeout(tick, getPollInterval());
+    };
+
+    _filePollTimer = setTimeout(tick, getPollInterval());
+}
+
+function stopFilesAutoRefresh() {
+    if (_filePollTimer) {
+        clearTimeout(_filePollTimer);
+        _filePollTimer = null;
+    }
+}
+
+// Reajusta intervalos al cambiar visibilidad
+document.addEventListener('visibilitychange', () => {
+    if (_chatPollTimer || _filePollTimer) {
+        startChatAutoRefresh();
+        startFilesAutoRefresh();
+    }
+});
+
+// Limpieza antes de salir
+window.addEventListener('beforeunload', () => {
+    stopChatAutoRefresh();
+    stopFilesAutoRefresh();
+});
 
 // ==============================
 // Archivos pendientes (UI)
@@ -497,10 +540,9 @@ function updatePendingFilesUI() {
 }
 
 // ==============================
-// Envío de mensaje + adjuntos (POSTs)
+// Envío de mensaje + adjuntos
 // ==============================
 async function sendUpdate() {
-    // Guard: si está cerrado, no permitimos enviar
     if (isTicketClosed()) {
         mostrarNotificacion('Ticket cerrado: no se pueden enviar mensajes ni adjuntar archivos.', 'error');
         return;
@@ -520,7 +562,7 @@ async function sendUpdate() {
     }
     if (!txt && !hasFiles) return;
 
-    // 1) Insertar mensaje en Tickets_Detalle
+    // 1) Insertar mensaje
     if (txt) {
         const payload = { CLAVE: c, USUARIO: user, RESPUESTA: txt };
         await fetch(API.responder, {
@@ -530,7 +572,7 @@ async function sendUpdate() {
         }).catch(() => { });
     }
 
-    // 2) Subir archivos a Tickets_Archivos
+    // 2) Subir archivos
     if (hasFiles) {
         const fd = new FormData();
         fd.append('clave', c);
@@ -563,12 +605,13 @@ async function sendUpdate() {
             uploadOk = true;
         } catch (e) {
             let userMsg = 'No se pudieron subir los archivos.';
-            if (e.message.includes('413')) {
+            const msg = e.message || '';
+            if (msg.includes('413')) {
                 userMsg = 'Los archivos son demasiado grandes. El límite es 100MB por archivo.';
-            } else if (e.message.includes('SQL')) {
+            } else if (msg.includes('SQL')) {
                 userMsg = 'Error de base de datos. Contacta al administrador.';
-            } else {
-                userMsg = `Error: ${e.message}`;
+            } else if (msg) {
+                userMsg = `Error: ${msg}`;
             }
             alert(userMsg);
         }
@@ -581,10 +624,9 @@ async function sendUpdate() {
         }
     }
 
-    // Limpiar texto y recargar vistas
     ta.value = '';
-    await Promise.all([loadFileData()]);   // archivos pueden haber cambiado
-    await loadChatData({ silent: true });  // refresco inmediato del chat
+    await loadFileData();              // refresca inmediatamente archivos
+    await loadChatData({ silent: true });
     scrollToBottom();
 }
 
@@ -598,12 +640,10 @@ function initComposer() {
     const fileInput = document.getElementById('file-input');
     const dropHint = document.getElementById('drop-hint');
 
-    // Enviar con botón
     if (sendBtn) {
         sendBtn.addEventListener('click', sendUpdate);
     }
 
-    // Enviar con Ctrl+Enter
     if (ta) {
         ta.addEventListener('keydown', e => {
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -613,12 +653,10 @@ function initComposer() {
         });
     }
 
-    // Botón adjuntar
     if (attachBtn && fileInput) {
         attachBtn.addEventListener('click', () => fileInput.click());
     }
 
-    // Selección de archivos
     if (fileInput) {
         fileInput.addEventListener('change', e => {
             const chosen = Array.from(e.target.files || []);
@@ -631,7 +669,6 @@ function initComposer() {
         });
     }
 
-    // Drag & drop en drop-hint
     if (dropHint) {
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
             dropHint.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); });
@@ -653,7 +690,6 @@ function initComposer() {
         });
     }
 
-    // Drag & drop en todo el composer
     const composer = document.querySelector('.chat-composer');
     if (composer) {
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
@@ -756,7 +792,8 @@ async function cargarOpcionesFormulario() {
         if (selModulo && Array.isArray(modulos)) {
             modulos.forEach(m => {
                 const opt = document.createElement('option');
-                opt.value = m.modulo; opt.textContent = m.modulo;
+                opt.value = m.modulo;
+                opt.textContent = m.modulo;
                 selModulo.appendChild(opt);
             });
         }
@@ -766,7 +803,8 @@ async function cargarOpcionesFormulario() {
         if (selMov && Array.isArray(movimientos)) {
             movimientos.forEach(m => {
                 const opt = document.createElement('option');
-                opt.value = m.movimiento; opt.textContent = m.movimiento;
+                opt.value = m.movimiento;
+                opt.textContent = m.movimiento;
                 selMov.appendChild(opt);
             });
         }
@@ -776,7 +814,8 @@ async function cargarOpcionesFormulario() {
         if (selErr && Array.isArray(errores)) {
             errores.forEach(e => {
                 const opt = document.createElement('option');
-                opt.value = e.error; opt.textContent = e.error;
+                opt.value = e.error;
+                opt.textContent = e.error;
                 selErr.appendChild(opt);
             });
         }
@@ -815,7 +854,10 @@ async function enviarFormularioEscalacion(e) {
     e.preventDefault();
 
     const clave = getClave();
-    if (!clave) { alert('No se pudo obtener la clave del ticket.'); return; }
+    if (!clave) {
+        alert('No se pudo obtener la clave del ticket.');
+        return;
+    }
 
     const usuario = document.getElementById('form-usuario').value.trim();
     const puesto = document.getElementById('form-puesto').value.trim();
@@ -859,7 +901,10 @@ async function enviarFormularioEscalacion(e) {
 
 async function reasignarSimple() {
     const clave = getClave();
-    if (!clave) { alert('No se pudo obtener la clave del ticket.'); return; }
+    if (!clave) {
+        alert('No se pudo obtener la clave del ticket.');
+        return;
+    }
 
     try {
         const resp = await fetch('/Tickets/ReasignarTicketSimple', {
@@ -883,7 +928,10 @@ async function reasignarSimple() {
 
 async function handleReasignar() {
     const clave = getClave();
-    if (!clave) { alert('No se pudo obtener la clave del ticket.'); return; }
+    if (!clave) {
+        alert('No se pudo obtener la clave del ticket.');
+        return;
+    }
 
     try {
         const validacion = await fetchJson(`/Tickets/ValidarCategoriaEspecial?clave=${encodeURIComponent(clave)}`);
@@ -1011,7 +1059,6 @@ async function verificarYMostrarFormulario() {
         const btnVerFormulario = document.getElementById('btn-ver-formulario');
         const btnReasignar = document.getElementById('btn-reasignar');
 
-        // Mostrar "Ver Escalación" si hay formulario detallado
         if (data.success && data.tieneFormulario && data.formulario) {
             if (btnVerFormulario) {
                 btnVerFormulario.style.display = 'inline-flex';
@@ -1029,7 +1076,6 @@ async function verificarYMostrarFormulario() {
             }
         }
 
-        // Bloquear "Reasignar" si ya está reasignado
         if (data.success && data.reasignado) {
             if (btnReasignar) {
                 btnReasignar.disabled = true;
@@ -1049,8 +1095,16 @@ async function verificarYMostrarFormulario() {
         const btnVerFormulario = document.getElementById('btn-ver-formulario');
         const btnReasignar = document.getElementById('btn-reasignar');
 
-        if (btnVerFormulario) { btnVerFormulario.style.display = 'none'; btnVerFormulario.disabled = true; }
-        if (btnReasignar) { btnReasignar.disabled = false; btnReasignar.style.opacity = '1'; btnReasignar.style.cursor = 'pointer'; btnReasignar.title = 'Escalar este ticket'; }
+        if (btnVerFormulario) {
+            btnVerFormulario.style.display = 'none';
+            btnVerFormulario.disabled = true;
+        }
+        if (btnReasignar) {
+            btnReasignar.disabled = false;
+            btnReasignar.style.opacity = '1';
+            btnReasignar.style.cursor = 'pointer';
+            btnReasignar.title = 'Escalar este ticket';
+        }
     }
 }
 
@@ -1087,14 +1141,20 @@ function initVisualizacionFormulario() {
 }
 
 // ==============================
-// CERRAR TICKET (nuevo)
+// CERRAR TICKET
 // ==============================
 async function cerrarTicket() {
     const clave = getClave();
     const user = getGlobalUser();
 
-    if (!clave) { mostrarNotificacion('No se pudo obtener la clave del ticket.', 'error'); return; }
-    if (!user) { mostrarNotificacion('No se identificó el usuario actual.', 'error'); return; }
+    if (!clave) {
+        mostrarNotificacion('No se pudo obtener la clave del ticket.', 'error');
+        return;
+    }
+    if (!user) {
+        mostrarNotificacion('No se identificó el usuario actual.', 'error');
+        return;
+    }
 
     if (!confirm('¿Deseas CERRAR este ticket?')) return;
 
@@ -1110,17 +1170,19 @@ async function cerrarTicket() {
             throw new Error(data?.message || 'No fue posible cerrar el ticket.');
         }
 
-        // Optimismo UI
         headerData = headerData || {};
         headerData.ESTATUS = 'CERRADO';
         headerData.CIERRE = new Date().toISOString();
         renderHeader();
-        setComposerEnabled(false); // << bloquea inmediatamente
+        setComposerEnabled(false);
 
         mostrarNotificacion('Ticket cerrado correctamente', 'success');
 
-        // Refresca datos desde servidor
-        await Promise.all([loadHeaderData(), loadChatData({ silent: true }), loadFileData()]);
+        await Promise.all([
+            loadHeaderData(),
+            loadChatData({ silent: true }),
+            loadFileData({ silent: true })
+        ]);
     } catch (err) {
         console.error('[cerrarTicket] Error:', err);
         mostrarNotificacion(`Error al cerrar: ${err.message}`, 'error');
@@ -1130,11 +1192,11 @@ async function cerrarTicket() {
 function initCerrar() {
     const btn = document.getElementById('btn-cerrar');
     if (!btn) return;
-    if (btn.dataset.bound === '1') return; // evita doble binding
+    if (btn.dataset.bound === '1') return;
+
     btn.addEventListener('click', cerrarTicket);
     btn.dataset.bound = '1';
 
-    // Estado inicial si ya viene cerrado
     if (String(headerData?.ESTATUS || '').toUpperCase() === 'CERRADO') {
         btn.disabled = true;
         btn.style.opacity = '0.6';
@@ -1144,7 +1206,7 @@ function initCerrar() {
 }
 
 // ==============================
-// INIT ÚNICO
+// INIT
 // ==============================
 (async function init() {
     const c = getClave();
@@ -1156,23 +1218,22 @@ function initCerrar() {
     initComposer();
     initReasignacion();
     initVisualizacionFormulario();
-    initCerrar(); // <<— activa el botón Cerrar
+    initCerrar();
     configurarVisibilidadBtnReasignar();
 
     try {
         await Promise.all([
             loadHeaderData(),
-            loadChatData(),      // ← primera carga del chat
+            loadChatData(),
             loadFileData(),
             verificarYMostrarFormulario()
         ]);
 
-        // Sincroniza el estado del compositor por si el header vino en formato directo
         setComposerEnabled(!isTicketClosed());
 
-        // ← activar el polling SOLO para el chat
+        // Polling para chat y archivos
         startChatAutoRefresh();
-
+        startFilesAutoRefresh();
     } catch (err) {
         console.warn('Error cargando datos iniciales', err);
 
@@ -1193,7 +1254,7 @@ function initCerrar() {
         renderChat();
         renderFiles();
 
-        // Aun con fallback, podemos iniciar el polling
         startChatAutoRefresh();
+        startFilesAutoRefresh();
     }
 })();

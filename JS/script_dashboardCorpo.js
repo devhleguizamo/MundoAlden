@@ -5,7 +5,7 @@ let tickets = [];
 let currentTicketId = null;
 let autoRefreshInterval = null;
 let autoRefreshEnabled = true;
-const REFRESH_INTERVAL = 30000; // 30 segundos (puedes ajustarlo)
+const REFRESH_INTERVAL = 30000; // 30 segundos
 
 // ==========================
 //   DOM REFS
@@ -26,42 +26,284 @@ const ticketDesc = document.getElementById('ticket-description');
 const ticketClient = document.getElementById('ticket-client');
 const ticketStatus = document.getElementById('ticket-status');
 
-// 🔹 NUEVOS selects
+// Selects de área / categoría
 const ticketArea = document.getElementById('ticket-area');
 const ticketCategory = document.getElementById('ticket-category');
 
+// Filtros
 const statusFilter = document.getElementById('status-filter');
 const dateFilter = document.getElementById('date-filter');
 const applyFiltersBtn = document.getElementById('apply-filters');
 const clearFiltersBtn = document.getElementById('clear-filters');
 const searchTicketsInput = document.getElementById('search-tickets');
 
-// métricas
+// Métricas
 const metricOpen = document.getElementById('metric-open');
 const metricInProgress = document.getElementById('metric-in-progress');
-const metricResolved = document.getElementById('metric-resolved');
+const metricResolved = document.getElementById('metric-resolved'); // Resueltos Hoy
 const metricClosed = document.getElementById('metric-closed');
+
+// Card "Resueltos Hoy" (para click)
+const cardResueltosHoy = document.getElementById('card-resueltos-hoy');
+
+
+
+
+
+
+
+// ==========================
+//   FUNCIONES PARA ARCHIVOS ADJUNTOS
+// ==========================
+
+/**
+ * Carga y muestra los archivos adjuntos de un ticket
+ * @param {string} clave - La clave/messageId del ticket
+ */
+async function loadTicketFiles(clave) {
+    const archivosSection = document.getElementById('archivos-section');
+    const archivosContainer = document.getElementById('archivos-container');
+    const archivosEmpty = document.getElementById('archivos-empty');
+    const archivosList = document.getElementById('archivos-list');
+
+    if (!archivosSection || !archivosList) {
+        console.warn('Elementos de archivos no encontrados en el DOM');
+        return;
+    }
+
+    try {
+        // Hacer la petición al servidor
+        const response = await fetch(`/Tickets/GetArchivos?clave=${encodeURIComponent(clave)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (!response.ok) {
+            console.error('Error al cargar archivos:', response.status);
+            archivosSection.style.display = 'none';
+            return;
+        }
+
+        const data = await response.json();
+        const archivos = data.items || [];
+
+        // Si no hay archivos, ocultar la sección
+        if (archivos.length === 0) {
+            archivosSection.style.display = 'none';
+            return;
+        }
+
+        // Mostrar la sección y ocultar el mensaje vacío
+        archivosSection.style.display = 'block';
+        if (archivosEmpty) archivosEmpty.style.display = 'none';
+
+        // Limpiar la lista
+        archivosList.innerHTML = '';
+
+        // Renderizar cada archivo
+        archivos.forEach(archivo => {
+            const archivoItem = createFileItem(archivo);
+            archivosList.appendChild(archivoItem);
+        });
+
+    } catch (error) {
+        console.error('Error al cargar archivos:', error);
+        archivosSection.style.display = 'none';
+    }
+}
+
+/**
+ * Crea el elemento HTML para un archivo
+ * @param {object} archivo - Objeto con los datos del archivo
+ * @returns {HTMLElement} El elemento del archivo
+ */
+function createFileItem(archivo) {
+    const item = document.createElement('div');
+    item.className = 'archivo-item';
+
+    // Determinar el ícono según el tipo de archivo
+    const icon = getFileIcon(archivo.ContentType || archivo.FileName);
+
+    // Formatear el tamaño
+    const size = formatFileSize(archivo.SizeBytes || 0);
+
+    // Preparar IDs seguros
+    const attachmentId = archivo.AttachmentId || '';
+    const fileId = archivo.ID || 0;
+
+    item.innerHTML = `
+        <div class="archivo-icon">
+            <i class="fas ${icon}"></i>
+        </div>
+        <div class="archivo-info">
+            <div class="archivo-name" title="${escapeHtml(archivo.FileName || 'archivo')}">
+                ${escapeHtml(archivo.FileName || 'archivo')}
+            </div>
+            <div class="archivo-meta">
+                ${size} • ${archivo.CreatedAt || ''}
+            </div>
+        </div>
+        <div class="archivo-actions">
+            <button class="archivo-btn download-btn" data-attachment-id="${attachmentId}" data-file-id="${fileId}" title="Descargar">
+                <i class="fas fa-download"></i>
+            </button>
+        </div>
+    `;
+
+    // Agregar event listener al botón de descarga
+    const downloadBtn = item.querySelector('.download-btn');
+    downloadBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const attId = this.getAttribute('data-attachment-id');
+        const fId = this.getAttribute('data-file-id');
+
+        downloadFile(attId, parseInt(fId) || 0);
+    });
+
+    return item;
+}
+
+/**
+ * Determina el ícono apropiado según el tipo de archivo
+ * @param {string} contentTypeOrFilename - ContentType o nombre del archivo
+ * @returns {string} Clase del ícono de FontAwesome
+ */
+function getFileIcon(contentTypeOrFilename) {
+    if (!contentTypeOrFilename) return 'fa-file';
+
+    const str = contentTypeOrFilename.toLowerCase();
+
+    // Imágenes
+    if (str.includes('image') || /\.(jpg|jpeg|png|gif|bmp|svg|webp)$/i.test(str)) {
+        return 'fa-file-image';
+    }
+    // PDFs
+    if (str.includes('pdf') || str.endsWith('.pdf')) {
+        return 'fa-file-pdf';
+    }
+    // Word
+    if (str.includes('word') || str.includes('msword') || /\.(doc|docx)$/i.test(str)) {
+        return 'fa-file-word';
+    }
+    // Excel
+    if (str.includes('excel') || str.includes('spreadsheet') || /\.(xls|xlsx)$/i.test(str)) {
+        return 'fa-file-excel';
+    }
+    // PowerPoint
+    if (str.includes('powerpoint') || str.includes('presentation') || /\.(ppt|pptx)$/i.test(str)) {
+        return 'fa-file-powerpoint';
+    }
+    // Archivos comprimidos
+    if (/\.(zip|rar|7z|tar|gz)$/i.test(str)) {
+        return 'fa-file-zipper';
+    }
+    // Código
+    if (/\.(js|html|css|json|xml|sql|cs|java|py)$/i.test(str)) {
+        return 'fa-file-code';
+    }
+    // Texto
+    if (str.includes('text') || str.endsWith('.txt')) {
+        return 'fa-file-lines';
+    }
+    // Video
+    if (str.includes('video') || /\.(mp4|avi|mov|wmv|flv)$/i.test(str)) {
+        return 'fa-file-video';
+    }
+    // Audio
+    if (str.includes('audio') || /\.(mp3|wav|ogg|m4a)$/i.test(str)) {
+        return 'fa-file-audio';
+    }
+
+    // Default
+    return 'fa-file';
+}
+
+/**
+ * Formatea el tamaño del archivo en formato legible
+ * @param {number} bytes - Tamaño en bytes
+ * @returns {string} Tamaño formateado
+ */
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 B';
+
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+/**
+ * Descarga un archivo
+ * @param {string} attachmentId - ID del attachment
+ * @param {number} id - ID del registro
+ */
+function downloadFile(attachmentId, id) {
+    // Construir los parámetros
+    let params = [];
+
+    if (attachmentId && attachmentId !== 'null' && attachmentId !== '' && attachmentId !== 'undefined') {
+        params.push(`attachmentId=${encodeURIComponent(attachmentId)}`);
+    }
+
+    if (id && id !== 0) {
+        params.push(`id=${id}`);
+    }
+
+    if (params.length === 0) {
+        alert('No se puede descargar el archivo: faltan parámetros');
+        return;
+    }
+
+    // Construir URL completa
+    const url = `/Tickets/DescargarArchivo?${params.join('&')}`;
+
+    // Crear un enlace temporal y hacer click en él
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = ''; // Esto sugiere al navegador que descargue
+    link.style.display = 'none';
+
+    document.body.appendChild(link);
+    link.click();
+
+    // Limpiar
+    setTimeout(() => {
+        document.body.removeChild(link);
+    }, 100);
+}
+
+
+
+
+
+
+
 
 // ==========================
 //   HELPERS
 // ==========================
 
-// Normaliza el estatus de la BD ("ABIERTO", "EN PROCESO", etc.) a nuestros keys para CSS
+// Normaliza el estatus de la BD a claves internas
+// Solo trabajamos con: 'open', 'in-progress', 'closed'
 function normalizeStatusForUI(rawStatus) {
     if (!rawStatus) return "";
     const s = rawStatus.trim().toLowerCase();
+
     if (s.includes("abierto")) return "open";
     if (s.includes("proceso") || s.includes("progreso")) return "in-progress";
-    if (s.includes("resuelto")) return "resolved";
-    if (s.includes("cerrado") || s.includes("cerrada")) return "closed";
-    return s;
+    if (s.includes("cerrado") || s.includes("cerrada") || s.includes("resuelto")) return "closed";
+
+    return s; // fallback por si viene algo raro
 }
 
+// Mapea clave interna -> etiqueta BD
 function statusKeyToLabel(key) {
     switch (key) {
         case 'open': return 'ABIERTO';
         case 'in-progress': return 'EN PROGRESO';
-        case 'resolved': return 'RESUELTO';
         case 'closed': return 'CERRADO';
         default: return key || '';
     }
@@ -77,22 +319,24 @@ function escapeHtml(str) {
 }
 
 // ==========================
-//   HELPERS CATEGORÍAS (tipos/subtipos)
+//   HELPERS CATEGORÍAS
 // ==========================
 function isTypeLabel(v) {
     // Tipos vienen sin los 2 espacios; subtipos con 2 espacios
     return !(v || '').startsWith('  ');
 }
+
 function stripLeft(v) {
     return (v || '').replace(/^\s+/, '');
 }
+
 function normalizeCategoriaForDB(v) {
     // Para BD mandamos sin espacios de indentación
     return stripLeft(v || '');
 }
 
 // ==========================
-//   AUTO-REFRESH FUNCTIONS
+//   AUTO-REFRESH
 // ==========================
 function startAutoRefresh() {
     if (autoRefreshInterval) {
@@ -101,19 +345,15 @@ function startAutoRefresh() {
 
     autoRefreshInterval = setInterval(() => {
         if (autoRefreshEnabled && !ticketModal.classList.contains('open')) {
-            console.log('🔄 Auto-refresh: Actualizando tickets...');
-            loadTicketsFromServer(true); // true = silencioso, sin mostrar indicadores
+            loadTicketsFromServer(true); // silencioso
         }
     }, REFRESH_INTERVAL);
-
-    console.log(`✅ Auto-refresh activado (cada ${REFRESH_INTERVAL / 1000} segundos)`);
 }
 
 function stopAutoRefresh() {
     if (autoRefreshInterval) {
         clearInterval(autoRefreshInterval);
         autoRefreshInterval = null;
-        console.log('⏸️ Auto-refresh pausado');
     }
 }
 
@@ -129,7 +369,7 @@ function toggleAutoRefresh() {
     }
 }
 
-// Función para mostrar notificaciones sutiles
+// Notificación sutil
 function showNotification(message, type = 'info') {
     const existing = document.querySelector('.auto-refresh-notification');
     if (existing) existing.remove();
@@ -137,9 +377,9 @@ function showNotification(message, type = 'info') {
     const notification = document.createElement('div');
     notification.className = `auto-refresh-notification ${type}`;
     notification.innerHTML = `
-    <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
-    <span>${message}</span>
-  `;
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
 
     document.body.appendChild(notification);
 
@@ -152,7 +392,7 @@ function showNotification(message, type = 'info') {
 }
 
 // ==========================
-//   LOOKUPS (ÁREAS / CATEGORÍAS) – robusto
+//   LOOKUPS ÁREAS / CATEGORÍAS
 // ==========================
 let __cachedAreas = [];
 let __cachedCategorias = [];
@@ -161,27 +401,31 @@ async function fetchAreas() {
     const r = await fetch('/Tickets/GetAreas', { headers: { 'Accept': 'application/json' } });
     if (!r.ok) throw new Error('Error al cargar áreas');
     const data = await r.json();
-    // Back devuelve [{ area: "..." }]
-    return (Array.isArray(data) ? data : []).map(x => {
-        const raw = x || {};
-        const value = (raw.area ?? raw.Area ?? '').toString().trim();
-        const label = value;
-        return value ? { value, label } : null;
-    }).filter(Boolean);
+
+    return (Array.isArray(data) ? data : [])
+        .map(x => {
+            const raw = x || {};
+            const value = (raw.area ?? raw.Area ?? '').toString().trim();
+            const label = value;
+            return value ? { value, label } : null;
+        })
+        .filter(Boolean);
 }
 
 async function fetchCategorias() {
     const r = await fetch('/Tickets/GetCategorias', { headers: { 'Accept': 'application/json' } });
     if (!r.ok) throw new Error('Error al cargar categorías');
     const data = await r.json();
-    // Back devuelve [{ Categoria: "..." }] (subtipos con dos espacios para indent)
-    return (Array.isArray(data) ? data : []).map(x => {
-        const raw = x || {};
-        const value = (raw.Categoria ?? raw.categoria ?? '').toString(); // NO trim
-        const label = value;
-        const trimmed = value.trim();
-        return trimmed ? { value, label } : null;
-    }).filter(Boolean);
+
+    return (Array.isArray(data) ? data : [])
+        .map(x => {
+            const raw = x || {};
+            const value = (raw.Categoria ?? raw.categoria ?? '').toString(); // NO trim, conserva espacios
+            const label = value;
+            const trimmed = value.trim();
+            return trimmed ? { value, label } : null;
+        })
+        .filter(Boolean);
 }
 
 function fillSelectNormalized(selectEl, items, placeholder = 'Selecciona una opción') {
@@ -199,11 +443,10 @@ function fillSelectNormalized(selectEl, items, placeholder = 'Selecciona una opc
     }
 }
 
-// === NUEVO: categorías con <optgroup> (tipos remarcados e inhabilitados)
+// Categorías con optgroups
 function fillCategoriasSelectWithOptgroups(selectEl, items, placeholder = 'Selecciona una categoría') {
     if (!selectEl) return;
 
-    // placeholder
     selectEl.innerHTML = '';
     const ph = document.createElement('option');
     ph.value = '';
@@ -215,40 +458,38 @@ function fillCategoriasSelectWithOptgroups(selectEl, items, placeholder = 'Selec
     let currentGroup = null;
 
     items.forEach(it => {
-        const rawVal = it.value;      // conserva espacios
+        const rawVal = it.value;
         const rawLbl = it.label;
 
         if (isTypeLabel(rawVal)) {
-            // Es TIPO → encabezado (no seleccionable)
+            // TIPO
             currentGroup = document.createElement('optgroup');
-            currentGroup.label = stripLeft(rawLbl); // visible sin espacios
+            currentGroup.label = stripLeft(rawLbl);
             currentGroup.setAttribute('data-type', 'type');
             selectEl.appendChild(currentGroup);
         } else {
-            // Es SUBTIPO → opción seleccionable
+            // SUBTIPO
             if (!currentGroup) {
-                // Si viniera un subtipo sin tipo, caemos en "OTRAS"
                 currentGroup = document.createElement('optgroup');
                 currentGroup.label = 'OTRAS';
                 currentGroup.setAttribute('data-type', 'type');
                 selectEl.appendChild(currentGroup);
             }
             const opt = document.createElement('option');
-            opt.value = rawVal;                   // mantiene los 2 espacios
-            opt.textContent = stripLeft(rawLbl);  // visible sin espacios
+            opt.value = rawVal;                  // mantiene espacios
+            opt.textContent = stripLeft(rawLbl); // visible sin espacios
             currentGroup.appendChild(opt);
         }
     });
 }
 
-// Si el valor no existe en el catálogo, lo agrega para no perder selección (tolerante con espacios)
 function setSelectValueSafe(selectEl, value) {
     if (!selectEl || !value) return;
 
     const candidates = [
         value.toString(),
-        '  ' + value.toString(),        // por si viene sin espacios pero es un subtipo
-        stripLeft(value.toString())     // por si viene con espacios extra
+        '  ' + value.toString(),
+        stripLeft(value.toString())
     ];
 
     const options = Array.from(selectEl.querySelectorAll('option'));
@@ -278,10 +519,7 @@ async function preloadLookupOptions(areaPreselect = '', categoriaPreselect = '')
     if (!__cachedAreas.length) __cachedAreas = await fetchAreas();
     if (!__cachedCategorias.length) __cachedCategorias = await fetchCategorias();
 
-    // Áreas normal
     fillSelectNormalized(ticketArea, __cachedAreas, 'Selecciona un área');
-
-    // Categorías con optgroups (tipos remarcados, subtipos seleccionables)
     fillCategoriasSelectWithOptgroups(ticketCategory, __cachedCategorias, 'Selecciona una categoría');
 
     if (areaPreselect) setSelectValueSafe(ticketArea, areaPreselect);
@@ -289,10 +527,11 @@ async function preloadLookupOptions(areaPreselect = '', categoriaPreselect = '')
 }
 
 // ==========================
-//   FETCH DATA FROM SERVER
+//   ACTUALIZACIÓN DE loadTicketsFromServer
 // ==========================
 async function loadTicketsFromServer(silent = false) {
     const sucursal = (window.globalSucursal || 'No existe la sucursal').trim();
+
     try {
         const resp = await fetch(`/Tickets/GetTicketsCORPO?Sucursal=${encodeURIComponent(sucursal)}`, {
             method: 'GET',
@@ -300,28 +539,28 @@ async function loadTicketsFromServer(silent = false) {
         });
 
         if (!resp.ok) {
-            console.error('Error HTTP al cargar tickets:', resp.status, resp.statusText);
-            if (!silent) {
+            if (!silent && ticketsTableBody) {
                 ticketsTableBody.innerHTML = `
-          <tr>
-            <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-              <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-                <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
-                <div>Error al cargar tickets (${resp.status}).</div>
-              </div>
-            </td>
-          </tr>`;
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                                <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
+                                <div>Error al cargar tickets (${resp.status}).</div>
+                            </div>
+                        </td>
+                    </tr>`;
             }
             return;
         }
 
         const data = await resp.json();
 
-        tickets = data.map(row => {
-            const uiStatus = normalizeStatusForUI(row.Estatus /* mapeado en el back desde ESTATUS_REASIGNADO */);
+        tickets = (Array.isArray(data) ? data : []).map(row => {
+            const uiStatus = normalizeStatusForUI(row.Estatus);
 
             return {
                 id: row.Id,
+                clave: row.Clave || '',  // 🔹 ALMACENAR LA CLAVE
                 title: row.Titulo || `Ticket ${row.Id}`,
                 client: row.Cliente || '',
                 status: uiStatus,
@@ -329,7 +568,6 @@ async function loadTicketsFromServer(silent = false) {
                 dateText: row.FechaTexto || '--/--/----',
                 dateISO: row.FechaISO || '',
                 description: row.Descripcion || '',
-                // ⬇️ Tomará del back si ya agregaste AREA/CATEGORIA al SELECT; si no, quedarán '' (ver openEditModal)
                 area: row.Area || row.AREA || '',
                 category: row.Categoria || row.CATEGORIA || ''
             };
@@ -338,21 +576,20 @@ async function loadTicketsFromServer(silent = false) {
         renderAll();
 
         if (silent) {
-            console.log('✨ Tickets actualizados en segundo plano');
+            // silencioso
         }
     } catch (err) {
-        console.error('Excepción fetch tickets:', err);
-        if (!silent) {
+        if (!silent && ticketsTableBody) {
             ticketsTableBody.innerHTML = `
-        <tr>
-          <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-              <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
-              <div>No fue posible conectarse al servidor.</div>
-              <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
-            </div>
-          </td>
-        </tr>`;
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                            <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
+                            <div>No fue posible conectarse al servidor.</div>
+                            <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
+                        </div>
+                    </td>
+                </tr>`;
         }
     }
 }
@@ -361,18 +598,19 @@ async function loadTicketsFromServer(silent = false) {
 //   RENDER TABLE
 // ==========================
 function renderTicketsTable(list = tickets) {
+    if (!ticketsTableBody) return;
     ticketsTableBody.innerHTML = '';
 
     if (!list.length) {
         ticketsTableBody.innerHTML = `
-      <tr>
-        <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-          <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-            <i class="fas fa-inbox" style="font-size:32px; color:var(--text-muted);"></i>
-            <div>No se encontraron tickets con los criterios actuales.</div>
-          </div>
-        </td>
-      </tr>`;
+            <tr>
+                <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                        <i class="fas fa-inbox" style="font-size:32px; color:var(--text-muted);"></i>
+                        <div>No se encontraron tickets con los criterios actuales.</div>
+                    </div>
+                </td>
+            </tr>`;
         return;
     }
 
@@ -380,7 +618,6 @@ function renderTicketsTable(list = tickets) {
         const statusMap = {
             "open": { text: "ABIERTO", cls: "status-open" },
             "in-progress": { text: "EN PROGRESO", cls: "status-in-progress" },
-            "resolved": { text: "RESUELTO", cls: "status-resolved" },
             "closed": { text: "CERRADO", cls: "status-closed" }
         };
 
@@ -389,42 +626,37 @@ function renderTicketsTable(list = tickets) {
             cls: ""
         };
 
-        // Solo mostrar botón de ver para tickets EN PROGRESO, editar para el resto
         let actionsHtml = "";
-        if (t.status === "in-progress") {
+
+        if (t.status === "in-progress" || t.status === "closed") {
             actionsHtml = `
-        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
-          <i class="fas fa-eye"></i>
-        </button>`;
-        } else if (t.status === "closed") {
-            actionsHtml = `
-        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
-          <i class="fas fa-eye"></i>
-        </button>`;
+                <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
+                    <i class="fas fa-eye"></i>
+                </button>`;
         } else {
             actionsHtml = `
-        <button class="icon-btn edit-ticket" title="Editar" data-id="${t.id}">
-          <i class="fas fa-edit"></i>
-        </button>`;
+                <button class="icon-btn edit-ticket" title="Editar" data-id="${t.id}">
+                    <i class="fas fa-edit"></i>
+                </button>`;
         }
 
         const row = document.createElement('tr');
         row.innerHTML = `
-      <td><span class="ticket-id">#${t.id ?? ''}</span></td>
-      <td>
-        <div class="ticket-title">${escapeHtml(t.title || '')}</div>
-        <div class="ticket-desc">${escapeHtml(t.description || '')}</div>
-      </td>
-      <td>${escapeHtml(t.client || '')}</td>
-      <td><span class="status-pill ${statusInfo.cls}">${statusInfo.text}</span></td>
-      <td>${t.dateText}</td>
-      <td class="actions-cell">${actionsHtml}</td>
-    `;
+            <td><span class="ticket-id">#${t.id ?? ''}</span></td>
+            <td>
+                <div class="ticket-title">${escapeHtml(t.title || '')}</div>
+                <div class="ticket-desc">${escapeHtml(t.description || '')}</div>
+            </td>
+            <td>${escapeHtml(t.client || '')}</td>
+            <td><span class="status-pill ${statusInfo.cls}">${statusInfo.text}</span></td>
+            <td>${t.dateText}</td>
+            <td class="actions-cell">${actionsHtml}</td>
+        `;
 
         ticketsTableBody.appendChild(row);
     });
 
-    // listeners dinámicos
+    // Listeners dinámicos
     document.querySelectorAll('.edit-ticket').forEach(btn => {
         btn.addEventListener('click', e => {
             const id = parseInt(e.currentTarget.getAttribute('data-id'), 10);
@@ -443,13 +675,43 @@ function renderTicketsTable(list = tickets) {
 // ==========================
 //   RENDER METRICS
 // ==========================
-function renderMetrics(list = tickets) {
-    const countByStatus = { open: 0, "in-progress": 0, resolved: 0, closed: 0 };
-    list.forEach(t => { if (countByStatus[t.status] !== undefined) countByStatus[t.status]++; });
-    metricOpen.textContent = countByStatus["open"];
-    metricInProgress.textContent = countByStatus["in-progress"];
-    metricResolved.textContent = countByStatus["resolved"];
-    metricClosed.textContent = countByStatus["closed"];
+// "Resueltos Hoy" = tickets con estatus CERRADO cuya fecha es HOY
+function renderMetrics() {
+    if (!metricOpen || !metricInProgress || !metricResolved || !metricClosed) return;
+
+    if (!Array.isArray(tickets) || tickets.length === 0) {
+        metricOpen.textContent = '0';
+        metricInProgress.textContent = '0';
+        metricResolved.textContent = '0';
+        metricClosed.textContent = '0';
+        return;
+    }
+
+    const todayISO = new Date().toISOString().split('T')[0];
+
+    let totalOpen = 0;
+    let totalInProgress = 0;
+    let totalClosed = 0;
+    let closedToday = 0;
+
+    tickets.forEach(t => {
+        const st = t.status;
+        const dt = (t.dateISO || '').slice(0, 10);
+
+        if (st === 'open') totalOpen++;
+        if (st === 'in-progress') totalInProgress++;
+        if (st === 'closed') {
+            totalClosed++;
+            if (dt === todayISO) {
+                closedToday++;
+            }
+        }
+    });
+
+    metricOpen.textContent = totalOpen;
+    metricInProgress.textContent = totalInProgress;
+    metricResolved.textContent = closedToday; // Card "Resueltos Hoy"
+    metricClosed.textContent = totalClosed;   // Total cerrados histórico
 }
 
 // ==========================
@@ -473,7 +735,7 @@ function applyFilters() {
     }
 
     renderTicketsTable(out);
-    renderMetrics(out);
+    renderMetrics(); // métricas siempre globales
 }
 
 function clearFilters() {
@@ -486,23 +748,24 @@ function clearFilters() {
 // ==========================
 //   MODAL HELPERS
 // ==========================
-
 function openNewTicketModal() {
     currentTicketId = null;
     modalTitle.textContent = 'Nuevo Ticket';
     modalSub.textContent = 'Captura la información del incidente / requerimiento';
     ticketForm.reset();
-    // Carga catálogos y deja selects en placeholder
-    preloadLookupOptions('', '').then(() => {
-        ticketArea.value = '';
-        ticketCategory.value = '';
-    });
-    ticketModal.classList.add('open');
 
-    // Pausar auto-refresh mientras el modal está abierto
+    preloadLookupOptions('', '').then(() => {
+        if (ticketArea) ticketArea.value = '';
+        if (ticketCategory) ticketCategory.value = '';
+    });
+
+    ticketModal.classList.add('open');
     stopAutoRefresh();
 }
 
+// ==========================
+//   VERSIÓN FINAL DE openEditModal
+// ==========================
 function openEditModal(id) {
     const t = tickets.find(x => x.id === id);
     if (!t) return;
@@ -514,14 +777,21 @@ function openEditModal(id) {
     ticketTitle.value = t.title || '';
     ticketDesc.value = t.description || '';
     ticketClient.value = t.client || '';
-
-    // ⚠️ El select espera CLAVES ('open', 'in-progress', 'resolved', 'closed'), no etiquetas
     ticketStatus.value = t.status || 'in-progress';
 
-    // Cargar catálogos y preseleccionar valores del ticket (si el tablero ya trae area/categoria)
     preloadLookupOptions(t.area || '', t.category || '')
-        .catch(e => console.error('Error cargando lookups:', e))
         .finally(() => {
+            // 🔹 CARGAR ARCHIVOS usando la CLAVE que ya tenemos
+            if (t.clave) {
+                loadTicketFiles(t.clave);
+            } else {
+                // Si por alguna razón no tiene clave, ocultamos la sección
+                const archivosSection = document.getElementById('archivos-section');
+                if (archivosSection) {
+                    archivosSection.style.display = 'none';
+                }
+            }
+
             ticketModal.classList.add('open');
             stopAutoRefresh();
         });
@@ -529,8 +799,6 @@ function openEditModal(id) {
 
 function closeModal() {
     ticketModal.classList.remove('open');
-
-    // Reanudar auto-refresh al cerrar el modal
     if (autoRefreshEnabled) {
         startAutoRefresh();
     }
@@ -546,7 +814,6 @@ async function saveTicket() {
     const statKey = ticketStatus.value;
     const statLabel = statusKeyToLabel(statKey);
     const area = ticketArea.value;
-    // En BD queremos la categoría sin los 2 espacios de indentación
     const categoria = normalizeCategoriaForDB(ticketCategory.value);
 
     if (!title || !desc || !client || !statKey || !area || !categoria) {
@@ -591,6 +858,7 @@ async function saveTicket() {
             }
         }
     } else {
+        // Solo para pruebas locales: alta en memoria
         const newId = tickets.length ? Math.max(...tickets.map(t => parseInt(t.id || 0, 10))) + 1 : 1;
 
         tickets.unshift({
@@ -644,7 +912,7 @@ async function viewTicket(id) {
 // ==========================
 function renderAll() {
     renderTicketsTable(tickets);
-    renderMetrics(tickets);
+    renderMetrics();
 }
 
 // ==========================
@@ -653,17 +921,19 @@ function renderAll() {
 applyFiltersBtn?.addEventListener('click', applyFilters);
 clearFiltersBtn?.addEventListener('click', clearFilters);
 searchTicketsInput?.addEventListener('input', applyFilters);
+
 newTicketBtn?.addEventListener('click', openNewTicketModal);
 closeModalBtn?.addEventListener('click', closeModal);
 cancelTicketBtn?.addEventListener('click', closeModal);
 saveTicketBtn?.addEventListener('click', saveTicket);
 
-// Botón de actualización manual
+// Botón actualizar manual
 refreshBtn?.addEventListener('click', () => {
     loadTicketsFromServer();
     showNotification('Actualizando tickets...', 'info');
 });
 
+// Cerrar modal al hacer click fuera
 window.addEventListener('click', e => {
     if (e.target === ticketModal) closeModal();
 });
@@ -672,18 +942,28 @@ window.addEventListener('click', e => {
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
         stopAutoRefresh();
-        console.log('⏸️ Pestaña oculta - Auto-refresh pausado');
     } else if (autoRefreshEnabled) {
         startAutoRefresh();
-        loadTicketsFromServer(true); // Actualizar inmediatamente al volver
-        console.log('▶️ Pestaña visible - Auto-refresh reanudado');
+        loadTicketsFromServer(true); // refresco silencioso al volver
     }
+});
+
+// 🔹 Click en la card "Resueltos Hoy" → muestra solo cerrados hoy
+cardResueltosHoy?.addEventListener('click', () => {
+    const todayISO = new Date().toISOString().split('T')[0];
+
+    const cerradosHoy = tickets.filter(t =>
+        t.status === 'closed' &&
+        (t.dateISO || '').slice(0, 10) === todayISO
+    );
+
+    renderTicketsTable(cerradosHoy);
+    // Métricas se quedan globales (no se recalculan con el filtro)
 });
 
 // ==========================
 //   INIT
 // ==========================
 loadTicketsFromServer().then(() => {
-    // Iniciar auto-refresh después de la carga inicial
     startAutoRefresh();
 });

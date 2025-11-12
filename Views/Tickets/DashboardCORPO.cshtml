@@ -37,7 +37,7 @@
         </div>
 
         <div class="header-right">
-            
+
             <div class="user-chip">
                 <div class="avatar">
                     <img src="https://img.icons8.com/3d-fluency/94/user-male-circle.png" alt="Usuario" class="avatar-img">
@@ -115,7 +115,7 @@
                     </div>
                 </div>
                 <div class="metric-foot" id="metric-closed-foot">
-                    Sin acción pendiente
+                    Tickets finalizados
                 </div>
             </article>
         </section>
@@ -233,6 +233,20 @@
                                   placeholder="Describe el problema o la solicitud"></textarea>
                     </div>
 
+                    <!-- 🔹 NUEVO APARTADO DE ARCHIVOS -->
+                    <div class="form-group" id="archivos-section" style="display: none;">
+                        <label class="form-label">
+                            <i class="fas fa-paperclip"></i> Archivos Adjuntos
+                        </label>
+                        <div id="archivos-container" class="archivos-container">
+                            <div class="archivos-empty" id="archivos-empty">
+                                <i class="fas fa-folder-open" style="font-size: 24px; color: var(--text-muted); margin-bottom: 8px;"></i>
+                                <span style="color: var(--text-dim); font-size: 13px;">No hay archivos adjuntos</span>
+                            </div>
+                            <div id="archivos-list" class="archivos-list"></div>
+                        </div>
+                    </div>
+
                     <div class="form-group">
                         <label class="form-label" for="ticket-client">Cliente / Usuario</label>
                         <input id="ticket-client"
@@ -241,28 +255,25 @@
                                placeholder="Ej. Juan Pérez / Sucursal Centro" />
                     </div>
 
-                    <!-- 🔹 NUEVO: ÁREA -->
+                    <!-- 🔹 ÁREA -->
                     <div class="form-group">
                         <label class="form-label" for="ticket-area">Área</label>
                         <select id="ticket-area" class="form-control">
                             <option value="" disabled selected>Selecciona un área</option>
-                            <!-- opciones se llenan por JS -->
                         </select>
                     </div>
 
-                    <!-- 🔹 NUEVO: CATEGORÍA / Tipo de reporte -->
+                    <!-- 🔹 CATEGORÍA / Tipo de reporte -->
                     <div class="form-group">
                         <label class="form-label" for="ticket-category">Categoría / Tipo de reporte</label>
                         <select id="ticket-category" class="form-control">
                             <option value="" disabled selected>Selecciona una categoría</option>
-                            <!-- opciones se llenan por JS -->
                         </select>
                     </div>
 
                     <select id="ticket-status" class="form-control">
                         <option value="" disabled selected>Selecciona un estatus</option>
                         <option value="in-progress">EN PROGRESO</option>
-                        <!-- Opciones disponibles pero ocultas por ahora -->
                         <option value="open" style="display:none">ABIERTO</option>
                         <option value="resolved" style="display:none">RESUELTO</option>
                         <option value="closed" style="display:none">CERRADO</option>

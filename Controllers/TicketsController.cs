@@ -122,21 +122,23 @@ namespace VACASIS_ALDEN.Controllers
             using (var cmd = new SqlCommand(@"
                 SELECT 
                     ID,
+                    CLAVE,           -- 🔹 AGREGAR ESTA COLUMNA
                     ASUNTO,
                     SOLICITUD,
                     USUARIO,
                     ESTATUS_REASIGNADO,
                     INICIO,
+                    CIERRE,
                     SUCURSAL,
-                    AREA,           -- ⬅️ agregado
-                    CATEGORIA       -- ⬅️ agregado
+                    AREA,
+                    CATEGORIA
                 FROM Tickets_Tablero
                 WHERE REASIGNADO = 'SI' OR SUCURSAL = 'Corporativo'
                 ORDER BY INICIO DESC;
             ", conn))
             {
-                // Nota: el parámetro @Sucursal no se usa en el WHERE actual; puedes quitarlo o usarlo si lo necesitas.
-                cmd.Parameters.Add("@Sucursal", SqlDbType.VarChar).Value = (object)Sucursal ?? DBNull.Value;
+                cmd.Parameters.Add("@Sucursal", SqlDbType.VarChar).Value =
+                    string.IsNullOrEmpty(Sucursal) ? (object)DBNull.Value : Sucursal;
 
                 conn.Open();
 
@@ -144,25 +146,77 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     while (rdr.Read())
                     {
+                        var estatus = rdr["ESTATUS_REASIGNADO"] != DBNull.Value
+                            ? rdr["ESTATUS_REASIGNADO"].ToString()
+                            : "ABIERTO";
+
                         DateTime? fechaInicio = rdr["INICIO"] != DBNull.Value
                             ? (DateTime?)Convert.ToDateTime(rdr["INICIO"])
                             : null;
 
+                        DateTime? fechaCierre = rdr["CIERRE"] != DBNull.Value
+                            ? (DateTime?)Convert.ToDateTime(rdr["CIERRE"])
+                            : null;
+
+                        DateTime? fechaReferencia;
+
+                        if (!string.IsNullOrWhiteSpace(estatus)
+                            && estatus.Trim().ToUpper().Contains("CERRAD")
+                            && fechaCierre.HasValue)
+                        {
+                            fechaReferencia = fechaCierre;
+                        }
+                        else
+                        {
+                            fechaReferencia = fechaInicio;
+                        }
+
                         var t = new TicketDTO
                         {
-                            Id = rdr["ID"] != DBNull.Value ? Convert.ToInt32(rdr["ID"]) : 0,
-                            Titulo = rdr["ASUNTO"] != DBNull.Value ? rdr["ASUNTO"].ToString() : string.Empty,
-                            Descripcion = rdr["SOLICITUD"] != DBNull.Value ? rdr["SOLICITUD"].ToString() : string.Empty,
-                            Cliente = rdr["USUARIO"] != DBNull.Value ? rdr["USUARIO"].ToString() : string.Empty,
-                            Estatus = rdr["ESTATUS_REASIGNADO"] != DBNull.Value ? rdr["ESTATUS_REASIGNADO"].ToString() : string.Empty,
-                            FechaInicio = fechaInicio,
-                            FechaTexto = fechaInicio.HasValue ? fechaInicio.Value.ToString("dd/MM/yyyy") : "--/--/----",
-                            FechaISO = fechaInicio.HasValue ? fechaInicio.Value.ToString("yyyy-MM-dd") : string.Empty,
-                            Sucursal = rdr["SUCURSAL"] != DBNull.Value ? rdr["SUCURSAL"].ToString() : string.Empty,
+                            Id = rdr["ID"] != DBNull.Value
+                                ? Convert.ToInt32(rdr["ID"])
+                                : 0,
 
-                            // ⬇️ NUEVO: mapeo para el front
-                            Area = rdr["AREA"] != DBNull.Value ? rdr["AREA"].ToString() : string.Empty,
-                            Categoria = rdr["CATEGORIA"] != DBNull.Value ? rdr["CATEGORIA"].ToString() : string.Empty
+                            // 🔹 AGREGAR CLAVE AL DTO
+                            Clave = rdr["CLAVE"] != DBNull.Value
+                                ? rdr["CLAVE"].ToString()
+                                : string.Empty,
+
+                            Titulo = rdr["ASUNTO"] != DBNull.Value
+                                ? rdr["ASUNTO"].ToString()
+                                : string.Empty,
+
+                            Descripcion = rdr["SOLICITUD"] != DBNull.Value
+                                ? rdr["SOLICITUD"].ToString()
+                                : string.Empty,
+
+                            Cliente = rdr["USUARIO"] != DBNull.Value
+                                ? rdr["USUARIO"].ToString()
+                                : string.Empty,
+
+                            Estatus = estatus,
+
+                            FechaInicio = fechaInicio,
+
+                            FechaTexto = fechaReferencia.HasValue
+                                ? fechaReferencia.Value.ToString("dd/MM/yyyy")
+                                : "--/--/----",
+
+                            FechaISO = fechaReferencia.HasValue
+                                ? fechaReferencia.Value.ToString("yyyy-MM-dd")
+                                : string.Empty,
+
+                            Sucursal = rdr["SUCURSAL"] != DBNull.Value
+                                ? rdr["SUCURSAL"].ToString()
+                                : string.Empty,
+
+                            Area = rdr["AREA"] != DBNull.Value
+                                ? rdr["AREA"].ToString()
+                                : string.Empty,
+
+                            Categoria = rdr["CATEGORIA"] != DBNull.Value
+                                ? rdr["CATEGORIA"].ToString()
+                                : string.Empty
                         };
 
                         result.Add(t);
@@ -172,7 +226,6 @@ namespace VACASIS_ALDEN.Controllers
 
             return Json(result, JsonRequestBehavior.AllowGet);
         }
-
 
         // ==========================
         //  LOOKUPS: AREAS / CATEGORIAS
@@ -353,6 +406,7 @@ namespace VACASIS_ALDEN.Controllers
                     var query = @"
                         UPDATE Tickets_Historico
                         SET 
+                            ASIGNADO = @Asignado,
                             NOMBRE_REASIGNADO = @Asignado,
                             INICIO_REASIGNADO = @InicioReasignado,
                             ESTATUS_REASIGNADO = @Estatus,
@@ -1292,9 +1346,9 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             // 1) Leer estado actual
                             using (var cmd = new SqlCommand(@"
-                        SELECT TOP 1 ID, ESTATUS, REASIGNADO, INICIO, INICIO_REASIGNADO
-                        FROM Tickets_Historico
-                        WHERE CLAVE = @Clave;", cn, tx))
+                                SELECT TOP 1 ID, ESTATUS, REASIGNADO, INICIO, INICIO_REASIGNADO
+                                FROM Tickets_Historico
+                                WHERE CLAVE = @Clave;", cn, tx))
                             {
                                 cmd.Parameters.AddWithValue("@Clave", model.CLAVE);
                                 using (var rd = await cmd.ExecuteReaderAsync())
@@ -1393,7 +1447,7 @@ namespace VACASIS_ALDEN.Controllers
                             // 5️⃣ Registrar mensaje en el hilo (detalle de cierre)
                             using (var cmd = new SqlCommand(@"
                                 INSERT INTO Tickets_Detalle (USUARIO, RESPUESTA, CLAVE, FECHA)
-                                VALUES (@Usuario, @Respuesta, @Clave, @Fecha);", cn, tx))
+                                VALUES (@Usuario, @Respuesta, @Clave, GETDATE);", cn, tx))
                             {
                                 var correo = string.IsNullOrWhiteSpace(model.USUARIO)
                                     ? "sistema@alden.mx"

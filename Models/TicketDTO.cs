@@ -18,6 +18,7 @@ namespace VACASIS_ALDEN.Models
         public string Sucursal { get; set; }        // SUCURSAL
         public string Area { get; set; }            // Area
         public string Categoria { get; set; }       // Categoria
+        public string Clave { get; set; }           // Categoria
 
 
     }
