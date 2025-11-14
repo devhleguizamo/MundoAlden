@@ -2196,7 +2196,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
         public ActionResult ObtenerVistaDinamicaNomina(string marca, string sucursal)
         {
@@ -2208,7 +2207,7 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // Tu cadena inicial para obtener la dinámica
+                string cadenaInicial = _connectionString5;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
@@ -2231,28 +2230,24 @@ namespace VACASIS_ALDEN.Controllers
                 // 2️⃣ Usamos la cadena de conexión dinámica obtenida
                 using (SqlConnection connection = new SqlConnection(conexion))
                 {
-                    // 1. Primero obtenemos los datos de la vista Comisiones
-                    string nombreVista = "[dbo].[ComisionesNomina]";
-                    string query = $"SELECT TOP 30 * FROM {nombreVista}";
+                    // Consulta a la vista corregida
+                    string query = "SELECT * FROM [dbo].[ComisionesNomina]";
 
                     SqlCommand command = new SqlCommand(query, connection);
                     connection.Open();
 
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        // Obtener índice de la columna VIN
-                        int vinIndex = -1;
+                        // Obtener encabezados
                         for (int i = 0; i < reader.FieldCount; i++)
                         {
                             encabezados.Add(reader.GetName(i));
-                            if (reader.GetName(i).ToUpper() == "VIN")
-                            {
-                                vinIndex = i;
-                            }
                         }
 
                         // Obtener registros y recolectar VINs
                         List<string> vins = new List<string>();
+                        int vinIndex = encabezados.IndexOf("VIN");
+
                         while (reader.Read())
                         {
                             List<string> fila = new List<string>();
@@ -2268,20 +2263,39 @@ namespace VACASIS_ALDEN.Controllers
                             }
                         }
 
-                        // 2. Consultar estados de los VINs en FlujoComisiones
+                        // 3️⃣ Consultar estados de los VINs en FlujoComisiones (SOLUCIÓN PARA SQL SERVER ANTIGUO)
                         if (vins.Any() && vinIndex != -1)
                         {
-                            reader.Close(); // Cerrar el primer reader antes de ejecutar la segunda consulta
+                            reader.Close();
 
-                            // Usar parámetros para evitar SQL injection
+                            // SOLUCIÓN: Usar una tabla temporal con valores individuales en lugar de STRING_SPLIT
                             string estadoQuery = @"
                         SELECT VIN, Estatus 
                         FROM FlujoComisiones 
-                        WHERE VIN IN (SELECT value FROM STRING_SPLIT(@VinsList, ',')) 
+                        WHERE VIN IN ({0}) 
                         AND ESTATUS_AUT = 'AUTORIZADA'";
 
+                            // Crear parámetros individuales para cada VIN
+                            var parameters = new List<string>();
+                            var commandParams = new SqlCommand();
+
+                            for (int i = 0; i < vins.Count; i++)
+                            {
+                                string paramName = $"@Vin{i}";
+                                parameters.Add(paramName);
+                                commandParams.Parameters.AddWithValue(paramName, vins[i]);
+                            }
+
+                            string inClause = string.Join(",", parameters);
+                            estadoQuery = string.Format(estadoQuery, inClause);
+
                             SqlCommand estadoCommand = new SqlCommand(estadoQuery, connection);
-                            estadoCommand.Parameters.AddWithValue("@VinsList", string.Join(",", vins));
+
+                            // Copiar parámetros al comando
+                            foreach (SqlParameter param in commandParams.Parameters)
+                            {
+                                estadoCommand.Parameters.AddWithValue(param.ParameterName, param.Value);
+                            }
 
                             using (SqlDataReader estadoReader = estadoCommand.ExecuteReader())
                             {
@@ -2290,18 +2304,7 @@ namespace VACASIS_ALDEN.Controllers
                                     string vin = estadoReader["VIN"].ToString();
                                     string estatus = estadoReader.IsDBNull(1) ? "" : estadoReader["Estatus"].ToString();
 
-                                    // Mapear el estatus según las reglas
-                                    string estadoMostrar = "";
-                                    switch (estatus.ToUpper())
-                                    {
-                                        case "ACEPTO":
-                                            estadoMostrar = "AUTORIZADA";
-                                            break;
-                                        default:
-                                            estadoMostrar = "PENDIENTE";
-                                            break;
-                                    }
-
+                                    string estadoMostrar = estatus.ToUpper() == "ACEPTO" ? "AUTORIZADA" : "PENDIENTE";
                                     estadosVin[vin] = estadoMostrar;
                                 }
                             }
@@ -2334,15 +2337,14 @@ namespace VACASIS_ALDEN.Controllers
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Error completo: {ex}");
                 return Json(new
                 {
                     success = false,
-                    message = "Error al cargar los datos de la vista"
+                    message = $"Error al cargar los datos: {ex.Message}"
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
 
 
 

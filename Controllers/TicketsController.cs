@@ -1447,7 +1447,7 @@ namespace VACASIS_ALDEN.Controllers
                             // 5️⃣ Registrar mensaje en el hilo (detalle de cierre)
                             using (var cmd = new SqlCommand(@"
                                 INSERT INTO Tickets_Detalle (USUARIO, RESPUESTA, CLAVE, FECHA)
-                                VALUES (@Usuario, @Respuesta, @Clave, GETDATE);", cn, tx))
+                                VALUES (@Usuario, @Respuesta, @Clave, GETDATE());", cn, tx))  // ← Agregado ()
                             {
                                 var correo = string.IsNullOrWhiteSpace(model.USUARIO)
                                     ? "sistema@alden.mx"
@@ -1458,7 +1458,8 @@ namespace VACASIS_ALDEN.Controllers
                                 cmd.Parameters.AddWithValue("@Usuario", correo);
                                 cmd.Parameters.AddWithValue("@Respuesta", mensajeCierre);
                                 cmd.Parameters.AddWithValue("@Clave", model.CLAVE);
-                                cmd.Parameters.Add("@Fecha", SqlDbType.DateTime).Value = ahora;
+                                // Ya no necesitas este parámetro @Fecha si usas GETDATE()
+                                // cmd.Parameters.Add("@Fecha", SqlDbType.DateTime).Value = ahora;
 
                                 await cmd.ExecuteNonQueryAsync();
                             }

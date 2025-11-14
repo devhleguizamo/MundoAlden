@@ -46,12 +46,6 @@ const metricClosed = document.getElementById('metric-closed');
 // Card "Resueltos Hoy" (para click)
 const cardResueltosHoy = document.getElementById('card-resueltos-hoy');
 
-
-
-
-
-
-
 // ==========================
 //   FUNCIONES PARA ARCHIVOS ADJUNTOS
 // ==========================
@@ -274,13 +268,6 @@ function downloadFile(attachmentId, id) {
         document.body.removeChild(link);
     }, 100);
 }
-
-
-
-
-
-
-
 
 // ==========================
 //   HELPERS
@@ -527,7 +514,7 @@ async function preloadLookupOptions(areaPreselect = '', categoriaPreselect = '')
 }
 
 // ==========================
-//   ACTUALIZACIÓN DE loadTicketsFromServer
+//   LOAD TICKETS FROM SERVER
 // ==========================
 async function loadTicketsFromServer(silent = false) {
     const sucursal = (window.globalSucursal || 'No existe la sucursal').trim();
@@ -560,7 +547,7 @@ async function loadTicketsFromServer(silent = false) {
 
             return {
                 id: row.Id,
-                clave: row.Clave || '',  // 🔹 ALMACENAR LA CLAVE
+                clave: row.Clave || '',
                 title: row.Titulo || `Ticket ${row.Id}`,
                 client: row.Cliente || '',
                 status: uiStatus,
@@ -597,11 +584,25 @@ async function loadTicketsFromServer(silent = false) {
 // ==========================
 //   RENDER TABLE
 // ==========================
-function renderTicketsTable(list = tickets) {
+function renderTicketsTable(list = tickets, forceShowAll = false) {
     if (!ticketsTableBody) return;
     ticketsTableBody.innerHTML = '';
 
-    if (!list.length) {
+    // 🔹 Si no es forzado a mostrar todos, filtrar cerrados automáticamente
+    let finalList = list;
+    if (!forceShowAll) {
+        const st = statusFilter?.value ?? 'all';
+        const dt = dateFilter?.value ?? '';
+        const q = (searchTicketsInput?.value ?? '').trim().toLowerCase();
+        const hasFilters = st !== 'all' || dt !== '' || q !== '';
+
+        // Si NO hay filtros aplicados, excluir cerrados
+        if (!hasFilters) {
+            finalList = list.filter(t => t.status !== 'closed');
+        }
+    }
+
+    if (!finalList.length) {
         ticketsTableBody.innerHTML = `
             <tr>
                 <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
@@ -614,7 +615,7 @@ function renderTicketsTable(list = tickets) {
         return;
     }
 
-    list.forEach(t => {
+    finalList.forEach(t => {
         const statusMap = {
             "open": { text: "ABIERTO", cls: "status-open" },
             "in-progress": { text: "EN PROGRESO", cls: "status-in-progress" },
@@ -763,9 +764,6 @@ function openNewTicketModal() {
     stopAutoRefresh();
 }
 
-// ==========================
-//   VERSIÓN FINAL DE openEditModal
-// ==========================
 function openEditModal(id) {
     const t = tickets.find(x => x.id === id);
     if (!t) return;
@@ -781,11 +779,11 @@ function openEditModal(id) {
 
     preloadLookupOptions(t.area || '', t.category || '')
         .finally(() => {
-            // 🔹 CARGAR ARCHIVOS usando la CLAVE que ya tenemos
+            // Cargar archivos usando la CLAVE
             if (t.clave) {
                 loadTicketFiles(t.clave);
             } else {
-                // Si por alguna razón no tiene clave, ocultamos la sección
+                // Si no tiene clave, ocultamos la sección
                 const archivosSection = document.getElementById('archivos-section');
                 if (archivosSection) {
                     archivosSection.style.display = 'none';
@@ -911,8 +909,8 @@ async function viewTicket(id) {
 //   RENDER ALL
 // ==========================
 function renderAll() {
-    renderTicketsTable(tickets);
-    renderMetrics();
+    renderTicketsTable(tickets); // La lógica de filtrar cerrados está dentro de renderTicketsTable
+    renderMetrics(); // Las métricas se calculan con TODOS los tickets
 }
 
 // ==========================
@@ -948,7 +946,7 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
-// 🔹 Click en la card "Resueltos Hoy" → muestra solo cerrados hoy
+// Click en la card "Resueltos Hoy" → muestra solo cerrados hoy
 cardResueltosHoy?.addEventListener('click', () => {
     const todayISO = new Date().toISOString().split('T')[0];
 
@@ -957,7 +955,7 @@ cardResueltosHoy?.addEventListener('click', () => {
         (t.dateISO || '').slice(0, 10) === todayISO
     );
 
-    renderTicketsTable(cerradosHoy);
+    renderTicketsTable(cerradosHoy, true); // true = forzar mostrar todos (sin filtrar cerrados)
     // Métricas se quedan globales (no se recalculan con el filtro)
 });
 

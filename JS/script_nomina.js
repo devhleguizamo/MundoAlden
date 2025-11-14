@@ -7,12 +7,21 @@ document.addEventListener('DOMContentLoaded', cargarVistaDinamica);
 function cargarVistaDinamica() {
     mostrarCargando();
 
+    // Preparar los datos a enviar
+    const datos = {
+        marca: window.globalmarca, // Asegúrate de que el nombre coincide con el parámetro del backend
+        sucursal: window.globalSucursal
+    };
+
+    console.log('Enviando datos:', datos); // Para debug
+
     fetch('/Comisiones/ObtenerVistaDinamicaNomina', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
-        }
+        },
+        body: JSON.stringify(datos) // Aquí envías los datos
     })
         .then(response => {
             if (!response.ok) throw new Error('Error en la respuesta del servidor');

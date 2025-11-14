@@ -140,7 +140,28 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+    <script>
+        // Variables globales en el objeto window
+        window.globalUser = "@Html.Raw(ViewBag.Nombre)";
+        window.globalSucursal = "@Html.Raw(ViewBag.Sucursal)";
+        window.globalCorreo = "@Html.Raw(ViewBag.Correo)";
+        window.globalmarca = "@Html.Raw(ViewBag.Marca)";
 
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log('Variables globales en window:', {
+                usuario: window.globalUser,
+                sucursal: window.globalSucursal,
+                correo: window.globalCorreo,
+                globalmarca: window.globalmarca
+            });
+
+            // Actualizar interfaz
+            const userNameElement = document.querySelector('.user-name');
+            if (userNameElement && window.globalUser) {
+                userNameElement.textContent = window.globalUser;
+            }
+        });
+    </script>
     <script src="@Url.Content("~/JS/script_nomina.js")"></script>
 
 </body>
