@@ -19,7 +19,7 @@ namespace VACASIS_ALDEN.Logica
 
             string contraseñaFinal = esContraseñaMaestra ? contraseñaIngresada : EncriptarSHA256(contraseñaIngresada);
 
-            using (SqlConnection conexion = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+            using (SqlConnection conexion = new SqlConnection(@"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8"))
             {
                 string query = esContraseñaMaestra
                     ? @"SELECT Correo, Contraseña, IdRol, Id_Empresa, NumEmpleado, Sucursal, Estatus,

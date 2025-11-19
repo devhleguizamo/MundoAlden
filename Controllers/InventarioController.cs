@@ -37,7 +37,8 @@ namespace VACASIS_ALDEN.Controllers
             return new HttpStatusCodeResult(200);
         }
 
-        private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n; MultipleActiveResultSets=True;";
+        private static readonly string _connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8;MultipleActiveResultSets=True;";
+
 
         public ActionResult MenInvt()
         {

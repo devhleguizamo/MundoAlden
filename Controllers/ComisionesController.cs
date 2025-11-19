@@ -26,16 +26,22 @@ namespace VACASIS_ALDEN.Controllers
     public class ComisionesController : Controller
     {
 
+        //ESTA IP DEJA DE FUNCIONAR
+        //private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
 
-        private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+        //ESTA IP DEJA DE FUNCIONAR
+        //private static readonly string _connectionString = @"Data Source=192.168.101.52;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8";
 
+        //IP PARA SUBIR A PRODUCCIÓN
+        private static readonly string _connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8";
         private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        private static readonly string _connectionString5 = @"Data Source=13.77.103.149,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
 
+
+        //IP PARA PRUEBAS LOCALES
         //private static readonly string _connectionString4 = @"Data Source=10.100.10.5,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
-        //private static readonly string _connectionString5 = @"Data Source=10.100.10.5,1441;Initial Catalog=ALDENWEB_2;User ID=sa;Password=z6b47*ukZqmHy";
+        //private static readonly string _connectionString = @"Data Source=192.168.101.52;Initial Catalog=ALDENWEB;User ID=sa;Password=z6b47*ukZqmHy";
 
-        //Cambiar la palabra "Conexiones_PRUEBAS" por "Conexiones_PRUEBAS" cuando se suba a producción
+        
 
 
 
@@ -191,12 +197,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // Tu cadena inicial para obtener la dinámica
+                string cadenaInicial = _connectionString; // Tu cadena inicial para obtener la dinámica
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -281,13 +287,13 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión dinámica
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
+                string cadenaInicial = _connectionString;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                           FROM Conexiones_PRUEBAS 
+                           FROM Conexiones 
                            WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -608,12 +614,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // Tu cadena inicial para obtener la dinámica
+                string cadenaInicial = _connectionString; // Tu cadena inicial para obtener la dinámica
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -815,13 +821,13 @@ namespace VACASIS_ALDEN.Controllers
                 vin = vin.Trim();
 
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
+                string cadenaInicial = _connectionString;
 
                 // 1) Obtener cadena de conexión dinámica según marca/sucursal
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1215,14 +1221,14 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 6. Resolver cadena dinámica (Marca + Sucursal)
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
+                string cadenaInicial = _connectionString;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"
                 SELECT CADENA 
-                FROM Conexiones_PRUEBAS 
+                FROM Conexiones 
                 WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1467,12 +1473,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
+                string cadenaInicial = _connectionString;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1589,13 +1595,13 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5; // cadena general para consultar la tabla Conexiones_PRUEBAS
+                string cadenaInicial = _connectionString; // cadena general para consultar la tabla Conexiones
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones_PRUEBAS  
+                                   FROM Conexiones  
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1685,13 +1691,13 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión según marca y sucursal
                 string conexionString = "";
-                string cadenaInicial = _connectionString5; // cadena inicial para consultar ConfiguracionConexiones
+                string cadenaInicial = _connectionString; // cadena inicial para consultar ConfiguracionConexiones
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones_PRUEBAS 
+                                   FROM Conexiones 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
@@ -1800,12 +1806,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // ================== 1. Obtener la cadena dinámica ==================
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
+                string cadenaInicial = _connectionString;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -1911,12 +1917,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Obtener la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
+                string cadenaInicial = _connectionString;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2207,12 +2213,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
                 string conexion = "";
-                string cadenaInicial = _connectionString5;
+                string cadenaInicial = _connectionString;
 
                 using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
                 {
                     connInicial.Open();
-                    string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
                     {
@@ -2399,12 +2405,12 @@ namespace VACASIS_ALDEN.Controllers
         //    {
         //        // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
         //        string conexionDinamica = "";
-        //        string cadenaInicial = _connectionString5; // Tu cadena inicial para obtener la dinámica
+        //        string cadenaInicial = _connectionString; // Tu cadena inicial para obtener la dinámica
 
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2486,13 +2492,13 @@ namespace VACASIS_ALDEN.Controllers
         private string ObtenerCadenaConexion(string marca, string sucursal)
         {
             string cadenaConexion = "";
-            string cadenaInicial = _connectionString5; // Tu conexión base para leer la tabla Conexiones_PRUEBAS
+            string cadenaInicial = _connectionString; // Tu conexión base para leer la tabla Conexiones
 
             using (SqlConnection conn = new SqlConnection(cadenaInicial))
             {
                 conn.Open();
                 string query = @"SELECT CADENA 
-                         FROM Conexiones_PRUEBAS 
+                         FROM Conexiones 
                          WHERE MARCA = @Marca AND Sucursal = @Sucursal";
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -2634,12 +2640,12 @@ namespace VACASIS_ALDEN.Controllers
         //    {
         //        // 1️.- Obtener la cadena de conexión dinámica según marca y sucursal
         //        string conexion = "";
-        //        string cadenaInicial = _connectionString5; // cadena principal donde está la tabla Conexiones_PRUEBAS
+        //        string cadenaInicial = _connectionString; // cadena principal donde está la tabla Conexiones
 
         //        using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
         //        {
         //            connInicial.Open();
-        //            string queryCadena = @"SELECT CADENA FROM Conexiones_PRUEBAS WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
+        //            string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
         //            using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
         //            {
@@ -2794,12 +2800,12 @@ namespace VACASIS_ALDEN.Controllers
             {
                 // 1) Obtener cadena de conexión por marca/sucursal
                 string conexion = "";
-                using (var connInicial = new SqlConnection(_connectionString5))
+                using (var connInicial = new SqlConnection(_connectionString))
                 {
                     connInicial.Open();
                     const string queryCadena = @"
                 SELECT CADENA 
-                FROM Conexiones_PRUEBAS 
+                FROM Conexiones 
                 WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (var cmd = new SqlCommand(queryCadena, connInicial))
@@ -2991,11 +2997,11 @@ namespace VACASIS_ALDEN.Controllers
 
                 // 🔹 1. Obtener cadena de conexión dinámica según Marca y Sucursal
                 string conexion = "";
-                using (SqlConnection connInicial = new SqlConnection(_connectionString5))
+                using (SqlConnection connInicial = new SqlConnection(_connectionString))
                 {
                     connInicial.Open();
                     string queryCadena = @"SELECT CADENA 
-                                   FROM Conexiones_PRUEBAS 
+                                   FROM Conexiones 
                                    WHERE MARCA = @Marca AND SUCURSAL = @Sucursal";
 
                     using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
