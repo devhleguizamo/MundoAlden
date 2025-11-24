@@ -292,6 +292,7 @@
     <Compile Include="Controllers\ComisionesController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
+    <Compile Include="Controllers\ReportesBI_VentasController.cs" />
     <Compile Include="Controllers\ReportesController.cs" />
     <Compile Include="Controllers\TicketsController.cs" />
     <Compile Include="Global.asax.cs">
@@ -832,6 +833,7 @@
     <Content Include="Views\Tickets\DashboardTI.cshtml" />
     <Content Include="Views\Tickets\Detalle.cshtml" />
     <Content Include="Views\Tickets\DashboardCORPO.cshtml" />
+    <Content Include="Views\ReportesBI_Ventas\ReporteBI_Ventas.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

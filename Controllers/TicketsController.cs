@@ -71,10 +71,12 @@ namespace VACASIS_ALDEN.Controllers
                        USUARIO,
                        ESTATUS,
                        INICIO,
-                       SUCURSAL
+                       SUCURSAL,
+                       CIERRE 
                 FROM Tickets_Tablero
                 WHERE SUCURSAL = @Sucursal
                 ORDER BY INICIO DESC;
+                
             ", conn))
             {
                 cmd.Parameters.Add("@Sucursal", SqlDbType.VarChar).Value = (object)Sucursal ?? DBNull.Value;
@@ -1064,9 +1066,6 @@ namespace VACASIS_ALDEN.Controllers
             }
         }
 
-        /// <summary>
-        /// Guarda el formulario de escalación en Tickets_Formulario
-        /// </summary>
         [HttpPost]
         public async Task<ActionResult> GuardarFormularioEscalacion()
         {
@@ -1075,27 +1074,43 @@ namespace VACASIS_ALDEN.Controllers
                 string requestBody;
                 using (var reader = new StreamReader(Request.InputStream))
                     requestBody = await reader.ReadToEndAsync();
-
                 var model = JsonConvert.DeserializeObject<FormularioEscalacionModel>(requestBody);
-
                 if (model == null || string.IsNullOrWhiteSpace(model.CLAVE))
                     return Json(new { success = false, message = "Datos incompletos." });
-
                 using (var connection = new SqlConnection(_connectionString))
                 {
                     await connection.OpenAsync();
 
+                    // Validar si ya existe una reasignación
+                    var checkQuery = @"
+                        SELECT REASIGNADO 
+                        FROM Tickets_Historico 
+                        WHERE CLAVE = @Clave";
+
+                    string estadoReasignacion;
+                    using (var checkCommand = new SqlCommand(checkQuery, connection))
+                    {
+                        checkCommand.Parameters.AddWithValue("@Clave", model.CLAVE);
+                        var result = await checkCommand.ExecuteScalarAsync();
+                        estadoReasignacion = result?.ToString();
+                    }
+
+                    // Verificar si ya está reasignado
+                    if (estadoReasignacion == "SI")
+                    {
+                        return Json(new { success = false, message = "Ya existe una documentación de escalación para este ticket." });
+                    }
+
                     // Insertar en Tickets_Formulario
                     var query = @"
-                INSERT INTO Tickets_Formulario 
-                    (CLAVE, USUARIO, PUESTO, CONSECUTIVO, PROBLEMA, PRE_SOLUCION)
-                VALUES 
-                    (@Clave, @Usuario, @Puesto, @Consecutivo, @Problema, @PreSolucion);
-                
-                UPDATE Tickets_Historico 
-                SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO', ESTATUS = 'ESCALADO' 
-                WHERE CLAVE = @Clave;";
-
+                        INSERT INTO Tickets_Formulario 
+                            (CLAVE, USUARIO, PUESTO, CONSECUTIVO, PROBLEMA, PRE_SOLUCION)
+                        VALUES 
+                            (@Clave, @Usuario, @Puesto, @Consecutivo, @Problema, @PreSolucion);
+        
+                        UPDATE Tickets_Historico 
+                        SET REASIGNADO = 'SI', ESTATUS_REASIGNADO = 'ABIERTO', ESTATUS = 'ESCALADO' 
+                        WHERE CLAVE = @Clave;";
                     using (var command = new SqlCommand(query, connection))
                     {
                         command.Parameters.AddWithValue("@Clave", model.CLAVE);
@@ -1104,11 +1119,9 @@ namespace VACASIS_ALDEN.Controllers
                         command.Parameters.AddWithValue("@Consecutivo", (object)model.CONSECUTIVO ?? DBNull.Value);
                         command.Parameters.AddWithValue("@Problema", (object)model.PROBLEMA ?? DBNull.Value);
                         command.Parameters.AddWithValue("@PreSolucion", (object)model.PRE_SOLUCION ?? DBNull.Value);
-
                         await command.ExecuteNonQueryAsync();
                     }
                 }
-
                 return Json(new { success = true, message = "SE ESCALÓ TU TICKET" });
             }
             catch (Exception ex)
@@ -1116,6 +1129,7 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new { success = false, message = $"Error: {ex.Message}" });
             }
         }
+
 
         /// <summary>
         /// Reasigna el ticket de manera simple (escenario 2)

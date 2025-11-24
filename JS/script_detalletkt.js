@@ -852,13 +852,11 @@ function cerrarModalReasignacion() {
 
 async function enviarFormularioEscalacion(e) {
     e.preventDefault();
-
     const clave = getClave();
     if (!clave) {
-        alert('No se pudo obtener la clave del ticket.');
+        mostrarModalMensaje('No se pudo obtener la clave del ticket.', 'error');
         return;
     }
-
     const usuario = document.getElementById('form-usuario').value.trim();
     const puesto = document.getElementById('form-puesto').value.trim();
     const modulo = document.getElementById('form-modulo').value;
@@ -866,9 +864,7 @@ async function enviarFormularioEscalacion(e) {
     const error = document.getElementById('form-error').value;
     const problema = document.getElementById('form-problema').value.trim();
     const solucion = document.getElementById('form-solucion').value.trim();
-
     const consecutivo = `${modulo} | ${movimiento} | ${error}`;
-
     const payload = {
         CLAVE: clave,
         USUARIO: usuario,
@@ -877,7 +873,6 @@ async function enviarFormularioEscalacion(e) {
         PROBLEMA: problema,
         PRE_SOLUCION: solucion
     };
-
     try {
         const resp = await fetch('/Tickets/GuardarFormularioEscalacion', {
             method: 'POST',
@@ -885,18 +880,81 @@ async function enviarFormularioEscalacion(e) {
             body: JSON.stringify(payload)
         });
         const data = await resp.json();
-
         if (data.success) {
             cerrarModalReasignacion();
             mostrarNotificacion(data.message || 'SE ESCALÓ TU TICKET', 'success');
             await loadHeaderData();
         } else {
-            alert(data.message || 'Error al guardar el formulario.');
+            mostrarModalMensaje(data.message || 'Error al guardar el formulario.', 'error');
         }
     } catch (error) {
         console.error('Error:', error);
-        alert('Error al enviar el formulario: ' + error.message);
+        mostrarModalMensaje('Error al enviar el formulario: ' + error.message, 'error');
     }
+}
+
+function mostrarModalMensaje(mensaje, tipo) {
+    // Crear overlay
+    const overlay = document.createElement('div');
+    overlay.id = 'modal-mensaje-overlay';
+    overlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+    `;
+
+    // Crear modal
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+    `;
+
+    // Icono según tipo
+    const icono = tipo === 'success' ? '✓' : '⚠';
+    const color = tipo === 'success' ? '#28a745' : '#dc3545';
+
+    modal.innerHTML = `
+        <div style="font-size: 48px; color: ${color}; margin-bottom: 15px;">${icono}</div>
+        <p style="font-size: 16px; color: #333; margin-bottom: 20px; line-height: 1.5;">${mensaje}</p>
+        <button id="btn-cerrar-modal-mensaje" style="
+            background-color: ${color};
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        ">Aceptar</button>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    // Evento para cerrar
+    document.getElementById('btn-cerrar-modal-mensaje').addEventListener('click', () => {
+        document.body.removeChild(overlay);
+    });
+
+    // Cerrar al hacer clic fuera del modal
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+            document.body.removeChild(overlay);
+        }
+    });
 }
 
 async function reasignarSimple() {

@@ -156,6 +156,7 @@ async function fetchCategorias() {
     return r.json();
 }
 
+// Función normal para select simple (usado en Áreas)
 function fillSelect(selectEl, items, valueKey, textKey, placeholder = 'Selecciona una opción') {
     selectEl.innerHTML = `<option value="" disabled selected>${placeholder}</option>`;
 
@@ -174,11 +175,63 @@ function fillSelect(selectEl, items, valueKey, textKey, placeholder = 'Seleccion
     });
 }
 
+// Función especial para categorías con optgroups (usado en Categorías)
+function fillSelectWithOptgroups(selectEl, items, valueKey, textKey, placeholder = 'Selecciona una opción') {
+    if (!selectEl) return;
+
+    selectEl.innerHTML = '';
+
+    // Opción placeholder
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.disabled = true;
+    ph.selected = true;
+    ph.textContent = placeholder;
+    selectEl.appendChild(ph);
+
+    if (!Array.isArray(items)) {
+        console.error('fillSelectWithOptgroups esperaba un array pero recibió:', items);
+        return;
+    }
+
+    let currentGroup = null;
+
+    items.forEach(it => {
+        const val = valueKey ? it[valueKey] : it;
+        const txt = textKey ? it[textKey] : it;
+        const rawVal = (val ?? '').toString();
+        const rawLbl = (txt ?? '').toString();
+
+        // Detectar si es categoría principal (sin espacios al inicio) o subcategoría (con 2 espacios)
+        const isCategory = !rawVal.startsWith('  ');
+
+        if (isCategory) {
+            // Es una CATEGORÍA PRINCIPAL -> crear optgroup
+            currentGroup = document.createElement('optgroup');
+            currentGroup.label = rawLbl.trim();
+            selectEl.appendChild(currentGroup);
+        } else {
+            // Es una SUBCATEGORÍA -> agregar como option dentro del grupo
+            if (!currentGroup) {
+                // Si no hay grupo, crear uno por defecto
+                currentGroup = document.createElement('optgroup');
+                currentGroup.label = 'OTRAS';
+                selectEl.appendChild(currentGroup);
+            }
+
+            const opt = document.createElement('option');
+            opt.value = rawVal;                    // Mantiene espacios originales
+            opt.textContent = rawLbl.trimLeft();   // Sin espacios para mostrar
+            currentGroup.appendChild(opt);
+        }
+    });
+}
+
 async function preloadLookupOptions() {
     try {
         const [areas, categorias] = await Promise.all([fetchAreas(), fetchCategorias()]);
         fillSelect(ticketArea, areas, 'area', 'area', 'Selecciona un área');
-        fillSelect(ticketCategory, categorias, 'Categoria', 'Categoria', 'Selecciona una categoría');
+        fillSelectWithOptgroups(ticketCategory, categorias, 'Categoria', 'Categoria', 'Selecciona una categoría'); // ✅ CORRECTO
     } catch (e) {
         console.error('Error cargando lookups:', e);
     }
@@ -345,20 +398,47 @@ function renderTicketsTable(list = tickets) {
 //   RENDER METRICS
 // ==========================
 function renderMetrics(list = tickets) {
+    // Obtener la fecha de hoy en formato ISO (YYYY-MM-DD)
+    const todayISO = new Date().toISOString().split('T')[0];
+
+    // Contadores
     const countByStatus = {
         open: 0,
         "in-progress": 0,
-        resolved: 0,
-        closed: 0,
+        resolved: 0,      // Cerrados HOY
+        closed: 0,        // Total cerrados
         escalated: 0
     };
+
     list.forEach(t => {
-        if (countByStatus[t.status] !== undefined) countByStatus[t.status]++;
+        const st = t.status;
+        const dt = (t.dateISO || '').slice(0, 10); // 🔹 Extrae solo YYYY-MM-DD
+
+        // Contar por estatus
+        if (st === 'open') countByStatus.open++;
+        if (st === 'in-progress') countByStatus["in-progress"]++;
+        if (st === 'escalated') countByStatus.escalated++;
+
+        // 🔹 Para CERRADOS: total + hoy
+        if (st === 'closed') {
+            countByStatus.closed++; // Total histórico
+
+            // Si fue cerrado HOY
+            if (dt === todayISO) {
+                countByStatus.resolved++; // "Resueltos Hoy"
+            }
+        }
     });
+
+    // Actualizar métricas en el DOM
     metricOpen.textContent = countByStatus["open"];
     metricInProgress.textContent = countByStatus["in-progress"];
-    metricResolved.textContent = countByStatus["resolved"];
-    metricClosed.textContent = countByStatus["closed"];
+    metricResolved.textContent = countByStatus["resolved"]; // 🔹 Cerrados HOY
+    metricClosed.textContent = countByStatus["closed"];     // Total cerrados
+
+    if (metricEscalated) {
+        metricEscalated.textContent = countByStatus["escalated"];
+    }
 }
 
 // ==========================
