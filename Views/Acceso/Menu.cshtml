@@ -1019,7 +1019,7 @@
 
         if (sucursal === 'Corporativo') {
             ticketcard.addEventListener('click', function () {
-                window.location.href = '@Url.Action("DashboardTI", "Tickets")'
+                window.location.href = '@Url.Action("DashboardCORPO", "Tickets")'
                     + '?nombre=' + encodeURIComponent(user)
                     + '&sucursal=' + encodeURIComponent(sucursal)
                     + '&correo=' + encodeURIComponent(correo)

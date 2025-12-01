@@ -57,7 +57,7 @@
         <!-- ============= METRICS GRID ============= -->
         <section class="metrics-grid" id="metrics-grid">
             <!-- Estas tarjetas se van a llenar dinámicamente vía JS.
-                 Dejamos placeholders para evitar que la UI se vea vacía al cargar. -->
+         Dejamos placeholders para evitar que la UI se vea vacía al cargar. -->
 
             <article class="metric-card">
                 <div class="metric-head">
@@ -88,7 +88,7 @@
                     Tickets asignados a soporte
                 </div>
             </article>
-            
+
             <article class="metric-card">
                 <div class="metric-head">
                     <div>
@@ -161,23 +161,31 @@
             </div>
 
             <!--
-                <div class="filter-block" style="margin-left:auto;">
-                    <button id="new-ticket-btn" class="btn btn-primary">
-                        <i class="fas fa-plus"></i>
-                        <span>Nuevo Ticket</span>
-                    </button>
-                </div>
-            -->
+            <div class="filter-block" style="margin-left:auto;">
+                <button id="new-ticket-btn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    <span>Nuevo Ticket</span>
+                </button>
+            </div>
+        -->
 
         </section>
 
         <!-- ============= TABLE CARD ============= -->
         <section class="table-card">
             <div class="table-header-bar">
-                <h2>
-                    <i class="fas fa-headset"></i>
-                    Tickets Recientes
-                </h2>
+                <!-- Pestañas de navegación (se llenan dinámicamente) -->
+                <div class="tabs-container" id="tabs-container">
+                    <button class="tab-btn active" data-tab="todos">
+                        <i class="fas fa-headset"></i>
+                        <span>Tickets Recientes</span>
+                    </button>
+                    <button class="tab-btn" data-tab="mis-tickets">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Mis Tickets</span>
+                    </button>
+                    <!-- Las pestañas de sucursales se agregarán dinámicamente aquí -->
+                </div>
 
                 <div class="table-header-actions">
                     <button class="btn btn-ghost" id="refresh-table-btn">
@@ -203,6 +211,7 @@
                 </tbody>
             </table>
         </section>
+
     </main>
 
     <!-- ============= MODAL NUEVO / EDITAR ============= -->

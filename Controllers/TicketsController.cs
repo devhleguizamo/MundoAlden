@@ -112,6 +112,58 @@ namespace VACASIS_ALDEN.Controllers
             return Json(result, JsonRequestBehavior.AllowGet);
         }
 
+
+        // ==========================
+        //  MIS TICKETS (TABLERO)
+        // ==========================
+        [HttpGet]
+        public ActionResult GetMisTickets(string correo)
+        {
+            var result = new List<TicketDTO>();
+            using (var conn = new SqlConnection(_connectionString))
+            using (var cmd = new SqlCommand(@"
+                SELECT ID,
+                       ASUNTO,
+                       SOLICITUD,
+                       USUARIO,
+                       ESTATUS_REASIGNADO,
+                       INICIO,
+                       SUCURSAL,
+                       CIERRE 
+                FROM Tickets_Tablero
+                WHERE USUARIO = @correo
+                ORDER BY INICIO DESC
+            ", conn))
+            {
+                cmd.Parameters.Add("@correo", SqlDbType.VarChar).Value = (object)correo ?? DBNull.Value;
+                conn.Open();
+                using (var rdr = cmd.ExecuteReader())
+                {
+                    while (rdr.Read())
+                    {
+                        DateTime? fechaInicio = rdr["INICIO"] != DBNull.Value
+                            ? (DateTime?)Convert.ToDateTime(rdr["INICIO"])
+                            : null;
+                        var t = new TicketDTO
+                        {
+                            Id = rdr["ID"] != DBNull.Value ? Convert.ToInt32(rdr["ID"]) : 0,
+                            Titulo = rdr["ASUNTO"] != DBNull.Value ? rdr["ASUNTO"].ToString() : string.Empty,
+                            Descripcion = rdr["SOLICITUD"] != DBNull.Value ? rdr["SOLICITUD"].ToString() : string.Empty,
+                            Cliente = rdr["USUARIO"] != DBNull.Value ? rdr["USUARIO"].ToString() : string.Empty,
+                            Estatus = rdr["ESTATUS_REASIGNADO"] != DBNull.Value ? rdr["ESTATUS_REASIGNADO"].ToString() : "ABIERTO",
+                            FechaInicio = fechaInicio,
+                            FechaTexto = fechaInicio.HasValue ? fechaInicio.Value.ToString("dd/MM/yyyy") : "--/--/----",
+                            FechaISO = fechaInicio.HasValue ? fechaInicio.Value.ToString("yyyy-MM-dd") : string.Empty,
+                            Sucursal = rdr["SUCURSAL"] != DBNull.Value ? rdr["SUCURSAL"].ToString() : string.Empty
+                        };
+                        result.Add(t);
+                    }
+                }
+            }
+            return Json(result, JsonRequestBehavior.AllowGet);
+        }
+        
+
         // ==========================
         //  DATA CORPO (TABLERO)
         // ==========================
@@ -228,6 +280,74 @@ namespace VACASIS_ALDEN.Controllers
 
             return Json(result, JsonRequestBehavior.AllowGet);
         }
+
+
+        // ==========================
+        //  OBTENER SUCURSALES CON ACCESO
+        // ==========================
+        [HttpGet]
+        public ActionResult GetSucursalesUsuario(string usuario)
+        {
+            var sucursales = new List<string>();
+
+            using (var conn = new SqlConnection(_connectionString))
+            using (var cmd = new SqlCommand(@"
+                SELECT 
+                    s.Sucursal
+                FROM 
+                    dbo.TI_AGENCIA t
+                CROSS APPLY (
+                    VALUES 
+                        ('Mazda Churubusco', CAST(t.[Mazda Churubusco] AS varchar(100))),
+                        ('Mazda Serdan', CAST(t.[Mazda Serdan] AS varchar(100))),
+                        ('Mazda Puebla', CAST(t.[Mazda Puebla] AS varchar(100))),
+                        ('Mazda Oaxaca', CAST(t.[Mazda Oaxaca] AS varchar(100))),
+                        ('Mazda Los Fuertes', CAST(t.[Mazda Los Fuertes] AS varchar(100))),
+                        ('Mazda Acapulco', CAST(t.[Mazda Acapulco] AS varchar(100))),
+                        ('Baic Oaxaca', CAST(t.[Baic Oaxaca] AS varchar(100))),
+                        ('Lexus Polanco', CAST(t.[Lexus Polanco] AS varchar(100))),
+                        ('Toyota Satelite', CAST(t.[Toyota Satelite] AS varchar(100))),
+                        ('Kia Satelite', CAST(t.[Kia Satelite] AS varchar(100))),
+                        ('Isuzu Norte', CAST(t.[Isuzu Norte] AS varchar(100))),
+                        ('Isuzu Poniente', CAST(t.[Isuzu Poniente] AS varchar(100))),
+                        ('Isuzu Vallejo', CAST(t.[Isuzu Vallejo] AS varchar(100))),
+                        ('Hyundai Pedregal', CAST(t.[Hyundai Pedregal] AS varchar(100))),
+                        ('Hyundai Lomas Verdes', CAST(t.[Hyundai Lomas Verdes] AS varchar(100))),
+                        ('Chirey Lomas Verdes', CAST(t.[Chirey Lomas Verdes] AS varchar(100))),
+                        ('Volkswagen Aldyxa', CAST(t.[Volkswagen Aldyxa] AS varchar(100))),
+                        ('Audi Satelite', CAST(t.[Audi Satelite] AS varchar(100))),
+                        ('Honda Santa Clara', CAST(t.[Honda Santa Clara] AS varchar(100))),
+                        ('Gac Ecatepec', CAST(t.[Gac Ecatepec] AS varchar(100))),
+                        ('Changan Pedregal', CAST(t.[Changan Pedregal] AS varchar(100))),
+                        ('Mazda Tlaxcala', t.[Mazda Tlaxcala]),
+                        ('Mazda Salina Cruz', t.[Mazda Salina Cruz]),
+                        ('Changan Oaxaca', t.[Changan Oaxaca]),
+                        ('Mazda Esmeralda', CAST(t.[Mazda Esmeralda] AS varchar(100)))  -- Agregado al final
+                ) AS s(Sucursal, Asistencia)
+                WHERE 
+                    s.Asistencia = 'si'
+                    AND t.Nombre = @nombre
+                ORDER BY 
+                    s.Sucursal
+            ", conn))
+            {
+                cmd.Parameters.Add("@nombre", SqlDbType.VarChar).Value = (object)usuario ?? DBNull.Value;
+                conn.Open();
+
+                using (var rdr = cmd.ExecuteReader())
+                {
+                    while (rdr.Read())
+                    {
+                        sucursales.Add(rdr["Sucursal"].ToString());
+                    }
+                }
+            }
+
+            return Json(sucursales, JsonRequestBehavior.AllowGet);
+        }
+
+
+        // El endpoint GetTickets ya existe y funciona bien para cargar por sucursal
 
         // ==========================
         //  LOOKUPS: AREAS / CATEGORIAS

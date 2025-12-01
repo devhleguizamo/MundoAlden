@@ -46,40 +46,56 @@
 
         <div class="filtro">
             <form class="content-filtro" id="">
-                <div class="filter-group">
-                    <p>SUCURSAL</p>
-                    <select class="sucursal">
-                        <option value="">Seleccionar</option>
-                        <option value="suc1">Sucursal Norte</option>
-                        <option value="suc2">Sucursal Sur</option>
-                        <option value="suc3">Sucursal Centro</option>
-                    </select>
-                </div>
+                @*<div class="filter-group">
+                <p>SUCURSAL</p>
+                <select class="sucursal">
+                    <option value="">Seleccionar</option>
+                    <option value="suc1">Sucursal Norte</option>
+                    <option value="suc2">Sucursal Sur</option>
+                    <option value="suc3">Sucursal Centro</option>
+                </select>
+            </div>*@
+
+                @*<div class="filter-group">
+                <p>VENDEDOR</p>
+                <select class="vendedor">
+                    <option value="">Todos</option>
+                    <option value="ven1">Juan Pérez</option>
+                    <option value="ven2">María García</option>
+                    <option value="ven3">Carlos López</option>
+                </select>
+            </div>*@
 
                 <div class="filter-group">
-                    <p>VENDEDOR</p>
-                    <select class="vendedor">
-                        <option value="">Todos</option>
-                        <option value="ven1">Juan Pérez</option>
-                        <option value="ven2">María García</option>
-                        <option value="ven3">Carlos López</option>
+                    <p>CONCEPTO</p>
+                    <select class="concepto">
+                        <option value="">Cargando...</option>
                     </select>
                 </div>
 
                 <div class="filter-group">
                     <p>EJERCICIO</p>
                     <select class="ejercicio">
-                        <option value="2023">2023</option>
-                        <option value="2024" selected>2024</option>
-                        <option value="2025">2025</option>
+                        <option value="2025" selected>2025</option>
+                        <option value="2024">2024</option>
                     </select>
                 </div>
 
                 <div class="filter-group">
                     <p>PERIODO</p>
                     <select class="periodo">
+                        <option value="" selected>Todos</option>
                         <option value="1">Enero</option>
                         <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
                         <option value="12">Diciembre</option>
                     </select>
                 </div>
@@ -89,20 +105,39 @@
                     <input type="text" class="vin" placeholder="Ingrese VIN" id="vinInput">
                 </div>
 
-                <div class="filter-group">
-                    <p>ESTATUS</p>
-                    <select class="estatus">
-                        <option value="todos">Todos</option>
-                        <option value="activo">Activo</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="cerrado">Cerrado</option>
-                    </select>
-                </div>
+                @*<div class="filter-group">
+                <p>ESTATUS</p>
+                <select class="estatus">
+                    <option value="todos">Todos</option>
+                    <option value="activo">Activo</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="cerrado">Cerrado</option>
+                </select>
+            </div>*@
 
                 <div class="filter-group btn-filtro">
                     <button type="submit" class="btn-filtrar">Filtrar</button>
                 </div>
+
+
             </form>
+
+            <!-- Sección de botones de acción -->
+            <div class="acciones-container">
+                <button type="button" class="btn-accion btn-seleccionar-todos" onclick="toggleSeleccionarTodos()">
+                    <i class="fas fa-check-square"></i> Seleccionar Todos
+                </button>
+
+                <button type="button" class="btn-accion btn-descargar" onclick="descargarLayout()">
+                    <i class="fas fa-download"></i> Descargar L
+                </button>
+            </div>
+
+            
+
+            @* Boton DESCARGAR EXCEL *@
+
+
         </div>
 
 

@@ -2,10 +2,14 @@
 //   STATE
 // ==========================
 let tickets = [];
+let misTickets = []; // 🔹 NUEVO: para almacenar "Mis Tickets"
+let userSucursales = []; // 🔹 NUEVO: para almacenar sucursales del usuario
+let currentView = 'todos'; // 🔹 NUEVO: controla qué vista está activa
 let currentTicketId = null;
 let autoRefreshInterval = null;
 let autoRefreshEnabled = true;
-const REFRESH_INTERVAL = 30000; // 30 segundos (puedes ajustarlo)
+const REFRESH_INTERVAL = 30000;
+let ticketsPorSucursal = new Map(); // 🔹 NUEVO: Mapa para tickets por sucursal
 
 // ==========================
 //   DOM REFS
@@ -26,7 +30,6 @@ const ticketDesc = document.getElementById('ticket-description');
 const ticketClient = document.getElementById('ticket-client');
 const ticketStatus = document.getElementById('ticket-status');
 
-// 🔹 NUEVOS selects
 const ticketArea = document.getElementById('ticket-area');
 const ticketCategory = document.getElementById('ticket-category');
 
@@ -36,18 +39,19 @@ const applyFiltersBtn = document.getElementById('apply-filters');
 const clearFiltersBtn = document.getElementById('clear-filters');
 const searchTicketsInput = document.getElementById('search-tickets');
 
-// métricas
 const metricOpen = document.getElementById('metric-open');
 const metricInProgress = document.getElementById('metric-in-progress');
 const metricResolved = document.getElementById('metric-resolved');
 const metricClosed = document.getElementById('metric-closed');
 const metricEscalated = document.getElementById('metric-escalated');
 
+// 🔹 NUEVO: Referencias a las pestañas
+const tabButtons = document.querySelectorAll('.tab-btn');
+
 // ==========================
 //   HELPERS
 // ==========================
 
-// Normaliza el estatus de la BD ("ABIERTO", "EN PROCESO", etc.) a nuestros keys para CSS
 function normalizeStatusForUI(rawStatus) {
     if (!rawStatus) return "";
     const s = rawStatus.trim().toLowerCase();
@@ -56,7 +60,6 @@ function normalizeStatusForUI(rawStatus) {
     if (s.includes("resuelto")) return "resolved";
     if (s.includes("cerrado") || s.includes("cerrada")) return "closed";
     if (s.includes("escalado")) return "escalated";
-
     return s;
 }
 
@@ -81,6 +84,200 @@ function escapeHtml(str) {
 }
 
 // ==========================
+//   SUCURSALES DINÁMICAS - NUEVAS FUNCIONES
+// ==========================
+
+// Función para cargar las sucursales del usuario (MODIFICADA)
+async function loadUserSucursales() {
+    try {
+        const usuario = window.globalUser || '';
+        if (!usuario) {
+            console.warn('No hay usuario disponible para cargar sucursales');
+            return [];
+        }
+
+        const resp = await fetch(`/Tickets/GetSucursalesUsuario?usuario=${encodeURIComponent(usuario)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (!resp.ok) {
+            console.error('Error HTTP al cargar sucursales:', resp.status, resp.statusText);
+            return [];
+        }
+
+        const data = await resp.json();
+        userSucursales = Array.isArray(data) ? data : [];
+
+        // Mostrar información en consola
+        const sucursalFija = (window.globalSucursal || '').trim();
+        console.log('📊 Información de sucursales:');
+        console.log('  Sucursal fija:', sucursalFija);
+        console.log('  Todas las sucursales:', userSucursales);
+        console.log('  Sucursales excluyendo fija:',
+            userSucursales.filter(s => s.trim() !== sucursalFija));
+
+        // Mostrar notificación
+        if (userSucursales.length > 0) {
+            showSucursalesNotification(userSucursales.length);
+        }
+
+        // Crear las pestañas dinámicas (excluyendo la sucursal fija)
+        createDynamicTabs();
+
+
+        return userSucursales;
+    } catch (err) {
+        console.error('Excepción al cargar sucursales:', err);
+        return [];
+    }
+}
+
+// Función para mostrar notificación de sucursales
+function showSucursalesNotification(count) {
+    const existing = document.querySelector('.auto-refresh-notification');
+    if (existing) existing.remove();
+
+    const notification = document.createElement('div');
+    notification.className = 'auto-refresh-notification success';
+    notification.innerHTML = `
+        <i class="fas fa-store"></i>
+        <span>${count} sucursales cargadas</span>
+    `;
+
+    document.body.appendChild(notification);
+    setTimeout(() => notification.classList.add('show'), 10);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
+}
+
+
+
+
+
+
+
+
+
+// ==========================
+//   SUCURSALES DINÁMICAS - MODIFICADA
+// ==========================
+function createDynamicTabs() {
+    const tabsContainer = document.getElementById('tabs-container');
+    if (!tabsContainer) return;
+
+    // Obtener la sucursal fija (la que ya se muestra en "Tickets Recientes")
+    const sucursalFija = (window.globalSucursal || '').trim();
+
+    console.log('🔍 Sucursal fija (no se creará pestaña):', sucursalFija);
+    console.log('📋 Sucursales disponibles:', userSucursales);
+
+    // Mantener las pestañas existentes (Tickets Recientes y Mis Tickets)
+    const existingTabs = Array.from(tabsContainer.querySelectorAll('.tab-btn'));
+
+    // Limpiar el contenedor
+    tabsContainer.innerHTML = '';
+
+    // Re-agregar las pestañas fijas
+    existingTabs.forEach(tab => {
+        tabsContainer.appendChild(tab);
+    });
+
+    // Contador de pestañas creadas
+    let pestañasCreadas = 0;
+    let pestañasOmitidas = 0;
+
+    // Agregar las pestañas de sucursales, EXCLUYENDO la sucursal fija
+    userSucursales.forEach(sucursal => {
+        const sucursalNormalizada = sucursal.trim();
+
+        // VERIFICAR: ¿Esta sucursal es igual a la sucursal fija?
+        if (sucursalNormalizada === sucursalFija) {
+            console.log(`⏭️  Omitiendo pestaña para "${sucursal}" (ya es la sucursal fija)`);
+            pestañasOmitidas++;
+            return; // Saltar esta iteración
+        }
+
+        // Si NO es la sucursal fija, crear la pestaña
+        const tabBtn = document.createElement('button');
+        tabBtn.className = 'tab-btn';
+        tabBtn.setAttribute('data-tab', `sucursal-${sucursalNormalizada.replace(/\s+/g, '-').toLowerCase()}`);
+        tabBtn.setAttribute('data-sucursal', sucursalNormalizada);
+        tabBtn.setAttribute('title', `Ver tickets de ${sucursalNormalizada}`);
+
+        tabBtn.innerHTML = `
+            <i class="fas fa-store"></i>
+            <span>${sucursalNormalizada}</span>
+        `;
+
+        // Agregar evento de clic
+        tabBtn.addEventListener('click', (e) => {
+            const tabName = e.currentTarget.getAttribute('data-tab');
+            const sucursalName = e.currentTarget.getAttribute('data-sucursal');
+            switchTab(tabName, sucursalName);
+        });
+
+        tabsContainer.appendChild(tabBtn);
+        pestañasCreadas++;
+    });
+
+    // Mostrar información en consola
+    console.log(`📊 Resumen: ${pestañasCreadas} pestañas creadas, ${pestañasOmitidas} omitidas`);
+
+    // Mostrar notificación si se omitió alguna
+    if (pestañasOmitidas > 0) {
+        showTabsNotification(sucursalFija, pestañasOmitidas);
+    }
+}
+
+// Función para mostrar notificación sobre pestañas omitidas
+function showTabsNotification(sucursalOmitida, count) {
+    const existing = document.querySelector('.tabs-notification');
+    if (existing) existing.remove();
+
+    const notification = document.createElement('div');
+    notification.className = 'tabs-notification info';
+    notification.innerHTML = `
+        <i class="fas fa-info-circle"></i>
+        <span>${sucursalOmitida} ya está en "Tickets Recientes"</span>
+    `;
+
+    // Insertar después del contenedor de pestañas
+    const tabsContainer = document.getElementById('tabs-container');
+    if (tabsContainer && tabsContainer.parentNode) {
+        tabsContainer.parentNode.insertBefore(notification, tabsContainer.nextSibling);
+    }
+
+    // Auto-ocultar después de 3 segundos
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }
+    }, 3000);
+}
+
+// Función auxiliar para obtener la sucursal actual del tab
+function getCurrentSucursalFromTab() {
+    if (!currentView.startsWith('sucursal-')) return null;
+
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    for (let btn of tabButtons) {
+        if (btn.getAttribute('data-tab') === currentView) {
+            return btn.getAttribute('data-sucursal');
+        }
+    }
+    return null;
+}
+
+// ==========================
 //   AUTO-REFRESH FUNCTIONS
 // ==========================
 
@@ -92,7 +289,10 @@ function startAutoRefresh() {
     autoRefreshInterval = setInterval(() => {
         if (autoRefreshEnabled && !ticketModal.classList.contains('open')) {
             console.log('🔄 Auto-refresh: Actualizando tickets...');
-            loadTicketsFromServer(true); // true = silencioso, sin mostrar indicadores
+            loadAllTickets(true);
+
+            // Actualizar también todas las sucursales en segundo plano
+            updateAllSucursalesInBackground();
         }
     }, REFRESH_INTERVAL);
 
@@ -119,7 +319,6 @@ function toggleAutoRefresh() {
     }
 }
 
-// Función para mostrar notificaciones sutiles
 function showNotification(message, type = 'info') {
     const existing = document.querySelector('.auto-refresh-notification');
     if (existing) existing.remove();
@@ -132,13 +331,23 @@ function showNotification(message, type = 'info') {
     `;
 
     document.body.appendChild(notification);
-
     setTimeout(() => notification.classList.add('show'), 10);
-
     setTimeout(() => {
         notification.classList.remove('show');
         setTimeout(() => notification.remove(), 300);
     }, 2000);
+}
+
+// Función para actualizar todas las sucursales en segundo plano
+async function updateAllSucursalesInBackground() {
+    for (const sucursal of userSucursales) {
+        try {
+            const tickets = await loadTicketsPorSucursal(sucursal, true);
+            ticketsPorSucursal.set(sucursal, tickets);
+        } catch (error) {
+            console.error(`Error actualizando sucursal ${sucursal}:`, error);
+        }
+    }
 }
 
 // ==========================
@@ -156,15 +365,12 @@ async function fetchCategorias() {
     return r.json();
 }
 
-// Función normal para select simple (usado en Áreas)
 function fillSelect(selectEl, items, valueKey, textKey, placeholder = 'Selecciona una opción') {
     selectEl.innerHTML = `<option value="" disabled selected>${placeholder}</option>`;
-
     if (!Array.isArray(items)) {
         console.error('fillSelect esperaba un array pero recibió:', items);
         return;
     }
-
     items.forEach(it => {
         const opt = document.createElement('option');
         const val = valueKey ? it[valueKey] : it;
@@ -175,13 +381,10 @@ function fillSelect(selectEl, items, valueKey, textKey, placeholder = 'Seleccion
     });
 }
 
-// Función especial para categorías con optgroups (usado en Categorías)
 function fillSelectWithOptgroups(selectEl, items, valueKey, textKey, placeholder = 'Selecciona una opción') {
     if (!selectEl) return;
-
     selectEl.innerHTML = '';
 
-    // Opción placeholder
     const ph = document.createElement('option');
     ph.value = '';
     ph.disabled = true;
@@ -202,26 +405,22 @@ function fillSelectWithOptgroups(selectEl, items, valueKey, textKey, placeholder
         const rawVal = (val ?? '').toString();
         const rawLbl = (txt ?? '').toString();
 
-        // Detectar si es categoría principal (sin espacios al inicio) o subcategoría (con 2 espacios)
         const isCategory = !rawVal.startsWith('  ');
 
         if (isCategory) {
-            // Es una CATEGORÍA PRINCIPAL -> crear optgroup
             currentGroup = document.createElement('optgroup');
             currentGroup.label = rawLbl.trim();
             selectEl.appendChild(currentGroup);
         } else {
-            // Es una SUBCATEGORÍA -> agregar como option dentro del grupo
             if (!currentGroup) {
-                // Si no hay grupo, crear uno por defecto
                 currentGroup = document.createElement('optgroup');
                 currentGroup.label = 'OTRAS';
                 selectEl.appendChild(currentGroup);
             }
 
             const opt = document.createElement('option');
-            opt.value = rawVal;                    // Mantiene espacios originales
-            opt.textContent = rawLbl.trimLeft();   // Sin espacios para mostrar
+            opt.value = rawVal;
+            opt.textContent = rawLbl.trimLeft();
             currentGroup.appendChild(opt);
         }
     });
@@ -231,7 +430,7 @@ async function preloadLookupOptions() {
     try {
         const [areas, categorias] = await Promise.all([fetchAreas(), fetchCategorias()]);
         fillSelect(ticketArea, areas, 'area', 'area', 'Selecciona un área');
-        fillSelectWithOptgroups(ticketCategory, categorias, 'Categoria', 'Categoria', 'Selecciona una categoría'); // ✅ CORRECTO
+        fillSelectWithOptgroups(ticketCategory, categorias, 'Categoria', 'Categoria', 'Selecciona una categoría');
     } catch (e) {
         console.error('Error cargando lookups:', e);
     }
@@ -240,6 +439,8 @@ async function preloadLookupOptions() {
 // ==========================
 //   FETCH DATA FROM SERVER
 // ==========================
+
+// 🔹 NUEVO: Función para cargar "Tickets Recientes" (por sucursal)
 async function loadTicketsFromServer(silent = false) {
     const sucursal = (window.globalSucursal || 'No existe la sucursal').trim();
     try {
@@ -250,74 +451,183 @@ async function loadTicketsFromServer(silent = false) {
 
         if (!resp.ok) {
             console.error('Error HTTP al cargar tickets:', resp.status, resp.statusText);
-            if (!silent) {
-                ticketsTableBody.innerHTML = `
-                <tr>
-                  <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-                      <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
-                      <div>Error al cargar tickets (${resp.status}).</div>
-                    </div>
-                  </td>
-                </tr>`;
+            if (!silent && currentView === 'todos') {
+                showErrorInTable('Error al cargar tickets');
             }
             return;
         }
 
         const data = await resp.json();
+        tickets = data.map(row => mapTicketData(row));
 
-        tickets = data.map(row => {
-            const uiStatus = normalizeStatusForUI(row.Estatus);
-
-            return {
-                id: row.Id,
-                title: row.Titulo || `Ticket ${row.Id}`,
-                client: row.Cliente || '',
-                status: uiStatus,
-                rawStatus: row.Estatus || '',
-                dateText: row.FechaTexto || '--/--/----',
-                dateISO: row.FechaISO || '',
-                description: row.Descripcion || '',
-                area: row.Area || '',
-                category: row.Categoria || ''
-            };
-        });
-
-        renderAll();
+        if (currentView === 'todos') {
+            renderAll();
+        }
 
         if (silent) {
-            console.log('✨ Tickets actualizados en segundo plano');
+            console.log('✨ Tickets recientes actualizados en segundo plano');
         }
     } catch (err) {
         console.error('Excepción fetch tickets:', err);
-        if (!silent) {
-            ticketsTableBody.innerHTML = `
-            <tr>
-              <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
-                <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
-                  <i class="fas fa-plug-circle-xmark" style="font-size:32px; color:var(--danger);"></i>
-                  <div>No fue posible conectarse al servidor.</div>
-                  <div style="font-size:12px; color:var(--text-muted);">Reintenta más tarde.</div>
-                </div>
-              </td>
-            </tr>`;
+        if (!silent && currentView === 'todos') {
+            showErrorInTable('No fue posible conectarse al servidor');
         }
     }
+}
+
+// 🔹 NUEVO: Función para cargar "Mis Tickets" (por correo)
+async function loadMisTicketsFromServer(silent = false) {
+    const correo = (window.globalCorreo || '').trim();
+
+    if (!correo) {
+        console.warn('No hay correo disponible para cargar "Mis Tickets"');
+        return;
+    }
+
+    try {
+        const resp = await fetch(`/Tickets/GetMisTickets?correo=${encodeURIComponent(correo)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (!resp.ok) {
+            console.error('Error HTTP al cargar mis tickets:', resp.status, resp.statusText);
+            if (!silent && currentView === 'mis-tickets') {
+                showErrorInTable('Error al cargar tus tickets');
+            }
+            return;
+        }
+
+        const data = await resp.json();
+        misTickets = data.map(row => mapTicketData(row));
+
+        if (currentView === 'mis-tickets') {
+            renderAll();
+        }
+
+        if (silent) {
+            console.log('✨ Mis tickets actualizados en segundo plano');
+        }
+    } catch (err) {
+        console.error('Excepción fetch mis tickets:', err);
+        if (!silent && currentView === 'mis-tickets') {
+            showErrorInTable('No fue posible conectarse al servidor');
+        }
+    }
+}
+
+// 🔹 NUEVO: Función para cargar tickets por sucursal
+async function loadTicketsPorSucursal(sucursal, silent = false) {
+    try {
+        const resp = await fetch(`/Tickets/GetTickets?Sucursal=${encodeURIComponent(sucursal)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (!resp.ok) {
+            console.error('Error HTTP al cargar tickets de sucursal:', resp.status, resp.statusText);
+            if (!silent && currentView.startsWith('sucursal-')) {
+                showErrorInTable(`Error al cargar tickets de ${sucursal}`);
+            }
+            return [];
+        }
+
+        const data = await resp.json();
+        return data.map(row => mapTicketData(row));
+    } catch (err) {
+        console.error('Excepción fetch tickets por sucursal:', err);
+        if (!silent && currentView.startsWith('sucursal-')) {
+            showErrorInTable(`Error al cargar tickets de ${sucursal}`);
+        }
+        return [];
+    }
+}
+
+// 🔹 NUEVO: Función auxiliar para mapear datos del ticket
+function mapTicketData(row) {
+    const uiStatus = normalizeStatusForUI(row.Estatus);
+    return {
+        id: row.Id,
+        title: row.Titulo || `Ticket ${row.Id}`,
+        client: row.Cliente || '',
+        status: uiStatus,
+        rawStatus: row.Estatus || '',
+        dateText: row.FechaTexto || '--/--/----',
+        dateISO: row.FechaISO || '',
+        description: row.Descripcion || '',
+        area: row.Area || '',
+        category: row.Categoria || ''
+    };
+}
+
+// 🔹 MODIFICADO: Carga todos los conjuntos de tickets
+async function loadAllTickets(silent = false) {
+    const promises = [
+        loadTicketsFromServer(silent),
+        loadMisTicketsFromServer(silent)
+    ];
+
+    // Cargar tickets para la sucursal activa actualmente
+    if (currentView.startsWith('sucursal-')) {
+        const sucursalName = getCurrentSucursalFromTab();
+        if (sucursalName) {
+            promises.push(
+                loadTicketsPorSucursal(sucursalName, silent).then(tickets => {
+                    ticketsPorSucursal.set(sucursalName, tickets);
+                })
+            );
+        }
+    }
+
+    await Promise.all(promises);
+
+    // Si estamos en la vista de sucursal, actualizar la tabla
+    if (currentView.startsWith('sucursal-')) {
+        renderAll();
+    }
+}
+
+// 🔹 NUEVO: Función auxiliar para mostrar errores en la tabla
+function showErrorInTable(message) {
+    ticketsTableBody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+              <i class="fas fa-triangle-exclamation" style="font-size:32px; color:var(--danger);"></i>
+              <div>${message}</div>
+            </div>
+          </td>
+        </tr>`;
 }
 
 // ==========================
 //   RENDER TABLE
 // ==========================
-function renderTicketsTable(list = tickets) {
+
+// 🔹 MODIFICADO: Ahora obtiene los datos según la vista activa
+function getCurrentTickets() {
+    if (currentView === 'mis-tickets') {
+        return misTickets;
+    } else if (currentView.startsWith('sucursal-')) {
+        const sucursalName = getCurrentSucursalFromTab();
+        return ticketsPorSucursal.get(sucursalName) || [];
+    } else {
+        // 'todos' o cualquier otro
+        return tickets;
+    }
+}
+
+function renderTicketsTable(list = getCurrentTickets()) {
     ticketsTableBody.innerHTML = '';
 
     if (!list.length) {
+        const emptyMessage = getEmptyMessageForCurrentView();
         ticketsTableBody.innerHTML = `
       <tr>
         <td colspan="6" style="text-align:center; padding:40px 16px; color:var(--text-dim); font-size:13px;">
           <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
             <i class="fas fa-inbox" style="font-size:32px; color:var(--text-muted);"></i>
-            <div>No se encontraron tickets con los criterios actuales.</div>
+            <div>${emptyMessage}</div>
           </div>
         </td>
       </tr>`;
@@ -338,28 +648,49 @@ function renderTicketsTable(list = tickets) {
             cls: ""
         };
 
-        // Solo mostrar botón de ver para tickets EN PROGRESO, editar para el resto
         let actionsHtml = "";
-        if (t.status === "in-progress") {
-            actionsHtml = `
+
+        // 🔹 Lógica diferente según la vista activa
+        if (currentView === 'mis-tickets') {
+            // En "Mis Tickets": PENDIENTE para abiertos, Ver para los demás
+            if (t.status === "open") {
+                actionsHtml = `
+        <span class="pending-badge">
+          <i class="fas fa-clock"></i>
+          <span>PENDIENTE</span>
+        </span>`;
+            } else {
+                actionsHtml = `
         <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
           <i class="fas fa-eye"></i>
         </button>`;
-        } else if (t.status === "escalated") {
-            actionsHtml = `
+            }
+        } else if (currentView.startsWith('sucursal-')) {
+            // En "Sucursales": Ver para in-progress/escalated/closed, Editar para los demás
+            if (t.status === "in-progress" || t.status === "escalated" || t.status === "closed") {
+                actionsHtml = `
         <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
           <i class="fas fa-eye"></i>
         </button>`;
-        } else if (t.status === "closed") {
-            actionsHtml = `
-        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
-          <i class="fas fa-eye"></i>
-        </button>`;
-        } else {
-            actionsHtml = `
+            } else {
+                actionsHtml = `
         <button class="icon-btn edit-ticket" title="Editar" data-id="${t.id}">
           <i class="fas fa-edit"></i>
         </button>`;
+            }
+        } else {
+            // En "Tickets Recientes": Ver para in-progress/escalated/closed, Editar para los demás
+            if (t.status === "in-progress" || t.status === "escalated" || t.status === "closed") {
+                actionsHtml = `
+        <button class="icon-btn view-ticket" title="Ver ticket" data-id="${t.id}">
+          <i class="fas fa-eye"></i>
+        </button>`;
+            } else {
+                actionsHtml = `
+        <button class="icon-btn edit-ticket" title="Editar" data-id="${t.id}">
+          <i class="fas fa-edit"></i>
+        </button>`;
+            }
         }
 
         const row = document.createElement('tr');
@@ -378,7 +709,6 @@ function renderTicketsTable(list = tickets) {
         ticketsTableBody.appendChild(row);
     });
 
-    // listeners dinámicos
     document.querySelectorAll('.edit-ticket').forEach(btn => {
         btn.addEventListener('click', e => {
             const id = parseInt(e.currentTarget.getAttribute('data-id'), 10);
@@ -394,47 +724,52 @@ function renderTicketsTable(list = tickets) {
     });
 }
 
+// 🔹 NUEVO: Función para obtener mensaje vacío según la vista
+function getEmptyMessageForCurrentView() {
+    if (currentView === 'mis-tickets') {
+        return 'No tienes tickets asignados.';
+    } else if (currentView.startsWith('sucursal-')) {
+        const sucursalName = getCurrentSucursalFromTab();
+        return `No se encontraron tickets para ${sucursalName}.`;
+    } else {
+        return 'No se encontraron tickets con los criterios actuales.';
+    }
+}
+
 // ==========================
 //   RENDER METRICS
 // ==========================
-function renderMetrics(list = tickets) {
-    // Obtener la fecha de hoy en formato ISO (YYYY-MM-DD)
+function renderMetrics(list = getCurrentTickets()) {
     const todayISO = new Date().toISOString().split('T')[0];
 
-    // Contadores
     const countByStatus = {
         open: 0,
         "in-progress": 0,
-        resolved: 0,      // Cerrados HOY
-        closed: 0,        // Total cerrados
+        resolved: 0,
+        closed: 0,
         escalated: 0
     };
 
     list.forEach(t => {
         const st = t.status;
-        const dt = (t.dateISO || '').slice(0, 10); // 🔹 Extrae solo YYYY-MM-DD
+        const dt = (t.dateISO || '').slice(0, 10);
 
-        // Contar por estatus
         if (st === 'open') countByStatus.open++;
         if (st === 'in-progress') countByStatus["in-progress"]++;
         if (st === 'escalated') countByStatus.escalated++;
 
-        // 🔹 Para CERRADOS: total + hoy
         if (st === 'closed') {
-            countByStatus.closed++; // Total histórico
-
-            // Si fue cerrado HOY
+            countByStatus.closed++;
             if (dt === todayISO) {
-                countByStatus.resolved++; // "Resueltos Hoy"
+                countByStatus.resolved++;
             }
         }
     });
 
-    // Actualizar métricas en el DOM
     metricOpen.textContent = countByStatus["open"];
     metricInProgress.textContent = countByStatus["in-progress"];
-    metricResolved.textContent = countByStatus["resolved"]; // 🔹 Cerrados HOY
-    metricClosed.textContent = countByStatus["closed"];     // Total cerrados
+    metricResolved.textContent = countByStatus["resolved"];
+    metricClosed.textContent = countByStatus["closed"];
 
     if (metricEscalated) {
         metricEscalated.textContent = countByStatus["escalated"];
@@ -449,7 +784,7 @@ function applyFilters() {
     const dt = dateFilter?.value ?? '';
     const q = (searchTicketsInput?.value ?? '').trim().toLowerCase();
 
-    let out = tickets.slice();
+    let out = getCurrentTickets().slice();
 
     if (st !== 'all') out = out.filter(t => t.status === st);
     if (dt) out = out.filter(t => t.dateISO === dt);
@@ -473,6 +808,63 @@ function clearFilters() {
 }
 
 // ==========================
+//   TAB SWITCHING - MODIFICADA
+// ==========================
+
+// 🔹 MODIFICADA: Función para cambiar entre pestañas
+function switchTab(tabName, sucursalName = null) {
+    const previousView = currentView;
+    currentView = tabName;
+
+    // Actualizar estado visual de las pestañas
+    const allTabButtons = document.querySelectorAll('.tab-btn');
+    allTabButtons.forEach(btn => {
+        if (btn.getAttribute('data-tab') === tabName) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    // Actualizar título de página
+    updatePageTitle();
+
+    // Si cambiamos a una pestaña de sucursal, cargar los tickets
+    if (tabName.startsWith('sucursal-') && sucursalName) {
+        // Solo cargar si no tenemos datos o si viene de otra vista
+        if (!ticketsPorSucursal.has(sucursalName) || !previousView.startsWith('sucursal-')) {
+            loadTicketsPorSucursal(sucursalName).then(tickets => {
+                ticketsPorSucursal.set(sucursalName, tickets);
+                renderAll();
+            });
+        } else {
+            // Ya tenemos los datos, solo renderizar
+            renderAll();
+        }
+    } else {
+        // Para las otras pestañas, limpiar filtros y renderizar
+        clearFilters();
+        renderAll();
+    }
+}
+
+// 🔹 NUEVO: Actualizar título de página según la vista
+function updatePageTitle() {
+    let title = 'Dashboard TI';
+
+    if (currentView === 'mis-tickets') {
+        title = 'Mis Tickets - Dashboard TI';
+    } else if (currentView.startsWith('sucursal-')) {
+        const sucursalName = getCurrentSucursalFromTab();
+        if (sucursalName) {
+            title = `${sucursalName} - Dashboard TI`;
+        }
+    }
+
+    document.title = title;
+}
+
+// ==========================
 //   MODAL HELPERS
 // ==========================
 function openNewTicketModal() {
@@ -482,13 +874,12 @@ function openNewTicketModal() {
     ticketForm.reset();
     preloadLookupOptions();
     ticketModal.classList.add('open');
-
-    // Pausar auto-refresh mientras el modal está abierto
     stopAutoRefresh();
 }
 
 function openEditModal(id) {
-    const t = tickets.find(x => x.id === id);
+    const allTickets = getAllTicketsFromAllSources();
+    const t = allTickets.find(x => x.id === id);
     if (!t) return;
 
     currentTicketId = id;
@@ -506,15 +897,23 @@ function openEditModal(id) {
     });
 
     ticketModal.classList.add('open');
-
-    // Pausar auto-refresh mientras el modal está abierto
     stopAutoRefresh();
+}
+
+// 🔹 NUEVO: Función para obtener todos los tickets de todas las fuentes
+function getAllTicketsFromAllSources() {
+    let allTickets = [...tickets, ...misTickets];
+
+    // Agregar tickets de todas las sucursales
+    ticketsPorSucursal.forEach(ticketsList => {
+        allTickets = [...allTickets, ...ticketsList];
+    });
+
+    return allTickets;
 }
 
 function closeModal() {
     ticketModal.classList.remove('open');
-
-    // Reanudar auto-refresh al cerrar el modal
     if (autoRefreshEnabled) {
         startAutoRefresh();
     }
@@ -538,10 +937,12 @@ async function saveTicket() {
     }
 
     if (currentTicketId) {
-        const idx = tickets.findIndex(t => t.id === currentTicketId);
+        const allTickets = getAllTicketsFromAllSources();
+        const idx = allTickets.findIndex(t => t.id === currentTicketId);
+
         if (idx !== -1) {
-            tickets[idx] = {
-                ...tickets[idx],
+            const updatedTicket = {
+                ...allTickets[idx],
                 title,
                 description: desc,
                 client,
@@ -550,6 +951,21 @@ async function saveTicket() {
                 area,
                 category: categoria
             };
+
+            // Actualizar en el array correspondiente
+            const ticketIdx = tickets.findIndex(t => t.id === currentTicketId);
+            const misTicketIdx = misTickets.findIndex(t => t.id === currentTicketId);
+
+            if (ticketIdx !== -1) tickets[ticketIdx] = updatedTicket;
+            if (misTicketIdx !== -1) misTickets[misTicketIdx] = updatedTicket;
+
+            // También buscar y actualizar en las sucursales
+            ticketsPorSucursal.forEach((ticketsList, sucursalKey) => {
+                const sucursalTicketIdx = ticketsList.findIndex(t => t.id === currentTicketId);
+                if (sucursalTicketIdx !== -1) {
+                    ticketsList[sucursalTicketIdx] = updatedTicket;
+                }
+            });
 
             const nombreUsuario = window.globalCorreo || 'USUARIO';
 
@@ -576,7 +992,7 @@ async function saveTicket() {
     } else {
         const newId = tickets.length ? Math.max(...tickets.map(t => parseInt(t.id || 0, 10))) + 1 : 1;
 
-        tickets.unshift({
+        const newTicket = {
             id: newId,
             title,
             description: desc,
@@ -587,7 +1003,9 @@ async function saveTicket() {
             category: categoria,
             dateText: new Date().toLocaleDateString('es-MX'),
             dateISO: new Date().toISOString().split('T')[0]
-        });
+        };
+
+        tickets.unshift(newTicket);
     }
 
     renderAll();
@@ -626,8 +1044,8 @@ async function viewTicket(id) {
 //   RENDER ALL
 // ==========================
 function renderAll() {
-    renderTicketsTable(tickets);
-    renderMetrics(tickets);
+    renderTicketsTable(getCurrentTickets());
+    renderMetrics(getCurrentTickets());
 }
 
 // ==========================
@@ -641,32 +1059,60 @@ closeModalBtn?.addEventListener('click', closeModal);
 cancelTicketBtn?.addEventListener('click', closeModal);
 saveTicketBtn?.addEventListener('click', saveTicket);
 
-// Botón de actualización manual
 refreshBtn?.addEventListener('click', () => {
-    loadTicketsFromServer();
+    loadAllTickets();
     showNotification('Actualizando tickets...', 'info');
+});
+
+// 🔹 MODIFICADO: Event listeners para las pestañas (incluye dinámicas)
+document.addEventListener('click', (e) => {
+    const tabBtn = e.target.closest('.tab-btn');
+    if (tabBtn) {
+        const tabName = tabBtn.getAttribute('data-tab');
+        const sucursalName = tabBtn.getAttribute('data-sucursal');
+        if (tabName) {
+            switchTab(tabName, sucursalName);
+        }
+    }
 });
 
 window.addEventListener('click', e => {
     if (e.target === ticketModal) closeModal();
 });
 
-// Pausar auto-refresh cuando la pestaña no está visible
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
         stopAutoRefresh();
         console.log('⏸️ Pestaña oculta - Auto-refresh pausado');
     } else if (autoRefreshEnabled) {
         startAutoRefresh();
-        loadTicketsFromServer(true); // Actualizar inmediatamente al volver
+        loadAllTickets(true);
         console.log('▶️ Pestaña visible - Auto-refresh reanudado');
     }
 });
 
 // ==========================
-//   INIT
+//   INIT - MODIFICADA
 // ==========================
-loadTicketsFromServer().then(() => {
-    // Iniciar auto-refresh después de la carga inicial
-    startAutoRefresh();
-});
+async function initDashboard() {
+    try {
+        // 1. Cargar sucursales del usuario
+        await loadUserSucursales();
+
+        // 2. Cargar todos los tickets
+        await loadAllTickets();
+
+        // 3. Iniciar auto-refresh
+        startAutoRefresh();
+
+        // 4. Pre-cargar lookups
+        await preloadLookupOptions();
+
+        console.log('✅ Dashboard inicializado correctamente');
+    } catch (error) {
+        console.error('❌ Error al inicializar dashboard:', error);
+    }
+}
+
+// Iniciar el dashboard
+initDashboard();

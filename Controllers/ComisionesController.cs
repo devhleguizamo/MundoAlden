@@ -1,24 +1,24 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using OfficeOpenXml;
+using System;
 using System.Collections.Generic;
-using System.Web.Mvc;
+using System.Data;
 using System.Data.SqlClient;
-
-using VACASIS_ALDEN.Models;
-using VACASIS_ALDEN.Logica;
 using System.Diagnostics;
 using System.IO;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
-using OfficeOpenXml;
+using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
-using System.Windows.Media.Media3D;
+using System.Threading.Tasks;
 using System.Web;
-using System.Data;
-using System.Linq;
-using System.Net.Http;
+using System.Web.Mvc;
+using System.Windows.Media.Media3D;
+using VACASIS_ALDEN.Logica;
+using VACASIS_ALDEN.Models;
 
 
 namespace VACASIS_ALDEN.Controllers
@@ -33,7 +33,7 @@ namespace VACASIS_ALDEN.Controllers
         //private static readonly string _connectionString = @"Data Source=192.168.101.52;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8";
 
         //IP PARA SUBIR A PRODUCCIÓN
-        private static readonly string _connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8";
+        private static readonly string _connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8;MultipleActiveResultSets=True";
         private static readonly string _connectionString4 = @"Data Source=13.77.103.149,1441;Initial Catalog=AL_TOSatelite_rep;User ID=sa;Password=z6b47*ukZqmHy";
 
 
@@ -2199,11 +2199,8 @@ namespace VACASIS_ALDEN.Controllers
         //}
 
 
-
-
-
         [HttpPost]
-        public ActionResult ObtenerVistaDinamicaNomina(string marca, string sucursal)
+        public ActionResult ObtenerVistaDinamicaNomina(string marca, string sucursal, string concepto = "", string ejercicio = "", string periodo = "", string vin = "", bool cargaInicial = false)
         {
             List<string> encabezados = new List<string>();
             List<List<string>> registros = new List<List<string>>();
@@ -2236,11 +2233,56 @@ namespace VACASIS_ALDEN.Controllers
                 // 2️⃣ Usamos la cadena de conexión dinámica obtenida
                 using (SqlConnection connection = new SqlConnection(conexion))
                 {
-                    // Consulta a la vista corregida
-                    string query = "SELECT * FROM [dbo].[ComisionesNomina]";
+                    // Construir la consulta con filtros dinámicos
+                    string query = "SELECT * FROM [dbo].[ComisionesNomina] WHERE 1=1";
+
+                    List<SqlParameter> parametros = new List<SqlParameter>();
+
+                    // 🔥 CONDICIONES PARA CARGA INICIAL
+                    // Siempre filtrar por registros que tengan concepto no vacío
+                    query += " AND [C/CONCEPTO] IS NOT NULL AND [C/CONCEPTO] != ''";
+
+                    // Aplicar filtro de CONCEPTO (solo cuando el usuario lo selecciona)
+                    if (!string.IsNullOrEmpty(concepto))
+                    {
+                        query += " AND [C/CONCEPTO] = @Concepto";
+                        parametros.Add(new SqlParameter("@Concepto", concepto));
+                    }
+
+                    // Aplicar filtro de EJERCICIO (año)
+                    if (!string.IsNullOrEmpty(ejercicio))
+                    {
+                        query += " AND EJERCICIO = @Ejercicio";
+                        parametros.Add(new SqlParameter("@Ejercicio", ejercicio));
+                    }
+
+                    // Aplicar filtro de PERIODO (mes)
+                    if (!string.IsNullOrEmpty(periodo))
+                    {
+                        query += " AND PERIODO = @Periodo";
+                        parametros.Add(new SqlParameter("@Periodo", periodo));
+                    }
+
+                    // Aplicar filtro de VIN
+                    if (!string.IsNullOrEmpty(vin))
+                    {
+                        query += " AND VIN LIKE @Vin";
+                        parametros.Add(new SqlParameter("@Vin", "%" + vin + "%"));
+                    }
 
                     SqlCommand command = new SqlCommand(query, connection);
+
+                    // Agregar los parámetros al comando
+                    foreach (var param in parametros)
+                    {
+                        command.Parameters.Add(param);
+                    }
+
                     connection.Open();
+
+                    // Log para debugging
+                    System.Diagnostics.Debug.WriteLine($"Query ejecutada: {query}");
+                    System.Diagnostics.Debug.WriteLine($"Parámetros: Concepto={concepto}, Ejercicio={ejercicio}, Periodo={periodo}, VIN={vin}");
 
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
@@ -2269,12 +2311,11 @@ namespace VACASIS_ALDEN.Controllers
                             }
                         }
 
-                        // 3️⃣ Consultar estados de los VINs en FlujoComisiones (SOLUCIÓN PARA SQL SERVER ANTIGUO)
+                        // 3️⃣ Consultar estados de los VINs en FlujoComisiones
                         if (vins.Any() && vinIndex != -1)
                         {
                             reader.Close();
 
-                            // SOLUCIÓN: Usar una tabla temporal con valores individuales en lugar de STRING_SPLIT
                             string estadoQuery = @"
                         SELECT VIN, Estatus 
                         FROM FlujoComisiones 
@@ -2307,11 +2348,11 @@ namespace VACASIS_ALDEN.Controllers
                             {
                                 while (estadoReader.Read())
                                 {
-                                    string vin = estadoReader["VIN"].ToString();
+                                    string vinValue = estadoReader["VIN"].ToString();
                                     string estatus = estadoReader.IsDBNull(1) ? "" : estadoReader["Estatus"].ToString();
 
                                     string estadoMostrar = estatus.ToUpper() == "ACEPTO" ? "AUTORIZADA" : "PENDIENTE";
-                                    estadosVin[vin] = estadoMostrar;
+                                    estadosVin[vinValue] = estadoMostrar;
                                 }
                             }
                         }
@@ -2321,15 +2362,26 @@ namespace VACASIS_ALDEN.Controllers
                 // Agregar el encabezado de Estatus
                 encabezados.Add("Estatus");
 
-                // Agregar el estado a cada registro
+                // Agregar el estado a cada registro y FILTRAR SOLO AUTORIZADAS
                 int vinColumnIndex = encabezados.IndexOf("VIN");
+                List<List<string>> registrosFiltrados = new List<List<string>>();
+
                 if (vinColumnIndex != -1)
                 {
                     foreach (var registro in registros)
                     {
-                        string vin = registro[vinColumnIndex];
-                        string estado = estadosVin.ContainsKey(vin) ? estadosVin[vin] : "PENDIENTE";
-                        registro.Add(estado);
+                        string vinValue = registro[vinColumnIndex];
+                        string estado = estadosVin.ContainsKey(vinValue) ? estadosVin[vinValue] : "PENDIENTE";
+
+                        // Agregar el estado al registro
+                        List<string> registroConEstado = new List<string>(registro);
+                        registroConEstado.Add(estado);
+
+                        // 🔥 FILTRAR: Solo agregar si está AUTORIZADA
+                        if (estado == "AUTORIZADA")
+                        {
+                            registrosFiltrados.Add(registroConEstado);
+                        }
                     }
                 }
 
@@ -2337,8 +2389,16 @@ namespace VACASIS_ALDEN.Controllers
                 {
                     success = true,
                     encabezados = encabezados,
-                    registros = registros,
-                    totalRegistros = registros.Count
+                    registros = registrosFiltrados, // Devolver solo los registros autorizados
+                    totalRegistros = registrosFiltrados.Count,
+                    filtrosAplicados = new
+                    {
+                        concepto = concepto,
+                        ejercicio = ejercicio,
+                        periodo = periodo,
+                        vin = vin,
+                        soloAutorizadas = true // Indicador de que se filtró por autorizadas
+                    }
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -2347,11 +2407,11 @@ namespace VACASIS_ALDEN.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = $"Error al cargar los datos: {ex.Message}"
+                    message = $"Error al cargar los datos: {ex.Message}",
+                    stackTrace = ex.StackTrace
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
 
 
         [HttpGet]
@@ -3064,6 +3124,337 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
+        [HttpGet]
+        public JsonResult ObtenerFiltrosNominas(string marca, string sucursal)
+        {
+            try
+            {
+                // 1️⃣ Primero obtenemos la cadena de conexión según marca y sucursal
+                string conexion = "";
+                string cadenaInicial = _connectionString; // Tu cadena inicial para obtener la dinámica
+
+                using (SqlConnection connInicial = new SqlConnection(cadenaInicial))
+                {
+                    connInicial.Open();
+                    string queryCadena = @"SELECT CADENA FROM Conexiones WHERE MARCA = @Marca AND Sucursal = @Sucursal";
+
+                    using (SqlCommand cmd = new SqlCommand(queryCadena, connInicial))
+                    {
+                        cmd.Parameters.AddWithValue("@Marca", marca);
+                        cmd.Parameters.AddWithValue("@Sucursal", sucursal);
+
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                            conexion = result.ToString();
+                        else
+                            throw new Exception("No se encontró cadena de conexión para la marca/sucursal indicada.");
+                    }
+                }
+
+                List<string> conceptosComision = new List<string>();
+
+                // 2️⃣ Usamos la cadena de conexión dinámica obtenida para buscar en ConceptosNomina
+                using (SqlConnection conn = new SqlConnection(conexion))
+                {
+                    conn.Open();
+
+                    // Nueva consulta para obtener los conceptos de comisión
+                    string query = @"SELECT * FROM [dbo].[ConceptosNomina] ORDER BY Concepto DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader["Concepto"] != DBNull.Value)
+                                conceptosComision.Add(reader["Concepto"].ToString());
+                        }
+                    }
+                }
+
+                return Json(new
+                {
+                    conceptosComision = conceptosComision.Distinct().OrderBy(x => x).ToList()
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
+        [HttpPost]
+        public JsonResult ObtenerDatosLayoutNomina()
+        {
+            try
+            {
+                var stream = Request.InputStream;
+                stream.Position = 0;
+                using (var reader = new StreamReader(stream))
+                {
+                    var jsonBody = reader.ReadToEnd();
+
+                    System.Diagnostics.Debug.WriteLine("==========================================");
+                    System.Diagnostics.Debug.WriteLine("📥 JSON RECIBIDO DESDE FRONTEND:");
+                    System.Diagnostics.Debug.WriteLine(jsonBody);
+                    System.Diagnostics.Debug.WriteLine("==========================================");
+
+                    var datos = JsonConvert.DeserializeObject<dynamic>(jsonBody);
+
+                    string marca = datos.marca;
+                    string sucursal = datos.sucursal;
+                    var registros = datos.registros;
+
+                    if (registros == null || registros.Count == 0)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "No se recibieron registros para procesar"
+                        });
+                    }
+
+                    System.Diagnostics.Debug.WriteLine($"📊 Total registros recibidos: {registros.Count}");
+                    System.Diagnostics.Debug.WriteLine($"🏢 Marca: {marca} | Sucursal: {sucursal}");
+
+                    
+                    // Buscar datos en ComisionesLayout
+                    List<LayoutNominaDto> datosLayout = ObtenerDatosLayout(_connectionString, registros);
+
+                    if (datosLayout.Count == 0)
+                    {
+                        System.Diagnostics.Debug.WriteLine("❌ NO SE ENCONTRARON DATOS EN ComisionesLayout");
+
+                        return Json(new
+                        {
+                            success = false,
+                            message = $"No se encontraron coincidencias en ComisionesLayout para los {registros.Count} registro(s) seleccionados. Verifica los criterios de búsqueda en los logs."
+                        });
+                    }
+
+                    // 🔥 ADVERTENCIA SI NO SE ENCONTRARON TODOS
+                    if (datosLayout.Count < registros.Count)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"⚠️ ADVERTENCIA: Se encontraron {datosLayout.Count} de {registros.Count} registros");
+                    }
+
+                    System.Diagnostics.Debug.WriteLine($"✅ SUCCESS: Se encontraron {datosLayout.Count} registros");
+
+                    return Json(new
+                    {
+                        success = true,
+                        datos = datosLayout,
+                        totalRegistros = datosLayout.Count,
+                        totalSeleccionados = (int)registros.Count
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"💥 EXCEPCIÓN: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Stack Trace: {ex.StackTrace}");
+
+                return Json(new
+                {
+                    success = false,
+                    message = $"Error en el servidor: {ex.Message}"
+                });
+            }
+        }
+
+
+        // 🔥 MÉTODO CORREGIDO - SIN FILTRAR POR EJERCICIO/PERIODO
+        private List<LayoutNominaDto> ObtenerDatosLayout(string conexion, dynamic registros)
+        {
+            List<LayoutNominaDto> resultado = new List<LayoutNominaDto>();
+
+            using (SqlConnection conn = new SqlConnection(conexion))
+            {
+                conn.Open();
+
+                int registrosProcesados = 0;
+                int registrosEncontrados = 0;
+                int registrosNoEncontrados = 0;
+
+                foreach (var registro in registros)
+                {
+                    registrosProcesados++;
+
+                    string vin = registro.VIN?.ToString() ?? "";
+                    string concepto = registro.Concepto?.ToString() ?? "";
+                    decimal comisionBuscada = 0;
+
+                    // 🔥 PARSEAR COMISIÓN CON LIMPIEZA
+                    try
+                    {
+                        if (registro.Comision != null)
+                        {
+                            string comisionStr = registro.Comision.ToString()
+                                .Replace("$", "")
+                                .Replace(",", "")
+                                .Replace("€", "")
+                                .Trim();
+
+                            if (!string.IsNullOrEmpty(comisionStr))
+                            {
+                                comisionBuscada = Convert.ToDecimal(comisionStr);
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"⚠️ Error parseando comisión: {ex.Message}");
+                        System.Diagnostics.Debug.WriteLine($"   Valor original: '{registro.Comision}'");
+                    }
+
+                    if (string.IsNullOrEmpty(vin))
+                    {
+                        System.Diagnostics.Debug.WriteLine($"⚠️ [{registrosProcesados}] Registro sin VIN");
+                        continue;
+                    }
+
+                    System.Diagnostics.Debug.WriteLine($"");
+                    System.Diagnostics.Debug.WriteLine($"🔍 [{registrosProcesados}] Buscando registro:");
+                    System.Diagnostics.Debug.WriteLine($"   • VIN: {vin}");
+                    System.Diagnostics.Debug.WriteLine($"   • Concepto: {concepto}");
+                    System.Diagnostics.Debug.WriteLine($"   • Comisión: {comisionBuscada}");
+
+                    // 🔥 QUERY SIN FILTRO DE EJERCICIO/PERIODO
+                    string query = @"
+                        SELECT TOP 1
+                            Personal,
+                            Comision,
+                            FechaActual,
+                            Unidad,
+                            Referencia,
+                            CentroCostos,
+                            VIN,
+                            Concepto
+                        FROM [dbo].[ComisionesLayout]
+                        WHERE VIN = @VIN
+                          AND Concepto = @Concepto
+                          AND ABS(Comision - @Comision) < 0.01
+                        ORDER BY FechaActual DESC";
+
+                    bool encontrado = false;
+                    LayoutNominaDto layoutDto = null;
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@VIN", vin);
+                        cmd.Parameters.AddWithValue("@Concepto", concepto);
+                        cmd.Parameters.AddWithValue("@Comision", comisionBuscada);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                encontrado = true;
+                                registrosEncontrados++;
+
+                                layoutDto = new LayoutNominaDto
+                                {
+                                    Personal = reader["Personal"]?.ToString() ?? "",
+                                    Comision = reader["Comision"] != DBNull.Value
+                                        ? Convert.ToDecimal(reader["Comision"])
+                                        : comisionBuscada,
+                                    FechaActual = reader["FechaActual"] != DBNull.Value
+                                        ? Convert.ToDateTime(reader["FechaActual"]).ToString("yyyy-MM-dd")
+                                        : DateTime.Now.ToString("yyyy-MM-dd"),
+                                    Unidad = reader["Unidad"] != DBNull.Value
+                                        ? Convert.ToInt32(reader["Unidad"])
+                                        : 1,
+                                    Referencia = reader["Referencia"]?.ToString() ?? "PORTAL ALDEN WEB",
+                                    CentroCostos = reader["CentroCostos"]?.ToString() ?? "AN",
+                                    VIN = reader["VIN"]?.ToString() ?? vin
+                                };
+
+                                System.Diagnostics.Debug.WriteLine($"✅ [{registrosProcesados}] ENCONTRADO:");
+                                System.Diagnostics.Debug.WriteLine($"   • Personal: {layoutDto.Personal}");
+                                System.Diagnostics.Debug.WriteLine($"   • Comisión: {layoutDto.Comision}");
+                                System.Diagnostics.Debug.WriteLine($"   • Fecha: {layoutDto.FechaActual}");
+                            }
+                        }
+                    }
+
+                    if (encontrado)
+                    {
+                        resultado.Add(layoutDto);
+                    }
+                    else
+                    {
+                        registrosNoEncontrados++;
+                        System.Diagnostics.Debug.WriteLine($"❌ [{registrosProcesados}] NO ENCONTRADO en ComisionesLayout");
+                        DiagnosticarRegistro(conn, vin, concepto, comisionBuscada);
+                    }
+                }
+
+                System.Diagnostics.Debug.WriteLine($"");
+                System.Diagnostics.Debug.WriteLine($"📊 ========== RESUMEN ==========");
+                System.Diagnostics.Debug.WriteLine($"   • Registros procesados: {registrosProcesados}");
+                System.Diagnostics.Debug.WriteLine($"   • Registros encontrados: {registrosEncontrados}");
+                System.Diagnostics.Debug.WriteLine($"   • Registros no encontrados: {registrosNoEncontrados}");
+                System.Diagnostics.Debug.WriteLine($"================================");
+            }
+
+            return resultado;
+        }
+
+        // 🔥 MÉTODO DE DIAGNÓSTICO SIMPLIFICADO
+        private void DiagnosticarRegistro(SqlConnection conn, string vin, string concepto, decimal comision)
+        {
+            string queryDiag = @"
+                SELECT TOP 5
+                    VIN,
+                    Concepto,
+                    Comision,
+                    FechaActual,
+                    YEAR(FechaActual) as Anio,
+                    MONTH(FechaActual) as Mes
+                FROM [dbo].[ComisionesLayout]
+                WHERE VIN = @VIN
+                ORDER BY FechaActual DESC";
+
+            using (SqlCommand cmdDiag = new SqlCommand(queryDiag, conn))
+            {
+                cmdDiag.Parameters.AddWithValue("@VIN", vin);
+
+                using (SqlDataReader readerDiag = cmdDiag.ExecuteReader())
+                {
+                    if (readerDiag.HasRows)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"   ℹ️ Registros encontrados para VIN {vin}:");
+
+                        while (readerDiag.Read())
+                        {
+                            System.Diagnostics.Debug.WriteLine($"      - Concepto: {readerDiag["Concepto"]} | Comisión: {readerDiag["Comision"]} | Fecha: {readerDiag["FechaActual"]} (Año: {readerDiag["Anio"]}, Mes: {readerDiag["Mes"]})");
+                        }
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine($"   ℹ️ No existe NINGÚN registro con VIN: {vin} en ComisionesLayout");
+                    }
+                }
+            }
+        }
+
+
+
+        // DTO para ComisionesLayout - SOLO las 7 columnas necesarias
+        public class LayoutNominaDto
+        {
+            public string Personal { get; set; }
+            public decimal Comision { get; set; }
+            public string FechaActual { get; set; }
+            public int Unidad { get; set; }
+            public string Referencia { get; set; }
+            public string CentroCostos { get; set; }
+            public string VIN { get; set; }
+        }
 
 
 

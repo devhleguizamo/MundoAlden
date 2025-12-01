@@ -100,7 +100,10 @@ body {
 
 /* Estilos para FILTRO - Versión compacta */
 .filtro {
-    justify-items: center;
+    display: flex;
+    justify-content: center; /* Centra horizontalmente */
+    align-items: center; /* Centra verticalmente */
+    flex-direction: row; /* Dirección de los elementos */
 }
 
 .content-filtro {
@@ -563,3 +566,99 @@ button[disabled] {
 
 
 
+
+
+
+
+
+
+
+
+
+/* Botón limpiar filtros */
+.btn-limpiar {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 12px;
+}
+
+    .btn-limpiar:hover {
+        background-color: #c0392b;
+        box-shadow: 0 3px 6px rgba(231, 76, 60, 0.3);
+    }
+
+/* Contenedor de acciones (botones arriba de la tabla) */
+.acciones-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 15px 0;
+    padding: 10px;
+}
+
+/* Estilos generales para botones de acción */
+.btn-accion {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+    .btn-accion:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-accion:active {
+        transform: translateY(0);
+    }
+
+/* Botón Seleccionar Todos */
+.btn-seleccionar-todos {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+    .btn-seleccionar-todos:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+/* Botón Descargar L */
+.btn-descargar {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+    .btn-descargar:hover {
+        background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+    }
+
+/* Iconos de Font Awesome en botones */
+.btn-accion i {
+    font-size: 16px;
+}
+
+/* Responsive para botones de acción */
+@media (max-width: 768px) {
+    .acciones-container {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-accion {
+        width: 100%;
+        justify-content: center;
+    }
+}
