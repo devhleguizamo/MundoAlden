@@ -87,7 +87,8 @@
         */
         string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_BI," +
             "Accs_Vaca, Accs_Tickets, Accs_PLD, Accs_PP, Accs_BP, Accs_BT, " +
-            "Accs_RConsj, Accs_DGK, Accs_PLP, Accs_AdmUser, Accs_CDF, Accs_FUT, Accs_DATA, Accs_Comi FROM USUARIOS WHERE Correo = @Correo";
+            "Accs_RConsj, Accs_DGK, Accs_PLP, Accs_AdmUser, Accs_CDF, Accs_FUT, Accs_DATA, Accs_Comi,Accs_RWeb, " +
+            "Accs_Tools FROM USUARIOS WHERE Correo = @Correo";
 
 
 
@@ -128,6 +129,9 @@
                         gusuario.Accs_FUT = reader["Accs_FUT"].ToString();
                         gusuario.Accs_DATA = reader["Accs_DATA"].ToString();
                         gusuario.Accs_Comi = reader["Accs_Comi"].ToString();
+                        gusuario.Accs_Tools = reader["Accs_Tools"].ToString();
+                        gusuario.Accs_Tools = reader["Accs_RWeb"].ToString();
+
 
                     }
                 }
@@ -151,56 +155,7 @@
 </head>
 <body>
 
-    <div class="background">
-        <svg version="1.1" xmlns="http://www.w3.org/2000/svg"
-             xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-            <defs>
-                <linearGradient id="bg">
-                    <stop offset="0%" style="stop-color:rgba(130, 158, 249, 0.06)"></stop>
-                    <stop offset="50%" style="stop-color:rgba(76, 190, 255, 0.6)"></stop>
-                    <stop offset="100%" style="stop-color:rgba(72, 209, 157, 0.2)"></stop>
-                </linearGradient>
-                <path id="wave" fill="url(#bg)" d="M-363.852,502.589c0,0,236.988-41.997,505.475,0
-            s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" />
-            </defs>
-            <g>
-                <use xlink:href='#wave' opacity=".3">
-                    <animateTransform attributeName="transform"
-                                      attributeType="XML"
-                                      type="translate"
-                                      dur="10s"
-                                      calcMode="spline"
-                                      values="270 230; -334 180; 270 230"
-                                      keyTimes="0; .5; 1"
-                                      keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
-                                      repeatCount="indefinite" />
-                </use>
-                <use xlink:href='#wave' opacity=".6">
-                    <animateTransform attributeName="transform"
-                                      attributeType="XML"
-                                      type="translate"
-                                      dur="8s"
-                                      calcMode="spline"
-                                      values="-270 230;243 220;-270 230"
-                                      keyTimes="0; .6; 1"
-                                      keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
-                                      repeatCount="indefinite" />
-                </use>
-                <use xlink:href='#wave' opacty=".9">
-                    <animateTransform attributeName="transform"
-                                      attributeType="XML"
-                                      type="translate"
-                                      dur="6s"
-                                      calcMode="spline"
-                                      values="0 230;-140 200;0 230"
-                                      keyTimes="0; .4; 1"
-                                      keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
-                                      repeatCount="indefinite" />
-                </use>
-            </g>
-        </svg>
-    </div>
-
+    
     <div class="encabezado">
         <img class="logo" onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'"
              src="~/IMAGENES/AldenLogoBlanco.png" alt="">
@@ -235,23 +190,35 @@
                     </div>
                 </div>
                 <!--
-                <div class="card next3--card" data-acceso="Accs_Fis">
-                    <div class="card-body">
-                        <h2>DATA - REPORTE FISCAL</h2>
-                        <p>Generación de reportes fiscales.</p>
-                    </div>
-                </div>
-                -->
+    <div class="card next3--card" data-acceso="Accs_Fis">
+        <div class="card-body">
+            <h2>DATA - REPORTE FISCAL</h2>
+            <p>Generación de reportes fiscales.</p>
+        </div>
+    </div>
+    -->
                 <div class="card next4--card" data-acceso="Accs_BI">
                     <div class="card-body">
                         <h2>REPORTES BI</h2>
                         <p>Visualización de reportes en BI.</p>
                     </div>
                 </div>
+                <div class="card next4--card" data-acceso="Accs_RWeb">
+                    <div class="card-body">
+                        <h2>REPORTES </h2>
+                        <p>Visualización de reportes en Web.</p>
+                    </div>
+                </div>
                 <div class="card next5--card" data-acceso="Accs_Tickets">
                     <div class="card-body">
-                        <h2>TICKETS ALDEN</h2>
+                        <h2>TICKETS ALDEN</h2>l
                         <p>Gestión y seguimiento de tickets.</p>
+                    </div>
+                </div>
+                <div class="card next18--card" data-acceso="Accs_Tools">
+                    <div class="card-body">
+                        <h2>HERRAMIENTAS</h2>
+                        <p></p>
                     </div>
                 </div>
                 <div class="card next6--card" data-acceso="Accs_PLD">
@@ -279,13 +246,13 @@
                     </div>
                 </div>
                 <!--
-                <div class="card next10--card" data-acceso="Accs_RConsj">
-                    <div class="card-body">
-                        <h2>DATA - REPORTE DE CONSEJO</h2>
-                        <p></p>
-                    </div>
-                </div>
-                -->
+    <div class="card next10--card" data-acceso="Accs_RConsj">
+        <div class="card-body">
+            <h2>DATA - REPORTE DE CONSEJO</h2>
+            <p></p>
+        </div>
+    </div>
+    -->
                 <div class="card next11--card" data-acceso="Accs_DGK">
                     <div class="card-body">
                         <h2>DEALER GEEK</h2>
@@ -293,13 +260,13 @@
                     </div>
                 </div>
                 <!--
-                <div class="card next12--card" data-acceso="Accs_PLP">
-                    <div class="card-body">
-                        <h2>DATA - PLAN PISO</h2>
-                        <p></p>
-                    </div>
-                </div>
-                -->
+    <div class="card next12--card" data-acceso="Accs_PLP">
+        <div class="card-body">
+            <h2>DATA - PLAN PISO</h2>
+            <p></p>
+        </div>
+    </div>
+    -->
                 <div class="card next13--card" data-acceso="Accs_AdmUser">
                     <div class="card-body">
                         <h2>ADMINISTRADOR USUARIOS</h2>
@@ -453,7 +420,9 @@
             Accs_CDF: "@gusuario.Accs_CDF",
             Accs_FUT: "@gusuario.Accs_FUT",
             Accs_DATA: "@gusuario.Accs_DATA",
-            Accs_Comi: "@gusuario.Accs_Comi"
+            Accs_Comi: "@gusuario.Accs_Comi",
+            Accs_Tools: "@gusuario.Accs_Tools"
+            
         };
 
 
@@ -647,425 +616,446 @@
 
 
 
-    // VACACIONES
-    document.addEventListener('DOMContentLoaded', function () {
-        var vacacionesCard = document.querySelector('.next--card');
-        var modal = document.getElementById('vacacionesModal');
-        var modal2 = document.getElementById('vacacionesModal2');
-        var span = document.getElementsByClassName('close')[0];
-        var span2 = document.getElementsByClassName('close2')[0];
-        var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
-        var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
-        var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2');
-        var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2');
+        // VACACIONES
+        document.addEventListener('DOMContentLoaded', function () {
+            var vacacionesCard = document.querySelector('.next--card');
+            var modal = document.getElementById('vacacionesModal');
+            var modal2 = document.getElementById('vacacionesModal2');
+            var span = document.getElementsByClassName('close')[0];
+            var span2 = document.getElementsByClassName('close2')[0];
+            var solicitarBtn = document.getElementById('solicitarVacacionesBtn');
+            var autorizarBtn = document.getElementById('autorizarVacacionesBtn');
+            var solicitarBtn2 = document.getElementById('solicitarVacacionesBtn2');
+            var autorizarBtn2 = document.getElementById('autorizarVacacionesBtn2');
 
-        vacacionesCard.addEventListener('click', function () {
-            var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
+            vacacionesCard.addEventListener('click', function () {
+                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
 
-            if (idRol === 'Empleado') {
-                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-            } else if (idRol === 'Jefe') {
-                modal.classList.add('show'); // Usar classList para agregar la clase show
+                if (idRol === 'Empleado') {
+                    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                } else if (idRol === 'Jefe') {
+                    modal.classList.add('show'); // Usar classList para agregar la clase show
 
-            // Verificar que los eventos se añaden solo una vez
-            solicitarBtn.onclick = function () {
-                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-            };
-            autorizarBtn.onclick = function () {
-                window.location.href = '@Url.Action("VacacionesJefe", "Acceso")';
-            };
-            } else if (idRol === 'GestionHumana') {
-                modal2.classList.add('show'); // Usar classList para agregar la clase show
+                // Verificar que los eventos se añaden solo una vez
+                solicitarBtn.onclick = function () {
+                    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                };
+                autorizarBtn.onclick = function () {
+                    window.location.href = '@Url.Action("VacacionesJefe", "Acceso")';
+                };
+                } else if (idRol === 'GestionHumana') {
+                    modal2.classList.add('show'); // Usar classList para agregar la clase show
 
-            solicitarBtn2.onclick = function () {
-                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-            };
-            autorizarBtn2.onclick = function () {
-                window.location.href = '@Url.Action("VacacionesGH", "Acceso")';
-            };
-            } else if (idRol === 'Corporativo') {
-                modal2.classList.add('show'); // Usar classList para agregar la clase show
+                solicitarBtn2.onclick = function () {
+                    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                };
+                autorizarBtn2.onclick = function () {
+                    window.location.href = '@Url.Action("VacacionesGH", "Acceso")';
+                };
+                } else if (idRol === 'Corporativo') {
+                    modal2.classList.add('show'); // Usar classList para agregar la clase show
 
-            solicitarBtn2.onclick = function () {
-                window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
-            };
-            autorizarBtn2.onclick = function () {
-                window.location.href = '@Url.Action("VacacionesCorpo", "Acceso")';
-            };
-        }
-    });
-    });
+                solicitarBtn2.onclick = function () {
+                    window.location.href = '@Url.Action("VacacionesEmpleado", "Acceso")';
+                };
+                autorizarBtn2.onclick = function () {
+                    window.location.href = '@Url.Action("VacacionesCorpo", "Acceso")';
+                };
+            }
+        });
+        });
 
-    // INVENTARIO
-    document.addEventListener('DOMContentLoaded', function () {
-        var puntualidadCard = document.querySelector('.previous--card');
-        var modal = document.getElementById('inventarioModal');
-        var spanCerrar = modal.querySelector('.close');
-        var localInventarioBtn = document.getElementById('localInventarioBtn');
-        var adminInventarioBtn = document.getElementById('adminInventarioBtn');
+        // INVENTARIO
+        document.addEventListener('DOMContentLoaded', function () {
+            var puntualidadCard = document.querySelector('.previous--card');
+            var modal = document.getElementById('inventarioModal');
+            var spanCerrar = modal.querySelector('.close');
+            var localInventarioBtn = document.getElementById('localInventarioBtn');
+            var adminInventarioBtn = document.getElementById('adminInventarioBtn');
 
-        puntualidadCard.addEventListener('click', function () {
-            var nombre = "@(gusuario.NumEmpleado)";
-            var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
+            puntualidadCard.addEventListener('click', function () {
+                var nombre = "@(gusuario.NumEmpleado)";
+                var Acceso = "@(gusuario != null ? gusuario.Accs_Inv : "")";
 
-            var usuariosEspeciales = ['4012', '2334', '3988', '4025', '2895'];
+                var usuariosEspeciales = ['4012', '2334', '3988', '4025', '2895'];
 
-            if (Acceso === 'ACCESO') {
-                if (usuariosEspeciales.includes(nombre)) {
-                    // Muestra el modal
-                    modal.classList.add('show');   // Asegúrate de agregar la clase 'show' para abrir el modal
+                if (Acceso === 'ACCESO') {
+                    if (usuariosEspeciales.includes(nombre)) {
+                        // Muestra el modal
+                        modal.classList.add('show');   // Asegúrate de agregar la clase 'show' para abrir el modal
 
-                } else {
-                    // Redirige a vista general de inventario
-                    window.location.href = '@Url.Action("MenInvt", "Inventario")';
+                    } else {
+                        // Redirige a vista general de inventario
+                        window.location.href = '@Url.Action("MenInvt", "Inventario")';
+                    }
                 }
-            }
+            });
+
+            // Botón "Inventario"
+            localInventarioBtn.addEventListener('click', function () {
+                window.location.href = '@Url.Action("MenInvt", "Inventario")';
+            });
+
+            // Botón "Administrador"
+            adminInventarioBtn.addEventListener('click', function () {
+                window.location.href = '@Url.Action("InventAdmin", "Acceso")';
+            });
+
+
+
+
         });
 
-        // Botón "Inventario"
-        localInventarioBtn.addEventListener('click', function () {
-            window.location.href = '@Url.Action("MenInvt", "Inventario")';
-        });
+        // MODAL RESERVACIONES
+        document.addEventListener('DOMContentLoaded', function() {
 
-        // Botón "Administrador"
-        adminInventarioBtn.addEventListener('click', function () {
-            window.location.href = '@Url.Action("InventAdmin", "Acceso")';
-        });
+            var reservacacionesCard = document.querySelector('.next2--card');
+            var user = "@gusuario.Nombre";
 
+            reservacacionesCard.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_Reser : "")";
+                var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
 
+                if (Acceso === 'ACCESO') {
 
+                    if (idRol == 'GestionHumana' || idRol == 'Corporativo' || user === 'LAURA CATALINA CASTILLA HERRERA') {
+                        window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
+                    } else {
+                        window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
+                    }
 
-    });
-
-    // MODAL RESERVACIONES
-    document.addEventListener('DOMContentLoaded', function() {
-
-        var reservacacionesCard = document.querySelector('.next2--card');
-        var user = "@gusuario.Nombre";
-
-        reservacacionesCard.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_Reser : "")";
-            var idRol = "@(gusuario != null ? gusuario.IdRol : "")";
-
-            if (Acceso === 'ACCESO') {
-
-                if (idRol == 'GestionHumana' || idRol == 'Corporativo' || user === 'LAURA CATALINA CASTILLA HERRERA') {
-                    window.location.href = '@Url.Action("CitasAldenAdmin", "Acceso")';
-                } else {
-                    window.location.href = '@Url.Action("CitasAldenEmpleado", "Acceso")';;
                 }
+            });
 
-            }
         });
 
-    });
 
 
 
 
-
-    // MODAL ALDEN FISCAL
-    //document.addEventListener('DOMContentLoaded', function() {
-    //
-    //    var fiscalCard = document.querySelector('.next3--card');
-    //    var user = "@gusuario.Nombre";
-    //
-    //    fiscalCard.addEventListener('click', function () {
-    //        var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
-    //
-    //        if (Acceso === 'ACCESO') {
-    //            window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
-    //        }
-    //    });
-    //
-    //});
-
+        // MODAL ALDEN FISCAL
+        //document.addEventListener('DOMContentLoaded', function() {
+        //
+        //    var fiscalCard = document.querySelector('.next3--card');
+        //    var user = "@gusuario.Nombre";
+        //
+        //    fiscalCard.addEventListener('click', function () {
+        //        var Acceso = "@(gusuario != null ? gusuario.Accs_Fis : "")";
+        //
+        //        if (Acceso === 'ACCESO') {
+        //            window.location.href = '@Url.Action("AldenFiscal", "Acceso")';
+        //        }
+        //    });
+        //
+        //});
 
 
-    // MODAL BI
-    document.addEventListener('DOMContentLoaded', function() {
 
-        var bi = document.querySelector('.next4--card');
-        var user = "@gusuario.Nombre";
+        // MODAL BI
+        document.addEventListener('DOMContentLoaded', function() {
 
-        bi.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_BI : "")";
+            var bi = document.querySelector('.next4--card');
+            var user = "@gusuario.Nombre";
 
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("MenuBI", "Acceso")';
-            }
+            bi.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_BI : "")";
+
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("MenuBI", "Acceso")';
+                }
+            });
+
+        });
+      
+
+
+
+        // MODAL PLD
+        document.addEventListener('DOMContentLoaded', function() {
+
+            var bi = document.querySelector('.next6--card');
+            var user = "@gusuario.Nombre";
+
+            bi.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_PLD : "")";
+
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("MenuPLD", "Acceso")';
+                }
+            });
+
         });
 
-    });
 
+        // BITACORA
+        document.addEventListener('DOMContentLoaded', function() {
+            var puntualidadCard = document.querySelector('.next9--card');
 
+            puntualidadCard.addEventListener('click', function () {
+                var nombre = "@(gusuario.Nombre)";
+                var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
+                var nmp = "@(gusuario.NumEmpleado)";
 
-    // MODAL PLD
-    document.addEventListener('DOMContentLoaded', function() {
+                var empleadosConAcceso = ['4012', '2334', '3988'];
 
-        var bi = document.querySelector('.next6--card');
-        var user = "@gusuario.Nombre";
-
-        bi.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_PLD : "")";
-
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("MenuPLD", "Acceso")';
-            }
+                if (Acceso === 'ACCESO' && empleadosConAcceso.includes(nmp)) {
+                    window.location.href = '@Url.Action("BitacoraAdmin", "Acceso")';
+                } else {
+                    window.location.href = '@Url.Action("Bitacora", "Acceso")';
+                }
+            });
         });
 
-    });
 
-
-    // BITACORA
-    document.addEventListener('DOMContentLoaded', function() {
-        var puntualidadCard = document.querySelector('.next9--card');
-
-        puntualidadCard.addEventListener('click', function () {
-            var nombre = "@(gusuario.Nombre)";
-            var Acceso = "@(gusuario != null ? gusuario.Accs_BT : "")";
-            var nmp = "@(gusuario.NumEmpleado)";
-
-            var empleadosConAcceso = ['4012', '2334', '3988'];
-
-            if (Acceso === 'ACCESO' && empleadosConAcceso.includes(nmp)) {
-                window.location.href = '@Url.Action("BitacoraAdmin", "Acceso")';
-            } else {
-                window.location.href = '@Url.Action("Bitacora", "Acceso")';
-            }
-        });
-    });
-
-
-    // REPORTE DE CONSEJO
-    //document.addEventListener('DOMContentLoaded', function() {
-    //    var puntualidadCard = document.querySelector('.next10--card');
-    //
-    //    puntualidadCard.addEventListener('click', function () {
-    //        var nombre = "@(gusuario.Nombre)";
-    //        var Acceso = "@(gusuario != null ? gusuario.Accs_RConsj : "")";
-    //
-    //        if (Acceso === 'ACCESO') {
-    //            window.location.href = '@Url.Action("AldenReConsejo", "Acceso")';
-    //        }
-    //    });
-    //});
+        // REPORTE DE CONSEJO
+        //document.addEventListener('DOMContentLoaded', function() {
+        //    var puntualidadCard = document.querySelector('.next10--card');
+        //
+        //    puntualidadCard.addEventListener('click', function () {
+        //        var nombre = "@(gusuario.Nombre)";
+        //        var Acceso = "@(gusuario != null ? gusuario.Accs_RConsj : "")";
+        //
+        //        if (Acceso === 'ACCESO') {
+        //            window.location.href = '@Url.Action("AldenReConsejo", "Acceso")';
+        //        }
+        //    });
+        //});
 
 
 
-    // REPORTE DE PLAN PISO
-    //document.addEventListener('DOMContentLoaded', function() {
-    //    var puntualidadCard = document.querySelector('.next12--card');
-    //
-    //    puntualidadCard.addEventListener('click', function () {
-    //        var nombre = "@(gusuario.Nombre)";
-    //        var Acceso = "@(gusuario != null ? gusuario.Accs_PLP : "")";
-    //
-    //        if (Acceso === 'ACCESO') {
-    //            window.location.href = '@Url.Action("PLAN_PISO", "Acceso")';
-    //        }
-    //    });
-    //});
+        // REPORTE DE PLAN PISO
+        //document.addEventListener('DOMContentLoaded', function() {
+        //    var puntualidadCard = document.querySelector('.next12--card');
+        //
+        //    puntualidadCard.addEventListener('click', function () {
+        //        var nombre = "@(gusuario.Nombre)";
+        //        var Acceso = "@(gusuario != null ? gusuario.Accs_PLP : "")";
+        //
+        //        if (Acceso === 'ACCESO') {
+        //            window.location.href = '@Url.Action("PLAN_PISO", "Acceso")';
+        //        }
+        //    });
+        //});
 
 
 
-    // MODAL ALDEN FISCAL
-    document.addEventListener('DOMContentLoaded', function() {
+        // MODAL ALDEN FISCAL
+        document.addEventListener('DOMContentLoaded', function() {
 
-        var AdmCard = document.querySelector('.next13--card');
-        var user = "@gusuario.Nombre";
+            var AdmCard = document.querySelector('.next13--card');
+            var user = "@gusuario.Nombre";
 
-        AdmCard.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_AdmUser : "")";
+            AdmCard.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_AdmUser : "")";
 
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("AdmUser", "Adm")';
-            }
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("AdmUser", "Adm")';
+                }
+            });
+
         });
 
-    });
 
+        // MENU BOVEDA FISCAL
+        document.addEventListener('DOMContentLoaded', function() {
 
-    // MENU BOVEDA FISCAL
-    document.addEventListener('DOMContentLoaded', function() {
+            var bovedafiscal = document.querySelector('.next7--card');
+            var user = "@gusuario.Nombre";
 
-        var bovedafiscal = document.querySelector('.next7--card');
-        var user = "@gusuario.Nombre";
+            bovedafiscal.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_BP : "")";
 
-        bovedafiscal.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_BP : "")";
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("MenuBovedadF", "Acceso")';
+                }
+            });
 
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("MenuBovedadF", "Acceso")';
-            }
         });
 
-    });
 
+        // COPA ALDEN
+        document.addEventListener('DOMContentLoaded', function() {
 
-    // COPA ALDEN
-    document.addEventListener('DOMContentLoaded', function() {
+            var fut = document.querySelector('.next15--card');
+            var user = "@gusuario.Nombre";
 
-        var fut = document.querySelector('.next15--card');
-        var user = "@gusuario.Nombre";
+            fut.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_FUT : "")";
 
-        fut.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_FUT : "")";
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("Futbol", "Acceso")';
+                }
+            });
 
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("Futbol", "Acceso")';
-            }
         });
 
-    });
 
 
 
+        // COPA ALDEN
+        document.addEventListener('DOMContentLoaded', function() {
 
-    // COPA ALDEN
-    document.addEventListener('DOMContentLoaded', function() {
+            var fut = document.querySelector('.next16--card');
+            var user = "@gusuario.Nombre";
 
-        var fut = document.querySelector('.next16--card');
-        var user = "@gusuario.Nombre";
+            fut.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_DATA : "")";
 
-        fut.addEventListener('click', function () {
-            var Acceso = "@(gusuario != null ? gusuario.Accs_DATA : "")";
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("DATA", "Acceso")';
+                }
+            });
 
-            if (Acceso === 'ACCESO') {
-                window.location.href = '@Url.Action("DATA", "Acceso")';
-            }
         });
 
-    });
 
 
+        // COMISIONES
+        document.addEventListener('DOMContentLoaded', function() {
 
-    // COMISIONES
-    document.addEventListener('DOMContentLoaded', function() {
+            var comi = document.querySelector('.next17--card');
+            var user = "@gusuario.Nombre";
+            var marca = "@gusuario.Empresa";
+            var sucursal = "@gusuario.Sucursal";
+            var correo = "@gusuario.Correo";
 
-        var comi = document.querySelector('.next17--card');
-        var user = "@gusuario.Nombre";
-        var marca = "@gusuario.Empresa";
-        var sucursal = "@gusuario.Sucursal";
-        var correo = "@gusuario.Correo";
+            comi.addEventListener('click', function () {
 
-        comi.addEventListener('click', function () {
+                //fetch(`/Comisiones/AccesoComisiones?correo=${encodeURIComponent(correo)}&marca=${encodeURIComponent(marca)}&sucursal=${encodeURIComponent(sucursal)}`)
+                fetch(`/Comisiones/AccesoComisiones?correo=${encodeURIComponent(correo)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            console.error('Error:', data.mensaje);
+                            alert('Error a verificar accesos a comisiones: ' + data.mensaje);
+                            return;
+                        }
 
-            //fetch(`/Comisiones/AccesoComisiones?correo=${encodeURIComponent(correo)}&marca=${encodeURIComponent(marca)}&sucursal=${encodeURIComponent(sucursal)}`)
-            fetch(`/Comisiones/AccesoComisiones?correo=${encodeURIComponent(correo)}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.error) {
-                        console.error('Error:', data.mensaje);
-                        alert('Error a verificar accesos a comisiones: ' + data.mensaje);
-                        return;
-                    }
+                        var AccesoComi = data.AccesoComi;
+                        var AccesoVen = data.AccesoVen;
+                        var AccesoAut = data.AccesoAut;
+                        var AccesoNomi = data.AccesoNomi;
 
-                    var AccesoComi = data.AccesoComi;
-                    var AccesoVen = data.AccesoVen;
-                    var AccesoAut = data.AccesoAut;
-                    var AccesoNomi = data.AccesoNomi;
+                        // Continuar con tus condiciones if
+                        if (AccesoComi == 'ACCESO') {
+                            window.location.href = '@Url.Action("Comisionista", "Comisiones")'
+                            + '?nombre=' + encodeURIComponent(user)
+                            + '&marca=' + encodeURIComponent(marca)
+                            + '&sucursal=' + encodeURIComponent(sucursal)
+                            + '&correo=' + encodeURIComponent(correo);
+                        }
 
-                    // Continuar con tus condiciones if
-                    if (AccesoComi == 'ACCESO') {
-                        window.location.href = '@Url.Action("Comisionista", "Comisiones")'
+                        // Puedes agregar más condiciones para los otros accesos
+                        if (AccesoVen == 'ACCESO') {
+                            window.location.href = '@Url.Action("Vendedor", "Comisiones")'
+                            + '?nombre=' + encodeURIComponent(user)
+                            + '&marca=' + encodeURIComponent(marca)
+                            + '&sucursal=' + encodeURIComponent(sucursal)
+                            + '&correo=' + encodeURIComponent(correo);
+                        }
+
+                        if (AccesoAut == 'ACCESO') {
+                            window.location.href = '@Url.Action("Autorizador", "Comisiones")'
+                            + '?nombre=' + encodeURIComponent(user)
+                            + '&marca=' + encodeURIComponent(marca)
+                            + '&sucursal=' + encodeURIComponent(sucursal)
+                            + '&correo=' + encodeURIComponent(correo);
+                        }
+
+                        if (AccesoNomi == 'ACCESO') {
+                            window.location.href = '@Url.Action("Nominas", "Comisiones")'
+                            + '?nombre=' + encodeURIComponent(user)
+                            + '&marca=' + encodeURIComponent(marca)
+                            + '&sucursal=' + encodeURIComponent(sucursal)
+                            + '&correo=' + encodeURIComponent(correo);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error al obtener los accesos:', error);
+                        alert('Error al conectar con el servidor');
+                    });
+            });
+
+        });
+
+
+        document.addEventListener("DOMContentLoaded", () => {
+            var ticketcard = document.querySelector('.next5--card');
+            var user = "@gusuario.Nombre";
+            var sucursal = "@gusuario.Sucursal";
+            //var sucursal = "Corporativo";
+            var correo = "@gusuario.Correo";
+            var btnreasignacion = true;
+
+            if (sucursal === 'Corporativo') {
+                ticketcard.addEventListener('click', function () {
+                    window.location.href = '@Url.Action("DashboardCORPO", "Tickets")'
                         + '?nombre=' + encodeURIComponent(user)
-                        + '&marca=' + encodeURIComponent(marca)
                         + '&sucursal=' + encodeURIComponent(sucursal)
-                        + '&correo=' + encodeURIComponent(correo);
-                    }
-
-                    // Puedes agregar más condiciones para los otros accesos
-                    if (AccesoVen == 'ACCESO') {
-                        window.location.href = '@Url.Action("Vendedor", "Comisiones")'
-                        + '?nombre=' + encodeURIComponent(user)
-                        + '&marca=' + encodeURIComponent(marca)
-                        + '&sucursal=' + encodeURIComponent(sucursal)
-                        + '&correo=' + encodeURIComponent(correo);
-                    }
-
-                    if (AccesoAut == 'ACCESO') {
-                        window.location.href = '@Url.Action("Autorizador", "Comisiones")'
-                        + '?nombre=' + encodeURIComponent(user)
-                        + '&marca=' + encodeURIComponent(marca)
-                        + '&sucursal=' + encodeURIComponent(sucursal)
-                        + '&correo=' + encodeURIComponent(correo);
-                    }
-
-                    if (AccesoNomi == 'ACCESO') {
-                        window.location.href = '@Url.Action("Nominas", "Comisiones")'
-                        + '?nombre=' + encodeURIComponent(user)
-                        + '&marca=' + encodeURIComponent(marca)
-                        + '&sucursal=' + encodeURIComponent(sucursal)
-                        + '&correo=' + encodeURIComponent(correo);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error al obtener los accesos:', error);
-                    alert('Error al conectar con el servidor');
+                        + '&correo=' + encodeURIComponent(correo)
+                        + '&btnreasignacion=' + encodeURIComponent(btnreasignacion);
                 });
+
+            } else {
+                ticketcard.addEventListener('click', function () {
+                    window.location.href = '@Url.Action("DashboardTI", "Tickets")'
+                        + '?nombre=' + encodeURIComponent(user)
+                        + '&sucursal=' + encodeURIComponent(sucursal)
+                        + '&correo=' + encodeURIComponent(correo)
+                        + '&btnreasignacion=' + encodeURIComponent(btnreasignacion);
+                });
+
+            }
+
+
         });
 
-    });
 
+        // MODAL ALDEN FISCAL
+        document.addEventListener('DOMContentLoaded', function() {
 
-    document.addEventListener("DOMContentLoaded", () => {
-        var ticketcard = document.querySelector('.next5--card');
-        var user = "@gusuario.Nombre";
-        var sucursal = "@gusuario.Sucursal";
-        //var sucursal = "Corporativo";
-        var correo = "@gusuario.Correo";
-        var btnreasignacion = true;
+            var AdmCard = document.querySelector('.next13--card');
+            var user = "@gusuario.Nombre";
 
-        if (sucursal === 'Corporativo') {
-            ticketcard.addEventListener('click', function () {
-                window.location.href = '@Url.Action("DashboardCORPO", "Tickets")'
-                    + '?nombre=' + encodeURIComponent(user)
-                    + '&sucursal=' + encodeURIComponent(sucursal)
-                    + '&correo=' + encodeURIComponent(correo)
-                    + '&btnreasignacion=' + encodeURIComponent(btnreasignacion);
-            });
+            AdmCard.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_AdmUser : "")";
 
-        } else {
-            ticketcard.addEventListener('click', function () {
-                window.location.href = '@Url.Action("DashboardTI", "Tickets")'
-                    + '?nombre=' + encodeURIComponent(user)
-                    + '&sucursal=' + encodeURIComponent(sucursal)
-                    + '&correo=' + encodeURIComponent(correo)
-                    + '&btnreasignacion=' + encodeURIComponent(btnreasignacion);
-            });
-
-        }
-
-
-    });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        window.onclick = function (event) {
-            var modals = [document.getElementById('vacacionesModal'),
-            document.getElementById('inventarioModal'),
-            document.getElementById('vacacionesModal3')];
-
-            modals.forEach(function (modal) {
-                if (event.target === modal) {
-                    modal.classList.remove('show'); // Eliminar la clase 'show' para ocultar el modal
+                if (Acceso === 'ACCESO') {
+                    window.location.href = '@Url.Action("AdmUser", "Adm")';
                 }
             });
-        };
+
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var herramientas = document.querySelector('.next18--card');
+            var nombreUsuario = "@gusuario.Correo"; // Obtén el nombre del usuario
+
+            herramientas.addEventListener('click', function () {
+                var Acceso = "@(gusuario != null ? gusuario.Accs_Tools : "")";
+
+                if (Acceso === 'ACCESO') {
+                    // Pasar el nombre como parámetro en la URL
+                    var url = '@Url.Action("Herramientas", "Acceso")' + '?nombre=' + encodeURIComponent(nombreUsuario);
+                    window.location.href = url;
+                }
+            });
+        });
 
 
 

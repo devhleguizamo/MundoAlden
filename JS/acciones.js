@@ -19,66 +19,66 @@
         "6aed5bb6f257d726358de4": "/RFC/Automotriz Jalbra.png",
         "ead5b4a0650c5a7b9f20f261a60eb7030ac98ebbbf": "/RFC/Honda Santa Clara.png",
         "9a4586b54c2ee87463adb3fd36fdc0cdb7368df7d8": "/RFC/Alden Germania SA de CV.png",
-        "78fdb02c0150d05b53f0ef99d9c4b064200b9772c6": "/RFC/Aldyxa SA de CV.png"
+        "78fdb02c0150d05b53f0ef99d9c4b064200b9772c6": "/RFC/Aldyxa SA de CV.png",
+        "78fdb02c0150d05b53f0ef99d9c4b064200b9772c6": "/RFC/Servialden Irapuato.png"
     };
 
     // Función para cambiar la imagen de fondo
     function cambiarFondo() {
         const empresa = empresaSelect.value;
-        const imagenFondo = imagenesDeFondo[empresa] || "/IMAGENES/FondoAmda.bmp"; // Imagen por defecto
+
+        const imagenFondo = imagenesDeFondo[empresa] || "/IMAGENES/FondoAmda.bmp";
 
         box.style.backgroundImage = `url('${imagenFondo}')`;
-        box.style.transition = "background-image 0.5s ease-in-out"; // Suaviza la transición
+        box.style.transition = "background-image 0.5s ease-in-out";
     }
+
 
     // Evento para detectar cambios en el select
     empresaSelect.addEventListener("change", cambiarFondo);
 
     // Establecer imagen de fondo inicial al cargar la página
     cambiarFondo();
-});
+
+    document.getElementById("consultar").addEventListener("click", function () {
+        const agencia = document.getElementById("agencia").value;
+        const nombre = document.getElementById("nombre").value;
+
+        // URL para la solicitud
+        const url = `https://amda.mx/listasnegras/index.php/coincidencias/search/${agencia}/${nombre}`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.length > 0) {
+                    function validarDireccion(valor) {
+                        return Array.isArray(valor) && valor.length === 0 ? "Sin información" : valor;
+                    }
+
+                    let nombreBuscado = data[0].nombrebuscado;
+                    let fechabusqueda = data[0].fechabusqueda;
+                    let usuario = data[0].usuario;
+                    let resultado = data[0].resultado;
+                    let fechaNacimiento = validarDireccion(data[0].fechaNacimiento);
+                    let direccion = validarDireccion(data[0].direccion); // Aplicando la función aquí
+                    let lugarNacimiento = validarDireccion(data[0].lugarNacimiento);
+                    let nacionalidad = validarDireccion(data[0].nacionalidad);
+                    let base = validarDireccion(data[0].base);
+                    let fechaActualizacion = validarDireccion(data[0].fechaActualizacion);
+                    let tipo = validarDireccion(data[0].tipo);
+                    let alias = validarDireccion(data[0].alias);
+                    let relacionados = validarDireccion(data[0].relacionados);
+                    let informacion = validarDireccion(data[0].informacion);
+                    let nombre = validarDireccion(data[0].nombre);
+
+                    console.log(alias);
+                    console.log(nombre);
 
 
-
-document.getElementById("consultar").addEventListener("click", function () {
-    const agencia = document.getElementById("agencia").value;
-    const nombre = document.getElementById("nombre").value;
-
-    // URL para la solicitud
-    const url = `https://amda.mx/listasnegras/index.php/coincidencias/search/${agencia}/${nombre}`;
-
-    fetch(url)
-        .then(response => response.json())
-        .then(data => {
-            if (data.length > 0) {
-                function validarDireccion(valor) {
-                    return Array.isArray(valor) && valor.length === 0 ? "Sin información" : valor;
-                }
-
-                let nombreBuscado = data[0].nombrebuscado;
-                let fechabusqueda = data[0].fechabusqueda;
-                let usuario = data[0].usuario;
-                let resultado = data[0].resultado;
-                let fechaNacimiento = validarDireccion(data[0].fechaNacimiento);
-                let direccion = validarDireccion(data[0].direccion); // Aplicando la función aquí
-                let lugarNacimiento = validarDireccion(data[0].lugarNacimiento);
-                let nacionalidad = validarDireccion(data[0].nacionalidad);
-                let base = validarDireccion(data[0].base);
-                let fechaActualizacion = validarDireccion(data[0].fechaActualizacion);
-                let tipo = validarDireccion(data[0].tipo);
-                let alias = validarDireccion(data[0].alias);
-                let relacionados = validarDireccion(data[0].relacionados);
-                let informacion = validarDireccion(data[0].informacion);
-                let nombre = validarDireccion(data[0].nombre);
-
-                console.log(alias);
-                console.log(nombre);
-
-
-                // Muestra información diferente dependiendo del valor de `resultado`
-                const resultContainer = document.getElementById("result");
-                if (resultado === true) {
-                    resultContainer.innerHTML = `
+                    // Muestra información diferente dependiendo del valor de `resultado`
+                    const resultContainer = document.getElementById("result");
+                    if (resultado === true) {
+                        resultContainer.innerHTML = `
                         <div class="alerta">
                             <p class="titulo_alerta">¡IMPORTANTE!</p>
                             <p>EN BASE A QUE EL NOMBRE O RAZÓN SOCIAL DE BÚSQUEDA QUE INGRESASTE TIENE UNA O MÁS COINCIDENCIAS CON LOS DATOS CONTENIDOS EN EL SISTEMA DE LISTAS AMDA,
@@ -131,8 +131,8 @@ document.getElementById("consultar").addEventListener("click", function () {
                         </div>
 
                     `;
-                } else {
-                    resultContainer.innerHTML = `
+                    } else {
+                        resultContainer.innerHTML = `
 
                         <div class="sn_resultados">
                             <p><strong>Nombre ingresado:</strong> ${nombreBuscado}</p>
@@ -145,19 +145,24 @@ document.getElementById("consultar").addEventListener("click", function () {
                             </div>
                         </div>
                     `;
-                }
+                    }
 
-                // Muestra el modal
-                document.getElementById("modal").style.display = "block";
-            } else {
-                alert("No se encontraron resultados.");
-            }
-        })
-        .catch(error => {
-            console.error("Error en la solicitud:", error);
-            alert("Hubo un error en la consulta.");
-        });
+                    // Muestra el modal
+                    document.getElementById("modal").style.display = "block";
+                } else {
+                    alert("No se encontraron resultados.");
+                }
+            })
+            .catch(error => {
+                console.error("Error en la solicitud:", error);
+                alert("Hubo un error en la consulta.");
+            });
+    });
+
 });
+
+
+
 
 
 

@@ -1,0 +1,1351 @@
+﻿/* =============================== RESET ================================ */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* =============================== BODY ================================ */
+body {
+    background-color: #1A1A2E;
+    background-attachment: fixed;
+    color: #E0E0E0;
+    font-family: 'Roboto', Arial, sans-serif;
+    margin-top: 58px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* =============================== HEADER (COPIADO DE VENTAS) ================================ */
+.header-bar {
+    width: 100%;
+    background: linear-gradient(90deg, #002c42, #003f5c);
+    border-bottom: 2px solid #003f5c;
+    padding: 8px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.logo-container {
+    flex-shrink: 0;
+}
+
+.logo-img {
+    height: 42px;
+    object-fit: contain;
+}
+
+/* =============================== MARCA BAR (COPIADO DE VENTAS) ================================ */
+.marca-bar {
+    flex: 0 0 auto;              /*  Evita que se estire */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;                   /*  Menor separación */
+    flex-wrap: wrap;
+    padding: 0 10px;            /*  Menos padding lateral */
+}
+
+/* CONTENEDOR DE BOTONES */
+#brandRow {
+    display: flex;
+    gap: 6px;                   /*  Igual que Ventas */
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    max-width: 900px;           /*  Limita ancho para centrar visualmente */
+    margin: 0 auto;             /*  Centrado real */
+}
+
+    /*  FORZAR ESTILOS OVALADOS CON BORDE A TODOS LOS BOTONES */
+    #brandRow button,
+    #brandRow .btn {
+        /* Forma ovalada */
+        border-radius: 999px !important;
+        /* Tamaño y espaciado - MÁS COMPACTO COMO VENTAS */
+        font-size: 0.68rem !important;
+        padding: 0.28rem 0.6rem !important; /* ← REDUCIDO de 0.35rem 0.8rem */
+        font-weight: 600 !important;
+        letter-spacing: 0.3px !important;
+        white-space: nowrap !important;
+        /* Colores y borde (BLANCO por defecto) */
+        color: #ffffff !important;
+        background: transparent !important;
+        border: 1px solid #ffffff !important;
+        /* Transición */
+        transition: all 0.2s ease !important;
+    }
+
+        /* Hover para botones blancos */
+        #brandRow button:hover,
+        #brandRow .btn:hover {
+            background: rgba(255,255,255,0.15) !important;
+        }
+
+.actualizado-box {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.8);
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+/* =============================== VARIABLES GLOBALES ================================ */
+:root {
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.05) 100%);
+    --radius-xl: 14px;
+    --shadow-md: 0 8px 20px rgba(0,0,0,0.45);
+    --ease-smooth: cubic-bezier(.2,.9,.3,1);
+}
+
+/* =============================== CONTENEDORES ================================ */
+.card-dark {
+    background-color: #2c3e50;
+    border-radius: var(--radius-xl);
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-md);
+}
+
+/* =============================== BOTONES OVAL (COPIADO DE VENTAS) ================================ */
+.btn-oval {
+    border-radius: 999px;
+    padding: 0.28rem 0.6rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+/* =============================== BOTÓN AZUL (COPIADO DE VENTAS) ================================ */
+.btn-blue {
+    color: #00e5ff;
+    background: linear-gradient(180deg, rgba(0,191,255,0.14), rgba(0,191,255,0.04));
+    border: 1px solid rgba(0,191,255,0.9);
+    box-shadow: 0 6px 18px rgba(0,191,255,0.10), inset 0 1px 0 rgba(255,255,255,0.03);
+    position: relative;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    z-index: 1;
+}
+
+    .btn-blue::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border-radius: 999px;
+        pointer-events: none;
+        background: radial-gradient(closest-side, rgba(0,191,255,0.14), rgba(0,191,255,0.00));
+        opacity: 0;
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        z-index: -1;
+    }
+
+    .btn-blue:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0,191,255,0.14), inset 0 1px 0 rgba(255,255,255,0.04);
+        border-color: rgba(0,191,255,1);
+    }
+
+        .btn-blue:hover::after {
+            opacity: 1;
+            transform: scale(1.02);
+        }
+
+.btn-oval.btn-blue {
+    padding: 0.28rem 0.7rem;
+    font-weight: 700;
+}
+
+/* =============================== BOTÓN BLANCO (COPIADO DE VENTAS) ================================ */
+.btn-white {
+    color: #ffffff;
+    border: 1px solid #ffffff;
+    background: transparent;
+}
+
+    .btn-white:hover {
+        background: rgba(255,255,255,0.15);
+    }
+
+/* =============================== PANEL BOX (COPIADO DE VENTAS) ================================ */
+.panel-box {
+    background: var(--gradient-card);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+}
+
+/* =============================== SUCURSALES GRID (COPIADO DE VENTAS) ================================ */
+#sucursalRow {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+    gap: 10px;
+    width: 100%;
+}
+
+    #sucursalRow .sucursal-item-wrapper {
+        width: 100%;
+    }
+
+        #sucursalRow .sucursal-item-wrapper > button {
+            width: 100% !important;
+            margin: 0 !important;
+            justify-content: center;
+            min-width: 0 !important;
+            white-space: normal !important;
+            line-height: 1.2 !important;
+        }
+
+    /*  ESTILOS OVALADOS PARA BOTONES DE SUCURSALES (IGUAL QUE VENTAS) */
+    #sucursalRow button,
+    #sucursalRow .btn {
+        /* Forma ovalada */
+        border-radius: 999px !important;
+        /* Tamaño y espaciado */
+        font-size: 0.65rem !important;
+        padding: 0.28rem 0.5rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.3px !important;
+        /* Colores y borde (BLANCO por defecto) */
+        color: #ffffff !important;
+        background: transparent !important;
+        border: 1px solid #ffffff !important;
+        /* Transición */
+        transition: all 0.2s ease !important;
+    }
+
+        /* Hover para botones blancos */
+        #sucursalRow button:hover,
+        #sucursalRow .btn:hover {
+            background: rgba(255,255,255,0.15) !important;
+        }
+
+    /* =============================== ESTILOS BOTONES EMPRESA/SUCURSAL (COPIADO DE VENTAS) ================================ */
+    #sucursalRow .btn-blue,
+    #brandRow .btn-blue {
+        color: #00e5ff !important;
+        background: linear-gradient(180deg, rgba(0,191,255,0.14), rgba(0,191,255,0.04)) !important;
+        border: 1px solid rgba(0,191,255,0.9) !important;
+        box-shadow: 0 6px 18px rgba(0,191,255,0.10), inset 0 1px 0 rgba(255,255,255,0.03) !important;
+        position: relative;
+        z-index: 1;
+    }
+
+        #sucursalRow .btn-blue::after,
+        #brandRow .btn-blue::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border-radius: 999px;
+            pointer-events: none;
+            background: radial-gradient(closest-side, rgba(0,191,255,0.14), rgba(0,191,255,0));
+            opacity: 1;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            z-index: -1;
+        }
+
+        #sucursalRow .btn-blue:hover,
+        #brandRow .btn-blue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,191,255,0.14), inset 0 1px 0 rgba(255,255,255,0.04) !important;
+            border-color: rgba(0,191,255,1) !important;
+        }
+
+    /* Estilos para botones blancos */
+    #sucursalRow .btn-white,
+    #brandRow .btn-white {
+        color: #ffffff !important;
+        border: 1px solid #ffffff !important;
+        background: transparent !important;
+    }
+
+        #sucursalRow .btn-white:hover,
+        #brandRow .btn-white:hover {
+            background: rgba(255,255,255,0.15) !important;
+        }
+
+/* =============================== RESUMEN DE FILTROS (COPIADO DE VENTAS) ================================ */
+#filtroResumen {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    margin-top: 18px !important;
+}
+
+#filtroResumenTexto {
+    color: #00d4ff;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-top: 6px !important;
+    display: block;
+}
+
+/* =============================== ALINEADO CON TABLA ================================ */
+.alineado-con-tabla {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 12px;
+}
+
+/* =============================== TARJETAS PLAN PISO ================================ */
+.card {
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(50, 50, 50, 0.08);
+    transition: all 0.25s var(--ease-smooth);
+    height: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-dark.card {
+    background: linear-gradient( 145deg, rgba(62, 66, 74, 0.94) 0%, rgba(30, 38, 58, 0.96) 45%, rgba(16, 18, 24, 0.98) 100% );
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+}
+
+    .card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient( 180deg, #00d4ff, #0077b6 );
+        opacity: 0.9;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 34px rgba(0,0,0,0.65), 0 0 18px rgba(0,212,255,0.12);
+    }
+
+    .card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient( 90deg, transparent, rgba(255,255,255,0.25), transparent );
+        opacity: 0.6;
+    }
+
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    text-transform: uppercase;
+    padding: 10px 8px;
+}
+
+.card-title {
+    font-size: 0.70rem !important;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+
+.text-info {
+    color: #00d4ff !important;
+}
+
+.text-warning {
+    color: #ffc107 !important;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.text-primary {
+    color: #0dcaf0 !important;
+}
+
+.text-success {
+    color: #20c997 !important;
+}
+
+.card-item {
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    text-transform: uppercase;
+    display: grid !important;
+    grid-template-columns: auto 95px 30px !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+    .card-item:last-child {
+        border-bottom: none;
+    }
+
+.card-block {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 6px;
+    margin-bottom: 8px;
+}
+
+    .card-block:last-child {
+        margin-bottom: 0;
+    }
+
+    .card-block .card-item {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 4px 0;
+    }
+
+        .card-block .card-item:last-child {
+            border-bottom: none;
+        }
+
+    .card-block.block-nuevos {
+        border-left: 3px solid #00d4ff;
+    }
+
+    .card-block.block-otras {
+        border-left: 3px solid #ffc107;
+    }
+
+    .card-block.block-seminuevos {
+        border-left: 3px solid #20c997;
+    }
+    .card-block.block-seminuevos-otras {
+        border-left: 3px solid #f39c12;
+    }
+
+.card-item > .d-flex {
+    display: contents !important;
+}
+
+.card-item .fw-bold {
+    color: rgba(255,255,255,0.9);
+    font-size: 0.65rem !important;
+    text-transform: uppercase;
+    text-align: left !important;
+    grid-column: 1 !important;
+    line-height: 1.3;
+}
+
+.card-item .ps-3 {
+    padding-left: 0 !important;
+}
+
+.card-item .text-light,
+.card-item .text-success,
+.card-item .text-warning,
+.card-item .text-info,
+.card-item .fs-4,
+.card-item .fs-5 {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums !important;
+    grid-column: 2 !important;
+}
+
+.card-item .text-light {
+    color: #ffffff !important;
+    font-weight: 600;
+    font-size: 0.75rem !important;
+}
+
+.card-item .text-success {
+    color: #20c997 !important;
+    font-weight: 600;
+    font-size: 0.75rem !important;
+}
+
+.card-item .text-warning {
+    color: #ffc107 !important;
+    font-weight: 700;
+    font-size: 0.85rem !important;
+}
+
+.card-item .text-info {
+    color: #00d4ff !important;
+    font-weight: 700;
+    font-size: 0.85rem !important;
+}
+
+.card-item .fs-5 {
+    font-size: 0.75rem !important;
+}
+
+.card-item .fs-4 {
+    font-size: 0.85rem !important;
+}
+
+.card-item .btn-sm {
+    grid-column: 3 !important;
+}
+
+.card-item .gap-2 {
+    display: contents !important;
+}
+
+/* =============================== BOTONES ================================ */
+.btn {
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.80rem;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #1e7f4f, #1b5e40);
+    border: none;
+    color: #ffffff;
+}
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #237a52, #1e6845);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(30, 127, 79, 0.4);
+    }
+
+/* =============================== TÍTULOS ================================ */
+h5 {
+    color: #00d4ff;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+h6 {
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    margin-bottom: 3px;
+}
+
+/* =============================== GRID LAYOUT - DPP PEQUEÑA, MENUDEO GRANDE ================================ */
+.container-fluid {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+    .container-fluid.mt-4 {
+        margin-top: 0.3rem !important;
+    }
+
+    /* ========== LAYOUT: 3 tarjetas izq | 1 grande centro | 2 tarjetas der ========== */
+    .container-fluid .row {
+        display: grid;
+        grid-template-columns: 1.2fr 1.8fr 1.3fr;
+        /*  ALTURA REAL FIJA */
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        gap: 0.3rem 0.6rem;
+        margin: 0 !important;
+        padding: 0 !important;
+        align-items: stretch;
+        max-height: calc(100vh - 120px);
+    }
+
+
+        .container-fluid .row > * {
+            max-width: 100% !important;
+            flex: none !important;
+            padding: 0 !important;
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: 0;
+            overflow: visible !important;
+        }
+
+            .container-fluid .row > * .card {
+                flex: 1 !important;
+                height: 100% !important;
+                overflow: visible !important;
+                display: flex;
+                flex-direction: column;
+            }
+
+                .container-fluid .row > * .card .card-body {
+                    flex: 1;
+                    display: flex;
+                    flex-direction: column;
+                    overflow: visible !important;
+                    padding: 6px 8px !important;
+                }
+
+            /* ========== COLUMNA 1 - IZQUIERDA (3 tarjetas IGUALES) ========== */
+
+            /* 1️⃣ Inventario Contable */
+            .container-fluid .row > *:nth-child(1) {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            /* 2️⃣ Inventarios Propios */
+            .container-fluid .row > *:nth-child(2) {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            /* 3️⃣ Refacciones */
+            .container-fluid .row > *:nth-child(3) {
+                grid-column: 1;
+                grid-row: 3;
+            }
+
+            /* ========== COLUMNA 2 - CENTRO (1 tarjeta grande) ========== */
+
+            /* 4️⃣ Total Unidades Financiadas */
+            .container-fluid .row > *:nth-child(4) {
+                grid-column: 2;
+                grid-row: 1 / 4; /* Ocupa 3 filas completas */
+            }
+
+            /* ========== COLUMNA 3 - DERECHA (DPP pequeña + Menudeo grande) ========== */
+
+            /* 5️⃣ DPP - PEQUEÑA (solo 1 fila) */
+            .container-fluid .row > *:nth-child(5) {
+                grid-column: 3;
+                grid-row: 1; /*  Solo ocupa 1 fila (33%) */
+            }
+
+            /* 6️⃣ Menudeo - GRANDE (2 filas) */
+            .container-fluid .row > *:nth-child(6) {
+                grid-column: 3;
+                grid-row: 2 / 4;
+                display: flex !important;
+                flex-direction: column !important;
+                height: 99% !important;
+            }
+
+                .container-fluid .row > *:nth-child(6) .card {
+                    flex: 1 !important;
+                    height: 100% !important;
+                }
+
+            /* =============================== COMPACTAR TARJETAS IZQUIERDAS ================================ */
+            .container-fluid .row > *:nth-child(1) .card-title,
+            .container-fluid .row > *:nth-child(2) .card-title,
+            .container-fluid .row > *:nth-child(3) .card-title {
+                font-size: 0.65rem !important;
+                margin-bottom: 4px !important;
+                font-weight: 700 !important;
+            }
+
+            .container-fluid .row > *:nth-child(1) .card-item,
+            .container-fluid .row > *:nth-child(2) .card-item,
+            .container-fluid .row > *:nth-child(3) .card-item {
+                margin-bottom: 3px !important;
+                padding: 2px 0 !important;
+            }
+
+                .container-fluid .row > *:nth-child(1) .card-item:last-child,
+                .container-fluid .row > *:nth-child(2) .card-item:last-child,
+                .container-fluid .row > *:nth-child(3) .card-item:last-child {
+                    margin-bottom: 0 !important;
+                }
+
+                .container-fluid .row > *:nth-child(1) .card-item .fw-bold,
+                .container-fluid .row > *:nth-child(2) .card-item .fw-bold,
+                .container-fluid .row > *:nth-child(3) .card-item .fw-bold {
+                    font-size: 0.58rem !important;
+                }
+
+                .container-fluid .row > *:nth-child(1) .card-item .fs-5,
+                .container-fluid .row > *:nth-child(2) .card-item .fs-5,
+                .container-fluid .row > *:nth-child(3) .card-item .fs-5 {
+                    font-size: 0.70rem !important;
+                }
+
+            /* =============================== COMPACTAR TARJETA CENTRO (Total Unidades) ================================ */
+            .container-fluid .row > *:nth-child(4) .card-body {
+                padding: 6px 10px !important;
+            }
+
+            .container-fluid .row > *:nth-child(4) .card-title {
+                font-size: 0.68rem !important;
+                margin-bottom: 4px !important;
+            }
+
+            .container-fluid .row > *:nth-child(4) .card-block {
+                margin-bottom: 14px !important;
+            }
+
+            .container-fluid .row > *:nth-child(4) .card-item {
+                margin-bottom: 2px !important;
+                padding: 1px 0 !important;
+            }
+
+                .container-fluid .row > *:nth-child(4) .card-item .fw-bold {
+                    font-size: 0.58rem !important;
+                }
+
+                .container-fluid .row > *:nth-child(4) .card-item .fs-5 {
+                    font-size: 0.68rem !important;
+                }
+
+            /* =============================== COMPACTAR DPP (MUY PEQUEÑA) ================================ */
+            .container-fluid .row > *:nth-child(5) .card-body {
+                padding: 4px 6px !important; /*  Padding extra reducido */
+            }
+
+            .container-fluid .row > *:nth-child(5) .card-title {
+                font-size: 0.62rem !important;
+                margin-bottom: 3px !important;
+            }
+
+            .container-fluid .row > *:nth-child(5) .card-item {
+                margin-bottom: 2px !important;
+                padding: 1px 0 !important;
+            }
+
+                .container-fluid .row > *:nth-child(5) .card-item:last-child {
+                    margin-bottom: 0 !important;
+                }
+
+                .container-fluid .row > *:nth-child(5) .card-item .fw-bold {
+                    font-size: 0.55rem !important; /*  Texto más pequeño */
+                }
+
+                .container-fluid .row > *:nth-child(5) .card-item .fs-5 {
+                    font-size: 0.65rem !important;
+                }
+
+            /* =============================== MENUDEO (MÁS GRANDE) ================================ */
+            .container-fluid .row > *:nth-child(6) .card-body {
+                padding: 6px 8px !important;
+            }
+
+            .container-fluid .row > *:nth-child(6) .card-title {
+                font-size: 0.65rem !important;
+                margin-bottom: 4px !important;
+            }
+
+            .container-fluid .row > *:nth-child(6) .card-item {
+                margin-bottom: 3px !important;
+                padding: 2px 0 !important;
+            }
+
+                .container-fluid .row > *:nth-child(6) .card-item:last-child {
+                    margin-bottom: 0 !important;
+                }
+
+                .container-fluid .row > *:nth-child(6) .card-item .fw-bold {
+                    font-size: 0.58rem !important;
+                }
+
+                .container-fluid .row > *:nth-child(6) .card-item .fs-5 {
+                    font-size: 0.68rem !important;
+                }
+
+                .container-fluid .row > *:nth-child(6) .card-item .fs-4 {
+                    font-size: 0.75rem !important;
+                }
+
+/* =============================== COLOR CYAN PARA INVENTARIOS PROPIOS ================================ */
+.text-cyan {
+    color: #00d4ff !important;
+}
+
+/* =============================== RESPONSIVE - TABLETS GRANDES ================================ */
+@media (max-width: 1400px) {
+    .container-fluid .row {
+        grid-template-columns: 1.3fr 1.5fr 1.2fr;
+    }
+}
+
+/* =============================== RESPONSIVE - TABLETS ================================ */
+@media (max-width: 1199px) {
+    .container-fluid .row {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+        max-height: none;
+    }
+
+        .container-fluid .row > * {
+            overflow: visible !important;
+        }
+
+            .container-fluid .row > *:nth-child(1) {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .container-fluid .row > *:nth-child(2) {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .container-fluid .row > *:nth-child(3) {
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            .container-fluid .row > *:nth-child(4) {
+                grid-column: 1 / 3;
+                grid-row: 3;
+            }
+
+            .container-fluid .row > *:nth-child(5) {
+                grid-column: 1;
+                grid-row: 4;
+            }
+
+            .container-fluid .row > *:nth-child(6) {
+                grid-column: 2;
+                grid-row: 4;
+            }
+
+            /* Resetear compactación en tablets */
+            .container-fluid .row > * .card-body {
+                padding: 10px 12px !important;
+            }
+
+            .container-fluid .row > * .card-title {
+                font-size: 0.75rem !important;
+                margin-bottom: 8px !important;
+            }
+
+            .container-fluid .row > * .card-item {
+                margin-bottom: 6px !important;
+            }
+
+                .container-fluid .row > * .card-item .fw-bold {
+                    font-size: 0.65rem !important;
+                }
+
+                .container-fluid .row > * .card-item .fs-5 {
+                    font-size: 0.80rem !important;
+                }
+}
+
+/* =============================== RESPONSIVE - TABLETS VERTICAL ================================ */
+@media (min-width: 600px) and (max-width: 767px) {
+    .container-fluid .row {
+        grid-template-columns: 1fr;
+        max-height: none;
+    }
+
+        .container-fluid .row > * {
+            grid-column: 1 !important;
+            grid-row: auto !important;
+            overflow: visible !important;
+        }
+
+            .container-fluid .row > *:nth-child(1) {
+                order: 1;
+            }
+
+            .container-fluid .row > *:nth-child(2) {
+                order: 2;
+            }
+
+            .container-fluid .row > *:nth-child(3) {
+                order: 3;
+            }
+
+            .container-fluid .row > *:nth-child(4) {
+                order: 4;
+            }
+
+            .container-fluid .row > *:nth-child(5) {
+                order: 5;
+            }
+
+            .container-fluid .row > *:nth-child(6) {
+                order: 6;
+            }
+}
+
+/* =============================== RESPONSIVE - MÓVILES ================================ */
+@media (max-width: 599px) {
+    .container-fluid .row {
+        grid-template-columns: 1fr;
+        max-height: none;
+    }
+
+        .container-fluid .row > * {
+            grid-column: 1 !important;
+            grid-row: auto !important;
+            overflow: visible !important;
+        }
+
+            .container-fluid .row > *:nth-child(1) {
+                order: 1;
+            }
+
+            .container-fluid .row > *:nth-child(2) {
+                order: 2;
+            }
+
+            .container-fluid .row > *:nth-child(3) {
+                order: 3;
+            }
+
+            .container-fluid .row > *:nth-child(4) {
+                order: 4;
+            }
+
+            .container-fluid .row > *:nth-child(5) {
+                order: 5;
+            }
+
+            .container-fluid .row > *:nth-child(6) {
+                order: 6;
+            }
+
+    .container-fluid.mt-4 {
+        margin-top: 0.4rem !important;
+    }
+
+    .container-fluid .row {
+        gap: 0.5rem !important;
+    }
+        /*  FORZAR QUE TODAS LAS TARJETAS LLENEN SU CELDA */
+        .container-fluid .row > * {
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100% !important;
+        }
+
+            /*  LA TARJETA OCUPA TODO EL ESPACIO */
+            .container-fluid .row > * .card {
+                flex: 1 !important;
+                height: 100% !important;
+            }
+
+            /*  EL BODY SE EXPANDE */
+            .container-fluid .row > * .card-body {
+                flex: 1 !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+
+
+                /* =============================== COMPACTAR REFACCIONES/MENUDEO ================================ */
+                .container-fluid .row > *:nth-child(4) .card-body,
+                .container-fluid .row > *:nth-child(5) .card-body {
+                    padding: 6px 6px !important;
+                }
+
+                .container-fluid .row > *:nth-child(4) .card-title,
+                .container-fluid .row > *:nth-child(5) .card-title {
+                    font-size: 0.62rem !important;
+                    margin-bottom: 4px !important;
+                    padding-bottom: 2px !important;
+                }
+
+                .container-fluid .row > *:nth-child(4) .card-item,
+                .container-fluid .row > *:nth-child(5) .card-item {
+                    padding: 1px 0 !important;
+                }
+
+                    .container-fluid .row > *:nth-child(4) .card-item .fw-bold,
+                    .container-fluid .row > *:nth-child(5) .card-item .fw-bold {
+                        font-size: 0.60rem !important;
+                        line-height: 1.15 !important;
+                    }
+
+                .container-fluid .row > *:nth-child(4) .text-light,
+                .container-fluid .row > *:nth-child(5) .text-light {
+                    font-size: 0.68rem !important;
+                }
+
+                .container-fluid .row > *:nth-child(4) .btn-sm,
+                .container-fluid .row > *:nth-child(5) .btn-sm {
+                    padding: 0.15rem 0.30rem !important;
+                    font-size: 0.65rem !important;
+                }
+
+            /* =============================== ESPACIADO UNIDADES FINANCIADAS ================================ */
+            .container-fluid .row > *:nth-child(2) .card-block {
+                margin-bottom: 12px !important;
+                padding: 10px !important;
+            }
+
+                .container-fluid .row > *:nth-child(2) .card-block:last-child {
+                    margin-bottom: 0 !important;
+                }
+
+            .container-fluid .row > *:nth-child(2) .card-item {
+                padding: 4px 0 !important;
+            }
+
+/* =============================== RESPONSIVE (COPIADO DE VENTAS) ================================ */
+
+/* Tablets grandes */
+@media (max-width: 1400px) {
+    .container-fluid .row {
+        grid-template-columns: 1.3fr 1.5fr 1.2fr;
+    }
+}
+
+/* Tablets */
+@media (max-width: 1199px) {
+    .container-fluid .row {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto auto auto;
+    }
+
+        .container-fluid .row > *:nth-child(1) {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .container-fluid .row > *:nth-child(2) {
+            grid-column: 1;
+            grid-row: 2 / 4;
+        }
+
+        .container-fluid .row > *:nth-child(3) {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .container-fluid .row > *:nth-child(4) {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .container-fluid .row > *:nth-child(5) {
+            grid-column: 2;
+            grid-row: 3;
+        }
+}
+
+/* TABLETS HORIZONTAL (768px - 991px) */
+@media (min-width: 768px) and (max-width: 991px) {
+    body {
+        margin-top: 60px;
+    }
+
+    .header-bar {
+        padding: 6px 16px;
+    }
+
+    .logo-img {
+        height: 38px;
+    }
+
+    .actualizado-box {
+        font-size: 0.73rem;
+    }
+
+    #brandRow button {
+        font-size: 0.66rem !important;
+        padding: 0.30rem 0.65rem !important;
+    }
+
+    #sucursalRow {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+        #sucursalRow button {
+            font-size: 0.65rem !important;
+            padding: 0.32rem 0.55rem !important;
+        }
+}
+
+/* TABLETS VERTICAL (600px - 767px) */
+@media (min-width: 600px) and (max-width: 767px) {
+    body {
+        margin-top: 0;
+        padding: 8px;
+    }
+
+    .header-bar {
+        padding: 6px 14px;
+        flex-wrap: wrap;
+    }
+
+    .logo-img {
+        height: 36px;
+    }
+
+    .actualizado-box {
+        font-size: 0.72rem;
+        padding: 3px 9px;
+    }
+
+    .marca-bar {
+        order: 3;
+        width: 100% !important;
+        margin-top: 8px !important;
+    }
+
+    #brandRow {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+    }
+
+        #brandRow button {
+            font-size: 0.65rem !important;
+            padding: 0.40rem 0.60rem !important;
+        }
+
+    #sucursalRow {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+    }
+
+        #sucursalRow button {
+            font-size: 0.64rem !important;
+            padding: 0.35rem 0.55rem !important;
+        }
+
+    .container-fluid .row {
+        grid-template-columns: 1fr;
+    }
+
+        .container-fluid .row > * {
+            grid-column: 1 !important;
+            grid-row: auto !important;
+        }
+}
+
+/* MÓVILES (< 600px) */
+@media (max-width: 599px) {
+    body {
+        margin-top: 0 !important;
+        padding: 8px !important;
+    }
+
+    .header-bar {
+        padding: 6px 12px;
+        flex-wrap: wrap;
+        position: relative;
+    }
+
+    .logo-container {
+        order: 1;
+    }
+
+    .actualizado-box {
+        order: 2;
+        font-size: 0.70rem;
+        padding: 3px 8px;
+    }
+
+    .logo-img {
+        height: 34px;
+    }
+
+    .marca-bar {
+        order: 3;
+        width: 100% !important;
+        margin-top: 8px !important;
+        padding: 0 !important;
+    }
+
+    #brandRow {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+    }
+
+        #brandRow button {
+            width: 100% !important;
+            font-size: 0.64rem !important;
+            padding: 0.40rem 0.55rem !important;
+        }
+
+    #sucursalRow {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+    }
+
+        #sucursalRow button {
+            width: 100% !important;
+            font-size: 0.62rem !important;
+            padding: 0.32rem 0.50rem !important;
+        }
+
+    .container-fluid .row {
+        grid-template-columns: 1fr;
+    }
+
+        .container-fluid .row > * {
+            grid-column: 1 !important;
+            grid-row: auto !important;
+        }
+
+            .container-fluid .row > *:nth-child(1) {
+                order: 1;
+            }
+
+            .container-fluid .row > *:nth-child(2) {
+                order: 2;
+            }
+
+            .container-fluid .row > *:nth-child(3) {
+                order: 3;
+            }
+
+            .container-fluid .row > *:nth-child(4) {
+                order: 4;
+            }
+
+            .container-fluid .row > *:nth-child(5) {
+                order: 5;
+            }
+
+    .card-title {
+        font-size: 0.65rem !important;
+    }
+
+    .card-item .fw-bold {
+        font-size: 0.62rem !important;
+    }
+
+    #filtroResumen {
+        margin-bottom: 0.4rem !important;
+        margin-top: 0.4rem !important;
+    }
+
+    .container-fluid.mt-4 {
+        margin-top: 0.4rem !important;
+    }
+
+    .container-fluid .row {
+        gap: 0.5rem !important;
+    }
+}
+
+/* MÓVILES PEQUEÑOS (< 480px) */
+@media (max-width: 479px) {
+    .logo-img {
+        height: 32px;
+    }
+
+    .actualizado-box {
+        font-size: 0.68rem;
+        padding: 2px 6px;
+    }
+
+    #brandRow button {
+        font-size: 0.60rem !important;
+        padding: 0.38rem 0.50rem !important;
+    }
+
+    #sucursalRow button {
+        font-size: 0.60rem !important;
+        padding: 0.30rem 0.45rem !important;
+    }
+
+    #filtroResumenTexto {
+        font-size: 0.85rem !important;
+    }
+}
+
+/* ========== LANDSCAPE MODE EN MÓVILES ========== */
+@media (max-width: 767px) and (orientation: landscape) {
+    .header-bar {
+        padding: 4px 10px;
+    }
+
+    .logo-img {
+        height: 30px;
+    }
+
+    .actualizado-box {
+        font-size: 0.70rem;
+        padding: 2px 7px;
+    }
+
+    #brandRow {
+        gap: 5px !important;
+    }
+
+        #brandRow button {
+            font-size: 0.62rem !important;
+            padding: 0.30rem 0.50rem !important;
+        }
+
+    #sucursalRow {
+        gap: 5px !important;
+    }
+
+        #sucursalRow button {
+            font-size: 0.58rem !important;
+            padding: 0.28rem 0.45rem !important;
+        }
+}
+
+/* =============================== UTILIDADES ================================ */
+.d-none {
+    display: none !important;
+}
+
+.d-flex {
+    display: flex !important;
+}
+
+.flex-row {
+    flex-direction: row !important;
+}
+
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+.align-items-center {
+    align-items: center !important;
+}
+
+.justify-content-between {
+    justify-content: space-between !important;
+}
+
+.gap-2 {
+    gap: 0.5rem !important;
+}
+
+.mb-2 {
+    margin-bottom: 0.5rem !important;
+}
+
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.mt-3 {
+    margin-top: 1rem !important;
+}
+
+.mt-4 {
+    margin-top: 1.5rem !important;
+}
+
+.p-2 {
+    padding: 0.5rem !important;
+}
+
+.text-center {
+    text-align: center !important;
+}

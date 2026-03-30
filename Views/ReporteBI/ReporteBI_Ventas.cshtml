@@ -1,0 +1,159 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReporteBI_Ventas</title>
+
+    <!-- Bootstrap y fuentes -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Chart.js y plugin de porcentajes -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+    <link href='@Url.Content("~/CSS/Style_ReporteBI_Ventas.css")' rel="stylesheet" />
+</head>
+<body>
+    <!-- Encabezado fijo -->
+    <div class="header-bar">
+        <div class="logo-container">
+            <img src='@Url.Content("~/IMAGENES/AldenLogoBlanco.png")' alt="ALDEN" class="logo-img" />
+        </div>
+        <div class="marca-bar" id="brandRow"></div>
+        <div class="actualizado-box" id="fechaActualizacion">Datos actualizados: --</div>
+    </div>
+
+    <!-- Paneles -->
+    <div class="alineado-con-tabla">
+
+        <div id="sucursalPanel" class="card-dark p-2 panel-box mb-1 d-none">
+            <div id="sucursalRow" class="d-flex flex-row flex-wrap align-items-center gap-2"></div>
+        </div>
+
+        <div id="areaPanel" class="card-dark p-2 panel-box mb-1 d-none">
+            <div id="areaRow" class="d-flex flex-row flex-wrap align-items-center gap-2"></div>
+        </div>
+
+        <div id="filtroResumen" class="card-dark p-2 panel-box mb-1 d-none">
+            <h6 class="m-0" id="filtroResumenTexto"></h6>
+        </div>
+
+        <!-- Barra de filtros -->
+        <div class="filter-bar alineado-con-tabla">
+            <select id="mes" class="form-select form-select-sm">
+                <option value="">-- Mes --</option>
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+            </select>
+            <select id="anio" class="form-select form-select-sm">
+                <option value="">-- Año --</option>
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+            </select>
+            <button class="btn btn-success btn-sm btn-oval btn-disabled" id="btnFiltrar" disabled>Filtrar</button>
+            <button class="btn btn-secondary btn-sm btn-oval" id="btnLimpiar">Limpiar</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row justify-content-center text-center mb-1 alineado-con-tabla">
+            <div class="col-md-5 col-lg-4 mb-2 kpi-wrapper">
+                <div class="card-dark neo-card">
+                    <h6 class="text-info">Venta mes actual</h6>
+                    <h4 class="text-light" id="ventaMesActual">$0</h4>
+                </div>
+            </div>
+            <div class="col-md-5 col-lg-4 mb-2 kpi-wrapper">
+                <div class="card-dark neo-card">
+                    <h6 class="text-warning">Ventas acumuladas</h6>
+                    <h4 class="text-light" id="ventasAcumuladas">$0</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenedor principal -->
+        <div id="contenedorPrincipal" class="card-dark mt-1">
+
+            <div class="header-tabla-kpi mb-2">
+                <h5 class="mb-0 titulo-centrado">
+                    Ventas por departamento (<span id="ejercicioTitulo">2026</span>)
+                </h5>
+                <div class="contenedor-exportar">
+                    <button id="btnExportarVentas2025"
+                            class="btn btn-success btn-sm btn-oval d-flex align-items-center">
+                        <i class="bi bi-file-earmark-excel me-1"></i>
+                        Exportar
+                    </button>
+                    <div class="position-relative d-flex align-items-center">
+                        <button id="btnDetalleVentas"
+                                class="btn btn-info btn-sm btn-oval d-flex align-items-center ms-2"
+                                onclick="cargarVentasDetalleSeguro()">
+                            <i class="bi bi-table me-1"></i>
+                            Ver detalle
+                        </button>
+                        <div id="msgDetalleVentas" class="alert alert-warning d-none m-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layout: tabla izquierda + SOLO gráfica distribución derecha -->
+            <div id="layoutDinamico" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="col-tabla-2026" style="order:1;">
+                    <div class="tabla-wrapper">
+                        <table id="tablaVentas2025"
+                               class="table table-dark table-bordered align-middle tabla-compacta">
+                            <thead id="encabezadoTabla">
+                                <!-- Generado por JS -->
+                            </thead>
+                            <tbody>
+                                <!-- cargarTablaVentas() -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="tablaResponsiveCards" class="d-none"></div>
+                </div>
+
+                <!-- SOLO gráfica distribución -->
+                <div class="col-graficas-2026" style="order:2;">
+                    <div class="card-dark grafica-box">
+                        <h5>Distribución de ventas por departamento</h5>
+                        <canvas id="graficaDistribucion"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("btnExportarVentas2025").addEventListener("click", function () {
+                var tabla = document.getElementById("tablaVentas2025");
+                var wb = XLSX.utils.table_to_book(tabla, { sheet: "Ventas" + anioSeleccionado });
+                XLSX.writeFile(wb, `Ventas_por_departamento_${anioSeleccionado}.xlsx`);
+            });
+        });
+    </script>
+    <script src='@Url.Content("~/JS/script_ReporteBI_Ventas.js")'></script>
+</body>
+</html>
+

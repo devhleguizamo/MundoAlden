@@ -53,11 +53,23 @@
     <Reference Include="Azure.Identity, Version=1.10.4.0, Culture=neutral, PublicKeyToken=92742159e12e44c8, processorArchitecture=MSIL">
       <HintPath>packages\Azure.Identity.1.10.4\lib\netstandard2.0\Azure.Identity.dll</HintPath>
     </Reference>
+    <Reference Include="ClosedXML, Version=0.105.0.0, Culture=neutral, PublicKeyToken=fd1eb21b62ae805b, processorArchitecture=MSIL">
+      <HintPath>packages\ClosedXML.0.105.0\lib\netstandard2.0\ClosedXML.dll</HintPath>
+    </Reference>
+    <Reference Include="ClosedXML.Parser, Version=1.0.0.0, Culture=neutral, PublicKeyToken=1d5f7376574c51ec, processorArchitecture=MSIL">
+      <HintPath>packages\ClosedXML.Parser.2.0.0\lib\netstandard2.0\ClosedXML.Parser.dll</HintPath>
+    </Reference>
     <Reference Include="Dapper, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\Dapper.2.1.66\lib\net461\Dapper.dll</HintPath>
     </Reference>
     <Reference Include="Dapper.Contrib, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\Dapper.Contrib.2.0.78\lib\net461\Dapper.Contrib.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>packages\DocumentFormat.OpenXml.3.1.1\lib\net46\DocumentFormat.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml.Framework, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>packages\DocumentFormat.OpenXml.Framework.3.1.1\lib\net46\DocumentFormat.OpenXml.Framework.dll</HintPath>
     </Reference>
     <Reference Include="EPPlus, Version=7.5.1.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
       <HintPath>packages\EPPlus.7.5.1\lib\net462\EPPlus.dll</HintPath>
@@ -67,6 +79,9 @@
     </Reference>
     <Reference Include="EPPlus.System.Drawing, Version=7.5.0.0, Culture=neutral, PublicKeyToken=2308d35469c9bac0, processorArchitecture=MSIL">
       <HintPath>packages\EPPlus.System.Drawing.7.5.0\lib\net462\EPPlus.System.Drawing.dll</HintPath>
+    </Reference>
+    <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
+      <HintPath>packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
     </Reference>
     <Reference Include="ICSharpCode.SharpZipLib, Version=1.4.2.13, Culture=neutral, PublicKeyToken=1b03e6acf1164f73, processorArchitecture=MSIL">
       <HintPath>packages\SharpZipLib.1.4.2\lib\netstandard2.0\ICSharpCode.SharpZipLib.dll</HintPath>
@@ -88,6 +103,9 @@
     </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.9.0.1\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
@@ -133,6 +151,12 @@
       <HintPath>packages\Microsoft.Win32.Registry.5.0.0\lib\net461\Microsoft.Win32.Registry.dll</HintPath>
     </Reference>
     <Reference Include="PresentationCore" />
+    <Reference Include="RBush, Version=4.0.0.0, Culture=neutral, PublicKeyToken=c77e27b81f4d0187, processorArchitecture=MSIL">
+      <HintPath>packages\RBush.Signed.4.0.0\lib\net47\RBush.dll</HintPath>
+    </Reference>
+    <Reference Include="SixLabors.Fonts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13, processorArchitecture=MSIL">
+      <HintPath>packages\SixLabors.Fonts.1.0.0\lib\netstandard2.0\SixLabors.Fonts.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -292,6 +316,7 @@
     <Compile Include="Controllers\ComisionesController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventarioController.cs" />
+    <Compile Include="Controllers\ReporteBIController.cs" />
     <Compile Include="Controllers\ReportesBI_VentasController.cs" />
     <Compile Include="Controllers\ReportesController.cs" />
     <Compile Include="Controllers\TicketsController.cs" />
@@ -416,8 +441,10 @@
     <Content Include="CSS\Style_MenuBI.css" />
     <Content Include="CSS\Style_MenuInvt.css" />
     <Content Include="CSS\Style_MenuPLD.css" />
+    <Content Include="CSS\Style_MenuTools.css" />
     <Content Include="CSS\Style_nomina.css" />
     <Content Include="CSS\Style_nominaDTL.css" />
+    <Content Include="CSS\Style_ReporteBI_PlanPiso.css" />
     <Content Include="CSS\Style_vaca_corpo.css" />
     <Content Include="CSS\Style_vaca_empleado.css" />
     <Content Include="CSS\Style_vaca_gh.css" />
@@ -434,6 +461,7 @@
     <Content Include="IMAGENES\aceptar.png" />
     <Content Include="IMAGENES\administracion.png" />
     <Content Include="IMAGENES\administracion_blanco.png" />
+    <Content Include="IMAGENES\Agencias-white.png" />
     <Content Include="IMAGENES\AldenIcono.png" />
     <Content Include="IMAGENES\AldenLogo.png" />
     <Content Include="IMAGENES\AldenLogoBlanco.png" />
@@ -453,6 +481,7 @@
     <Content Include="IMAGENES\comercial_blanco.png" />
     <Content Include="IMAGENES\consola_juego.png" />
     <Content Include="IMAGENES\contabilidad.jpg" />
+    <Content Include="IMAGENES\Corporativo-white.png" />
     <Content Include="IMAGENES\correo.png" />
     <Content Include="IMAGENES\CxCC-negro.png" />
     <Content Include="IMAGENES\CxCC-white.png" />
@@ -472,10 +501,15 @@
     <Content Include="IMAGENES\ERM-negro.png" />
     <Content Include="IMAGENES\ERN-white.png" />
     <Content Include="IMAGENES\etiquetadora.png" />
+    <Content Include="IMAGENES\FirmaDigital-negro.png" />
+    <Content Include="IMAGENES\FirmaDigital-white.png" />
     <Content Include="IMAGENES\fis.jpg" />
+    <Content Include="IMAGENES\Fiscal-white.png" />
     <Content Include="IMAGENES\Fiscal.png" />
+    <Content Include="IMAGENES\fondo.jpg" />
     <Content Include="IMAGENES\FondoAlden.jpg" />
     <Content Include="IMAGENES\FondoAmda.bmp" />
+    <Content Include="IMAGENES\fondoMazda.png" />
     <Content Include="IMAGENES\FortiGate.png" />
     <Content Include="IMAGENES\fortinet.png" />
     <Content Include="IMAGENES\fuente_suministro.png" />
@@ -625,6 +659,7 @@
     <Content Include="IMAGENES\Rexcel_negro.png" />
     <Content Include="IMAGENES\RM-negro.png" />
     <Content Include="IMAGENES\RM-white.png" />
+    <Content Include="IMAGENES\sistemas-white.png" />
     <Content Include="IMAGENES\sistemas.png" />
     <Content Include="IMAGENES\sistemas_white.png" />
     <Content Include="IMAGENES\ups.png" />
@@ -670,6 +705,7 @@
     <Content Include="JS\script_dashboardCORPO.js" />
     <Content Include="JS\script_dashboardTI.js" />
     <Content Include="JS\script_detalletkt.js" />
+    <Content Include="JS\script_herramientas.js" />
     <Content Include="JS\script_inventAdmin.js" />
     <Content Include="JS\script_inventARTICULO.js" />
     <Content Include="JS\script_login.js" />
@@ -678,8 +714,10 @@
     <Content Include="JS\script_menuDATA.js" />
     <Content Include="JS\script_MenuInvt.js" />
     <Content Include="JS\script_menuPLD.js" />
+    <Content Include="JS\script_monitor.js" />
     <Content Include="JS\script_nomina.js" />
     <Content Include="JS\script_nominaDTL.js" />
+    <Content Include="JS\script_ReporteBI_PlanPiso.js" />
     <Content Include="JS\script_vacaciones.js" />
     <Content Include="JS\script_vendedor.js" />
     <Content Include="JS\script_vendedorDTL.js" />
@@ -704,6 +742,7 @@
     <Content Include="RFC\Honda Santa Clara.PNG" />
     <Content Include="RFC\HYUNDAI LOMAS VERDES.PNG" />
     <Content Include="RFC\Marbra Churubusco.PNG" />
+    <Content Include="RFC\Servialden Irapurato.png" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -834,6 +873,13 @@
     <Content Include="Views\Tickets\Detalle.cshtml" />
     <Content Include="Views\Tickets\DashboardCORPO.cshtml" />
     <Content Include="Views\ReportesBI_Ventas\ReporteBI_Ventas.cshtml" />
+    <Content Include="Views\Acceso\Monitor_Intelisis.cshtml" />
+    <Content Include="Views\Acceso\Herramientas.cshtml" />
+    <Content Include="Views\Acceso\FirmaD.cshtml" />
+    <Content Include="Views\Acceso\MenuRWeb.cshtml" />
+    <Content Include="Views\ReporteBI\ReporteBI_ComparativoVentas.cshtml" />
+    <Content Include="Views\ReporteBI\ReporteBI_PlanPiso.cshtml" />
+    <Content Include="Views\ReporteBI\ReporteBI_Ventas.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

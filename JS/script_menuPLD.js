@@ -77,13 +77,35 @@
             alert('No tienes acceso a la prevención.');
         }
     });
+    document.getElementById('card-dealer').addEventListener('click', function () {
+        if (gusuarioAccs_PRE_PLD.trim() === '78E73102') {
+            fetch('/Acceso/GetReportLink', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ buttonId: 'dealer' }) // ID específico para este caso
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.open(data.url, '_blank'); // Abre la URL en una nueva pestaña
+                    } else {
+                        alert(data.message || 'No se pudo obtener el enlace.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Ocurrió un error al comunicarse con el servidor.');
+                });
+        } else {
+            alert('No tienes acceso a Dealer Geek.');
+        }
+    });
 
 
     // Cerrar modal al hacer clic fuera de él
     window.onclick = function (event) {
         if (event.target === modalResguardo) {
             modalResguardo.classList.remove('show');
-        }
     };
 });
 
@@ -100,6 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+// Evento para abrir el enlace de prevención
 
 
 

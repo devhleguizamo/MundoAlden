@@ -1,0 +1,103 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS Principal -->
+    <link rel="stylesheet" href="~/CSS/Style_MenuTools.css">
+
+    <!-- Tipografía -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+    <title>Menú | Herramientas</title>
+</head>
+<body>
+
+    <!-- Fondo decorativo -->
+    <div class="background"></div>
+    <div class="particles"></div>
+
+    <!-- Encabezado -->
+    <header class="encabezado">
+        <img class="logo"
+             src="~/IMAGENES/AldenLogoBlanco.png"
+             alt="Alden"
+             onclick="location.href='@Url.Action("Menu", "Acceso")'" />
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="container">
+            <div class="caja">
+
+                <div class="card current--card"
+                     id="card-firmadigital"
+                     data-herramienta="FirmaD"
+                     data-action="/FirmaDigital/Index"
+                     tabindex="0">
+                    <div class="card-body">
+                        <img src="~/IMAGENES/Corporativo-white.png" alt="">
+                        <h2>TI CORPO</h2>
+                    </div>
+                </div>
+                <div class="card current--card"
+                     id="card-firmadigital"
+                     data-herramienta="FirmaD"
+                     data-action="/FirmaDigital/Index"
+                     tabindex="0">
+                    <div class="card-body">
+                        <img src="~/IMAGENES/Agencias-white.png" alt="">
+                        <h2>TI AGENCIA</h2>
+                    </div>
+                </div>
+                <div class="card current--card"
+                     id="card-firmadigital"
+                     data-herramienta="FirmaD"
+                     data-action="/FirmaDigital/Index"
+                     tabindex="0">
+                    <div class="card-body">
+                        <img src="~/IMAGENES/Fiscal-white.png" alt="">
+                        <h2>FISCAL</h2>
+                    </div>
+                </div>
+
+                @*<div class="card next--card"
+             id="card-prevencion"
+             data-herramienta="PREVENCION"
+             data-action="/Prevencion/Index"
+             tabindex="0">
+            <div class="card-body">
+                <img src="/IMAGENES/prevencion_black.png" alt="">
+                <h2>Prevención</h2>
+            </div>
+        </div>*@
+
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Librerías -->
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <script src="https://unpkg.com/imagesloaded@4/imagesloaded.pkgd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.3/gsap.min.js"></script>
+
+    <script>
+        // Variable global accesible desde cualquier script
+        var nombreUsuario = "@ViewBag.NombreUsuario";
+
+    </script>
+
+    <!-- Luego tu script externo -->
+    <script src="~/JS/script_herramientas.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,228 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReporteBI_Ventas_Diarias</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <link href='@Url.Content("~/CSS/Style_ReporteBI_ComparativoVentas.css")' rel="stylesheet" />
+</head>
+<body>
+    <!-- ENCABEZADO FIJO -->
+    <div class="header-bar">
+        <div class="logo-container">
+            <img src='@Url.Content("~/IMAGENES/AldenLogoBlanco.png")' alt="ALDEN" class="logo-img" />
+        </div>
+        <div class="marca-bar" id="brandRow"></div>
+        <div class="actualizado-box" id="fechaActualizacion">Datos actualizados: --</div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="contenedor-principal">
+
+        <!-- Panel flotante de Sucursales -->
+        <div id="sucursalPanel" class="card-dark p-2 panel-box mb-1 d-none">
+            <div id="sucursalRow" class="d-flex flex-row flex-wrap align-items-center gap-2"></div>
+        </div>
+
+        <!-- Resumen de filtros activos -->
+        <div id="filtroResumen" class="card-dark p-2 panel-box mb-1 d-none">
+            <h6 class="m-0 text-center" id="filtroResumenTexto"></h6>
+        </div>
+
+        <!-- BARRA DE FILTROS -->
+        <div class="filter-bar">
+            <button class="btn btn-oval btn-tipo-vehiculo" data-tipo="NUE" id="btnNuevos">
+                <i class="bi bi-car-front me-1"></i>Nuevos
+            </button>
+            <button class="btn btn-oval btn-tipo-vehiculo" data-tipo="SEM" id="btnSeminuevos">
+                <i class="bi bi-car-front-fill me-1"></i>Seminuevos
+            </button>
+            <div class="filter-divider"></div>
+            <div class="filter-spacer"></div>
+            <select id="mes" class="form-select form-select-sm">
+                <option value="">-- Mes --</option>
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+            </select>
+            <select id="anio" class="form-select form-select-sm">
+                <option value="">-- Año --</option>
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+            </select>
+            <button class="btn btn-secondary btn-sm btn-oval" id="btnLimpiar">
+                <i class="bi bi-x-circle me-1"></i>Limpiar
+            </button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row g-2 mb-3 flex-nowrap kpi-row-single-line">
+
+            <!-- KPI 1: Unidades del Mes — CYAN -->
+            <div class="col kpi-col">
+                <div class="kpi-card kpi-cyan p-2">
+                    <h6 class="kpi-title">
+                        <i class="bi bi-calendar-check me-1"></i>Unidades del Mes
+                    </h6>
+                    <h3 class="kpi-value" id="kpiUnidadesMes">0</h3>
+                    <div class="kpi-change" id="kpiUnidadesMesVar">
+                        <i class="bi bi-arrow-up-circle-fill me-1"></i>
+                        <span>0 unidades más que el año anterior</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 2: VS Año Anterior — VERDE -->
+            <div class="col kpi-col">
+                <div class="kpi-card kpi-green p-2">
+                    <h6 class="kpi-title">
+                        <i class="bi bi-calendar-event me-1"></i>VS Año Anterior
+                    </h6>
+                    <h3 class="kpi-value" id="kpiVsAnioAnterior">0</h3>
+                    <div class="kpi-change" id="kpiVsAnioAnteriorVar">
+                        <i class="bi bi-arrow-up-circle-fill me-1"></i>
+                        <span>+0%</span> variación
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 3: Mejor Venta — MORADO -->
+            <div class="col kpi-col">
+                <div class="kpi-card kpi-purple p-2">
+                    <h6 class="kpi-title">
+                        <i class="bi bi-trophy-fill me-1"></i>Mejor Venta
+                    </h6>
+                    <h3 class="kpi-value" id="kpiMejorDiaUnidades">0</h3>
+                    <div class="kpi-change neutral" id="kpiMejorDiaFecha">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        <span>-- de --</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 4: Objetivos — CYAN SUTIL -->
+            <div class="col kpi-col">
+                <div class="kpi-card kpi-card-objetivos p-2">
+                    <h6 class="kpi-title">
+                        <i class="bi bi-bullseye me-1"></i>Objetivos
+                    </h6>
+                    <div class="kpi-objetivos-grid">
+                        <div class="kpi-objetivo-item">
+                            <span class="kpi-objetivo-label">Obj. Alden</span>
+                            <span class="kpi-objetivo-valor" id="kpiObjetivoAlden">0</span>
+                        </div>
+                        <div class="kpi-objetivo-item">
+                            <span class="kpi-objetivo-label">Obj. Marca</span>
+                            <span class="kpi-objetivo-valor" id="kpiObjetivoMarca">0</span>
+                        </div>
+                        <div class="kpi-objetivo-item">
+                            <span class="kpi-objetivo-label">Obj. Marca Nal.</span>
+                            <span class="kpi-objetivo-valor" id="kpiObjetivoMarcaNal">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRÁFICA PRINCIPAL -->
+        <div class="card-dark mt-3 grafica-principal">
+            <div class="header-grafica mb-3">
+                <h5 class="titulo-grafica">
+                    <i class="bi bi-graph-up me-2"></i>
+                    Ventas Diarias: <span id="tituloComparacion">Actual vs Año Anterior</span>
+                </h5>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas id="chartVentasDiarias"></canvas>
+            </div>
+        </div>
+
+        <!-- TABLA RESUMEN DIARIO -->
+        <div class="card-dark mt-3">
+            <div class="header-tabla-resumen mb-3">
+                <h5 class="titulo-tabla">
+                    <i class="bi bi-table me-2"></i>
+                    Resumen por Semana - <span id="tituloMesTabla">Mes</span> <span id="tituloAnioTabla">2026</span>
+                </h5>
+                <button class="btn btn-success btn-sm btn-oval" id="btnExportarExcel">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel
+                </button>
+            </div>
+
+            <!-- tabla-scroll-container: maneja el scroll horizontal en móvil -->
+            <div class="tabla-scroll-container">
+                <div class="tabla-wrapper">
+                    <!-- QUITADO table-dark — causaba conflicto con tema claro -->
+                    <table id="tablaResumenDiario" class="table table-bordered tabla-compacta tabla-ventas-diarias">
+                        <colgroup>
+                            <col class="col-dia-w">
+                            <col class="col-dato-w">
+                            <col class="col-dato-w">
+                            <col class="col-var-w">
+                            <col class="col-dato-w">
+                            <col class="col-var-w">
+                            <col class="col-dato-w">
+                            <col class="col-dato-w">
+                            <col class="col-var-w">
+                            <col class="col-dato-w">
+                        </colgroup>
+                        <thead>
+                            <tr class="encabezado-principal">
+                                <th rowspan="2" class="text-center align-middle col-dia">Día</th>
+                                <th colspan="5" class="text-center grupo-unidades-mes">Venta de unidades en el mes</th>
+                                <th colspan="4" class="text-center grupo-unidades-diarias">Venta de unidades diarias</th>
+                            </tr>
+                            <tr class="encabezado-secundario">
+                                <th class="text-center">Actual</th>
+                                <th class="text-center">VS Año<br>anterior</th>
+                                <th class="text-center">Var %</th>
+                                <th class="text-center">VS Mes<br>anterior</th>
+                                <th class="text-center">Var %</th>
+                                <th class="text-center">Actual</th>
+                                <th class="text-center">VS Año<br>anterior</th>
+                                <th class="text-center">Var %</th>
+                                <th class="text-center">VS Mes<br>anterior</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyResumenDiario">
+                            <tr>
+                                <td colspan="10" class="text-center text-muted">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Cargando datos...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div><!-- cierre .contenedor-principal -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src='@Url.Content("~/JS/script_ReporteBI_ComparativoVentas.js")'></script>
+</body>
+</html>
+

@@ -322,7 +322,7 @@ namespace VACASIS_ALDEN.Controllers
                         ('Mazda Tlaxcala', t.[Mazda Tlaxcala]),
                         ('Mazda Salina Cruz', t.[Mazda Salina Cruz]),
                         ('Changan Oaxaca', t.[Changan Oaxaca]),
-                        ('Mazda Esmeralda', CAST(t.[Mazda Esmeralda] AS varchar(100)))  -- Agregado al final
+                        ('Toyota Esmeralda', CAST(t.[Toyota Esmeralda] AS varchar(100)))  -- Agregado al final
                 ) AS s(Sucursal, Asistencia)
                 WHERE 
                     s.Asistencia = 'si'

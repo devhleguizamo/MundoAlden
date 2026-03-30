@@ -36,6 +36,7 @@
                 <option value="71b59bf4a721df279b0eeecfa5856cafb31e912a3b">Alden Camiones SA de CV</option>
                 <option value="e1b8cf4b2fbdaa16ebee2192d586ec07f3d328870b">Alden K satelite</option>
                 <option value="f81fe1f3f7f6ca0a488786f9fe6b06b5fed9b7b76fde270b8f85996a6e9dea1bb9">Alden Pedregal SA de CV</option>
+                <option value="f81fe1f3f7f6ca0a488786f9fe6b06b5fed9b7b76fde270b8f85996a6e9dea1bb9">Servialden Irapuato</option>
                 <option value="6aed5bb6f257d726358de4">Automotriz Jalbra</option>
                 <option value="f81fe1f3f7f6ca0a488786f9fe6b06b5fed9b7b76fde270b8f85996a6e9dea1bb9">Chirey PEDREGAL</option>
                 <option value="ead5b4a0650c5a7b9f20f261a60eb7030ac98ebbbf">Honda Santa Clara</option>
@@ -91,7 +92,9 @@
     </div>
 
 
-    <script src="~/JS/acciones.js"></script>
+    @*<script src="~/JS/acciones.js"></script>*@
+    <script src="@Url.Content("~/JS/acciones.js")"></script>
+
     <script>
         setInterval(function () {
             console.log("Enviando solicitud para mantener la sesión activa...");

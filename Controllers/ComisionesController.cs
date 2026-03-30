@@ -27,7 +27,7 @@ namespace VACASIS_ALDEN.Controllers
     {
 
         //ESTA IP DEJA DE FUNCIONAR
-        //private static readonly string _connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n";
+        //private static readonly string _connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8";
 
         //ESTA IP DEJA DE FUNCIONAR
         //private static readonly string _connectionString = @"Data Source=192.168.101.52;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8";
@@ -317,7 +317,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     // Construcción dinámica de WHERE (AGREGADO: incluir sucursal)
                     List<string> filtros = new List<string>();
-                    if (!string.IsNullOrEmpty(sucursal)) filtros.Add("SUCURSAL = @Sucursal");
+                    //if (!string.IsNullOrEmpty(sucursal)) filtros.Add("SUCURSAL = @Sucursal");
                     if (!string.IsNullOrEmpty(vendedor)) filtros.Add("VENDEDOR = @Vendedor");
                     if (!string.IsNullOrEmpty(ejercicio)) filtros.Add("EJERCICIO = @Ejercicio");
                     if (!string.IsNullOrEmpty(periodo)) filtros.Add("PERIODO = @Periodo");
@@ -333,7 +333,7 @@ namespace VACASIS_ALDEN.Controllers
 
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
-                        if (!string.IsNullOrEmpty(sucursal)) command.Parameters.AddWithValue("@Sucursal", sucursal);
+                        //if (!string.IsNullOrEmpty(sucursal)) command.Parameters.AddWithValue("@Sucursal", sucursal);
                         if (!string.IsNullOrEmpty(vendedor)) command.Parameters.AddWithValue("@Vendedor", vendedor);
                         if (!string.IsNullOrEmpty(ejercicio)) command.Parameters.AddWithValue("@Ejercicio", ejercicio);
                         if (!string.IsNullOrEmpty(periodo)) command.Parameters.AddWithValue("@Periodo", periodo);
@@ -955,98 +955,204 @@ namespace VACASIS_ALDEN.Controllers
                        5) DETALLE PRINCIPAL (ComisionesDetalle)
                        ========================================================= */
 
-                    string queryDetalle = @"
-                        SELECT *
-                        FROM [dbo].[ComisionesDetalle]
-                        WHERE VIN = @Vin";
-
-                    using (SqlCommand cmdDet = new SqlCommand(queryDetalle, connection))
+                    if (movimiento == "FEL Usados" || movimiento == "FEL Unidad")
                     {
-                        cmdDet.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
-                        cmdDet.CommandTimeout = 60;
+                        string queryDetalle = @"
+                        SELECT *
+                        FROM [dbo].[ComisionesDetalleUnidad]
+                        WHERE VIN = @Vin" ;
 
-                        using (DataTable dt = new DataTable())
-                        using (SqlDataAdapter da = new SqlDataAdapter(cmdDet))
+                        using (SqlCommand cmdDet = new SqlCommand(queryDetalle, connection))
                         {
-                            da.Fill(dt);
+                            cmdDet.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+                            cmdDet.CommandTimeout = 60;
 
-                            foreach (DataColumn col in dt.Columns)
-                                encabezados.Add(col.ColumnName);
-
-                            foreach (DataRow row in dt.Rows)
+                            using (DataTable dt = new DataTable())
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmdDet))
                             {
-                                List<string> fila = new List<string>();
-                                foreach (var item in row.ItemArray)
+                                da.Fill(dt);
+
+                                foreach (DataColumn col in dt.Columns)
+                                    encabezados.Add(col.ColumnName);
+
+                                foreach (DataRow row in dt.Rows)
                                 {
-                                    fila.Add(item == null || item == DBNull.Value
-                                        ? string.Empty
-                                        : item.ToString());
+                                    List<string> fila = new List<string>();
+                                    foreach (var item in row.ItemArray)
+                                    {
+                                        fila.Add(item == null || item == DBNull.Value
+                                            ? string.Empty
+                                            : item.ToString());
+                                    }
+                                    registros.Add(fila);
                                 }
-                                registros.Add(fila);
                             }
                         }
-                    }
 
-                    /* =========================================================
-                       6) DETALLE INFORMATIVO (ComisionesDetalleInformativo)
-                       ========================================================= */
+                        /* =========================================================
+                           6) DETALLE INFORMATIVO (ComisionesDetalleInformativo)
+                           ========================================================= */
 
-                    string queryInfo = @"
+                        string queryInfo = @"
                         SELECT *
-                        FROM [dbo].[ComisionesDetalleInformativo]
+                        FROM [dbo].[ComisionesDetalleInformativoUnidad]
                         WHERE VIN = @Vin";
 
-                    using (SqlCommand cmdInfo = new SqlCommand(queryInfo, connection))
-                    {
-                        cmdInfo.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
-                        cmdInfo.CommandTimeout = 60;
-
-                        using (DataTable dtInfo = new DataTable())
-                        using (SqlDataAdapter daInfo = new SqlDataAdapter(cmdInfo))
+                        using (SqlCommand cmdInfo = new SqlCommand(queryInfo, connection))
                         {
-                            daInfo.Fill(dtInfo);
+                            cmdInfo.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+                            cmdInfo.CommandTimeout = 60;
 
-                            foreach (DataColumn col in dtInfo.Columns)
-                                encabezadosInfo.Add(col.ColumnName);
-
-                            foreach (DataRow row in dtInfo.Rows)
+                            using (DataTable dtInfo = new DataTable())
+                            using (SqlDataAdapter daInfo = new SqlDataAdapter(cmdInfo))
                             {
-                                List<string> fila = new List<string>();
-                                foreach (var item in row.ItemArray)
+                                daInfo.Fill(dtInfo);
+
+                                foreach (DataColumn col in dtInfo.Columns)
+                                    encabezadosInfo.Add(col.ColumnName);
+
+                                foreach (DataRow row in dtInfo.Rows)
                                 {
-                                    fila.Add(item == null || item == DBNull.Value
-                                        ? string.Empty
-                                        : item.ToString());
+                                    List<string> fila = new List<string>();
+                                    foreach (var item in row.ItemArray)
+                                    {
+                                        fila.Add(item == null || item == DBNull.Value
+                                            ? string.Empty
+                                            : item.ToString());
+                                    }
+                                    registrosInfo.Add(fila);
                                 }
-                                registrosInfo.Add(fila);
                             }
                         }
-                    }
 
-                    /* =========================================================
-                       7) ENCABEZADO GENERAL (DatosEncabezado)
-                       ========================================================= */
+                        /* =========================================================
+                           7) ENCABEZADO GENERAL (DatosEncabezado)
+                           ========================================================= */
 
-                    string queryEncabezado = @"
+                        string queryEncabezado = @"
                         SELECT TOP 1 Catalogo, Cliente, Saldo, Situacion 
-                        FROM [dbo].[DatosEncabezado] 
+                        FROM [dbo].[DatosEncabezadoUnidad] 
                         WHERE Servicioserie = @Vin";
 
-                    using (SqlCommand cmdEncabezado = new SqlCommand(queryEncabezado, connection))
-                    {
-                        cmdEncabezado.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
-
-                        using (SqlDataReader readerEnc = cmdEncabezado.ExecuteReader())
+                        using (SqlCommand cmdEncabezado = new SqlCommand(queryEncabezado, connection))
                         {
-                            if (readerEnc.Read())
+                            cmdEncabezado.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+
+                            using (SqlDataReader readerEnc = cmdEncabezado.ExecuteReader())
                             {
-                                catalogo = readerEnc["Catalogo"]?.ToString() ?? "";
-                                cliente = readerEnc["Cliente"]?.ToString() ?? "";
-                                saldo = readerEnc["Saldo"]?.ToString() ?? "";
-                                situacion = readerEnc["Situacion"]?.ToString() ?? "";
+                                if (readerEnc.Read())
+                                {
+                                    catalogo = readerEnc["Catalogo"]?.ToString() ?? "";
+                                    cliente = readerEnc["Cliente"]?.ToString() ?? "";
+                                    saldo = readerEnc["Saldo"]?.ToString() ?? "";
+                                    situacion = readerEnc["Situacion"]?.ToString() ?? "";
+                                }
                             }
                         }
                     }
+                    else
+                    {
+                        string queryDetalle = @"
+                        SELECT *
+                        FROM [dbo].[ComisionesDetalleOtros]
+                        WHERE VIN = @Vin and Movimiento=@Movimiento and Folio=@Folio";
+
+                        using (SqlCommand cmdDet = new SqlCommand(queryDetalle, connection))
+                        {
+                            cmdDet.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+                            cmdDet.Parameters.Add("@Movimiento", SqlDbType.NVarChar, 100).Value = movimiento;
+                            cmdDet.Parameters.Add("@Folio", SqlDbType.NVarChar, 100).Value = folio;
+                            cmdDet.CommandTimeout = 60;
+
+                            using (DataTable dt = new DataTable())
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmdDet))
+                            {
+                                da.Fill(dt);
+
+                                foreach (DataColumn col in dt.Columns)
+                                    encabezados.Add(col.ColumnName);
+
+                                foreach (DataRow row in dt.Rows)
+                                {
+                                    List<string> fila = new List<string>();
+                                    foreach (var item in row.ItemArray)
+                                    {
+                                        fila.Add(item == null || item == DBNull.Value
+                                            ? string.Empty
+                                            : item.ToString());
+                                    }
+                                    registros.Add(fila);
+                                }
+                            }
+                        }
+
+                        /* =========================================================
+                           6) DETALLE INFORMATIVO (ComisionesDetalleInformativo)
+                           ========================================================= */
+
+                        string queryInfo = @"
+                        SELECT *
+                        FROM [dbo].[ComisionesDetalleInformativoOtros]
+                        WHERE VIN = @Vin and Movimiento=@Movimiento and Folio=@Folio";
+
+                        using (SqlCommand cmdInfo = new SqlCommand(queryInfo, connection))
+                        {
+                            cmdInfo.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+                            cmdInfo.Parameters.Add("@Movimiento", SqlDbType.NVarChar, 100).Value = movimiento;
+                            cmdInfo.Parameters.Add("@Folio", SqlDbType.NVarChar, 100).Value = folio;
+                            cmdInfo.CommandTimeout = 60;
+
+                            using (DataTable dtInfo = new DataTable())
+                            using (SqlDataAdapter daInfo = new SqlDataAdapter(cmdInfo))
+                            {
+                                daInfo.Fill(dtInfo);
+
+                                foreach (DataColumn col in dtInfo.Columns)
+                                    encabezadosInfo.Add(col.ColumnName);
+
+                                foreach (DataRow row in dtInfo.Rows)
+                                {
+                                    List<string> fila = new List<string>();
+                                    foreach (var item in row.ItemArray)
+                                    {
+                                        fila.Add(item == null || item == DBNull.Value
+                                            ? string.Empty
+                                            : item.ToString());
+                                    }
+                                    registrosInfo.Add(fila);
+                                }
+                            }
+                        }
+
+                        /* =========================================================
+                           7) ENCABEZADO GENERAL (DatosEncabezado)
+                           ========================================================= */
+
+                        string queryEncabezado = @"
+                        SELECT TOP 1 Catalogo, Cliente, Saldo, Situacion 
+                        FROM [dbo].[DatosEncabezadoOtros] 
+                        WHERE Servicioserie = @Vin and Mov=@Movimiento and MovID=@Folio";
+
+                        using (SqlCommand cmdEncabezado = new SqlCommand(queryEncabezado, connection))
+                        {
+                            cmdEncabezado.Parameters.Add("@Vin", SqlDbType.NVarChar, 100).Value = vin;
+                            cmdEncabezado.Parameters.Add("@Movimiento", SqlDbType.NVarChar, 100).Value = movimiento;
+                            cmdEncabezado.Parameters.Add("@Folio", SqlDbType.NVarChar, 100).Value = folio;
+
+                            using (SqlDataReader readerEnc = cmdEncabezado.ExecuteReader())
+                            {
+                                if (readerEnc.Read())
+                                {
+                                    catalogo = readerEnc["Catalogo"]?.ToString() ?? "";
+                                    cliente = readerEnc["Cliente"]?.ToString() ?? "";
+                                    saldo = readerEnc["Saldo"]?.ToString() ?? "";
+                                    situacion = readerEnc["Situacion"]?.ToString() ?? "";
+                                }
+                            }
+                        }
+                    }
+
+                    
                 } // using (connection)
 
                 /* =========================================================

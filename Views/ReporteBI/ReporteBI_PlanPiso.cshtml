@@ -1,0 +1,383 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Piso</title>
+
+    <!-- Bootstrap y fuentes -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="@Url.Content("~/CSS/Style_ReporteBI_PlanPiso.css")" rel="stylesheet" />
+    <!--  ELIMINADO EL <STYLE> INLINE QUE FORZABA EL GRID -->
+</head>
+<body>
+    <!-- Encabezado fijo -->
+    <div class="header-bar">
+        <div class="logo-container">
+            <img src='@Url.Content("~/IMAGENES/AldenLogoBlanco.png")' alt="ALDEN" class="logo-img" />
+        </div>
+        <div class="marca-bar" id="brandRow"></div>
+        <div class="actualizado-box" id="fechaActualizacion">Datos actualizados: --</div>
+    </div>
+
+    <!-- Paneles -->
+    <div class="alineado-con-tabla">
+
+        <!-- Panel flotante de Sucursales -->
+        <div id="sucursalPanel" class="card-dark p-2 panel-box mb-3 d-none">
+            <div id="sucursalRow" class="d-flex flex-row flex-wrap align-items-center gap-2"></div>
+        </div>
+
+        <!-- Resumen de filtros activos -->
+        <div id="filtroResumen" class="card-dark p-2 panel-box mb-3 d-none">
+            <h6 class="m-0" id="filtroResumenTexto"></h6>
+        </div>
+
+        <!-- TARJETAS -->
+        <div class="container-fluid mt-4">
+            <div class="row">
+
+                <!-- TARJETA 1: Inventario Contable -->
+                <div>
+                    <div class="card card-dark h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-info mb-3">Inventario Contable</h5>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Nuevos</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="invNuevos">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Seminuevos</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="invSeminuevos">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARJETA 2: Inventarios Propios -->
+                <div>
+                    <div class="card card-dark h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-cyan mb-3">Inventarios Propios</h5>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Nuevos</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="invPropiosLinea1">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnExcelInvPropiosLinea1">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Seminuevos</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="invPropiosLinea2">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnExcelInvPropiosLinea2">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARJETA 3: Refacciones -->
+                <div>
+                    <div class="card card-dark h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-success mb-3">Refacciones</h5>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Línea ocupada</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="refaccionesLineaOcupada">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnExcelLineaOcupada">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item mb-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Línea de crédito</span>
+                                    <span class="text-light fs-5" id="refaccionesLineaCredito">$0</span>
+                                </div>
+                            </div>
+
+                            <div class="card-item">
+                                <div class="d-flex justify-content-between align-items-center ps-3">
+                                    <span class="fw-bold">Disponible</span>
+                                    <span class="text-success fs-5" id="refaccionesDisponible">$0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARJETA 4: Total Unidades Financiadas -->
+                <div>
+                    <div class="card card-dark h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-warning mb-3">Total Unidades Financiadas</h5>
+
+                            <!-- BLOQUE 1: NUEVOS PLANTA -->
+                            <div class="card-block block-nuevos">
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Nuevos planta</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-light fs-5" id="finNuevos">$0</span>
+                                            <button class="btn btn-success btn-sm" id="btnExcelFinNuevos">
+                                                <i class="bi bi-file-earmark-excel"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Línea de crédito</span>
+                                        <span class="text-light fs-5" id="lineaCreditoNuevos">$0</span>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center ps-3">
+                                        <span class="fw-bold">Disponible</span>
+                                        <span class="text-success fs-5" id="disponibleNuevos">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 2: NUEVOS OTRAS FINANCIERAS -->
+                            <div class="card-block block-otras">
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Nuevos otras financieras</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-light fs-5" id="finNuevosOtras">$0</span>
+                                            <button class="btn btn-success btn-sm" id="btnDetalleFinNuevosOtras">
+                                                <i class="bi bi-file-earmark-excel"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Línea de crédito</span>
+                                        <span class="text-light fs-5" id="lineaCreditoNuevosOtras">$0</span>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center ps-3">
+                                        <span class="fw-bold">Disponible</span>
+                                        <span class="text-success fs-5" id="disponibleNuevosOtras">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 3: SEMINUEVOS -->
+                            <div class="card-block block-seminuevos">
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Seminuevos</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-light fs-5" id="finSeminuevosCompra">$0</span>
+                                            <button class="btn btn-success btn-sm" id="btnDetalleFinSeminuevosCompra">
+                                                <i class="bi bi-file-earmark-excel"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Línea de crédito</span>
+                                        <span class="text-light fs-5" id="lineaCreditoSeminuevos">$0</span>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center ps-3">
+                                        <span class="fw-bold">Disponible</span>
+                                        <span class="text-success fs-5" id="disponibleSeminuevos">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE 4: SEMINUEVOS OTRAS FINANCIERAS -->
+                            <div class="card-block block-seminuevos-otras">
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Seminuevos otras financieras</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-light fs-5" id="finSeminuevosOtras">$0</span>
+                                            <button class="btn btn-success btn-sm" id="btnDetalleFinSeminuevosOtras">
+                                                <i class="bi bi-file-earmark-excel"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Línea de crédito</span>
+                                        <span class="text-light fs-5" id="lineaCreditoSeminuevosOtras">$0</span>
+                                    </div>
+                                </div>
+                                <div class="card-item">
+                                    <div class="d-flex justify-content-between align-items-center ps-3">
+                                        <span class="fw-bold">Disponible</span>
+                                        <span class="text-success fs-5" id="disponibleSeminuevosOtras">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARJETA 5: DPP -->
+                <div>
+                    <div class="card card-dark h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-danger mb-3">DPP</h5>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">DPP No cobrado</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="dppNoCobrado">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnExcelDppNoCobrado">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">DPP Cobrado</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="dppCobrado">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnDetalleDppCobrado">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item mb-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Línea de crédito DPP</span>
+                                    <span class="text-light fs-5" id="lineaCreditoDpp">$0</span>
+                                </div>
+                            </div>
+
+                            <div class="card-item">
+                                <div class="d-flex justify-content-between align-items-center ps-3">
+                                    <span class="fw-bold">Disponible DPP</span>
+                                    <span class="text-success fs-5" id="disponibleDpp">$0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARJETA 6: Menudeo -->
+                <div>
+                    <div class="card card-dark h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-primary mb-3">Menudeo</h5>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Unidad entregada cobrado</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="menudeoEntregadoCobrado">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnExcelEntregadoCobrado">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Unidad entregada no cobrado</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="menudeoEntregadoNoCobrado">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnDetalleEntregadoNoCobrado">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Total</span>
+                                    <span class="text-warning fs-4" id="menudeoTotal">$0</span>
+                                </div>
+                            </div>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">Cobradas no entregadas</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="menudeoCobradoNoEntregado">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnDetalleCobradoNoEntregado">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">SOT total</span>
+                                    <span class="text-info fs-4" id="menudeoSotTotal">$0</span>
+                                </div>
+                            </div>
+
+                            <div class="card-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">No cobradas no entregadas</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-light fs-5" id="menudeoNoCobradoNoEntregado">$0</span>
+                                        <button class="btn btn-success btn-sm" id="btnDetalleNoCobradoNoEntregado">
+                                            <i class="bi bi-file-earmark-excel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src='@Url.Content("~/JS/script_ReporteBI_PlanPiso.js")'></script>
+</body>
+</html>

@@ -70,11 +70,11 @@ function mostrarMensajeValidacion() {
 
     let mensaje = '';
 
-    if (saldoNumerico !== 0 && situacionTexto !== "entregada") {
+    if (saldoNumerico !== 0 && situacionTexto !== "entregada" && movimiento !== "Recepción Usados" && movimiento !== "FEL Cargo Unidad") {
         mensaje = 'No se puede calcular comisión: El saldo debe ser $0.00 y la situación debe ser "Entregada".';
-    } else if (saldoNumerico !== 0) {
+    } else if (saldoNumerico !== 0 && movimiento !== "Recepción Usados" && movimiento !== "FEL Cargo Unidad") {
         mensaje = 'No se puede calcular comisión: El saldo debe ser $0.00.';
-    } else if (situacionTexto !== "entregada") {
+    } else if (situacionTexto !== "entregada" && movimiento !== "Recepción Usados" && movimiento !== "FEL Cargo Unidad") {
         mensaje = 'No se puede calcular comisión: La situación debe ser "Entregada".';
     }
 

@@ -1,38 +1,23 @@
 ﻿@using System.Data.SqlClient
 @using System.Data
-@using System.Drawing
-
 @{
     Layout = null;
-    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
+    string connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8;MultipleActiveResultSets=True;TrustServerCertificate=True;";
 
-;
-
-    // Obtener el usuario de la sesión
     VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
 
-    // Verificar si el usuario está almacenado en la sesión
     if (gusuario != null)
     {
-        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
         string consultaNombre = "SELECT Nombre, Puesto, CURP, NSS, IdJefe, Nombre_Jefe, Id_Empresa, Empresa, Sucursal FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
 
-        // Crear una conexión a la base de datos
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
-            // Abre la conexión
             connection.Open();
-
-            // Crea un comando para ejecutar la consulta SQL
             using (SqlCommand command = new SqlCommand(consultaNombre, connection))
             {
-                // Asigna el parámetro @user con el nombre de usuario actual
                 command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
-
-                // Ejecuta la consulta y obtiene los resultados
                 using (SqlDataReader reader = command.ExecuteReader())
                 {
-                    // Si se encuentra un resultado, muestra el nombre del empleado
                     if (reader.Read())
                     {
                         gusuario.Nombre = reader["Nombre"].ToString();
@@ -47,51 +32,17 @@
                     }
                 }
             }
-
         }
     }
-
-
-    List<string> lista_nombres = new List<string>();
-
-    if (gusuario != null)
-    {
-        string query = "SELECT Nombre FROM USUARIOS ORDER BY Nombre";
-
-        using (SqlConnection connection = new SqlConnection(connectionString))
-        {
-            connection.Open();
-
-            // Consulta para obtener los nombres
-            using (SqlCommand command = new SqlCommand(query, connection))
-            {
-                using (SqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        string lista = reader["Nombre"].ToString();
-                        lista_nombres.Add(lista);
-                    }
-                }
-
-                //Guarda los nombres
-                gusuario.nombres_asistencia = lista_nombres;
-            }
-        }
-    }
-
 
     List<string> sucursales = new List<string>();
 
     if (gusuario != null)
     {
         string query = "SELECT DISTINCT Empresa FROM AsistenciaDetalle";
-
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
             connection.Open();
-
-            // Consulta para obtener las sucursales
             using (SqlCommand command = new SqlCommand(query, connection))
             {
                 using (SqlDataReader reader = command.ExecuteReader())
@@ -102,8 +53,6 @@
                         sucursales.Add(sucursal);
                     }
                 }
-
-                // Aquí asignas las sucursales a la propiedad correspondiente en el modelo de usuario
                 gusuario.Sucursales = sucursales;
             }
         }
@@ -114,7 +63,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="~/CSS/Style_asis_corpo.css?v=2.0">
+    <link rel="stylesheet" href="~/CSS/Style_asis_corpo.css?v=3.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css">
     <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
@@ -145,16 +94,6 @@
                     <i class="fas fa-calendar-check"></i>
                     <span>Asistencia</span>
                 </a>
-                <!--
-                <a href="#" class="nav-item">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Reportes</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fas fa-cog"></i>
-                    <span>Configuración</span>
-                </a>
-                    -->
             </nav>
         </div>
 
@@ -167,12 +106,6 @@
                     <p>Gestión y seguimiento de registros de personal</p>
                 </div>
                 <div class="header-actions">
-                    <!--
-                    <button class="btn-notification">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-badge">3</span>
-                    </button>
-                        -->
                     <button onclick="location.href='@Url.Action("CerrarSesion", "Acceso")'" class="btn-logout">
                         <i class="fas fa-sign-out-alt"></i>
                         <span>Cerrar Sesión</span>
@@ -180,47 +113,6 @@
                 </div>
             </header>
 
-            <!-- Stats Cards
-            <div class="stats-cards">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Total Empleados</h3>
-                        <span class="stat-number">247</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Asistencias Hoy</h3>
-                        <span class="stat-number">189</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Retardos</h3>
-                        <span class="stat-number">12</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-times-circle"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Faltas</h3>
-                        <span class="stat-number">5</span>
-                    </div>
-                </div>
-            </div>
-
-            -->
             <!-- Filter Section -->
             <div class="filter-section">
                 <div class="section-header">
@@ -231,9 +123,9 @@
                 <form class="filter-form" id="buscarVacacionesForm">
                     <div class="filter-grid">
                         <div class="form-group">
-                            <label for="sucursal">Sucursal</label>
-                            <select id="sucursal" name="sucursal" class="form-select">
-                                <option value="" selected>Todas las sucursales</option>
+                            <label for="sucursal">Sucursal *</label>
+                            <select id="sucursal" name="sucursal" class="form-select" required>
+                                <option value="">Seleccione una sucursal</option>
                                 @foreach (string sucursal in sucursales)
                                 {
                                     <option value="@sucursal">@sucursal</option>
@@ -244,14 +136,14 @@
                         <div class="form-group">
                             <label for="emp">Empleado</label>
                             <select id="emp" name="emp" class="form-select">
-                                <option value="" selected>Todos los empleados</option>
+                                <option value="">Todos los empleados</option>
                             </select>
                         </div>
 
                         <div class="form-group">
                             <label for="fechaInicio">Fecha Inicio</label>
                             <div class="date-input-container">
-                                <input type="text" id="fechaInicio" name="fechaInicio" class="form-input">
+                                <input type="text" id="fechaInicio" name="fechaInicio" class="form-input datepicker" readonly>
                                 <i class="fas fa-calendar-alt"></i>
                             </div>
                         </div>
@@ -259,7 +151,7 @@
                         <div class="form-group">
                             <label for="fechaTermino">Fecha Término</label>
                             <div class="date-input-container">
-                                <input type="text" id="fechaTermino" name="fechaTermino" class="form-input">
+                                <input type="text" id="fechaTermino" name="fechaTermino" class="form-input datepicker" readonly>
                                 <i class="fas fa-calendar-alt"></i>
                             </div>
                         </div>
@@ -267,11 +159,11 @@
                         <div class="form-group">
                             <label for="lista">Estatus</label>
                             <select class="form-select" name="estatus" id="lista">
-                                <option value="" selected>Todos los estatus</option>
-                                <option>PUNTUAL</option>
-                                <option>RETARDO</option>
-                                <option>REGISTRO INCOMPLETO</option>
-                                <option>FALTA</option>
+                                <option value="">Todos los estatus</option>
+                                <option value="PUNTUAL">PUNTUAL</option>
+                                <option value="RETARDO">RETARDO</option>
+                                <option value="REGISTRO INCOMPLETO">REGISTRO INCOMPLETO</option>
+                                <option value="FALTA">FALTA</option>
                             </select>
                         </div>
 
@@ -319,12 +211,12 @@
                                     <th>SALIDA</th>
                                     <th>ESTATUS</th>
                                     <th>HRS LABORADAS</th>
-                                    <th>JUSTIFICACIÓN</th>
-                                    <th>CONTROL</th> <!-- NUEVA COLUMNA -->
+                                    <th>COMENTARIOS</th>
+                                    <th>CONTROL</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- El cuerpo de la tabla se actualizará dinámicamente con JavaScript -->
+                                <!-- Datos se cargan dinámicamente -->
                             </tbody>
                         </table>
                     </div>
@@ -333,7 +225,7 @@
                 <!-- Cards View -->
                 <div class="cards-container view-content" id="cardsView">
                     <div class="cards-grid" id="cardsGrid">
-                        <!-- Las tarjetas se generarán dinámicamente con JavaScript -->
+                        <!-- Tarjetas se cargan dinámicamente -->
                     </div>
                 </div>
             </div>
@@ -345,51 +237,43 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.4/xlsx.full.min.js"></script>
-    <script src="~/JS/script_asistenciaCORPO.js"></script>
-
-
 
     <script>
     $(document).ready(function () {
         // Inicialización del datepicker
-        var inputFechaInicio = $('#fechaInicio');
-        var inputFechaTermino = $('#fechaTermino');
-
-        var opcionesDatePicker = {
-            dayNames: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
-            dayNamesMin: ["", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
-            monthNames: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
-            monthNamesShort: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+        $('.datepicker').datepicker({
             dateFormat: 'dd/mm/yy',
-            beforeShowDay: function (date) {
-                var day = date.getDay();
-                return [(day >= 1 && day <= 6), ''];
+            dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+            monthNamesShort: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+            changeMonth: true,
+            changeYear: true,
+            yearRange: '-5:+5',
+            onSelect: function(selectedDate) {
+                var $this = $(this);
+                if (this.id === 'fechaInicio') {
+                    $('#fechaTermino').datepicker('option', 'minDate', selectedDate);
+                }
             }
-        };
-
-        inputFechaInicio.datepicker(opcionesDatePicker);
-        inputFechaTermino.datepicker(opcionesDatePicker);
-
-        inputFechaInicio.on('keydown', function (event) {
-            event.preventDefault();
-        });
-        inputFechaTermino.on('keydown', function (event) {
-            event.preventDefault();
         });
 
         // Cambio de vista
         $('.view-btn').click(function() {
             $('.view-btn').removeClass('active');
             $(this).addClass('active');
-
             var view = $(this).data('view');
             $('.view-content').removeClass('active');
             $('#' + view + 'View').addClass('active');
         });
 
-        // Resto del código JavaScript permanece igual...
+        // Cargar empleados por sucursal
         $('#sucursal').change(function () {
             var sucursal = $(this).val();
+            if (!sucursal) {
+                $('#emp').html('<option value="">Todos los empleados</option>');
+                return;
+            }
+
+            mostrarLoading("Cargando empleados...");
             $.ajax({
                 url: '@Url.Action("ObtenerEmpleadosPorSucursalAsis", "Acceso")',
                 type: 'POST',
@@ -397,395 +281,44 @@
                 success: function (empleados) {
                     var $empSelect = $('#emp');
                     $empSelect.empty();
-                    $empSelect.append('<option value="" selected>Todos los empleados</option>');
-                    $.each(empleados, function (index, empleado) {
-                        $empSelect.append('<option value="' + empleado.Nombre + '">' + empleado.Nombre + '</option>');
-                    });
+                    $empSelect.append('<option value="">Todos los empleados</option>');
+                    if (empleados && empleados.length > 0) {
+                        $.each(empleados, function (index, empleado) {
+                            $empSelect.append('<option value="' + empleado.Nombre + '">' + empleado.Nombre + '</option>');
+                        });
+                    }
+                    ocultarLoading();
                 },
-                error: function (xhr, status, error) {
-                    console.error(error);
+                error: function () {
+                    ocultarLoading();
+                    Swal.fire('Error', 'Error al cargar empleados', 'error');
                 }
             });
         });
 
-        window.filtroAsisCORPO = function() {
-            var sucursal = $('#sucursal').val();
-            var fechaInicio = $('#fechaInicio').val();
-            var fechaTermino = $('#fechaTermino').val();
-            var empNombre = $('#emp').val();
-            var estatus = $('#lista').val();
+        // Configurar fecha predeterminada (últimos 30 días)
+        var today = new Date();
+        var lastMonth = new Date();
+        lastMonth.setDate(today.getDate() - 30);
 
-            // Mostrar loading con animación
-            mostrarLoading("Buscando registros...");
-
-            $.ajax({
-                url: '@Url.Action("filtroAsisCORPO", "Acceso")',
-                type: 'POST',
-                data: {
-                    sucursal: sucursal,
-                    fechaInicio: fechaInicio,
-                    fechaTermino: fechaTermino,
-                    emp: empNombre,
-                    estatus: estatus
-                },
-                success: function (response) {
-                    actualizarTabla(response);
-                    actualizarCards(response);
-                    $('#resultsCount').text(response.length + ' registros encontrados');
-                    ocultarLoading();
-                },
-                error: function (xhr, status, error) {
-                    console.error(error);
-                    ocultarLoading();
-                    Swal.fire('Error', 'Error al realizar la búsqueda', 'error');
-                }
-            });
-        };
-
-        $('#descargarBtn').click(function () {
-            var sucursal = $('#sucursal').val();
-            var fechaInicio = $('#fechaInicio').val();
-            var fechaTermino = $('#fechaTermino').val();
-            var empNombre = $('#emp').val();
-            var estatus = $('#lista').val();
-
-            // Mostrar loading con animación
-            mostrarLoading("Generando archivo Excel...");
-
-            $.ajax({
-                url: '@Url.Action("filtroAsisCORPO", "Acceso")',
-                type: 'POST',
-                data: {
-                    sucursal: sucursal,
-                    fechaInicio: fechaInicio,
-                    fechaTermino: fechaTermino,
-                    emp: empNombre,
-                    estatus: estatus
-                },
-                success: function (response) {
-                    generarExcel(response);
-                    ocultarLoading();
-                },
-                error: function (xhr, status, error) {
-                    console.error(error);
-                    ocultarLoading();
-                    Swal.fire('Error', 'Error al generar el archivo Excel', 'error');
-                }
-            });
-        });
-
-        // Función para mostrar loading con animación
-        function mostrarLoading() {
-            // Crear overlay de loading si no existe
-            if ($('#loadingOverlay').length === 0) {
-                $('body').append(`
-                    <div id="loadingOverlay" class="loading-overlay">
-                        <div class="loading-spinner">
-                            <div class="spinner-circle"></div>
-                            <div class="spinner-text">Buscando registros...</div>
-                        </div>
-                    </div>
-                `);
-            }
-
-            $('#loadingOverlay').fadeIn(300);
-        }
-
-        // Función para ocultar loading
-        function ocultarLoading() {
-            $('#loadingOverlay').fadeOut(300, function() {
-                $(this).remove();
-            });
-        }
-
-        function generarExcel(datos) {
-            var ws = XLSX.utils.json_to_sheet(datos.map(function (item) {
-                return {
-                    'Num. Empleado': item.NUM_EMPLEADO,
-                    'Nombre': item.NOMBRE,
-                    'Fecha': item.FECHA,
-                    'Entrada': item.ENTRADA,
-                    'Salida': item.SALIDA,
-                    'Estatus': item.ESTATUS,
-                    'Horas Trabajadas': item.HORAS_TRABAJADAS,
-                    'Justificación': item.JUSTIFICACION
-                };
-            }));
-
-            var wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Reporte');
-            XLSX.writeFile(wb, 'Reporte_Asistencia.xlsx');
-        }
-
-        function actualizarTabla(resultados) {
-            var tablaBody = document.querySelector(".data-table tbody");
-            tablaBody.innerHTML = "";
-
-            resultados.forEach(function (resultado) {
-                var claseEstatus = "";
-
-                if (resultado.ESTATUS === "PUNTUAL") {
-                    claseEstatus = "status-badge status-success";
-                } else if (resultado.ESTATUS === "REGISTRO INCOMPLETO") {
-                    claseEstatus = "status-badge status-warning";
-                } else if (resultado.ESTATUS === "RETARDO") {
-                    claseEstatus = "status-badge status-danger";
-                } else if (resultado.ESTATUS === "FALTA") {
-                    claseEstatus = "status-badge status-missing";
-                }
-
-                var fila = "<tr>" +
-                    "<td>" + resultado.NUM_EMPLEADO + "</td>" +
-                    "<td>" + resultado.NOMBRE + "</td>" +
-                    "<td>" + resultado.FECHA + "</td>" +
-                    "<td>" + resultado.ENTRADA + "</td>" +
-                    "<td>" + resultado.SALIDA + "</td>" +
-                    "<td><span class='" + claseEstatus + "'>" + resultado.ESTATUS + "</span></td>" +
-                    "<td>" + resultado.HORAS_TRABAJADAS + "</td>" +
-                    "<td>" + (resultado.JUSTIFICACION || '-') + "</td>" +
-                    "<td>" +
-                    "<button class='btn-control' onclick='mostrarOpcionesControl(" + JSON.stringify(resultado).replace(/"/g, '&quot;') + ")' title='Cambiar estatus'>" +
-                    "<img src='https://img.icons8.com/3d-fluency/94/restart--v2.png' alt='Control' width='25' height='25'>" +
-                    "</button>" +
-                    "</td>" +
-                    "</tr>";
-
-                tablaBody.innerHTML += fila;
-            });
-        }
-
-        function actualizarCards(resultados) {
-            var cardsGrid = document.getElementById("cardsGrid");
-            cardsGrid.innerHTML = "";
-
-            resultados.forEach(function (resultado) {
-                var claseEstatus = "";
-
-                if (resultado.ESTATUS === "PUNTUAL") {
-                    claseEstatus = "status-success";
-                } else if (resultado.ESTATUS === "REGISTRO INCOMPLETO") {
-                    claseEstatus = "status-warning";
-                } else if (resultado.ESTATUS === "RETARDO") {
-                    claseEstatus = "status-danger";
-                } else if (resultado.ESTATUS === "FALTA") {
-                    claseEstatus = "status-missing";
-                }
-
-                var card = "<div class='attendance-card'>" +
-                    "<div class='card-header'>" +
-                    "<h3>" + resultado.NOMBRE + "</h3>" +
-                    "<span class='employee-id'>#" + resultado.NUM_EMPLEADO + "</span>" +
-                    "</div>" +
-                    "<div class='card-body'>" +
-                    "<div class='card-row'>" +
-                    "<span class='card-label'>Fecha:</span>" +
-                    "<span class='card-value'>" + resultado.FECHA + "</span>" +
-                    "</div>" +
-                    "<div class='card-row'>" +
-                    "<span class='card-label'>Horario:</span>" +
-                    "<span class='card-value'>" + resultado.ENTRADA + " - " + resultado.SALIDA + "</span>" +
-                    "</div>" +
-                    "<div class='card-row'>" +
-                    "<span class='card-label'>Horas:</span>" +
-                    "<span class='card-value'>" + resultado.HORAS_TRABAJADAS + "</span>" +
-                    "</div>" +
-                    "<div class='card-row'>" +
-                    "<span class='card-label'>Justificación:</span>" +
-                    "<span class='card-value'>" + (resultado.JUSTIFICACION || '-') + "</span>" +
-                    "</div>" +
-                    "</div>" +
-                    "<div class='card-footer " + claseEstatus + "'>" +
-                    "<span>" + resultado.ESTATUS + "</span>" +
-                    "<button class='btn-control-card' onclick='mostrarOpcionesControl(" + JSON.stringify(resultado).replace(/"/g, '&quot;') + ")' title='Cambiar estatus'>" +
-                    "<img src='https://img.icons8.com/3d-fluency/94/restart--v2.png' alt='Control' width='16' height='16'>" +
-                    "</button>" +
-                    "</div>" +
-                    "</div>";
-
-                cardsGrid.innerHTML += card;
-            });
-        }
+        $('#fechaInicio').datepicker('setDate', lastMonth);
+        $('#fechaTermino').datepicker('setDate', today);
     });
 
-    // ===== FUNCIONES GLOBALES PARA CONTROL DE REGISTROS =====
-
-    // Función para mostrar opciones de control
-        function mostrarOpcionesControl(registro) {
-            console.log("Mostrando opciones para registro:", registro);
-
-            const opciones = [
-                { valor: "VACACIONES", texto: "VACACIONES", icono: "🏖️" },
-                { valor: "PERMISO CON GOCE", texto: "PERMISO CON GOCE", icono: "📝" },
-                { valor: "PERMISO SIN GOCE", texto: "PERMISO SIN GOCE", icono: "📋" },
-                { valor: "ASISTENCIA AL IMSS", texto: "ASISTENCIA AL IMSS", icono: "🏥" },
-                { valor: "TRABAJO REMOTO EN AGENCIA", texto: "TRABAJO REMOTO EN AGENCIA", icono: "🏠" },
-                { valor: "PERMISO LLEGADA POSTERIOR", texto: "PERMISO LLEGADA POSTERIOR", icono: "⏰" },
-                { valor: "PERMISO SALIDA ANTICIPADA", texto: "PERMISO SALIDA ANTICIPADA", icono: "🚪" },
-                { valor: "FALTA", texto: "FALTA", icono: "❌" }
-            ];
-
-            let opcionesHTML = opciones.map(opcion => `
-            <div class="opcion-control" onclick="seleccionarOpcion('${opcion.valor}', '${opcion.texto}', '${opcion.icono}')">
-                <span class="opcion-icono">${opcion.icono}</span>
-                <span class="opcion-texto">${opcion.texto}</span>
-            </div>
-        `).join('');
-
-            Swal.fire({
-                title: 'Seleccionar Tipo de Incidencia',
-                html: `
-                <div class="control-modal">
-                    <div class="registro-info">
-                        <div class="info-item">
-                            <strong>Empleado:</strong> ${registro.NOMBRE}
-                        </div>
-                        <div class="info-item">
-                            <strong>Fecha:</strong> ${registro.FECHA}
-                        </div>
-                        <div class="info-item">
-                            <strong>Estatus Actual:</strong> <span class="estatus-actual">${registro.ESTATUS}</span>
-                        </div>
-                    </div>
-                    <div class="opciones-container">
-                        ${opcionesHTML}
-                    </div>
-                    <div class="selected-option" id="selectedOption" style="display: none;">
-                        <strong>Opción seleccionada:</strong> <span id="selectedOptionText"></span>
-                    </div>
-                </div>
-            `,
-                showCancelButton: true,
-                confirmButtonText: 'Guardar Cambios',
-                cancelButtonText: 'Cancelar',
-                showConfirmButton: false,
-                width: '600px',
-                didOpen: () => {
-                    // Inicializar variables globales para el modal
-                    window.opcionSeleccionada = null;
-                    window.registroActual = registro;
-                    window.selectedOptionDiv = document.getElementById('selectedOption');
-                    window.selectedOptionText = document.getElementById('selectedOptionText');
-                }
-            });
+    // Función para buscar registros
+    function filtroAsisCORPO() {
+        var sucursal = $('#sucursal').val();
+        if (!sucursal) {
+            Swal.fire('Advertencia', 'Por favor seleccione una sucursal', 'warning');
+            return;
         }
 
-    // Función para seleccionar una opción
-    function seleccionarOpcion(valor, texto, icono) {
-        window.opcionSeleccionada = valor;
-
-        // Remover selección anterior
-        document.querySelectorAll('.opcion-control').forEach(item => {
-            item.classList.remove('selected');
-        });
-
-        // Agregar selección actual
-        event.currentTarget.classList.add('selected');
-
-        // Mostrar opción seleccionada
-        window.selectedOptionText.innerHTML = `${icono} ${texto}`;
-        window.selectedOptionDiv.style.display = 'block';
-
-        // Mostrar botón de guardar
-        const confirmButton = Swal.getConfirmButton();
-        confirmButton.style.display = 'inline-block';
-
-        // Asignar función al botón de guardar
-        confirmButton.onclick = () => {
-            guardarCambiosControl(window.registroActual, valor, texto);
-        };
-    }
-
-    // Función para guardar los cambios - CORREGIDA
-    function guardarCambiosControl(registro, nuevoEstatus, textoEstatus) {
-        console.log("Guardando cambios:", { registro, nuevoEstatus });
-
-        // Cerrar el modal actual primero
-        Swal.close();
-
-        // Mostrar confirmación final
-        Swal.fire({
-            title: '¿Confirmar Cambios?',
-            html: `
-                <div class="confirmacion-cambios">
-                    <p><strong>Empleado:</strong> ${registro.NOMBRE}</p>
-                    <p><strong>Fecha:</strong> ${registro.FECHA}</p>
-                    <p><strong>Nuevo Estatus:</strong> ${textoEstatus}</p>
-                    <p class="advertencia">⚠️ Se actualizarán los campos: ENTRADA, SALIDA y HORAS LABORADAS a " - - - "</p>
-                </div>
-            `,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, Guardar Cambios',
-            cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            preConfirm: () => {
-                // Aquí es donde mostramos el loading después de confirmar
-                mostrarLoading("Actualizando registro...");
-
-                // Preparar datos para enviar al servidor
-                const datosActualizacion = {
-                    numEmpleado: registro.NUM_EMPLEADO,
-                    fecha: registro.FECHA,
-                    nuevoEstatus: nuevoEstatus,
-                    entrada: " - - - ",
-                    salida: " - - - ",
-                    horasTrabajadas: " - - - "
-                };
-
-                // Retornar la promesa del AJAX
-                return new Promise((resolve, reject) => {
-                    $.ajax({
-                        url: '@Url.Action("ActualizarRegistroControl", "Acceso")',
-                        type: 'POST',
-                        data: datosActualizacion,
-                        success: function (response) {
-                            ocultarLoading();
-                            resolve(response);
-                        },
-                        error: function (xhr, status, error) {
-                            ocultarLoading();
-                            reject(error);
-                        }
-                    });
-                });
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const response = result.value;
-
-                if (response.success) {
-                    Swal.fire({
-                        title: '¡Éxito!',
-                        text: 'Registro actualizado correctamente',
-                        icon: 'success',
-                        confirmButtonText: 'Aceptar'
-                    }).then(() => {
-                        // Recargar los datos
-                        if (typeof window.filtroAsisCORPO === 'function') {
-                            window.filtroAsisCORPO();
-                        }
-                    });
-                } else {
-                    Swal.fire('Error', response.message || 'Error al actualizar el registro', 'error');
-                }
-            }
-        }).catch((error) => {
-            Swal.fire('Error', 'Error al conectar con el servidor: ' + error, 'error');
-            console.error("Error al actualizar:", error);
-        });
-    }
-
-    // Función para descargar Excel (compatibilidad)
-    function descargarExcel() {
-        var sucursal = $('#sucursal').val();
         var fechaInicio = $('#fechaInicio').val();
         var fechaTermino = $('#fechaTermino').val();
         var empNombre = $('#emp').val();
         var estatus = $('#lista').val();
 
-        // Mostrar loading con animación
-        mostrarLoading("Generando archivo Excel...");
+        mostrarLoading("Buscando registros...");
 
         $.ajax({
             url: '@Url.Action("filtroAsisCORPO", "Acceso")',
@@ -798,61 +331,328 @@
                 estatus: estatus
             },
             success: function (response) {
-                generarExcel(response);
+                if (response && response.length > 0) {
+                    actualizarTabla(response);
+                    actualizarCards(response);
+                    $('#resultsCount').text(response.length + ' registros encontrados');
+                } else {
+                    $('.data-table tbody').html('<tr><td colspan="9" class="text-center">No se encontraron registros</td></tr>');
+                    $('#cardsGrid').html('<div class="no-results">No se encontraron registros</div>');
+                    $('#resultsCount').text('0 registros encontrados');
+                }
                 ocultarLoading();
             },
-            error: function (xhr, status, error) {
-                console.error(error);
+            error: function () {
                 ocultarLoading();
-                Swal.fire('Error', 'Error al generar el archivo Excel', 'error');
+                Swal.fire('Error', 'Error al realizar la búsqueda', 'error');
             }
         });
     }
 
-    // Funciones globales para el loading - MEJORADAS
-    function mostrarLoading(mensaje = "Procesando...") {
-        // Si ya existe un loading, lo removemos primero
-        if ($('#loadingOverlay').length > 0) {
-            $('#loadingOverlay').remove();
-        }
+    // Función para actualizar tabla
+    function actualizarTabla(resultados) {
+        var tablaBody = $(".data-table tbody");
+        tablaBody.empty();
 
-        // Crear nuevo overlay de loading
-        $('body').append(`
-            <div id="loadingOverlay" class="loading-overlay">
-                <div class="loading-spinner">
-                    <div class="spinner-circle"></div>
-                    <div class="spinner-text">${mensaje}</div>
+        $.each(resultados, function(index, resultado) {
+            var claseEstatus = "";
+            switch(resultado.ESTATUS) {
+                case "PUNTUAL": claseEstatus = "status-success"; break;
+                case "REGISTRO INCOMPLETO": claseEstatus = "status-warning"; break;
+                case "RETARDO": claseEstatus = "status-danger"; break;
+                case "FALTA": claseEstatus = "status-missing"; break;
+                default: claseEstatus = "";
+            }
+
+            var fila = '<tr>' +
+                '<td>' + (resultado.NUM_EMPLEADO || '') + '</td>' +
+                '<td>' + (resultado.NOMBRE || '') + '</td>' +
+                '<td>' + (resultado.FECHA || '') + '</td>' +
+                '<td>' + (resultado.ENTRADA || '') + '</td>' +
+                '<td>' + (resultado.SALIDA || '') + '</td>' +
+                '<td><span class="status-badge ' + claseEstatus + '">' + (resultado.ESTATUS || '') + '</span></td>' +
+                '<td>' + (resultado.HORAS_TRABAJADAS || '') + '</td>' +
+                '<td>' + (resultado.JUSTIFICACION || resultado.COMENTARIOS || '-') + '</td>' +
+                '<td>' +
+                '<button class="btn-control" onclick="mostrarOpcionesControl(\'' + resultado.NUM_EMPLEADO + '\', \'' +
+                    resultado.NOMBRE.replace(/'/g, "\\'") + '\', \'' + resultado.FECHA + '\', \'' + resultado.ESTATUS + '\')" title="Cambiar estatus">' +
+                '<img src="https://img.icons8.com/3d-fluency/94/restart--v2.png" alt="Control" width="25" height="25">' +
+                '</button>' +
+                '</td>' +
+                '</tr>';
+
+            tablaBody.append(fila);
+        });
+    }
+
+    // Función para actualizar cards
+    function actualizarCards(resultados) {
+        var cardsGrid = $("#cardsGrid");
+        cardsGrid.empty();
+
+        $.each(resultados, function(index, resultado) {
+            var claseEstatus = "";
+            switch(resultado.ESTATUS) {
+                case "PUNTUAL": claseEstatus = "status-success"; break;
+                case "REGISTRO INCOMPLETO": claseEstatus = "status-warning"; break;
+                case "RETARDO": claseEstatus = "status-danger"; break;
+                case "FALTA": claseEstatus = "status-missing"; break;
+                default: claseEstatus = "";
+            }
+
+            var card = '<div class="attendance-card">' +
+                '<div class="card-header">' +
+                '<h3>' + (resultado.NOMBRE || '') + '</h3>' +
+                '<span class="employee-id">#' + (resultado.NUM_EMPLEADO || '') + '</span>' +
+                '</div>' +
+                '<div class="card-body">' +
+                '<div class="card-row">' +
+                '<span class="card-label">Fecha:</span>' +
+                '<span class="card-value">' + (resultado.FECHA || '') + '</span>' +
+                '</div>' +
+                '<div class="card-row">' +
+                '<span class="card-label">Horario:</span>' +
+                '<span class="card-value">' + (resultado.ENTRADA || '') + ' - ' + (resultado.SALIDA || '') + '</span>' +
+                '</div>' +
+                '<div class="card-row">' +
+                '<span class="card-label">Horas:</span>' +
+                '<span class="card-value">' + (resultado.HORAS_TRABAJADAS || '') + '</span>' +
+                '</div>' +
+                '<div class="card-row">' +
+                '<span class="card-label">Comentarios:</span>' +
+                '<span class="card-value">' + (resultado.JUSTIFICACION || resultado.COMENTARIOS || '-') + '</span>' +
+                '</div>' +
+                '</div>' +
+                '<div class="card-footer ' + claseEstatus + '">' +
+                '<span>' + (resultado.ESTATUS || '') + '</span>' +
+                '<button class="btn-control-card" onclick="mostrarOpcionesControl(\'' + resultado.NUM_EMPLEADO + '\', \'' +
+                    resultado.NOMBRE.replace(/'/g, "\\'") + '\', \'' + resultado.FECHA + '\', \'' + resultado.ESTATUS + '\')" title="Cambiar estatus">' +
+                '<img src="https://img.icons8.com/3d-fluency/94/restart--v2.png" alt="Control" width="16" height="16">' +
+                '</button>' +
+                '</div>' +
+                '</div>';
+
+            cardsGrid.append(card);
+        });
+    }
+
+    // Función para mostrar opciones de control
+    function mostrarOpcionesControl(numEmpleado, nombre, fecha, estatusActual) {
+        const opciones = [
+            { valor: "VACACIONES", texto: "VACACIONES", icono: "🏖️" },
+            { valor: "PERMISO CON GOCE", texto: "PERMISO CON GOCE", icono: "📝" },
+            { valor: "PERMISO SIN GOCE", texto: "PERMISO SIN GOCE", icono: "📋" },
+            { valor: "ASISTENCIA AL IMSS", texto: "ASISTENCIA AL IMSS", icono: "🏥" },
+            { valor: "TRABAJO REMOTO EN AGENCIA", texto: "TRABAJO REMOTO EN AGENCIA", icono: "🏠" },
+            { valor: "PERMISO LLEGADA POSTERIOR", texto: "PERMISO LLEGADA POSTERIOR", icono: "⏰" },
+            { valor: "PERMISO SALIDA ANTICIPADA", texto: "PERMISO SALIDA ANTICIPADA", icono: "🚪" },
+            { valor: "FALTA", texto: "FALTA", icono: "❌" }
+        ];
+
+        let opcionesHTML = opciones.map(opcion => `
+            <div class="opcion-control" data-valor="${opcion.valor}" data-texto="${opcion.texto}" data-icono="${opcion.icono}">
+                <span class="opcion-icono">${opcion.icono}</span>
+                <span class="opcion-texto">${opcion.texto}</span>
+            </div>
+        `).join('');
+
+        Swal.fire({
+            title: 'Seleccionar Tipo de Incidencia',
+            html: `
+            <div class="control-modal">
+                <div class="registro-info">
+                    <div class="info-item">
+                        <strong>Empleado:</strong> ${nombre}
+                    </div>
+                    <div class="info-item">
+                        <strong>Fecha:</strong> ${fecha}
+                    </div>
+                    <div class="info-item">
+                        <strong>Estatus Actual:</strong> <span class="estatus-actual">${estatusActual}</span>
+                    </div>
+                </div>
+                <div class="opciones-container">
+                    ${opcionesHTML}
+                </div>
+                <div class="selected-option" id="selectedOption" style="display: none;">
+                    <strong>Opción seleccionada:</strong> <span id="selectedOptionText"></span>
                 </div>
             </div>
-        `);
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Guardar Cambios',
+            cancelButtonText: 'Cancelar',
+            showConfirmButton: false,
+            width: '600px',
+            didOpen: () => {
+                // Manejar clic en opciones
+                $('.opcion-control').on('click', function() {
+                    $('.opcion-control').removeClass('selected');
+                    $(this).addClass('selected');
 
-        // Forzar el display block
-        $('#loadingOverlay').show();
+                    const valor = $(this).data('valor');
+                    const texto = $(this).data('texto');
+                    const icono = $(this).data('icono');
+
+                    $('#selectedOptionText').html(`${icono} ${texto}`);
+                    $('#selectedOption').show();
+
+                    // Mostrar y configurar botón de guardar
+                    const confirmButton = Swal.getConfirmButton();
+                    confirmButton.style.display = 'inline-block';
+
+                    $(confirmButton).off('click').on('click', function() {
+                        guardarCambiosControl(numEmpleado, fecha, valor, texto, nombre);
+                    });
+                });
+            }
+        });
+    }
+
+    // Función para guardar cambios
+    function guardarCambiosControl(numEmpleado, fecha, nuevoEstatus, textoEstatus, nombre) {
+        Swal.close();
+
+        Swal.fire({
+            title: '¿Confirmar Cambios?',
+            html: `
+                <div class="confirmacion-cambios">
+                    <p><strong>Empleado:</strong> ${nombre}</p>
+                    <p><strong>Fecha:</strong> ${fecha}</p>
+                    <p><strong>Nuevo Estatus:</strong> ${textoEstatus}</p>
+                    <p class="advertencia">⚠️ Se actualizarán los campos: ENTRADA, SALIDA y HORAS LABORADAS a " - - - "</p>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, Guardar Cambios',
+            cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+                mostrarLoading("Actualizando registro...");
+
+                return $.ajax({
+                    url: '@Url.Action("ActualizarRegistroControl", "Acceso")',
+                    type: 'POST',
+                    data: {
+                        numEmpleado: numEmpleado,
+                        fecha: fecha,
+                        nuevoEstatus: nuevoEstatus,
+                        entrada: " - - - ",
+                        salida: " - - - ",
+                        horasTrabajadas: " - - - "
+                    },
+                    success: function(response) {
+                        return response;
+                    },
+                    error: function(xhr) {
+                        throw new Error(xhr.responseText || 'Error al actualizar');
+                    }
+                });
+            }
+        }).then((result) => {
+            ocultarLoading();
+
+            if (result.isConfirmed && result.value && result.value.success) {
+                Swal.fire({
+                    title: '¡Éxito!',
+                    text: 'Registro actualizado correctamente',
+                    icon: 'success'
+                }).then(() => {
+                    filtroAsisCORPO(); // Recargar datos
+                });
+            } else if (result.isDismissed) {
+                // Usuario canceló
+            } else {
+                Swal.fire('Error', result.value?.message || 'Error al actualizar el registro', 'error');
+            }
+        }).catch((error) => {
+            ocultarLoading();
+            Swal.fire('Error', error.message || 'Error de conexión', 'error');
+        });
+    }
+
+    // Exportar a Excel
+    $('#descargarBtn').click(function() {
+        var sucursal = $('#sucursal').val();
+        if (!sucursal) {
+            Swal.fire('Advertencia', 'Por favor seleccione una sucursal', 'warning');
+            return;
+        }
+
+        mostrarLoading("Generando archivo Excel...");
+
+        $.ajax({
+            url: '@Url.Action("filtroAsisCORPO", "Acceso")',
+            type: 'POST',
+            data: {
+                sucursal: sucursal,
+                fechaInicio: $('#fechaInicio').val(),
+                fechaTermino: $('#fechaTermino').val(),
+                emp: $('#emp').val(),
+                estatus: $('#lista').val()
+            },
+            success: function(response) {
+                if (response && response.length > 0) {
+                    generarExcel(response);
+                } else {
+                    Swal.fire('Información', 'No hay datos para exportar', 'info');
+                }
+                ocultarLoading();
+            },
+            error: function() {
+                ocultarLoading();
+                Swal.fire('Error', 'Error al generar el archivo Excel', 'error');
+            }
+        });
+    });
+
+    function generarExcel(datos) {
+        var ws = XLSX.utils.json_to_sheet(datos.map(function(item) {
+            return {
+                'Num. Empleado': item.NUM_EMPLEADO,
+                'Nombre': item.NOMBRE,
+                'Fecha': item.FECHA,
+                'Entrada': item.ENTRADA,
+                'Salida': item.SALIDA,
+                'Estatus': item.ESTATUS,
+                'Horas Trabajadas': item.HORAS_TRABAJADAS,
+                'Comentarios': item.JUSTIFICACION || item.COMENTARIOS || ''
+            };
+        }));
+
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Reporte');
+        XLSX.writeFile(wb, 'Reporte_Asistencia_' + new Date().toISOString().split('T')[0] + '.xlsx');
+    }
+
+    // Funciones de loading
+    function mostrarLoading(mensaje = "Procesando...") {
+        if ($('#loadingOverlay').length === 0) {
+            $('body').append(`
+                <div id="loadingOverlay" class="loading-overlay">
+                    <div class="loading-spinner">
+                        <div class="spinner-circle"></div>
+                        <div class="spinner-text">${mensaje}</div>
+                    </div>
+                </div>
+            `);
+        } else {
+            $('#loadingOverlay .spinner-text').text(mensaje);
+            $('#loadingOverlay').show();
+        }
     }
 
     function ocultarLoading() {
-        const loadingOverlay = $('#loadingOverlay');
-        if (loadingOverlay.length > 0) {
-            loadingOverlay.fadeOut(300, function() {
-                $(this).remove();
-            });
-        }
+        $('#loadingOverlay').fadeOut(300, function() {
+            $(this).remove();
+        });
     }
 
     // Mantener sesión activa
-    setInterval(function () {
+    setInterval(function() {
         fetch('/Acceso/KeepAlive')
-            .then(response => {
-                if (response.ok) {
-                    console.log("Sesión mantenida correctamente.");
-                }
-            })
-            .catch(error => {
-                console.error("Error de red al mantener la sesión:", error);
-            });
+            .catch(console.error);
     }, 4 * 60 * 1000);
     </script>
-
-
 </body>
 </html>

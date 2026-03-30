@@ -1,0 +1,344 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@using System.Drawing
+
+@{
+    Layout = null;
+    // Cadena de conexión a tu base de datos SQL Server
+    string connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8"
+;
+
+    // Obtener el usuario de la sesión
+    VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
+
+    // Verificar si el usuario está almacenado en la sesión
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el nombre del empleado con userWeb igual al nombre de usuario actual
+        string consultaNombre = "SELECT Nombre, Puesto, Correo FROM USUARIOS WHERE Correo = @Correo";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaNombre, connection))
+            {
+                // Asigna el parámetro @user con el nombre de usuario actual
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, muestra el nombre del empleado
+                    if (reader.Read())
+                    {
+                        gusuario.Nombre = reader["Nombre"].ToString();
+                        gusuario.Puesto = reader["Puesto"].ToString();
+                        gusuario.Correo = reader["Correo"].ToString();
+
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+
+    }
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener el ID de rol del usuario
+        string consultaIdRol = "SELECT IdRol FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consultaIdRol, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.IdRol);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna el valor a grol
+                    if (reader.Read())
+                    {
+                        gusuario.grol = reader["IdRol"].ToString();
+                    }
+                }
+            }
+        }
+    }
+
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
+        string consulta_accesos = "SELECT Accs_Inv, Accs_Asis, Accs_Reser, Accs_Fis, Accs_ReAdm, Accs_ReCom, Accs_ReGes, Accs_ReTI,Accs_RWeb FROM USUARIOS WHERE Correo = @Correo";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consulta_accesos, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@Correo", gusuario.Correo);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna los valores de Accs_Inv y Accs_Asis
+                    if (reader.Read())
+                    {
+                        gusuario.Accs_Inv = reader["Accs_Inv"].ToString();
+                        gusuario.Accs_Asis = reader["Accs_Asis"].ToString();
+                        gusuario.Accs_Reser = reader["Accs_Reser"].ToString();
+                        gusuario.Accs_Fis = reader["Accs_Fis"].ToString();
+                        gusuario.Accs_ReAdm = reader["Accs_ReAdm"].ToString();
+                        gusuario.Accs_ReCom = reader["Accs_ReCom"].ToString();
+                        gusuario.Accs_ReGes = reader["Accs_ReGes"].ToString();
+                        gusuario.Accs_ReTI = reader["Accs_ReTI"].ToString();
+                        gusuario.Accs_ReTI = reader["Accs_RWeb"].ToString();
+
+
+
+                    }
+                }
+            }
+        }
+    }
+
+
+
+
+
+
+
+    if (gusuario != null)
+    {
+        // Consulta SQL para obtener los accesos de inventario y asistencia en una sola consulta
+        string consulta_accesos = @"SELECT Accs_RCM, Accs_RCD, Accs_ERI, Accs_ERH, Accs_AVG, Accs_GP, Accs_CxCDA, Accs_CxCC, 
+                                     Accs_CxPDA, Accs_CxPC, Accs_RM, Accs_IDA, Accs_IDF, Accs_NMA, Accs_PAI, Accs_II, Accs_IPA,
+                                        Accs_LIC, Accs_DG, Accs_PPS, Accs_LTC, Accs_PLNN,Accs_RWeb FROM USUARIOS WHERE NumEmpleado = @NumEmpleado";
+
+        // Crear una conexión a la base de datos
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            // Abre la conexión
+            connection.Open();
+
+            // Crea un comando para ejecutar la consulta SQL
+            using (SqlCommand command = new SqlCommand(consulta_accesos, connection))
+            {
+                // Asigna el parámetro @NumEmpleado con el valor de NumEmpleado del usuario actual
+                command.Parameters.AddWithValue("@NumEmpleado", gusuario.NumEmpleado);
+
+                // Ejecuta la consulta y obtiene los resultados
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    // Si se encuentra un resultado, asigna los valores de los accesos
+                    if (reader.Read())
+                    {
+                        gusuario.Accs_RCM = reader["Accs_RCM"].ToString();
+                        gusuario.Accs_RCD = reader["Accs_RCD"].ToString();
+                        gusuario.Accs_ERI = reader["Accs_ERI"].ToString();
+                        gusuario.Accs_ERH = reader["Accs_ERH"].ToString();
+                        gusuario.Accs_AVG = reader["Accs_AVG"].ToString();
+                        gusuario.Accs_GP = reader["Accs_GP"].ToString();
+                        gusuario.Accs_CxCDA = reader["Accs_CxCDA"].ToString();
+                        gusuario.Accs_CxCC = reader["Accs_CxCC"].ToString();
+                        gusuario.Accs_CxPDA = reader["Accs_CxPDA"].ToString();
+                        gusuario.Accs_CxPC = reader["Accs_CxPC"].ToString();
+                        gusuario.Accs_RM = reader["Accs_RM"].ToString();
+                        gusuario.Accs_IDA = reader["Accs_IDA"].ToString();
+                        gusuario.Accs_IDF = reader["Accs_IDF"].ToString();
+                        gusuario.Accs_NMA = reader["Accs_NMA"].ToString();
+                        gusuario.Accs_PAI = reader["Accs_PAI"].ToString();
+                        gusuario.Accs_II = reader["Accs_II"].ToString();
+                        gusuario.Accs_IPA = reader["Accs_IPA"].ToString();
+                        gusuario.Accs_LIC = reader["Accs_LIC"].ToString();
+                        gusuario.Accs_DG = reader["Accs_DG"].ToString();
+                        gusuario.Accs_PPS = reader["Accs_PPS"].ToString();
+                        gusuario.Accs_LTC = reader["Accs_LTC"].ToString();
+                        gusuario.Accs_PLNN = reader["Accs_PLNN"].ToString();
+                        gusuario.Accs_PLNN = reader["Accs_RWeb"].ToString();
+
+                    }
+                }
+            }
+        }
+    }
+
+
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/CSS/Style_MenuBI.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+
+
+
+    <link rel="icon" type="image/png" href="https://web.alden.mx/Imagenes/AldenIcono.png">
+
+
+    <title>Menú</title>
+</head>
+<body>
+
+    
+
+    <div class="encabezado">
+        <img class="logo" onclick="location.href='@Url.Action("Menu", "Acceso")'"
+             src="~/IMAGENES/AldenLogoBlanco.png" alt="">
+    </div>
+
+    <div class="main-content">
+
+        <div class="main-content">
+            <div class="container">
+                <div class="caja">
+                    <div class="card current--card" id="card-admin" data-action="#">
+                        <div class="card-body">
+                            <img width="64" height="64" src="/IMAGENES/administracion.png" data-hover="/IMAGENES/administracion_blanco.png" alt="ADMINISTRACION" />
+                            <h2>ADMINISTRACIÓN</h2>
+                        </div>
+                    </div>
+                    <div class="card next--card" id="card-comercial" data-action="#">
+                        <div class="card-body">
+                            <img width="64" height="64" src="/IMAGENES/comercial.png" data-hover="/IMAGENES/comercial_blanco.png" alt="COMERCIAL" />
+                            <h2>COMERCIAL</h2>
+                        </div>
+                    </div>
+                    <div class="card previous--card" id="NMA" data-action="#">
+                        <div class="card-body">
+                            <img width="64" height="64" src="/IMAGENES/gestion_humana.png" data-hover="/IMAGENES/gestion_humana_white.png" alt="GESTION HUMANA" />
+                            <h2>GESTIÓN HUMANA</h2>
+                        </div>
+                    </div>
+                    <div class="card next2--card" id="card-sistemas" data-action="#">
+                        <div class="card-body">
+                            <img width="64" height="64" src="/IMAGENES/sistemas.png" data-hover="/IMAGENES/sistemas_white.png" alt="SISTEMAS TI" />
+                            <h2>SISTEMAS TI</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+
+    <!-- Modales vacíos que se llenarán dinámicamente -->
+    <div id="administracion" class="modal">
+        <div class="modal-content">
+            <span class="close3">&times;</span>
+            <div class="modal-buttons-container"></div>
+        </div>
+    </div>
+
+    <div id="comercial" class="modal">
+        <div class="modal-content">
+            <span class="spanCo">&times;</span>
+            <div class="modal-buttons-container"></div>
+        </div>
+    </div>
+
+    <div id="sistemas" class="modal">
+        <div class="modal-content">
+            <span class="spanTI">&times;</span>
+            <div class="modal-buttons-container"></div>
+        </div>
+    </div>
+
+    <div id="gestion-humana" class="modal">
+        <div class="modal-content">
+            <span class="spanGH">&times;</span>
+            <div class="modal-buttons-container"></div>
+        </div>
+    </div>
+
+
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <script src='https://unpkg.com/imagesloaded@4/imagesloaded.pkgd.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.3.3/gsap.min.js'></script>
+
+    <script src="~/JS/script_menuBI.js"></script>
+
+
+    <script>
+        var gusuarioAccs_ReAdm = "@(gusuario != null ? gusuario.Accs_ReAdm : "")";
+        var gusuarioAccs_ReCom = "@(gusuario != null ? gusuario.Accs_ReCom : "")";
+        var gusuarioAccs_ReGes = "@(gusuario != null ? gusuario.Accs_ReGes : "")";
+        var gusuarioAccs_ReTI = "@(gusuario != null ? gusuario.Accs_ReTI : "")";
+
+        var gusuarioRCM = "@(gusuario != null ? gusuario.Accs_RCM : "")";
+        var gusuarioRCD = "@(gusuario != null ? gusuario.Accs_RCD : "")";
+        var gusuarioERI = "@(gusuario != null ? gusuario.Accs_ERI : "")";
+        var gusuarioERH = "@(gusuario != null ? gusuario.Accs_ERH : "")";
+        var gusuarioAVG = "@(gusuario != null ? gusuario.Accs_AVG : "")";
+        var gusuarioGP = "@(gusuario != null ? gusuario.Accs_GP : "")";
+        var gusuarioCxCDA = "@(gusuario != null ? gusuario.Accs_CxCDA : "")";
+        var gusuarioCxCC = "@(gusuario != null ? gusuario.Accs_CxCC : "")";
+        var gusuarioCxPDA = "@(gusuario != null ? gusuario.Accs_CxPDA : "")";
+        var gusuarioRM = "@(gusuario != null ? gusuario.Accs_RM : "")";
+        var gusuarioIDA = "@(gusuario != null ? gusuario.Accs_IDA : "")";
+        var gusuarioIDF = "@(gusuario != null ? gusuario.Accs_IDF : "")";
+        var gusuarioPAI = "@(gusuario != null ? gusuario.Accs_PAI : "")";
+        var gusuarioII = "@(gusuario != null ? gusuario.Accs_II : "")";
+        var gusuarioIPA = "@(gusuario != null ? gusuario.Accs_IPA : "")";
+        var gusuarioNMA = "@(gusuario != null ? gusuario.Accs_NMA : "")";
+        var gusuarioLIC = "@(gusuario != null ? gusuario.Accs_LIC : "")";
+        var gusuarioDG = "@(gusuario != null ? gusuario.Accs_DG : "")";
+        var gusuarioPPS = "@(gusuario != null ? gusuario.Accs_PPS : "")";
+        var gusuarioLTC = "@(gusuario != null ? gusuario.Accs_LTC : "")";
+        var gusuarioPLNN = "@(gusuario != null ? gusuario.Accs_PLNN : "")";
+      
+
+        var gusuarioCxCC = "@(gusuario != null ? gusuario.Accs_CxCC : "")";
+
+        var guserEmail = "@(gusuario != null ? gusuario.Correo : "")";
+
+        setInterval(function () {
+            console.log("Enviando solicitud para mantener la sesión activa...");
+            fetch('/Acceso/KeepAlive')
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Sesión mantenida correctamente.");
+                    } else {
+                        console.warn("Error al mantener la sesión:", response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error de red al mantener la sesión:", error);
+                });
+        }, 4 * 60 * 1000); // Cada 5 minutos
+
+    </script>
+
+</body>
+</html>

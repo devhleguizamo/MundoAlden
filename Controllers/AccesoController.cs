@@ -25,11 +25,11 @@ namespace VACASIS_ALDEN.Controllers
     {
 
 
-        private static readonly string _connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8";
+        private static readonly string _connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8;MultipleActiveResultSets=True;TrustServerCertificate=True;";
         //private static readonly string _connectionString2 = @"Data Source=192.168.101.52,1433;User ID=sa;Password=xmYmKg94zOuru8;Initial Catalog=ALDENWEB;MultipleActiveResultSets=True;TrustServerCertificate=True;";
-        private static readonly string _connectionString2 = @"Data Source=46.250.171.253;Initial Catalog=AldenBI;User ID=sa;Password=xmYmKg94zOuru8";
+        private static readonly string _connectionString2 = @"Data Source=46.250.171.253;Initial Catalog=AldenBI;User ID=sa;Password=xmYmKg94zOuru8;MultipleActiveResultSets=True;TrustServerCertificate=True;";
 
-        private static readonly string _connectionString3 = @"Data Source=46.250.171.253;Initial Catalog=AldenBI;User ID=sa;Password=xmYmKg94zOuru8";
+        private static readonly string _connectionString3 = @"Data Source=46.250.171.253;Initial Catalog=AldenBI;User ID=sa;Password=xmYmKg94zOuru8;MultipleActiveResultSets=True;TrustServerCertificate=True;";
         
 
         [HttpGet]
@@ -422,6 +422,27 @@ namespace VACASIS_ALDEN.Controllers
             return View();
         }
 
+        public ActionResult Monitor_Intelisis()
+        {
+            return View();
+        }
+
+        public ActionResult Herramientas(string nombre)
+        {
+            if (!string.IsNullOrEmpty(nombre))
+            {
+                ViewBag.NombreUsuario = nombre;
+                ViewData["NombreUsuario"] = nombre;;
+            }
+
+            return View();
+        }
+
+        public ActionResult FirmaD()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         public JsonResult fiscal(string empresa, int ejercicio, int periodo, string reporte)
@@ -506,6 +527,18 @@ namespace VACASIS_ALDEN.Controllers
                 else if (reporte == "Modulos")
                 {
                     query = "SELECT * FROM AldenDWHFiscal WHERE dempresa = @Empresa";
+                }
+                else if (reporte == "Emitidas")
+                {
+                    query = "SELECT * FROM Emitidas WHERE empresa = @Empresa";
+                }
+                else if (reporte == "Pagos")
+                {
+                    query = "SELECT * FROM Pagos WHERE empresa = @Empresa";
+                }
+                else if (reporte == "PendTimbrar")
+                {
+                    query = "SELECT * FROM PendientesTimbrar WHERE empresa = @Empresa";
                 }
                 else
                 {
@@ -2051,7 +2084,6 @@ namespace VACASIS_ALDEN.Controllers
 
 
 
-
         [HttpPost]
         public ActionResult buscarFechaAsis(string NumEmpleado, string fechaInicio, string fechaTermino)
         {
@@ -2061,14 +2093,37 @@ namespace VACASIS_ALDEN.Controllers
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 // Ajusta la consulta para filtrar por un rango de fechas
-                string sql = @"SELECT ID, NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS FROM AsistenciaInfo WHERE FECHA >= @FechaInicio AND FECHA <= @FechaTermino AND NUM_EMPLEADO = @NumEmpleado";
+                string sql = @"SELECT ID, NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS 
+                      FROM AsistenciaInfo 
+                      WHERE FECHA >= @FechaInicio AND FECHA <= @FechaTermino 
+                      AND NUM_EMPLEADO = @NumEmpleado 
+                      ORDER BY FECHA DESC";
 
                 using (SqlCommand command = new SqlCommand(sql, connection))
                 {
+                    // Convertir las fechas de formato "dd/MM/yyyy" a "yyyy-MM-dd"
+                    DateTime fechaInicioConvertida;
+                    DateTime fechaTerminoConvertida;
+
+                    if (!DateTime.TryParseExact(fechaInicio, "d/M/yyyy",
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.None, out fechaInicioConvertida))
+                    {
+                        // Si falla el primer formato, intentar con otro
+                        fechaInicioConvertida = DateTime.Parse(fechaInicio);
+                    }
+
+                    if (!DateTime.TryParseExact(fechaTermino, "d/M/yyyy",
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.None, out fechaTerminoConvertida))
+                    {
+                        fechaTerminoConvertida = DateTime.Parse(fechaTermino);
+                    }
+
                     // Asegúrate de que los parámetros se agregan correctamente
                     command.Parameters.AddWithValue("@NumEmpleado", NumEmpleado);
-                    command.Parameters.AddWithValue("@FechaInicio", fechaInicio);
-                    command.Parameters.AddWithValue("@FechaTermino", fechaTermino);
+                    command.Parameters.AddWithValue("@FechaInicio", fechaInicioConvertida.ToString("yyyy-MM-dd"));
+                    command.Parameters.AddWithValue("@FechaTermino", fechaTerminoConvertida.ToString("yyyy-MM-dd"));
 
                     connection.Open();
                     using (SqlDataReader reader = command.ExecuteReader())
@@ -2077,13 +2132,24 @@ namespace VACASIS_ALDEN.Controllers
                         {
                             Tabla_asistenciaControl asistencia = new Tabla_asistenciaControl();
 
-                            asistencia.ID = reader["ESTATUS"].ToString();
+                            // CORRECCIÓN: Cambiar reader["ESTATUS"] por reader["ID"]
+                            asistencia.ID = reader["ID"].ToString();
                             asistencia.NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString();
                             asistencia.NOMBRE = reader["NOMBRE"].ToString();
-                            asistencia.FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd");
-                            asistencia.ENTRADA = reader["ENTRADA"].ToString();
-                            asistencia.SALIDA = reader["SALIDA"].ToString();
-                            asistencia.ESTATUS = reader["ESTATUS"].ToString();
+
+                            // Convertir a DateTime seguro
+                            if (reader["FECHA"] != DBNull.Value)
+                            {
+                                asistencia.FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd");
+                            }
+                            else
+                            {
+                                asistencia.FECHA = "";
+                            }
+
+                            asistencia.ENTRADA = reader["ENTRADA"]?.ToString() ?? "";
+                            asistencia.SALIDA = reader["SALIDA"]?.ToString() ?? "";
+                            asistencia.ESTATUS = reader["ESTATUS"]?.ToString() ?? "";
 
                             resultados.Add(asistencia);
                         }
@@ -2093,7 +2159,6 @@ namespace VACASIS_ALDEN.Controllers
 
             return Json(resultados);
         }
-
 
 
 
@@ -2278,120 +2343,104 @@ namespace VACASIS_ALDEN.Controllers
         }
 
 
-
-
-
-
         [HttpPost]
         public ActionResult filtroAsisCORPO(string sucursal, string fechaInicio, string fechaTermino, string emp, string estatus)
         {
-            string connectionString = _connectionString;
+            if (string.IsNullOrEmpty(sucursal))
+                return Json(new List<Tabla_asistenciaControlGH>());
 
+            string connectionString = _connectionString;
             List<Tabla_asistenciaControlGH> resultados = new List<Tabla_asistenciaControlGH>();
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                // Construir la consulta base
-                string sql = @"SELECT NUM_EMPLEADO, NOMBRE, FECHA, ENTRADA, SALIDA, ESTATUS, HORAS_TRABAJADAS, COMENTARIOS FROM AsistenciaInfo";
+                StringBuilder sql = new StringBuilder(@"
+                    SELECT 
+                        NUM_EMPLEADO, 
+                        NOMBRE, 
+                        FECHA, 
+                        ENTRADA, 
+                        SALIDA, 
+                        ESTATUS, 
+                        HORAS_TRABAJADAS, 
+                        COMENTARIOS
+                    FROM AsistenciaInfo
+                    WHERE SUCURSAL = @Sucursal");
 
-                // Lista de parámetros SQL
-                List<SqlParameter> parameters = new List<SqlParameter>();
+                List<SqlParameter> parameters = new List<SqlParameter>
+        {
+            new SqlParameter("@Sucursal", SqlDbType.NVarChar, 100) { Value = sucursal }
+        };
 
-                // Forma 1: Búsqueda solo por fechas
-                if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
+                if (!string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino))
                 {
-                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
-                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
-                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
-                }
-                // Forma 2: Búsqueda solo por estatus
-                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
-                {
-                    sql += " WHERE SUCURSAL = @Sucursal AND ESTATUS = @Estatus";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
-                    parameters.Add(new SqlParameter("@Estatus", estatus));
-                }
-                // Forma 3: Búsqueda por fechas y estatus
-                else if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
-                {
-                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
-                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
-                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
-                    parameters.Add(new SqlParameter("@Estatus", estatus));
-                }
-                // Forma 4: Búsqueda solo por nombre del empleado
-                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
-                {
-                    sql += " WHERE SUCURSAL = @Sucursal AND NOMBRE = @EmpNombre";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
-                    parameters.Add(new SqlParameter("@EmpNombre", emp));
-                }
-                // Forma 5: Búsqueda por fechas, estatus y nombre del empleado
-                else if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
-                {
-                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND ESTATUS = @Estatus AND NOMBRE = @EmpNombre";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
-                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
-                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
-                    parameters.Add(new SqlParameter("@Estatus", estatus));
-                    parameters.Add(new SqlParameter("@EmpNombre", emp));
-                }
-                // Forma 6: Búsqueda por fechas y nombre del empleado (sin estatus)
-                else if (!string.IsNullOrEmpty(sucursal) && !string.IsNullOrEmpty(fechaInicio) && !string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
-                {
-                    sql += " WHERE SUCURSAL = @Sucursal AND FECHA BETWEEN @FechaInicio AND @FechaTermino AND NOMBRE = @EmpNombre";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
-                    parameters.Add(new SqlParameter("@FechaInicio", fechaInicio));
-                    parameters.Add(new SqlParameter("@FechaTermino", fechaTermino));
-                    parameters.Add(new SqlParameter("@EmpNombre", emp));
-                }
-                // Forma 7: Búsqueda por estatus y nombre del empleado (sin fechas)
-                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && !string.IsNullOrEmpty(estatus) && !string.IsNullOrEmpty(emp))
-                {
-                    sql += " WHERE SUCURSAL = @Sucursal AND ESTATUS = @Estatus AND NOMBRE = @EmpNombre";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
-                    parameters.Add(new SqlParameter("@Estatus", estatus));
-                    parameters.Add(new SqlParameter("@EmpNombre", emp));
-                }
-                // Forma 8: Búsqueda solo por sucursal
-                else if (!string.IsNullOrEmpty(sucursal) && string.IsNullOrEmpty(fechaInicio) && string.IsNullOrEmpty(fechaTermino) && string.IsNullOrEmpty(estatus) && string.IsNullOrEmpty(emp))
-                {
-                    sql += " WHERE SUCURSAL = @Sucursal";
-                    parameters.Add(new SqlParameter("@Sucursal", sucursal));
+                    sql.Append(" AND FECHA BETWEEN @FechaInicio AND @FechaTermino");
+                    parameters.Add(new SqlParameter("@FechaInicio", SqlDbType.Date) { Value = DateTime.Parse(fechaInicio).Date });
+                    parameters.Add(new SqlParameter("@FechaTermino", SqlDbType.Date) { Value = DateTime.Parse(fechaTermino).Date });
                 }
 
-                sql += " ORDER BY FECHA DESC";
-
-                using (SqlCommand command = new SqlCommand(sql, connection))
+                if (!string.IsNullOrEmpty(estatus))
                 {
+                    sql.Append(" AND ESTATUS = @Estatus");
+                    parameters.Add(new SqlParameter("@Estatus", SqlDbType.NVarChar, 50) { Value = estatus });
+                }
+
+                if (!string.IsNullOrEmpty(emp))
+                {
+                    sql.Append(" AND NOMBRE LIKE @EmpNombre");
+                    parameters.Add(new SqlParameter("@EmpNombre", SqlDbType.NVarChar, 200) { Value = emp + "%" });
+                }
+
+                sql.Append(" ORDER BY FECHA DESC");
+
+                using (SqlCommand command = new SqlCommand(sql.ToString(), connection))
+                {
+                    command.CommandTimeout = 60;
                     command.Parameters.AddRange(parameters.ToArray());
 
                     connection.Open();
-                    using (SqlDataReader reader = command.ExecuteReader())
+
+                    using (SqlDataReader reader = command.ExecuteReader(CommandBehavior.SequentialAccess))
                     {
+                        // OPTIMIZACIÓN CLAVE: Obtener ordinales una sola vez
+                        int numEmpleadoOrd = reader.GetOrdinal("NUM_EMPLEADO");
+                        int nombreOrd = reader.GetOrdinal("NOMBRE");
+                        int fechaOrd = reader.GetOrdinal("FECHA");
+                        int entradaOrd = reader.GetOrdinal("ENTRADA");
+                        int salidaOrd = reader.GetOrdinal("SALIDA");
+                        int estatusOrd = reader.GetOrdinal("ESTATUS");
+                        int horasOrd = reader.GetOrdinal("HORAS_TRABAJADAS");
+                        int comentariosOrd = reader.GetOrdinal("COMENTARIOS");
+
+                        // Pre-asignar capacidad si esperas muchos resultados
+                        int estimatedCapacity = 1000;
+                        resultados = new List<Tabla_asistenciaControlGH>(estimatedCapacity);
+
                         while (reader.Read())
                         {
-                            Tabla_asistenciaControlGH asistencia = new Tabla_asistenciaControlGH
+                            resultados.Add(new Tabla_asistenciaControlGH
                             {
-                                NUM_EMPLEADO = reader["NUM_EMPLEADO"].ToString(),
-                                NOMBRE = reader["NOMBRE"].ToString(),
-                                FECHA = Convert.ToDateTime(reader["FECHA"]).ToString("yyyy-MM-dd"),
-                                ENTRADA = reader["ENTRADA"].ToString(),
-                                SALIDA = reader["SALIDA"].ToString(),
-                                ESTATUS = reader["ESTATUS"].ToString(),
-                                HORAS_TRABAJADAS = reader["HORAS_TRABAJADAS"].ToString(),
-                                JUSTIFICACION = reader["COMENTARIOS"].ToString() // Mapeando COMENTARIOS a JUSTIFICACION
-                            };
-
-                            resultados.Add(asistencia);
+                                NUM_EMPLEADO = reader.IsDBNull(numEmpleadoOrd) ? string.Empty : reader.GetString(numEmpleadoOrd),
+                                NOMBRE = reader.IsDBNull(nombreOrd) ? string.Empty : reader.GetString(nombreOrd),
+                                FECHA = reader.IsDBNull(fechaOrd) ? string.Empty : reader.GetDateTime(fechaOrd).ToString("yyyy-MM-dd"),
+                                ENTRADA = reader.IsDBNull(entradaOrd) ? string.Empty : reader.GetString(entradaOrd),
+                                SALIDA = reader.IsDBNull(salidaOrd) ? string.Empty : reader.GetString(salidaOrd),
+                                ESTATUS = reader.IsDBNull(estatusOrd) ? string.Empty : reader.GetString(estatusOrd),
+                                HORAS_TRABAJADAS = reader.IsDBNull(horasOrd) ? string.Empty : reader.GetString(horasOrd),
+                                JUSTIFICACION = reader.IsDBNull(comentariosOrd) ? string.Empty : reader.GetString(comentariosOrd)
+                            });
                         }
                     }
                 }
             }
 
-            return Json(resultados);
+            // OPTIMIZACIÓN: Usar MaxJsonLength para evitar errores con datos grandes
+            return new JsonResult
+            {
+                Data = resultados,
+                JsonRequestBehavior = JsonRequestBehavior.AllowGet,
+                MaxJsonLength = int.MaxValue
+            };
         }
 
 
@@ -9521,13 +9570,249 @@ namespace VACASIS_ALDEN.Controllers
 
             return Json(registros, JsonRequestBehavior.AllowGet);
         }
+
+
+
+
+        [HttpPost]
+        public ActionResult GetCandadosData(string filtro = "xpAntesAfectar")
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString2))
+                {
+                    // Consulta específica para las columnas que necesitas
+                    string sql = @"
+                    SELECT 
+                        Agencia,
+                        Nombre,
+                        FechaModificacion
+                    FROM Candados 
+                    WHERE Nombre = @Nombre 
+                    ORDER BY FechaModificacion DESC";
+
+                    using (SqlCommand command = new SqlCommand(sql, connection))
+                    {
+                        command.Parameters.AddWithValue("@Nombre", filtro);
+
+                        connection.Open();
+
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            // Obtener los nombres de las columnas
+                            var headers = new List<string>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                headers.Add(reader.GetName(i));
+                            }
+
+                            // Obtener los datos
+                            var data = new List<Dictionary<string, object>>();
+
+                            while (reader.Read())
+                            {
+                                var row = new Dictionary<string, object>();
+
+                                foreach (var header in headers)
+                                {
+                                    if (reader[header] != DBNull.Value)
+                                    {
+                                        // Manejar fechas específicamente para formato JSON
+                                        if (reader[header] is DateTime dateValue)
+                                        {
+                                            // Convertir a formato JSON "/Date(timestamp)/"
+                                            long timestamp = (long)(dateValue.ToUniversalTime()
+                                                - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                                            row[header] = $"/Date({timestamp})/";
+                                        }
+                                        else
+                                        {
+                                            row[header] = reader[header];
+                                        }
+                                    }
+                                    else
+                                    {
+                                        row[header] = null;
+                                    }
+                                }
+
+                                data.Add(row);
+                            }
+
+                            return Json(new
+                            {
+                                success = true,
+                                headers = headers,
+                                data = data,
+                                timestamp = DateTime.Now,
+                                totalRecords = data.Count
+                            }, JsonRequestBehavior.AllowGet);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    error = ex.Message,
+                    timestamp = DateTime.Now
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Método alternativo si quieres convertir las fechas en el servidor
+        [HttpPost]
+        public ActionResult GetCandadosDataFormatted(string filtro = "xpAntesAfectar")
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString2))
+                {
+                    string sql = @"
+                    SELECT 
+                        Agencia,
+                        Nombre,
+                        FechaModificacion
+                    FROM Candados 
+                    WHERE Nombre = @Nombre 
+                    ORDER BY FechaModificacion DESC";
+
+                    using (SqlCommand command = new SqlCommand(sql, connection))
+                    {
+                        command.Parameters.AddWithValue("@Nombre", filtro);
+
+                        connection.Open();
+
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            var headers = new List<string> { "Agencia", "Nombre", "FechaModificacion" };
+                            var data = new List<Dictionary<string, object>>();
+
+                            while (reader.Read())
+                            {
+                                var row = new Dictionary<string, object>();
+
+                                // Agencia
+                                row["Agencia"] = reader["Agencia"] != DBNull.Value ?
+                                    reader["Agencia"].ToString() : null;
+
+                                // Nombre
+                                row["Nombre"] = reader["Nombre"] != DBNull.Value ?
+                                    reader["Nombre"].ToString() : null;
+
+                                // FechaModificacion - formateada directamente
+                                if (reader["FechaModificacion"] != DBNull.Value)
+                                {
+                                    DateTime fecha = Convert.ToDateTime(reader["FechaModificacion"]);
+                                    row["FechaModificacion"] = fecha.ToString("yyyy-MM-dd HH:mm:ss.fff");
+                                }
+                                else
+                                {
+                                    row["FechaModificacion"] = null;
+                                }
+
+                                data.Add(row);
+                            }
+
+                            return Json(new
+                            {
+                                success = true,
+                                headers = headers,
+                                data = data,
+                                timestamp = DateTime.Now.ToString("HH:mm:ss"),
+                                totalRecords = data.Count
+                            }, JsonRequestBehavior.AllowGet);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    error = ex.Message,
+                    timestamp = DateTime.Now.ToString("HH:mm:ss")
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+        [HttpGet]
+        public ActionResult TieneAccesoHerramienta(string herramienta, string usuarioNombre)
+        {
+            bool tieneAcceso = false;
+
+            try
+            {
+                // 🔐 Prioridad 1: Usar el nombre pasado como parámetro
+                // Prioridad 2: Obtener de la sesión
+                string usuario = !string.IsNullOrEmpty(usuarioNombre)
+                    ? usuarioNombre
+                    : Session["Usuario"]?.ToString();
+
+                if (string.IsNullOrEmpty(usuario) || string.IsNullOrEmpty(herramienta))
+                {
+                    return Json(new { tieneAcceso = false }, JsonRequestBehavior.AllowGet);
+                }
+
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    string sql = $@"
+                SELECT {herramienta}
+                FROM USUARIOS
+                WHERE Correo = @Usuario
+            ";
+
+                    using (SqlCommand command = new SqlCommand(sql, connection))
+                    {
+                        command.Parameters.AddWithValue("@Usuario", usuario);
+
+                        connection.Open();
+
+                        object result = command.ExecuteScalar();
+
+                        if (result != null && result != DBNull.Value)
+                        {
+                            // CORRECCIÓN: Convertir "ACCESO" a true
+                            if (result.ToString().Trim().ToUpper() == "ACCESO")
+                            {
+                                tieneAcceso = true;
+                            }
+                            else
+                            {
+                                // Por si acaso también acepta valores booleanos
+                                tieneAcceso = Convert.ToBoolean(result);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // 🔴 Loguear error (opcional)
+                // Logger.Error(ex);
+                tieneAcceso = false;
+            }
+
+            return Json(new { tieneAcceso }, JsonRequestBehavior.AllowGet);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
     }
-
-
-
-
-
-
 
 
 
@@ -9543,104 +9828,7 @@ namespace VACASIS_ALDEN.Controllers
         public string Motivo { get; set; }
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

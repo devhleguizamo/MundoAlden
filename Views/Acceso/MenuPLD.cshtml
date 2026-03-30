@@ -5,8 +5,8 @@
 @{
     Layout = null;
     // Cadena de conexión a tu base de datos SQL Server
-    string connectionString = @"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"
-;
+    string connectionString = @"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8;MultipleActiveResultSets=True;TrustServerCertificate=True;";
+    ;
 
     // Obtener el usuario de la sesión
     VACASIS_ALDEN.Models.Usuarios gusuario = HttpContext.Current.Session["UsuarioActual"] as VACASIS_ALDEN.Models.Usuarios;
@@ -118,7 +118,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="~/CSS/Style_MenuBI.css">
+    <link rel="stylesheet" href="~/CSS/Style_MenuPLD.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
 
     <script src="~/JS/script_menuPLD.js"></script>
@@ -209,6 +209,12 @@
                             <h2>LISTAS NEGRAS</h2>
                         </div>
                     </div>
+                    <div class="card current--card" id="card-dealer" data-action="#">
+                        <div class="card-body">
+                            <img width="64" height="64" src="/IMAGENES/Documentos_black.png" data-hover="/IMAGENES/Documentos_white.png" alt="DEALER GEEK" />
+                            <h2>DEALER GEEK</h2>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -222,17 +228,17 @@
 
                     <div class="button-group">
                         <h2>RESGUARDO</h2>
-                        <button id="lav2024">
-                            <img src="~/IMAGENES/resguardo_black.png" data-hover="/IMAGENES/resguardo_white.png" alt="analytics" width="30" height="30">
-                            Prevención de Lavado 2024.
-                        </button>
                         <button id="his2013">
                             <img src="~/IMAGENES/historico_black.png" data-hover="/IMAGENES/historico_white.png" alt="budget" width="30" height="30">
                             Históricos 2013-2016
                         </button>
+                        <button id="lav2024">
+                            <img src="~/IMAGENES/resguardo_black.png" data-hover="/IMAGENES/resguardo_white.png" alt="analytics" width="30" height="30">
+                            Historico 2017-2024.
+                        </button>
                         <button id="his2017">
                             <img src="~/IMAGENES/historico_black.png" data-hover="/IMAGENES/historico_white.png" alt="budget" width="30" height="30">
-                            Histórico 2017
+                            Nueva Estructura
                         </button>
                     </div>
                 </div>

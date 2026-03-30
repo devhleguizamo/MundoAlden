@@ -70,7 +70,7 @@ namespace VACASIS_ALDEN.Logica
 
         public bool CorreoExiste(string correo)
         {
-            using (SqlConnection conexion = new SqlConnection(@"Data Source=189.203.198.23;Initial Catalog=ALDENWEB;User ID=sa;Password=@ld3n"))
+            using (SqlConnection conexion = new SqlConnection(@"Data Source=46.250.171.253;Initial Catalog=ALDENWEB;User ID=sa;Password=xmYmKg94zOuru8"))
             {
                 string query = "SELECT COUNT(*) FROM USUARIOS WHERE Correo = @Correo";
                 SqlCommand cmd = new SqlCommand(query, conexion);

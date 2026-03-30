@@ -1,0 +1,247 @@
+﻿/* =========================
+   TIPOGRAFÍA
+========================= */
+@font-face {
+    font-family: 'Avenir Book';
+    src: url('/Tipografia/avenir-book.woff2') format('woff2'), url('/Tipografia/Avenir-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Avenir Book', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* =========================
+   VARIABLES NEO
+========================= */
+:root {
+    --neo-primary: #0066FF;
+    --neo-secondary: #00D4FF;
+    --neo-accent: #FF0080;
+    --neo-black: #0A0A0F;
+    --neo-dark: #1A1A2E;
+    --neo-gray: #4A4A6A;
+    --neo-light: #8B8BA6;
+    --neo-white: #FFFFFF;
+    --gradient-primary: linear-gradient(135deg, var(--neo-primary), var(--neo-secondary));
+    --gradient-dark: linear-gradient(135deg, var(--neo-dark), var(--neo-black));
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+    --shadow-md: 0 10px 30px rgba(0,0,0,.25);
+    --shadow-xl: 0 25px 60px rgba(0,0,0,.45);
+    --radius-lg: 22px;
+    --radius-xl: 30px;
+    --ease: cubic-bezier(.4,0,.2,1);
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+}
+
+/* =========================
+   BODY
+========================= */
+body {
+    min-height: 100vh;
+    background: var(--gradient-dark);
+    color: var(--neo-white);
+    overflow-x: hidden;
+}
+
+/* =========================
+   FONDO DECORATIVO
+========================= */
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(circle at 20% 50%, rgba(0,102,255,.12), transparent 30%), radial-gradient(circle at 80% 30%, rgba(255,0,128,.1), transparent 30%);
+}
+
+.particles {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* =========================
+   ENCABEZADO
+========================= */
+.encabezado {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-5);
+}
+
+.logo {
+    width: 150px;
+    cursor: pointer;
+    transition: transform .5s ease, filter .5s ease;
+    filter: drop-shadow(0 0 15px rgba(0,102,255,.6));
+}
+
+    .logo:hover {
+        transform: scale(1.1) rotate(4deg);
+        filter: drop-shadow(0 0 25px rgba(0,102,255,.9));
+    }
+
+/* =========================
+   CONTENIDO PRINCIPAL
+========================= */
+.main-content {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    padding: var(--space-5);
+}
+
+/* =========================
+   GRID DE CARDS
+========================= */
+.caja {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-6);
+    justify-content: center;
+}
+
+/* =========================
+   CARD
+========================= */
+.card {
+    background: var(--gradient-card);
+    backdrop-filter: blur(16px);
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    transition: all .45s var(--ease);
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+    /* Borde animado */
+    .card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 2px;
+        background: var(--gradient-primary);
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity .4s var(--ease);
+    }
+
+    /* Hover */
+    .card:hover {
+        transform: translateY(-14px) scale(1.04);
+        box-shadow: var(--shadow-xl);
+    }
+
+        .card:hover::after {
+            opacity: 1;
+        }
+
+/* =========================
+   CONTENIDO CARD
+========================= */
+.card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    text-align: center;
+    z-index: 2;
+}
+
+    .card-body img {
+        width: 72px;
+        height: 72px;
+        transition: transform .45s ease;
+    }
+
+.card:hover img {
+    transform: scale(1.2) rotate(6deg);
+}
+
+.card-body h2 {
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--neo-white);
+    transition: text-shadow .4s ease;
+}
+
+.card:hover h2 {
+    text-shadow: 0 0 15px rgba(0,102,255,.6);
+}
+
+/* =========================
+   VARIANTES DE CARD
+========================= */
+.current--card::after {
+    background: var(--gradient-primary);
+}
+
+/* =========================
+   ACCESIBILIDAD
+========================= */
+.card:focus-visible {
+    outline: 3px solid var(--neo-secondary);
+    outline-offset: 4px;
+    transform: scale(1.03);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 768px) {
+    .logo {
+        width: 130px;
+    }
+
+    .card {
+        min-height: 210px;
+    }
+
+    .card-body h2 {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: var(--space-4);
+    }
+
+    .card {
+        min-height: 190px;
+    }
+
+    .card-body img {
+        width: 64px;
+        height: 64px;
+    }
+
+    .card-body h2 {
+        font-size: 1.3rem;
+    }
+}
